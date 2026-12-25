@@ -1,6 +1,7 @@
 package de.jakob.lotm.network.packets.toClient;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.util.helper.AbilityBarHelper;
 import io.netty.buffer.ByteBuf;
@@ -13,13 +14,15 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.ArrayList;
 import java.util.List;
 
-public record SyncAbilityBarPacket(List<String> abilities) implements CustomPacketPayload {
+public record SyncAbilityBarPacket(List<String> abilities, int size) implements CustomPacketPayload {
 
     public static final Type<SyncAbilityBarPacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "sync_ability_bar"));
 
     public static final StreamCodec<ByteBuf, SyncAbilityBarPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()),
             SyncAbilityBarPacket::abilities,
+            ByteBufCodecs.VAR_INT,
+            SyncAbilityBarPacket::size,
             SyncAbilityBarPacket::new
     );
 
@@ -31,6 +34,7 @@ public record SyncAbilityBarPacket(List<String> abilities) implements CustomPack
     public static void handle(SyncAbilityBarPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             AbilityBarHelper.setAbilities(ClientHandler.getPlayer(), new ArrayList<>(packet.abilities));
+            ClientHandler.getPlayer().getData(ModAttachments.ABILITY_BAR_COMPONENT).setSize(packet.size);
         });
     }
 }

@@ -3,6 +3,7 @@ package de.jakob.lotm.network.packets.toServer;
 import com.mojang.datafixers.util.Pair;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.events.HonorificNamesEventHandler;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -69,7 +70,7 @@ public record HonorificNamesRespondPacket(UUID senderUUID, boolean teleport) imp
             } else {
                 // Queue message transfer: target's next chat message goes to sender
                 HonorificNamesEventHandler.isInTransferring.put(targetUUID, senderUUID);
-                target.sendSystemMessage(
+                AbilityUtil.sendActionBar(target,
                         net.minecraft.network.chat.Component.literal("Your next message will be sent to " + sender.getName().getString() + ".")
                                 .withStyle(net.minecraft.ChatFormatting.GREEN)
                 );

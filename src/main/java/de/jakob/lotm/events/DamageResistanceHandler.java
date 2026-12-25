@@ -3,6 +3,7 @@ package de.jakob.lotm.events;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DomainOfBodyAbility;
+import de.jakob.lotm.beyonders.abilities.common.ImmaterialForm;
 import de.jakob.lotm.beyonders.abilities.red_priest.CullAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.DisorderFateAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.passives.WeaponMasteryAbility;
@@ -10,6 +11,7 @@ import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.gamerule.ModGameRules;
 import de.jakob.lotm.util.AuthorityResistanceManager;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.BeyonderRegeneration;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +24,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingHealEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
@@ -34,6 +37,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public class DamageResistanceHandler {
 
     private static Map<UUID, Holder<DamageType>> damageMap = new ConcurrentHashMap<>(300);
+
+    @SubscribeEvent
+    public static void onLeave(EntityLeaveLevelEvent event) {
+        if (event.getLevel().isClientSide()) return;
+        damageMap.remove(event.getEntity().getUUID());
+    }
 
     @SubscribeEvent
     public static void onDamage(LivingIncomingDamageEvent event) {
@@ -58,7 +67,7 @@ public class DamageResistanceHandler {
                 else if (entitySeq >= 1 && sourceSeq >= 1) baseStep = 0.5f;
                 else baseStep = 0.8f;
 
-                if (sourceSeq > entitySeq && CullAbility.active.contains(livingSource.getUUID())) {
+                if (sourceSeq > entitySeq && CullAbility.active.contains(livingSource.getUUID()) && !ImmaterialForm.inForm(entity)) {
                     baseStep /= 2;
                 }
 
@@ -176,7 +185,7 @@ public class DamageResistanceHandler {
     @SubscribeEvent
     public static void onPlayerHeal(LivingHealEvent event) {
         LivingEntity entity = event.getEntity();
-        if (DomainOfBodyAbility.isDomainHeal(entity)) return;
+        if (DomainOfBodyAbility.isDomainHeal(entity) || BeyonderRegeneration.isRegenHeal(entity)) return;
         if (!BeyonderData.isBeyonder(entity)) return;
 
         var component = entity.getData(ModAttachments.REGEN_DISABLER.get());

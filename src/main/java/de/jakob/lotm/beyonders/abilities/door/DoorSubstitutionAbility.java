@@ -113,6 +113,7 @@ public class DoorSubstitutionAbility extends Ability {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void takeDamage(LivingDamageEvent.Pre event) {
         if (!figurineNumbers.containsKey(event.getEntity().getUUID())) return;
+        if (SubstitutionHelper.bypassed(event.getEntity())) return;
 
         if (event.getSource().is(ModDamageTypes.LOOSING_CONTROL)) {
             return;

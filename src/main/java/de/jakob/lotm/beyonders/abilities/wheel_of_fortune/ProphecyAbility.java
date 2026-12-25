@@ -32,12 +32,13 @@ public class ProphecyAbility extends SelectableAbility {
         super(id, 4);
         optimalDistance = 12.0f;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 3, 4));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(20000f, 8750f, 7000f));
+        dynamicSpirituality = new LinkedList<>(List.of(6000f, 2620f, 1950f));
 
         baseDamage = 1f; //do not change it, it is needed to auto-grab multiplier only!
     }
@@ -49,7 +50,8 @@ public class ProphecyAbility extends SelectableAbility {
 
     @Override
     public float getSpiritualityCost() {
-        return 1000;
+        return 800;
+
     }
 
     @Override

@@ -184,7 +184,7 @@ public class VirtualPersonaAbility extends SelectableAbility {
                 avatarsResult = avatarsBuilder.toString() + "\n\n";
             }
 
-            entity.sendSystemMessage(Component.literal(
+            AbilityUtil.sendActionBar(entity, Component.literal(
                        "\n\n" + info +
                             "\n\n" + affectsResult +
                             "\n\n" + affectedByResult +
@@ -230,7 +230,7 @@ public class VirtualPersonaAbility extends SelectableAbility {
             avatarsResult = avatarsBuilder.toString() + "\n\n";
         }
 
-        entity.sendSystemMessage(Component.literal(
+        AbilityUtil.sendActionBar(entity, Component.literal(
                         "\n\n" + info +
                                 "\n\n" + affectsResult +
                                 "\n\n" + affectedByResult +

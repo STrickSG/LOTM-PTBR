@@ -60,7 +60,7 @@ public class BlinkAbility extends SelectableAbility {
 
     @Override
     public float getSpiritualityCost() {
-        return 210;
+        return 160;
     }
 
     private final DustParticleOptions dust = new DustParticleOptions(
@@ -104,37 +104,37 @@ public class BlinkAbility extends SelectableAbility {
 
         performingBlinkBarrage.add(entity.getUUID());
         AtomicBoolean isAtTarget = new AtomicBoolean(false);
-        ServerScheduler.scheduleForDuration(0, 2, 20 * 3, () -> {
-            Vec3 targetPos = target.position();
-            if(!isAtTarget.get()) {
-                target.hurt(ModDamageTypes.source(level, ModDamageTypes.IMPACT, entity), baseDamage);
-                isAtTarget.set(true);
-            }
-            else {
-                targetPos = target.position().add((random.nextDouble() - .5) * 12, random.nextDouble() * 4, (random.nextDouble() - .5) * 12);
-                isAtTarget.set(false);
-            }
+        ServerScheduler.scheduleForDuration(0, 2, 20 * 3, () -> withScaledDamage(entity, () -> {
+                Vec3 targetPos = target.position();
+                if(!isAtTarget.get()) {
+                    target.hurt(ModDamageTypes.source(level, ModDamageTypes.IMPACT, entity), baseDamage);
+                    isAtTarget.set(true);
+                }
+                else {
+                    targetPos = target.position().add((random.nextDouble() - .5) * 12, random.nextDouble() * 4, (random.nextDouble() - .5) * 12);
+                    isAtTarget.set(false);
+                }
 
-            level.playSound(null, targetPos.x, targetPos.y, targetPos.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, .5f, 1);
+                level.playSound(null, targetPos.x, targetPos.y, targetPos.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, .5f, 1);
 
-            entity.teleportTo(targetPos.x, targetPos.y, targetPos.z);
-            BlockPos blockPos = BlockPos.containing(targetPos);
+                entity.teleportTo(targetPos.x, targetPos.y, targetPos.z);
+                BlockPos blockPos = BlockPos.containing(targetPos);
 
-            double offsetX = targetPos.x - (blockPos.getX() + 0.5);
-            double offsetY = targetPos.y - (blockPos.getY() + 0.5);
-            double offsetZ = targetPos.z - (blockPos.getZ() + 0.5);
+                double offsetX = targetPos.x - (blockPos.getX() + 0.5);
+                double offsetY = targetPos.y - (blockPos.getY() + 0.5);
+                double offsetZ = targetPos.z - (blockPos.getZ() + 0.5);
 
-            PlayPhotonBlockEffectPacket packet = new PlayPhotonBlockEffectPacket("blink_particles", blockPos, offsetX, offsetY, offsetZ, 1.5, null, -1, false, true, null);
-            PacketHandler.sendToNearbyPlayers(packet, (ServerLevel) level, targetPos, 128);
+                PlayPhotonBlockEffectPacket packet = new PlayPhotonBlockEffectPacket("blink_particles", blockPos, offsetX, offsetY, offsetZ, 1.5, null, -1, false, true, null);
+                PacketHandler.sendToNearbyPlayers(packet, (ServerLevel) level, targetPos, 128);
 
-            if (BeyonderData.getSequence(entity) <= 5) {
-                CharmAbility.removeCharm(entity.getUUID());
-            }
+                if (BeyonderData.getSequence(entity) <= 5) {
+                    CharmAbility.removeCharm(entity.getUUID());
+                }
 
-            //ParticleUtil.spawnParticles((ServerLevel) level, dust, targetPos.add(0, .5, 0), 30, .4, 1, .4, 0);
-            //ParticleUtil.spawnParticles((ServerLevel) level, dust2, targetPos.add(0, .5, 0), 30, .4, 1, .4, 0);
-            //ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.END_ROD, targetPos.add(0, .5, 0), 30, .4, 1, .4, 0);
-        }, () -> {
+                //ParticleUtil.spawnParticles((ServerLevel) level, dust, targetPos.add(0, .5, 0), 30, .4, 1, .4, 0);
+                //ParticleUtil.spawnParticles((ServerLevel) level, dust2, targetPos.add(0, .5, 0), 30, .4, 1, .4, 0);
+                //ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.END_ROD, targetPos.add(0, .5, 0), 30, .4, 1, .4, 0);
+        }), () -> {
             entity.teleportTo(originalPos.x, originalPos.y, originalPos.z);
             performingBlinkBarrage.remove(entity.getUUID());
         }, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));

@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.permanentWounds;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.MentalEnhancementsTyrantAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -120,6 +121,7 @@ public final class MentalHealth {
             if (random.nextFloat() >= (CRITICAL - mental) * ILLNESS_CHANCE) return;
             MentalInjuryType[] types = MentalInjuryType.values();
             MentalInjuryType type = types[random.nextInt(types.length)];
+            if (type == MentalInjuryType.DEMENTIA && MentalEnhancementsTyrantAbility.resistsDementia(player)) return;
             WoundData.Severity severity = illnessSeverity(mental, random);
             Wounds.update(player, wounds -> {
                 wounds.mentalInjuries().removeIf(injury -> injury.type().equals(type.id()) && injury.severity().ordinal() <= severity.ordinal());

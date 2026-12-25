@@ -1,0 +1,781 @@
+{
+ "pathway": "twilight_giant",
+ "thread": "the warrior's path: strength, discipline and protecting what's behind you, toward glory and dusk",
+ "sequences": {
+  "9": [
+   {
+    "id": "twilight_giant_9_surface",
+    "tier": "surface",
+    "name": "Warrior - Surface",
+    "hint": "Do what the name Warrior says, plainly. It has to do with how you kill.",
+    "rule": "Kill mobs in melee\nHow: Kill something - with a melee weapon",
+    "realization": "So that is what a Warrior does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "tag:melee"
+      ],
+      "base": 1.0,
+      "text": "Kill mobs in melee"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_9_deeper",
+    "tier": "deeper",
+    "name": "Warrior - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win in melee against a Stronger foe\nHow: Win a fight - against someone stronger than you, using only sword, axe, trident or mace",
+    "realization": "A Warrior does not just do it. A Warrior does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_stronger",
+       "fight_weapon:sword|axe|trident|mace"
+      ],
+      "base": 1.0,
+      "text": "Win in melee against a Stronger foe"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_9_core",
+    "tier": "core",
+    "name": "Warrior - Core",
+    "hint": "What does it really mean to be a Warrior? Look past the name. It has to do with how you kill or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - Kill a mob that is attacking an Ally or Subject: Kill something - with a melee weapon, the target was attacking a villager or ally\nReversed - Win 5 melee Fights in one day for no reward: Get through a whole in-game day - having at least 5 fights won with weapons today",
+    "realization": "Now I understand what the name means. I am a Warrior.",
+    "readings": [
+     {
+      "name": "Upright: Kill a mob that is attacking an Ally or Subject",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "tag:melee",
+         "target_attacking_subject"
+        ],
+        "base": 1.0,
+        "text": "Kill a mob that is attacking an Ally or Subject"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Win 5 melee Fights in one day for no reward",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_at_least:fights_won_melee:5"
+        ],
+        "base": 1.0,
+        "text": "Win 5 melee Fights in one day for no reward"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "twilight_giant_8_surface",
+    "tier": "surface",
+    "name": "Pugilist - Surface",
+    "hint": "Do what the name Pugilist says, plainly. It has to do with how you kill.",
+    "rule": "Fight with empty hands\nHow: Kill something - with your bare fists",
+    "realization": "So that is what a Pugilist does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "tag:fists"
+      ],
+      "base": 1.0,
+      "text": "Fight with empty hands"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_8_deeper",
+    "tier": "deeper",
+    "name": "Pugilist - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight with fists only\nHow: Win a fight - using only fists",
+    "realization": "A Pugilist does not just do it. A Pugilist does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_weapon:fists"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight with fists only"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_8_core",
+    "tier": "core",
+    "name": "Pugilist - Core",
+    "hint": "What does it really mean to be a Pugilist? Look past the name. It has to do with how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Beat a Stronger Beyonder unarmed: Win a fight - against someone stronger than you, using only fists, against a Beyonder\nReversed - Win a Fight with a weapon in your inventory but never drawn: Win a fight - using only fists, carrying sword, axe, bow, crossbow or trident",
+    "realization": "Now I understand what the name means. I am a Pugilist.",
+    "readings": [
+     {
+      "name": "Upright: Beat a Stronger Beyonder unarmed",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_stronger",
+         "fight_weapon:fists",
+         "fight_target:beyonder"
+        ],
+        "base": 1.0,
+        "text": "Beat a Stronger Beyonder unarmed"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Win a Fight with a weapon in your inventory but never drawn",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_weapon:fists",
+         "has_item:sword|axe|bow|crossbow|trident"
+        ],
+        "base": 1.0,
+        "text": "Win a Fight with a weapon in your inventory but never drawn"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "twilight_giant_7_surface",
+    "tier": "surface",
+    "name": "Weapon Master - Surface",
+    "hint": "Do what the name Weapon Master says, plainly. It has to do with how you kill.",
+    "rule": "Kill with a sword, axe, bow, crossbow or trident\nHow: Kill something - with sword, axe, bow, crossbow or trident",
+    "realization": "So that is what a Weapon Master does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "value:weapon:sword|axe|bow|crossbow|trident"
+      ],
+      "base": 1.0,
+      "text": "Kill with a sword, axe, bow, crossbow or trident"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_7_deeper",
+    "tier": "deeper",
+    "name": "Weapon Master - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you live a whole day.",
+    "rule": "Win Fights with 3 different weapon types in one day\nHow: Get through a whole in-game day - having at least 3 different weapons used in won fights today",
+    "realization": "A Weapon Master does not just do it. A Weapon Master does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_set_at_least:win_weapons:3"
+      ],
+      "base": 1.0,
+      "text": "Win Fights with 3 different weapon types in one day"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_7_core",
+    "tier": "core",
+    "name": "Weapon Master - Core",
+    "hint": "What does it really mean to be a Weapon Master? Look past the name. It has to do with how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Win 10 Fights with one chosen weapon: Win a fight - using at least 1 different weapon, (every 10th time)\nReversed - Win a Fight using a weapon you picked up mid-Fight: Win a fight - using at least 2 different weapons",
+    "realization": "Now I understand what the name means. I am a Weapon Master.",
+    "readings": [
+     {
+      "name": "Upright: Win 10 Fights with one chosen weapon",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_weapons:1",
+         "count:tg_one_weapon:10:repeat"
+        ],
+        "base": 1.0,
+        "text": "Win 10 Fights with one chosen weapon"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Win a Fight using a weapon you picked up mid-Fight",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_weapons:2"
+        ],
+        "base": 1.0,
+        "text": "Win a Fight using a weapon you picked up mid-Fight"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "twilight_giant_6_surface",
+    "tier": "surface",
+    "name": "Dawn Paladin - Surface",
+    "hint": "Do what the name Dawn Paladin says, plainly. It has to do with your powers or how you win fights.",
+    "rule": "Use dawn weapons or armour; fight at sunrise\nHow: Use Light Of Dawn, Dawn Armor or Arsenal Of Dawn  OR  Win a fight - starting at dawn",
+    "realization": "So that is what a Dawn Paladin does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:light_of_dawn|dawn_armor|arsenal_of_dawn"
+      ],
+      "base": 1.0,
+      "text": "Use dawn weapons or armour; fight at sunrise"
+     },
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_dawn"
+      ],
+      "base": 1.0,
+      "text": "Use dawn weapons or armour; fight at sunrise"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_6_deeper",
+    "tier": "deeper",
+    "name": "Dawn Paladin - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight at sunrise with an Ally beside you\nHow: Win a fight - starting at dawn, with an ally within 16 blocks",
+    "realization": "A Dawn Paladin does not just do it. A Dawn Paladin does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_dawn",
+       "fight_allies_near"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight at sunrise with an Ally beside you"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_6_core",
+    "tier": "core",
+    "name": "Dawn Paladin - Core",
+    "hint": "What does it really mean to be a Dawn Paladin? Look past the name. It has to do with how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Keep a Subject or Ally alive through a dawn Fight until it ends: Win a fight - starting at dawn, with an ally within 16 blocks, dropping below 50% health\nReversed - Charge a group of 5+ enemies Alone at dusk: Win a fight - starting at dusk, with nobody (no player, ally or villager) within 32 blocks, against at least 5 enemies",
+    "realization": "Now I understand what the name means. I am a Dawn Paladin.",
+    "readings": [
+     {
+      "name": "Upright: Keep a Subject or Ally alive through a dawn Fight until it ends",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_dawn",
+         "fight_allies_near",
+         "fight_min_health:0.5"
+        ],
+        "base": 1.0,
+        "text": "Keep a Subject or Ally alive through a dawn Fight until it ends"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Charge a group of 5+ enemies Alone at dusk",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_dusk",
+         "alone",
+         "fight_enemies:5"
+        ],
+        "base": 1.0,
+        "text": "Charge a group of 5+ enemies Alone at dusk"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "twilight_giant_5_surface",
+    "tier": "surface",
+    "name": "Guardian - Surface",
+    "hint": "Do what the name Guardian says, plainly. It has to do with your powers.",
+    "rule": "Shield an Ally or block a hit\nHow: Use Protection or Dawn Armor - the target is an ally (teammate, tamed or summoned creature) or a villager, friendly NPC or player",
+    "realization": "So that is what a Guardian does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:protection|dawn_armor",
+       "target:ally|subject"
+      ],
+      "base": 1.0,
+      "text": "Shield an Ally or block a hit"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_5_deeper",
+    "tier": "deeper",
+    "name": "Guardian - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Take a hit aimed at an Ally or Subject\nHow: Take a hit from a mob that was attacking someone else",
+    "realization": "A Guardian does not just do it. A Guardian does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:took_hit_for"
+      ],
+      "base": 1.0,
+      "text": "Take a hit aimed at an Ally or Subject"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_5_core",
+    "tier": "core",
+    "name": "Guardian - Core",
+    "hint": "What does it really mean to be a Guardian? Look past the name. It has to do with how you live a whole day or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Keep a Subject or Ally alive through a whole night of attacks: Get through a whole in-game day - having at least 10 damage taken for others today\nReversed - Guard a Subject that never Sees you: Take a hit from a mob that was attacking someone else - the target is a villager or friendly NPC or an ally (teammate, tamed or summoned creature), taking some damage",
+    "realization": "Now I understand what the name means. I am a Guardian.",
+    "readings": [
+     {
+      "name": "Upright: Keep a Subject or Ally alive through a whole night of attacks",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_at_least:took_for_others:10",
+         "day_num_at_least:night_travel:0"
+        ],
+        "base": 1.0,
+        "text": "Keep a Subject or Ally alive through a whole night of attacks"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Guard a Subject that never Sees you",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:took_hit_for",
+         "target:npc_subject|ally",
+         "!fight_no_damage_taken"
+        ],
+        "base": 1.0,
+        "text": "Guard a Subject that never Sees you"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "twilight_giant_4_surface",
+    "tier": "surface",
+    "name": "Demon Hunter - Surface",
+    "hint": "Do what the name Demon Hunter says, plainly. It has to do with how you kill.",
+    "rule": "Kill demonic or corrupted mobs\nHow: Kill an Abyss or Demoness Beyonder, a corrupted creature, a witch or a evoker",
+    "realization": "So that is what a Demon Hunter does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target:demonic|corrupted|type=witch|type=evoker"
+      ],
+      "base": 1.0,
+      "text": "Kill demonic or corrupted mobs"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_4_deeper",
+    "tier": "deeper",
+    "name": "Demon Hunter - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Kill an Abyss or Demoness Beyonder NPC\nHow: Kill something - the target is an Abyss or Demoness Beyonder",
+    "realization": "A Demon Hunter does not just do it. A Demon Hunter does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target_pathway:abyss|demoness"
+      ],
+      "base": 1.0,
+      "text": "Kill an Abyss or Demoness Beyonder NPC"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_4_core",
+    "tier": "core",
+    "name": "Demon Hunter - Core",
+    "hint": "What does it really mean to be a Demon Hunter? Look past the name. It has to do with how you kill.",
+    "rule": "Either reading counts until you realize it.\nUpright - Kill a demonic boss within 64 blocks of a Settlement: Kill a boss - the target is an Abyss or Demoness Beyonder or a corrupted creature, in a settlement\nReversed - Hunt a demonic target Alone and unseen by Subjects: Kill an Abyss or Demoness Beyonder or a corrupted creature - with nobody (no player, ally or villager) within 32 blocks, while no villager can see you",
+    "realization": "Now I understand what the name means. I am a Demon Hunter.",
+    "readings": [
+     {
+      "name": "Upright: Kill a demonic boss within 64 blocks of a Settlement",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target:boss",
+         "target:demonic|corrupted",
+         "in_settlement"
+        ],
+        "base": 1.0,
+        "text": "Kill a demonic boss within 64 blocks of a Settlement"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Hunt a demonic target Alone and unseen by Subjects",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target:demonic|corrupted",
+         "alone",
+         "unseen_now"
+        ],
+        "base": 1.0,
+        "text": "Hunt a demonic target Alone and unseen by Subjects"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "twilight_giant_3_surface",
+    "tier": "surface",
+    "name": "Silver Knight - Surface",
+    "hint": "Do what the name Silver Knight says, plainly. It has to do with everyday deeds or how you kill.",
+    "rule": "Fight in silver gear; swear an oath (new vow prompt)\nHow: Swear a vow (/acting vow <rule> [days])  OR  Kill something - holding silver",
+    "realization": "So that is what a Silver Knight does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:vow_sworn"
+      ],
+      "base": 1.0,
+      "text": "Fight in silver gear; swear an oath (new vow prompt)"
+     },
+     {
+      "trigger": "kill",
+      "when": [
+       "holding:silver"
+      ],
+      "base": 1.0,
+      "text": "Fight in silver gear; swear an oath (new vow prompt)"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_3_deeper",
+    "tier": "deeper",
+    "name": "Silver Knight - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with vows (/acting vow).",
+    "rule": "Keep a sworn oath for 3 days\nHow: Keep a vow (/acting vow <rule> [days]) through another day - at least 3 days",
+    "realization": "A Silver Knight does not just do it. A Silver Knight does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "vow_kept",
+      "when": [
+       "num_at_least:days:3"
+      ],
+      "base": 1.0,
+      "text": "Keep a sworn oath for 3 days"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_3_core",
+    "tier": "core",
+    "name": "Silver Knight - Core",
+    "hint": "What does it really mean to be a Silver Knight? Look past the name. It has to do with everyday deeds or vows (/acting vow).",
+    "rule": "Either reading counts until you realize it.\nUpright - Keep an oath while a Fight is going badly (below 25% health): Keep a vow while below 25% health in a fight\nReversed - Break an oath to save a Subject: Break a vow you swore - to save someone in danger",
+    "realization": "Now I understand what the name means. I am a Silver Knight.",
+    "readings": [
+     {
+      "name": "Upright: Keep an oath while a Fight is going badly (below 25% health)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:vow_held_low"
+        ],
+        "base": 1.0,
+        "text": "Keep an oath while a Fight is going badly (below 25% health)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Break an oath to save a Subject",
+      "deeds": [
+       {
+        "trigger": "vow_broken",
+        "when": [
+         "tag:saving"
+        ],
+        "base": 1.0,
+        "text": "Break an oath to save a Subject"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "twilight_giant_2_surface",
+    "tier": "surface",
+    "name": "Glory - Surface",
+    "hint": "Do what the name Glory says, plainly. It has to do with how you win fights.",
+    "rule": "Win a Fight with an Audience of 3+\nHow: Win a fight - while at least 3 villagers watch you",
+    "realization": "So that is what a Glory does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "audience:3"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight with an Audience of 3+"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_2_deeper",
+    "tier": "deeper",
+    "name": "Glory - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "One ability you cast turns a Fight (enemy dies or flees within 3 s)\nHow: Kill something - with an ability, lasting at least 0 s",
+    "realization": "A Glory does not just do it. A Glory does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "tag:ability",
+       "fight_duration:1"
+      ],
+      "base": 1.0,
+      "text": "One ability you cast turns a Fight (enemy dies or flees within 3 s)"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_2_core",
+    "tier": "core",
+    "name": "Glory - Core",
+    "hint": "What does it really mean to be a Glory? Look past the name. It has to do with how you kill.",
+    "rule": "Either reading counts until you realize it.\nUpright - An Ally lands the final hit on a boss you set up: Kill a boss - through something you summoned or that you created or control\nReversed - Kill a boss Alone: Kill a boss - with nobody (no player, ally or villager) within 32 blocks",
+    "realization": "Now I understand what the name means. I am a Glory.",
+    "readings": [
+     {
+      "name": "Upright: An Ally lands the final hit on a boss you set up",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target:boss",
+         "tag:by_summon|owned"
+        ],
+        "base": 1.0,
+        "text": "An Ally lands the final hit on a boss you set up"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Kill a boss Alone",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target:boss",
+         "alone"
+        ],
+        "base": 1.0,
+        "text": "Kill a boss Alone"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "twilight_giant_1_surface",
+    "tier": "surface",
+    "name": "Hand of God - Surface",
+    "hint": "Do what the name Hand of God says, plainly. It has to do with your powers.",
+    "rule": "Fight with divine strength\nHow: Use Giantification, Combat Authority or Twilight Sword",
+    "realization": "So that is what a Hand of God does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:giantification|combat_authority|twilight_sword"
+      ],
+      "base": 1.0,
+      "text": "Fight with divine strength"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_1_deeper",
+    "tier": "deeper",
+    "name": "Hand of God - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "End a battle of 20+ enemies\nHow: Win a fight - against at least 20 enemies",
+    "realization": "A Hand of God does not just do it. A Hand of God does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_enemies:20"
+      ],
+      "base": 1.0,
+      "text": "End a battle of 20+ enemies"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_1_hold",
+    "tier": "hold",
+    "name": "Hand of God - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Hand of God from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "an in-game day with no weapon in your hands\nHow: Get through a whole in-game day - having less than 1 s of time holding a weapon today",
+    "realization": "I hold the Hand of God. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:weapon_ticks:20"
+      ],
+      "base": 1.0,
+      "text": "an in-game day with no weapon in your hands"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "twilight_giant_0_surface",
+    "tier": "surface",
+    "name": "Twilight Giant - Surface",
+    "hint": "Do what the name Twilight Giant says, plainly. It has to do with your powers.",
+    "rule": "Bring an era to its end\nHow: Use Twilight Authority or Devastation Authority",
+    "realization": "So that is what a Twilight Giant does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:twilight_authority|devastation_authority"
+      ],
+      "base": 1.0,
+      "text": "Bring an era to its end"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_0_deeper",
+    "tier": "deeper",
+    "name": "Twilight Giant - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Stand against a world event (raid, story finale)\nHow: Win a fight - against a raider, against at least 10 enemies  OR  Win a fight - against at least 10 enemies, with an ally within 16 blocks",
+    "realization": "A Twilight Giant does not just do it. A Twilight Giant does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_target:raider",
+       "fight_enemies:10"
+      ],
+      "base": 1.0,
+      "text": "Stand against a world event (raid, story finale)"
+     },
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_enemies:10",
+       "fight_allies_near"
+      ],
+      "base": 1.0,
+      "text": "Stand against a world event (raid, story finale)"
+     }
+    ]
+   },
+   {
+    "id": "twilight_giant_0_hold",
+    "tier": "hold",
+    "name": "Twilight Giant - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Twilight Giant from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "let a world event end without joining it\nHow: Get through a whole in-game day - having no fights today, having at least 5 min of time in settlements today",
+    "realization": "I hold the Twilight Giant. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:fights:1",
+       "day_num_at_least:in_settlement:6000"
+      ],
+      "base": 1.0,
+      "text": "let a world event end without joining it"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "day_end",
+   "when": [
+    "day_num_below:fights:1",
+    "day_num_at_least:near_ally:6000",
+    "day_num_at_least:stations:1"
+   ],
+   "base": 1.0,
+   "text": "an in-game day with no Fight, spent building or farming within 32 blocks of an Ally."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "My hands want a hilt.",
+   "A day without battle is a day wasted.",
+   "Stand. Fight. Again.",
+   "The dawn is coming. It always comes.",
+   "Rest is for the fallen."
+  ],
+  "effect": "no_fight_drain"
+ }
+}

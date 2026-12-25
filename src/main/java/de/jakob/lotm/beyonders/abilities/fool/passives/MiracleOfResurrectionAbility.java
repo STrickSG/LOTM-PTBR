@@ -31,6 +31,7 @@ public class MiracleOfResurrectionAbility extends PassiveAbility {
 
     public MiracleOfResurrectionAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

@@ -3,6 +3,7 @@ package de.jakob.lotm.util.helper.subordinates;
 import de.jakob.lotm.attachments.MarionetteComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TeamComponent;
+import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.goals.SubordinateFollowGoal;
 import de.jakob.lotm.entity.goals.SubordinateStayGoal;
 import de.jakob.lotm.entity.goals.SubordinateTargetGoal;
@@ -25,10 +26,12 @@ import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class SubordinateUtils {
 
     private static final Map<Mob, List<SuspendedGoal>> SUSPENDED_TARGET_GOALS = new WeakHashMap<>();
+    private static final Map<String, Long> HIGHLIGHTS = new ConcurrentHashMap<>();
 
     private record SuspendedGoal(int priority, Goal goal) {}
 
@@ -192,6 +195,11 @@ public class SubordinateUtils {
     }
 
     public static void highlightFor(LivingEntity entity, ServerPlayer player, int ticks) {
+        if (entity.hasEffect(ModEffects.SCENT_MASKING)) return;
+
+        // overlapping highlights: only the one that ends last clears the glow
+        String key = player.getUUID() + ":" + entity.getUUID();
+        HIGHLIGHTS.merge(key, entity.level().getGameTime() + ticks, Math::max);
         for (int t = 0; t < ticks; t += 20) {
             int delay = t;
             ServerScheduler.scheduleDelayed(delay, () -> {
@@ -199,6 +207,9 @@ public class SubordinateUtils {
             });
         }
         ServerScheduler.scheduleDelayed(ticks, () -> {
+            Long until = HIGHLIGHTS.get(key);
+            if (until != null && until - entity.level().getGameTime() > 1) return;
+            HIGHLIGHTS.remove(key);
             if (player.connection != null) setGlowingForPlayer(entity, player, entity.isCurrentlyGlowing());
         });
     }

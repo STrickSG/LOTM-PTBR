@@ -61,7 +61,7 @@ public class SunSpellsAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3, 4, 4, 5));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(2000f, 1000f, 670f, 380f, 325f, 237f, 170f, 150f, 100f));
+        dynamicSpirituality = new LinkedList<>(List.of(2000f, 1000f, 670f, 380f, 325f, 170f, 110f, 69f, 20f));
 
         baseDamage = 2f;
     }
@@ -73,7 +73,7 @@ public class SunSpellsAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 80;
+        return 24;
     }
 
     @Override
@@ -135,14 +135,14 @@ public class SunSpellsAbility extends SelectableAbility {
         ServerScheduler.scheduleDelayed(2, () -> FxHandler.play((ServerLevel) level, "sun_sunshine", targetLoc, 1.0));
         level.playSound(null, BlockPos.containing(targetLoc), SoundEvents.AMETHYST_BLOCK_RESONATE, entity.getSoundSource(), 2, 0.6f);
 
-        ServerScheduler.scheduleForDuration(0, 5, 20 * 12, () -> {
+        ServerScheduler.scheduleForDuration(0, 5, 20 * 12, () -> withScaledDamage(entity, () -> {
             AbilityUtil.getNearbyEntities(null, (ServerLevel) level, targetLoc, 10).forEach(e -> {
                 if(!AbilityUtil.isUndeadOrEvil(e)) return;
 
                 if(e.hurt(ModDamageTypes.source(level, ModDamageTypes.LIGHT, entity),  baseDamage))
                     ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.END_ROD, e.position().add(0, e.getBbHeight() / 2, 0), 4, .3, .3, .3, .03);
             });
-        }, () -> {
+        }), () -> {
             if(level.getBlockState(BlockPos.containing(targetLoc)).is(Blocks.LIGHT)) {
                 level.setBlockAndUpdate(BlockPos.containing(targetLoc), Blocks.AIR.defaultBlockState());
             }

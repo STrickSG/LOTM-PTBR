@@ -1,11 +1,13 @@
 package de.jakob.lotm.util.helper;
 
+import de.jakob.lotm.beyonders.abilities.white_tower.handlers.ReconstructionTracker;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.CancelPhotonBlockEffectPacket;
 import de.jakob.lotm.network.packets.toClient.CancelPhotonEntityEffectPacket;
 import de.jakob.lotm.network.packets.toClient.PlayCancellablePhotonBlockEffectPacket;
 import de.jakob.lotm.network.packets.toClient.PlayPhotonBlockEffectPacket;
 import de.jakob.lotm.network.packets.toClient.PlayPhotonEntityEffectPacket;
+import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,10 +16,13 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 public final class FxHandler {
 
     private static final double RANGE = 160;
+    public static final int HOLD_TICKS = 40;
+    private static final int HOLD_CHECK = 5;
 
     private FxHandler() {
     }
@@ -28,9 +33,11 @@ public final class FxHandler {
 
     public static void play(ServerLevel level, String fx, Vec3 pos, double scale, Quaternionf rotation) {
         BlockPos blockPos = BlockPos.containing(pos);
-        PacketHandler.sendToNearbyPlayers(new PlayPhotonBlockEffectPacket(fx, blockPos,
+        PlayPhotonBlockEffectPacket packet = new PlayPhotonBlockEffectPacket(fx, blockPos,
                 pos.x - blockPos.getX() - 0.5, pos.y - blockPos.getY() - 0.5, pos.z - blockPos.getZ() - 0.5,
-                scale, rotation, -1, false, true, null), level, pos, RANGE);
+                scale, rotation, -1, false, true, null);
+        PacketHandler.sendToNearbyPlayers(packet, level, pos, RANGE);
+        ReconstructionTracker.recordFx(level, pos, packet);
     }
 
     public static void playBeam(ServerLevel level, String fx, Vec3 from, Vec3 to) {
@@ -38,9 +45,11 @@ public final class FxHandler {
         double length = path.length();
         if (length < 0.2) return;
         BlockPos blockPos = BlockPos.containing(from);
-        PacketHandler.sendToNearbyPlayers(new PlayPhotonBlockEffectPacket(fx, blockPos,
+        PlayPhotonBlockEffectPacket packet = new PlayPhotonBlockEffectPacket(fx, blockPos,
                 from.x - blockPos.getX() - 0.5, from.y - blockPos.getY() - 0.5, from.z - blockPos.getZ() - 0.5,
-                1, pointing(path), -1, false, true, new Vec3(1, length, 1)), level, from, RANGE);
+                1, pointing(path), -1, false, true, new Vec3(1, length, 1));
+        PacketHandler.sendToNearbyPlayers(packet, level, from, RANGE);
+        ReconstructionTracker.recordFx(level, from, packet);
     }
 
     /** Rotation that turns an effect authored along +Y towards {@code direction}. */
@@ -63,6 +72,45 @@ public final class FxHandler {
         PacketHandler.sendToPlayer(player, new PlayPhotonBlockEffectPacket(fx, blockPos,
                 pos.x - blockPos.getX() - 0.5, pos.y - blockPos.getY() - 0.5, pos.z - blockPos.getZ() - 0.5,
                 scale, null, -1, false, true, null));
+    }
+
+    public static void playWideFor(ServerPlayer player, String fx, Vec3 center, double scale) {
+        BlockPos anchor = new BlockPos(player.getBlockX(), player.level().getMaxBuildHeight() - 1, player.getBlockZ());
+        PacketHandler.sendToPlayer(player, new PlayPhotonBlockEffectPacket(fx, anchor,
+                center.x - anchor.getX() - 0.5, center.y - anchor.getY() - 0.5, center.z - anchor.getZ() - 0.5,
+                scale, null, -1, false, true, null));
+    }
+
+    public static void playWide(ServerLevel level, String fx, Vec3 center, double scale, double reach) {
+        for (ServerPlayer player : level.players()) {
+            if (player.position().distanceToSqr(center) <= reach * reach) playWideFor(player, fx, center, scale);
+        }
+    }
+
+    public static void holdWide(ServerLevel level, String fx, Vec3 center, double scale, double reach, int delay, int duration, BooleanSupplier active) {
+        ServerScheduler.scheduleRepeating(delay, HOLD_TICKS, pulses(delay, duration), () -> playWide(level, fx, center, scale, reach), level, active::getAsBoolean);
+    }
+
+    public static void holdAtFeet(ServerLevel level, String fx, Entity entity, double scale, int delay, int duration, BooleanSupplier active) {
+        UUID[] shown = new UUID[2];
+        int[] age = {0};
+        boolean[] over = {false};
+        ServerScheduler.scheduleRepeating(delay, HOLD_CHECK, pulses(delay, duration) * (HOLD_TICKS / HOLD_CHECK), () -> {
+            if (active.getAsBoolean() && !entity.isRemoved() && entity.level() == level) {
+                if (age[0]++ % (HOLD_TICKS / HOLD_CHECK) == 0) {
+                    shown[0] = shown[1];
+                    shown[1] = playAtFeet(level, fx, entity, scale);
+                }
+            } else {
+                over[0] = true;
+                cancelOnEntity(level, shown[0]);
+                cancelOnEntity(level, shown[1]);
+            }
+        }, level, () -> !over[0]);
+    }
+
+    private static int pulses(int delay, int duration) {
+        return Math.max(1, (duration - delay - 20 + HOLD_TICKS - 1) / HOLD_TICKS);
     }
 
     public static UUID playCancellable(ServerLevel level, String fx, Vec3 pos, double scale) {

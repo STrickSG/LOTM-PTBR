@@ -6,6 +6,7 @@ import de.jakob.lotm.beyonders.abilities.demoness.handlers.GlassScanJob;
 import de.jakob.lotm.block.ModBlocks;
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -69,7 +70,7 @@ public final class MirrorWorld {
     private static final Set<Integer> QUEUED = new HashSet<>();
     private static final Map<Integer, List<Consumer<MirrorRoom>>> WAITING = new HashMap<>();
     private static final Map<UUID, Trap> TRAPS = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> GATE_COOLDOWN = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> GATE_COOLDOWN = EntityCleanup.track(new ConcurrentHashMap<>());
     private static final Map<UUID, Long> EXPLORE_COOLDOWN = new ConcurrentHashMap<>();
 
     private MirrorWorld() {

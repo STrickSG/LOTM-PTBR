@@ -278,12 +278,15 @@ public final class HermitClient {
             g.fillGradient(0, 0, w, band, edge, clear);
         } else {
             boolean right = rel > 0;
-            for (int i = 0; i < band; i++) {
-                int ai = (int) (a * (1 - i / (float) band));
-                int c = (ai << 24) | 0xC9A8FF;
-                int x = right ? w - 1 - i : i;
-                g.fill(x, 0, x + 1, h, c);
-            }
+            float outer = right ? w : 0;
+            float inner = right ? w - band : band;
+            VertexConsumer vc = g.bufferSource().getBuffer(RenderType.gui());
+            Matrix4f m = g.pose().last().pose();
+            vc.addVertex(m, outer, 0, 0).setColor(edge);
+            vc.addVertex(m, outer, h, 0).setColor(edge);
+            vc.addVertex(m, inner, h, 0).setColor(clear);
+            vc.addVertex(m, inner, 0, 0).setColor(clear);
+            g.flush();
         }
     }
 

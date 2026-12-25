@@ -1,19 +1,24 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor;
 
 import de.jakob.lotm.entity.goals.NPCAI;
+import de.jakob.lotm.attachments.AbilityCooldownComponent;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.AuthoritySupport;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.DefinitionRules;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.Definitions;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.RoomDetector;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.SealRegistry;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.SealedRegion;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.tyrant.LightningStormAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Tornado;
 import de.jakob.lotm.damage.ModDamageTypes;
-import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
-import de.jakob.lotm.util.helper.RingEffectManager;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -77,17 +82,30 @@ public class MagnifyAbility extends SelectableAbility {
                 "ability.lotmcraft.magnify.weather",
                 "ability.lotmcraft.magnify.wounds",
                 "ability.lotmcraft.magnify.execution",
+                "ability.lotmcraft.magnify.seal",
+                "ability.lotmcraft.magnify.definition",
         };
+    }
+
+    @Override
+    public String[] getSequenceDependantAbilityNames(int sequence) {
+        List<String> list = new LinkedList<>(List.of(getAllAbilityNames()));
+        if (sequence > 3) list.remove("ability.lotmcraft.magnify.seal");
+        if (sequence > 1) list.remove("ability.lotmcraft.magnify.definition");
+        return list.toArray(new String[0]);
     }
 
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int selectedAbility) {
         if (!(level instanceof ServerLevel serverLevel)) return;
 
+        String[] shown = getSequenceDependantAbilityNames(entity, listSequence(entity));
+        if (selectedAbility < 0 || selectedAbility >= shown.length) return;
+
         long now = serverLevel.getGameTime();
         if (now < entity.getPersistentData().getLong(COOLDOWN_TAG)) {
-            entity.sendSystemMessage(
-                    Component.literal("You have to wait between consecutive uses.").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(entity,
+                    Component.translatable("lotm.black_emperor.magnify.you_have_to_wait_between").withStyle(ChatFormatting.RED));
             if(entity instanceof ServerPlayer player) AbilityUtil.refund(player, this);
             return;
         }
@@ -95,28 +113,56 @@ public class MagnifyAbility extends SelectableAbility {
         entity.getPersistentData().putLong(COOLDOWN_TAG, now + COOLDOWN_TICKS);
         entity.getPersistentData().putBoolean(MAGNIFY_TAG, true);
 
-        switch (selectedAbility) {
-            case 0 -> damage(serverLevel, entity);
-            case 1 -> grasp(serverLevel, entity);
-            case 2 -> weather(serverLevel, entity);
-            case 3 -> wounds(serverLevel, entity);
-            case 4 -> {
+        switch (shown[selectedAbility]) {
+            case "ability.lotmcraft.magnify.damage" -> damage(serverLevel, entity);
+            case "ability.lotmcraft.magnify.grasp" -> grasp(serverLevel, entity);
+            case "ability.lotmcraft.magnify.weather" -> weather(serverLevel, entity);
+            case "ability.lotmcraft.magnify.wounds" -> wounds(serverLevel, entity);
+            case "ability.lotmcraft.magnify.execution" -> {
                 if(entity instanceof ServerPlayer player) {
                     if (BeyonderData.getSpirituality(entity) >= BeyonderData.getMaxSpirituality(player)*0.75 && entity.getHealth() >= entity.getMaxHealth()*0.75) {
                         execution(serverLevel, player);
                     } else {
-                        entity.sendSystemMessage(Component.literal("You do not meet the requirements to perform an execution (75% HP and 75% Spirituality).").withStyle(ChatFormatting.RED));
+                        AbilityUtil.sendActionBar(entity, Component.translatable("lotm.black_emperor.magnify.you_do_not_meet_the").withStyle(ChatFormatting.RED));
                         AbilityUtil.refund(player, this);
                     }
                 }
             }
+            case "ability.lotmcraft.magnify.seal" -> magnifySeal(serverLevel, entity);
+            case "ability.lotmcraft.magnify.definition" -> magnifyDefinition(serverLevel, entity);
+        }
+    }
+
+    private void magnifySeal(ServerLevel level, LivingEntity entity) {
+        if (!(entity instanceof ServerPlayer player)) return;
+        SealedRegion region = SealRegistry.getByOwner(player.getUUID());
+        if (region == null) return;
+        int span = BeyonderData.getSequence(player) <= 1 ? 32 : 24;
+        RoomDetector.DetectedRoom room = RoomDetector.detect(level, BlockPos.containing(region.interiorBounds.getCenter()), span);
+        if (room == null || room.interior().size() <= region.interior.size()) return;
+        SealRegistry.remove(region);
+        SealRegistry.add(new SealedRegion(
+                player.getUUID(), level.dimension(),
+                room.boundary(), room.interior(), room.interiorBounds(),
+                level, level.getGameTime()
+        ));
+        AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.seal.seal_established").withStyle(ChatFormatting.GOLD));
+    }
+
+    private void magnifyDefinition(ServerLevel level, LivingEntity entity) {
+        if (!(entity instanceof ServerPlayer player)) return;
+        boolean universe = Definitions.magnifyUniverse(player, 1.5f);
+        boolean domain = DefinitionRules.magnifyDomain(player.getUUID(), 24.0);
+        if (universe || domain) {
+            FxHandler.playAtFeet(level, "magnify_definition", player);
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.definition_authority.defining").withStyle(ChatFormatting.DARK_GRAY));
         }
     }
 
     private void execution(ServerLevel level, ServerPlayer player) {
         LivingEntity target = AbilityUtil.getTargetEntity(player, 90, 3);
         if(target == null) {
-            player.sendSystemMessage(Component.literal("Your target escaped the execution").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.magnify.your_target_escaped_the_execution").withStyle(ChatFormatting.RED));
             AbilityUtil.refund(player, this, false, true);
             return;
         }
@@ -133,22 +179,21 @@ public class MagnifyAbility extends SelectableAbility {
         long until = level.getGameTime() + DAMAGE_BUFF_TICKS;
         entity.getPersistentData().putLong(DAMAGE_BUFF_TAG, until);
         AtomicBoolean stop = new AtomicBoolean(false);
-        entity.sendSystemMessage(Component.literal("Your damage have been magnified.").withStyle(ChatFormatting.DARK_GRAY));
+        AbilityUtil.sendActionBar(entity, Component.translatable("lotm.black_emperor.magnify.your_damage_have_been_magnified").withStyle(ChatFormatting.DARK_GRAY));
 
         ServerScheduler.scheduleUntil(level, () -> {
             if(level.getGameTime() >= until) {
                 stop.set(true);
             }
             if(BeyonderData.getSpirituality(entity) <= 0) stop.set(true);
-            BeyonderData.reduceSpirituality(entity, this.dynamicSpirituality.get(BeyonderData.getSequence(entity))/20);
+            int index = Math.max(0, Math.min(this.dynamicSpirituality.size() - 1, BeyonderData.getSequence(entity)));
+            BeyonderData.reduceSpirituality(entity, this.dynamicSpirituality.get(index)/20);
         },5, () -> {
             entity.getPersistentData().remove(MAGNIFY_TAG);
-            entity.sendSystemMessage(Component.literal("Your damage magnification has faded.").withStyle(ChatFormatting.DARK_GRAY));
+            AbilityUtil.sendActionBar(entity, Component.translatable("lotm.black_emperor.magnify.your_damage_magnification_has_faded").withStyle(ChatFormatting.DARK_GRAY));
         }, stop);
 
-        level.sendParticles(ParticleTypes.CRIT,
-                entity.getX(), entity.getY() + 1.2, entity.getZ(),
-                30, 0.6, 0.6, 0.6, 0.1);
+        FxHandler.playOnBody(level, "magnify_strength", entity);
     }
 
     private void grasp(ServerLevel level, LivingEntity entity) {
@@ -156,7 +201,7 @@ public class MagnifyAbility extends SelectableAbility {
         if (target == null) {
 
             AbilityUtil.sendActionBar(entity,
-                    Component.literal("No entities within grasp.").withColor(0xAA77FF));
+                    Component.translatable("lotm.black_emperor.magnify.no_entities_within_grasp").withColor(0xAA77FF));
             if(entity instanceof ServerPlayer player) AbilityUtil.refund(player, this, true, true);
             return;
         }
@@ -172,17 +217,12 @@ public class MagnifyAbility extends SelectableAbility {
         freezeInPlace(target);
         target.hurtMarked = true;
 
-        level.sendParticles(ParticleTypes.CLOUD,
-                target.getX(), target.getY() + 0.5, target.getZ(),
-                16, 0.4, 0.4, 0.4, 0.1);
+        FxHandler.playOnBody(level, "magnify_grasp", target);
         if(entity instanceof ServerPlayer player) AbilityUtil.refund(player, this, true, false);
     }
 
     private void weather(ServerLevel level, LivingEntity entity) {
-        RingEffectManager.createRingForAll(entity.position(), 3.2f, 22,
-                0.12f, 0.0f, 0.18f, 1.0f, 0.10f, 0.85f, level);
-        ParticleUtil.spawnSphereParticles(level, ModParticles.BLACK.get(),
-                entity.position().add(0, 1, 0), 1.25f, 18);
+        FxHandler.playAtFeet(level, "magnify_weather", entity);
 
         if (level.isRaining() || level.isThundering()) {
             entity.getPersistentData().putBoolean(MAGNIFY_WEATHER_TAG, true);
@@ -192,7 +232,7 @@ public class MagnifyAbility extends SelectableAbility {
                 entity.getPersistentData().remove(MAGNIFY_WEATHER_TAG);
             }
 
-            entity.sendSystemMessage(Component.literal("The storm have been magnified into a terrifying lightning storm.").withStyle(ChatFormatting.DARK_GRAY));
+            AbilityUtil.sendActionBar(entity, Component.translatable("lotm.black_emperor.magnify.the_storm_have_been_magnified").withStyle(ChatFormatting.DARK_GRAY));
             return;
         }
 
@@ -205,26 +245,30 @@ public class MagnifyAbility extends SelectableAbility {
                 entity
         );
 
-        entity.sendSystemMessage(Component.literal("Winds have been magnified into a tornado.").withStyle(ChatFormatting.DARK_GRAY));
+        AbilityUtil.sendActionBar(entity, Component.translatable("lotm.black_emperor.magnify.winds_have_been_magnified_into").withStyle(ChatFormatting.DARK_GRAY));
 
     }
 
 
     private void wounds(ServerLevel level, LivingEntity entity) {
-        LivingEntity target = AbilityUtil.getTargetEntity(entity, 5, 3);
+        LivingEntity target = AbilityUtil.getTargetEntity(entity, AuthoritySupport.reach(entity, 5), 3);
         if (target == null) return;
         if(cantMagnify(entity, target)) return;
 
         float lostHp = target.getMaxHealth() - target.getHealth();
         if (lostHp <= 0.1f) return;
 
-        float damage = lostHp * WOUND_PERCENT.get(BeyonderData.getSequence(entity));
-        target.setHealth(target.getHealth()-damage);
-        target.sendSystemMessage(Component.literal("You feel your injuries worsen.").withStyle(ChatFormatting.DARK_GRAY));
-        entity.sendSystemMessage(Component.literal("You magnified " + target.getDisplayName().getString() + "'s injuries.").withStyle(ChatFormatting.DARK_GRAY));
-        level.sendParticles(ParticleTypes.DAMAGE_INDICATOR,
-                target.getX(), target.getY() + target.getBbHeight() * 0.5, target.getZ(),
-                12, 0.3, 0.3, 0.3, 0.1);
+        int index = Math.max(0, Math.min(WOUND_PERCENT.size() - 1, BeyonderData.getSequence(entity)));
+        float damage = lostHp * WOUND_PERCENT.get(index);
+        if (damage >= target.getHealth()) {
+            target.invulnerableTime = 0;
+            target.hurt(level.damageSources().indirectMagic(entity, entity), damage);
+        } else {
+            target.setHealth(target.getHealth()-damage);
+        }
+        AbilityUtil.sendActionBar(target, Component.translatable("lotm.black_emperor.magnify.you_feel_your_injuries_worsen").withStyle(ChatFormatting.DARK_GRAY));
+        AbilityUtil.sendActionBar(entity, Component.translatable("lotm.black_emperor.magnify.magnified", target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
+        FxHandler.playOnBody(level, "magnify_wound", target);
         if(entity instanceof ServerPlayer player) AbilityUtil.refund(player, this, true, false);
     }
 
@@ -334,10 +378,7 @@ public class MagnifyAbility extends SelectableAbility {
                                 LivingEntity target, float damage) {
         freezeInPlace(target);
         target.getPersistentData().putUUID(EXECUTED_TAG, target.getUUID());
-        RingEffectManager.createRingForAll(target.position(), 2.9f, 22,
-                0.12f, 0.0f, 0.18f, 1.0f, 0.10f, 0.85f, level);
-        ParticleUtil.spawnSphereParticles(level, ModParticles.BLACK.get(),
-                target.position().add(0, 1, 0), 1.2f, 18);
+        FxHandler.playAtFeet(level, "magnify_execution", target);
 
         if (target instanceof ServerPlayer targetPlayer) {
             targetPlayer.addEffect(new MobEffectInstance(
@@ -366,6 +407,7 @@ public class MagnifyAbility extends SelectableAbility {
                     target.getX(), target.getY(), target.getZ(),
                     SoundEvents.GENERIC_EXPLODE,
                     SoundSource.PLAYERS, 1.0f, 0.6f);
+            FxHandler.play(level, "magnify_execution_end", target.position(), FxHandler.bodyScale(target));
             List<LivingEntity> entities = AbilityUtil.getNearbyEntities(player, level, executionPos, 2).stream().filter(e -> e.getPersistentData().contains(EXECUTED_TAG)).toList();
             if(target.hurt(ModDamageTypes.source(level, ModDamageTypes.BEYONDER_GENERIC, player), 1) && entities.contains(target)) {
                 float newHealth = target.getHealth() - damage;
@@ -378,20 +420,22 @@ public class MagnifyAbility extends SelectableAbility {
                 BeyonderData.setSpirituality(player, BeyonderData.getMaxSpirituality(player)*0.25f);
 
                 AbilityUtil.sendActionBar(player,
-                        Component.literal("Execution magnified.").withColor(0xAA77FF));
+                        Component.translatable("lotm.black_emperor.magnify.execution_magnified").withColor(0xAA77FF));
                 player.getData(ModAttachments.COOLDOWN_COMPONENT.get()).setCooldown(this.getId(), 1200);
-                player.sendSystemMessage(Component.literal("After performing an execution you can not use magnify for 1 minute").withStyle(ChatFormatting.GRAY));
+                AbilityCooldownComponent.syncToClient(player);
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.magnify.after_performing_an_execution_you").withStyle(ChatFormatting.GRAY));
 
             } else {
-                player.sendSystemMessage(
-                        Component.literal("Target escaped.").withStyle(ChatFormatting.RED));
+                AbilityUtil.sendActionBar(player,
+                        Component.translatable("lotm.black_emperor.magnify.target_escaped").withStyle(ChatFormatting.RED));
 
                 BeyonderData.setSpirituality(player, BeyonderData.getMaxSpirituality(player)*0.60f);
 
                 AbilityUtil.sendActionBar(player,
-                        Component.literal("Execution magnified.").withColor(0xAA77FF));
+                        Component.translatable("lotm.black_emperor.magnify.execution_magnified").withColor(0xAA77FF));
                 player.getData(ModAttachments.COOLDOWN_COMPONENT.get()).setCooldown(this.getId(), 1200);
-                player.sendSystemMessage(Component.literal("After failing an execution you can not use magnify for 1 minute").withStyle(ChatFormatting.GRAY));
+                AbilityCooldownComponent.syncToClient(player);
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.magnify.after_failing_an_execution_you").withStyle(ChatFormatting.GRAY));
             }
             target.getPersistentData().remove(EXECUTED_TAG);
             if (target instanceof ServerPlayer targetPlayer) {

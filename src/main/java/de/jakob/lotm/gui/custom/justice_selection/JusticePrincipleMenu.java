@@ -4,6 +4,7 @@ import de.jakob.lotm.beyonders.abilities.sun.justice.JusticeData;
 import de.jakob.lotm.beyonders.abilities.sun.justice.JusticeManager;
 import de.jakob.lotm.beyonders.abilities.sun.justice.JusticePrinciple;
 import de.jakob.lotm.gui.ModMenuTypes;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -84,7 +85,7 @@ public class JusticePrincipleMenu extends AbstractContainerMenu {
 
         if (id == CONFIRM_BUTTON) {
             if (!JusticeManager.swear(serverPlayer, selected.get())) return false;
-            serverPlayer.sendSystemMessage(Component.translatable("justice.lotmcraft.menu.sworn").withStyle(ChatFormatting.GOLD));
+            AbilityUtil.sendActionBar(serverPlayer, Component.translatable("justice.lotmcraft.menu.sworn").withStyle(ChatFormatting.GOLD));
             serverPlayer.closeContainer();
             return true;
         }

@@ -1,5 +1,6 @@
 package de.jakob.lotm.item.custom;
 
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AsyncSearch;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -56,8 +57,8 @@ public class StructureMapItem extends Item {
         BlockPos playerPos = player.blockPosition();
 
         // Tell the player we're searching so the use doesn't feel broken
-        player.displayClientMessage(
-                Component.literal("§eSearching location..."), true);
+        AbilityUtil.sendActionBar(player,
+                Component.literal("§eSearching location..."));
 
         CompletableFuture.runAsync(() -> {
             BlockPos structurePos = serverLevel.findNearestMapStructure(
@@ -67,8 +68,8 @@ public class StructureMapItem extends Item {
                 if (player.isRemoved()) return;
 
                 if (structurePos == null) {
-                    player.displayClientMessage(
-                            Component.translatable("item.lotmcraft.structure_map.not_found"), true);
+                    AbilityUtil.sendActionBar(player,
+                            Component.translatable("item.lotmcraft.structure_map.not_found"));
                     return;
                 }
 

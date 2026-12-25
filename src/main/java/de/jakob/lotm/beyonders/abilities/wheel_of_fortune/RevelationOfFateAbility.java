@@ -45,6 +45,7 @@ public class RevelationOfFateAbility extends ToggleAbility {
         cannotBeStolen = true;
         canBeReplicated = false;
         canBeShared = false;
+        canBeImitated = false;
         canBeUsedInArtifact = false;
     }
 
@@ -55,7 +56,7 @@ public class RevelationOfFateAbility extends ToggleAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 350;
+        return 300;
     }
 
     public static void woven(ServerPlayer target) {
@@ -68,7 +69,7 @@ public class RevelationOfFateAbility extends ToggleAbility {
             if (player.distanceTo(target) > 48 || !revelation.isActiveForEntity(player)) continue;
             if (now < nextNotice.getOrDefault(player.getUUID(), 0L)) continue;
             nextNotice.put(player.getUUID(), now + 100);
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.revelation_of_fate.woven").withColor(0xFFc0f6fc));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.revelation_of_fate.woven").withColor(0xFFc0f6fc));
         }
     }
 
@@ -140,7 +141,8 @@ public class RevelationOfFateAbility extends ToggleAbility {
             if (!BeyonderData.isBeyonder(other) || FateAbility.fateHidden(other)) continue;
             int otherSequence = BeyonderData.getSequence(other);
             if (Math.abs(otherSequence - sequence) <= 2) {
-                player.sendSystemMessage(Component.translatable("ability.lotmcraft.revelation_of_fate.near").withColor(0xFFc0f6fc));
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.revelation_of_fate.near")
+.withColor(0xFFc0f6fc));
                 return;
             }
         }

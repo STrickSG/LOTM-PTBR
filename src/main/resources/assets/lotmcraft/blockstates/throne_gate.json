@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "part=panel": {
+      "model": "lotmcraft:block/throne_gate_panel"
+    },
+    "part=frame": {
+      "model": "lotmcraft:block/throne_gate_frame"
+    },
+    "part=stud": {
+      "model": "lotmcraft:block/throne_gate_stud"
+    }
+  }
+}

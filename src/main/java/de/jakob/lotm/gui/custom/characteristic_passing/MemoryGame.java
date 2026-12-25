@@ -1,5 +1,6 @@
 package de.jakob.lotm.gui.custom.characteristic_passing;
 
+import de.jakob.lotm.beyonders.characteristic_passing.DuelGames;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -9,7 +10,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -23,8 +23,9 @@ public class MemoryGame {
     private static final int[] COLORS = {0xFFE05050, 0xFF55C255, 0xFF4F8FE0, 0xFFD8C040, 0xFFB060D0, 0xFFE08A3A, 0xFF40C8C0, 0xFFE070A8};
     private static final String[] SYMBOLS = {"A", "B", "C", "D", "E", "F", "G", "H"};
 
-    private final int[] cards = new int[SIZE * SIZE];
+    private final int[] cards;
     private final boolean[] matched = new boolean[SIZE * SIZE];
+    private final List<Integer> clicks = new ArrayList<>();
     private final long start;
     private int first = -1;
     private int second = -1;
@@ -33,13 +34,7 @@ public class MemoryGame {
     private long endedAt = -1L;
 
     public MemoryGame(Random random) {
-        List<Integer> deck = new ArrayList<>();
-        for (int i = 0; i < SIZE * SIZE / 2; i++) {
-            deck.add(i);
-            deck.add(i);
-        }
-        Collections.shuffle(deck, random);
-        for (int i = 0; i < cards.length; i++) cards[i] = deck.get(i);
+        cards = DuelGames.memoryDeck(random);
         start = Util.getMillis();
     }
 
@@ -69,6 +64,10 @@ public class MemoryGame {
         return pairs / (float) (cards.length / 2);
     }
 
+    public int[] inputs() {
+        return clicks.stream().mapToInt(Integer::intValue).toArray();
+    }
+
     public void click(double mouseX, double mouseY, int left, int top) {
         if (endedAt >= 0 || elapsed() < 0 || mismatchAt >= 0) return;
         int column = (int) Math.floor((mouseX - left) / (CARD + GAP));
@@ -77,6 +76,8 @@ public class MemoryGame {
         if (mouseX - left - column * (CARD + GAP) > CARD || mouseY - top - row * (CARD + GAP) > CARD) return;
         int index = row * SIZE + column;
         if (matched[index] || index == first) return;
+        clicks.add(index);
+        clicks.add((int) elapsed());
         Minecraft minecraft = Minecraft.getInstance();
         if (first < 0) {
             first = index;

@@ -36,15 +36,15 @@ public class PsycheStormAbility extends Ability {
         optimalDistance = 6.0f;
 
         hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(2, 5, 8, 10, 12, 14, 20));
+        dynamicCooldown = new LinkedList<>(List.of(6, 7, 8, 10, 12, 14, 18));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(8500f, 5500f, 5000f, 3250f, 3000f, 1100f, 1000f));
+        dynamicSpirituality = new LinkedList<>(List.of(4800f, 1650f, 1500f, 900f, 700f, 400f, 270f));
         canBeShared = false;
         cannotBeStolen = true;
         canBeReplicated = false;
         canBeCopied = false;
-        baseDamage = 4f;
+        baseDamage = 5.2f;
     }
 
     @Override

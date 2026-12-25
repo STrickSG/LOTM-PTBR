@@ -1,5 +1,6 @@
 package de.jakob.lotm.gui.custom.characteristic_passing;
 
+import de.jakob.lotm.beyonders.characteristic_passing.DuelGames;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -20,25 +21,15 @@ public class SlidingPuzzleGame {
     private static final long INTRO = 1000L;
     private static final long LIMIT = 60000L;
 
-    private final int[] tiles = new int[SIZE * SIZE];
+    private final int[] tiles;
+    private final List<Integer> inputs = new ArrayList<>();
     private final long start;
     private int moves = 0;
     private long endedAt = -1L;
     private long solvedIn = -1L;
 
     public SlidingPuzzleGame(Random random) {
-        for (int i = 0; i < tiles.length; i++) tiles[i] = (i + 1) % tiles.length;
-        int empty = tiles.length - 1;
-        int previous = -1;
-        for (int step = 0; step < 80 || solved(); step++) {
-            List<Integer> options = new ArrayList<>();
-            for (int neighbour : neighbours(empty)) if (neighbour != previous) options.add(neighbour);
-            int next = options.get(random.nextInt(options.size()));
-            tiles[empty] = tiles[next];
-            tiles[next] = 0;
-            previous = empty;
-            empty = next;
-        }
+        tiles = DuelGames.puzzleTiles(random);
         start = Util.getMillis();
     }
 
@@ -46,20 +37,8 @@ public class SlidingPuzzleGame {
         return SIZE * TILE + (SIZE - 1) * GAP;
     }
 
-    private static List<Integer> neighbours(int index) {
-        List<Integer> result = new ArrayList<>();
-        int row = index / SIZE;
-        int column = index % SIZE;
-        if (row > 0) result.add(index - SIZE);
-        if (row < SIZE - 1) result.add(index + SIZE);
-        if (column > 0) result.add(index - 1);
-        if (column < SIZE - 1) result.add(index + 1);
-        return result;
-    }
-
     private boolean solved() {
-        for (int i = 0; i < tiles.length - 1; i++) if (tiles[i] != i + 1) return false;
-        return true;
+        return DuelGames.puzzleSolved(tiles);
     }
 
     private int emptyIndex() {
@@ -86,10 +65,16 @@ public class SlidingPuzzleGame {
         return 0.4f * correct / (tiles.length - 1);
     }
 
+    public int[] inputs() {
+        return inputs.stream().mapToInt(Integer::intValue).toArray();
+    }
+
     private void move(int index) {
         if (endedAt >= 0 || elapsed() < 0) return;
         int empty = emptyIndex();
-        if (!neighbours(empty).contains(index)) return;
+        if (!DuelGames.puzzleNeighbours(empty).contains(index)) return;
+        inputs.add(index);
+        inputs.add((int) elapsed());
         tiles[empty] = tiles[index];
         tiles[index] = 0;
         moves++;

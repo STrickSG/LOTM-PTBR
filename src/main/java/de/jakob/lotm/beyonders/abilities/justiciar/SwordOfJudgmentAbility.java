@@ -26,6 +26,7 @@ public class SwordOfJudgmentAbility extends Ability {
         optimalDistance = 10f;
         postsUsedAbilityEventManually = true;
         canBeUsedByNPC = false;
+        canBeImitated = false;
         canBeShared = false;
     }
 
@@ -52,7 +53,7 @@ public class SwordOfJudgmentAbility extends Ability {
 
         if (random.nextDouble() >= successChance) {
             if (entity instanceof ServerPlayer sp) {
-                sp.sendSystemMessage(Component.translatable("ability.lotmcraft.sword_of_judgment.deflected")
+                AbilityUtil.sendChat(sp, Component.translatable("ability.lotmcraft.sword_of_judgment.deflected")
                         .withStyle(ChatFormatting.RED));
             }
             return;
@@ -73,7 +74,7 @@ public class SwordOfJudgmentAbility extends Ability {
                         .withStyle(ChatFormatting.WHITE));
         serverLevel.getServer().getPlayerList().getPlayers().forEach(p -> {
             if (p.level().equals(serverLevel) && p.distanceTo(entity) <= 60) {
-                p.sendSystemMessage(message);
+                AbilityUtil.sendChat(p, message);
             }
         });
     }

@@ -15,6 +15,8 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.demoness.common.CharmStacks;
 import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.BalanceAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.FearResistanceAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.entity.goals.NPCAI;
@@ -127,12 +129,13 @@ public class CharmAbility extends ToggleAbility {
             if (AllyUtil.areAllies(entity, viewer)) continue;
             if (MaliceAuthorityAbility.isActiveFor(viewer)) {
                 if (viewer instanceof ServerPlayer player && looksAt(viewer, entity, 0)) {
-                    PacketHandler.sendToPlayer(player, new CharmPullPacket(entity.getId(), 0.5f, false));
+                    PacketHandler.sendToPlayer(player, new CharmPullPacket(entity.getId(), 0.5f * BalanceAbility.pullFactor(viewer), false));
                 }
                 continue;
             }
             if ((looksAt(viewer, entity, 0.95) || shadowed && viewer.distanceTo(entity) <= 6) && CharmStacks.stacks(viewer) < cap) {
                 if (level.random.nextDouble() >= AbilityUtil.getSequenceResistanceFactor(sequence, BeyonderData.getSequence(viewer))
+                        && !FearResistanceAbility.resists(viewer)
                         && CharmStacks.charm(entity, viewer, sequence, false, false) == CharmStacks.Result.CHARMED) {
                     getCharmed().put(viewer.getUUID(), entity.getUUID());
                 }
@@ -141,7 +144,7 @@ public class CharmAbility extends ToggleAbility {
             int stacks = CharmStacks.stacks(viewer);
             if (stacks <= 0 || !(viewer instanceof ServerPlayer player) || !looksAt(viewer, entity, 0)) continue;
             boolean lock = AbilityUtil.isTargetSignificantlyWeaker(sequence, BeyonderData.getSequence(viewer));
-            PacketHandler.sendToPlayer(player, new CharmPullPacket(entity.getId(), stacks / (float) CharmStacks.MAX_STACKS, lock));
+            PacketHandler.sendToPlayer(player, new CharmPullPacket(entity.getId(), stacks / (float) CharmStacks.MAX_STACKS * BalanceAbility.pullFactor(viewer), lock));
         }
     }
 

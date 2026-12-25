@@ -1,12 +1,13 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor;
 
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.AuthoritySupport;
 import de.jakob.lotm.beyonders.abilities.black_emperor.passives.StrataAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -49,22 +50,39 @@ public class SuperiorAbility extends Ability {
         if (!(level instanceof ServerLevel serverLevel)) return;
         if (!(entity instanceof ServerPlayer player)) return;
 
-        LivingEntity target = AbilityUtil.getTargetEntity(player, 30, 3);
+        LivingEntity target = AbilityUtil.getTargetEntity(player, AuthoritySupport.reach(player, 30), 3);
         if (!(target instanceof ServerPlayer targetPlayer) || target == player) {
-            player.sendSystemMessage(Component.literal("§cNo valid player target found."));
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.superior.cno_valid_player_target_found"));
             AbilityUtil.refund(player, this);
             return;
         }
         if(MagnifyAbility.cantMagnify(player, target) || StrataAbility.getPressuredTowardStacks(target, entity.getUUID()) < 15) {
-            player.sendSystemMessage(Component.literal("§cPlayer is too powerful for you to command."));
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.superior.cplayer_is_too_powerful_for"));
             AbilityUtil.refund(player, this);
             return;
         }
         StrataAbility.addStacksToward(target, entity.getUUID(), -15);
         assignTask(serverLevel, player, targetPlayer);
 
-        serverLevel.sendParticles(ParticleTypes.SOUL, targetPlayer.getX(), targetPlayer.getY() + 1, targetPlayer.getZ(), 30, 0.5, 0.5, 0.5, 0.05);
-        serverLevel.sendParticles(ParticleTypes.SQUID_INK, targetPlayer.getX(), targetPlayer.getY() + 1, targetPlayer.getZ(), 20, 0.5, 0.5, 0.5, 0.05);
+        FxHandler.playAtFeet(serverLevel, "superior_press", targetPlayer);
+
+        if (AuthoritySupport.targets(player, 1) > 1) {
+            int extra = 0;
+            for (LivingEntity other : AbilityUtil.getNearbyEntities(player, serverLevel, targetPlayer.position(), 12)) {
+                if (extra >= 2) break;
+                if (other instanceof ServerPlayer otherPlayer
+                        && otherPlayer != player
+                        && otherPlayer != targetPlayer
+                        && AbilityUtil.mayTarget(player, otherPlayer)
+                        && !MagnifyAbility.cantMagnify(player, otherPlayer)
+                        && StrataAbility.getPressuredTowardStacks(otherPlayer, entity.getUUID()) >= 15) {
+                    StrataAbility.addStacksToward(otherPlayer, entity.getUUID(), -15);
+                    assignTask(serverLevel, player, otherPlayer);
+                    FxHandler.playAtFeet(serverLevel, "superior_press", otherPlayer);
+                    extra++;
+                }
+            }
+        }
     }
 
     private static void assignTask(ServerLevel level, ServerPlayer player, ServerPlayer target) {
@@ -88,7 +106,7 @@ public class SuperiorAbility extends Ability {
                 data.putString("sup_task", "BREAK");
                 data.putString("sup_arg", "minecraft:"+block);
                 data.putInt("sup_goal", goal);
-                target.sendSystemMessage(Component.literal("§6[Superior] §fBreak " + goal + " " + block + "!"));
+                AbilityUtil.sendActionBar(target, Component.translatable("lotm.black_emperor.superior.task_break", goal, block));
             }
             case 1 -> {
                 String mob = mobs[RANDOM.nextInt(mobs.length)];
@@ -96,53 +114,71 @@ public class SuperiorAbility extends Ability {
                 data.putString("sup_task", "KILL");
                 data.putString("sup_arg", "minecraft:"+ mob);
                 data.putInt("sup_goal", goal);
-                target.sendSystemMessage(Component.literal("§6[Superior] §fKill " + goal + " " + mob + "!"));
+                AbilityUtil.sendActionBar(target, Component.translatable("lotm.black_emperor.superior.task_kill", goal, mob));
             }
             case 2 -> {
                 int goal = 2 + RANDOM.nextInt(4); // 2-5 hits
                 data.putString("sup_task", "TAKE_DMG");
                 data.putInt("sup_goal", goal);
-                target.sendSystemMessage(Component.literal("§6[Superior] §fTake damage " + goal + " times!"));
+                AbilityUtil.sendActionBar(target, Component.translatable("lotm.black_emperor.superior.task_damage", goal));
             }
             case 3 -> {
                 int goal = 1 + RANDOM.nextInt(3); // 1-3 items
                 data.putString("sup_task", "DROP");
                 data.putInt("sup_goal", goal);
-                target.sendSystemMessage(Component.literal("§6[Superior] §fDrop " + goal + " item(s)!"));
+                AbilityUtil.sendActionBar(target, Component.translatable("lotm.black_emperor.superior.task_drop", goal));
             }
             case 4 -> {
                 int goal = 5 + RANDOM.nextInt(6); // 5-10 crouches
                 data.putString("sup_task", "SNEAK");
                 data.putInt("sup_goal", goal);
-                target.sendSystemMessage(Component.literal("§6[Superior] §fCrouch " + goal + " times!"));
+                AbilityUtil.sendActionBar(target, Component.translatable("lotm.black_emperor.superior.task_crouch", goal));
             }
             case 5 -> {
                 int goal = 1 + RANDOM.nextInt(2); // 1-2 hits on another player
                 data.putString("sup_task", "HIT_PLAYER");
                 data.putInt("sup_goal", goal);
-                target.sendSystemMessage(Component.literal("§6[Superior] §fHit another player " + goal + " time(s)!"));
+                AbilityUtil.sendActionBar(target, Component.translatable("lotm.black_emperor.superior.task_hit", goal));
             }
         }
     }
 
     private static void completeTask(ServerPlayer player) {
         player.getPersistentData().remove("sup_task");
-        player.sendSystemMessage(Component.literal("§a[Superior] Task completed. You are spared."));
+        AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.superior.a_superior_task_completed_you"));
+    }
+
+    public static boolean abolishTask(LivingEntity entity) {
+        if (entity == null) return false;
+        CompoundTag data = entity.getPersistentData();
+        if (!data.contains("sup_task") || data.getString("sup_task").isEmpty()) return false;
+        data.remove("sup_task");
+        data.remove("sup_arg");
+        data.remove("sup_goal");
+        data.remove("sup_prog");
+        data.remove("sup_time");
+        data.remove("sup_player");
+        data.remove("sup_was_sneaking");
+        if (entity instanceof ServerPlayer player) {
+            player.sendSystemMessage(Component.translatable("lotm.black_emperor.superior.a_superior_your_task_is"));
+        }
+        return true;
     }
 
     private static void punish(ServerPlayer player) {
 //        int type = 0;
         int type = RANDOM.nextInt(6);
         ServerPlayer tasker = player.getServer().getPlayerList().getPlayer(UUID.fromString(player.getPersistentData().getString("sup_player")));
+        AuthoritySupport.brokenLaw(player, tasker);
         switch (type) {
             case 0 -> {
                 player.getPersistentData().putLong("sup_punish_lockout", player.level().getGameTime() + 200); // 10s
-                AbilityUtil.sealAllTargetAbilities(tasker, player, "Superior's command", 200);
-                player.sendSystemMessage(Component.literal("§c[Superior] Punishment: Abilities locked for 10s!"));
+                AbilityUtil.sealAllTargetAbilities(tasker, player, "lotm.black_emperor.superior.command", 200);
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.superior.c_superior_punishment_abilities_lock"));
             }
             case 1 -> {
                 player.getPersistentData().putLong("sup_punish_spirit", player.level().getGameTime() + 200);
-                player.sendSystemMessage(Component.literal("§c[Superior] Punishment: Spirituality regeneration halted!"));
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.superior.c_superior_punishment_spirituality_r"));
             }
             case 2 -> {
                 player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0));
@@ -185,7 +221,7 @@ public class SuperiorAbility extends Ability {
                 toRemove.forEach(e -> player.removeEffect(e.getEffect()));
                 toAdd.forEach(player::addEffect);
 
-                player.sendSystemMessage(Component.literal("§c[Superior] Punishment: Inverted potions!"));
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.superior.c_superior_punishment_inverted_potio"));
             }
             case 3 -> {
                 String[] types = new String[]{"WEAKEN", "CHARM", "CONNECTION", "ARROGANCE"};
@@ -194,15 +230,15 @@ public class SuperiorAbility extends Ability {
                     player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 1));
                     player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 200, 2));
                 }
-                player.sendSystemMessage(Component.literal("§c[Superior] Punishment: Bribe applied!"));
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.superior.c_superior_punishment_bribe_applied"));
             }
             case 4 -> {
                 player.getPersistentData().putLong("sup_punish_delay", player.level().getGameTime() + 200);
-                player.sendSystemMessage(Component.literal("§c[Superior] Punishment: Cast times delayed!"));
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.superior.c_superior_punishment_cast_times"));
             }
             case 5 -> {
                 player.getPersistentData().putLong("sup_punish_immune", player.level().getGameTime() + 200);
-                player.sendSystemMessage(Component.literal("§c[Superior] Punishment: You cannot deal damage for 10s!"));
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.superior.c_superior_punishment_you_cannot"));
             }
         }
     }
@@ -230,7 +266,7 @@ public class SuperiorAbility extends Ability {
                     completeTask(player);
                 } else {
                     data.putInt("sup_prog", prog);
-                    player.displayClientMessage(Component.literal("§eProgress: " + prog + "/" + data.getInt("sup_goal")), true);
+                    AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.superior.progress", prog, data.getInt("sup_goal")));
                 }
             }
         }
@@ -249,7 +285,7 @@ public class SuperiorAbility extends Ability {
                     completeTask(player);
                 } else {
                     data.putInt("sup_prog", prog);
-                    player.displayClientMessage(Component.literal("§eProgress: " + prog + "/" + data.getInt("sup_goal")), true);
+                    AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.superior.progress", prog, data.getInt("sup_goal")));
                 }
             }
         }
@@ -265,7 +301,7 @@ public class SuperiorAbility extends Ability {
                     completeTask(player);
                 } else {
                     data.putInt("sup_prog", prog);
-                    player.displayClientMessage(Component.literal("§eProgress: " + prog + "/" + data.getInt("sup_goal")), true);
+                    AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.superior.progress", prog, data.getInt("sup_goal")));
                 }
             }
         }
@@ -278,7 +314,7 @@ public class SuperiorAbility extends Ability {
                     completeTask(player);
                 } else {
                     data.putInt("sup_prog", prog);
-                    player.displayClientMessage(Component.literal("§eProgress: " + prog + "/" + data.getInt("sup_goal")), true);
+                    AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.superior.progress", prog, data.getInt("sup_goal")));
                 }
             }
         }
@@ -300,7 +336,7 @@ public class SuperiorAbility extends Ability {
                 completeTask(player);
             } else {
                 data.putInt("sup_prog", prog);
-                player.displayClientMessage(Component.literal("§eProgress: " + prog + "/" + data.getInt("sup_goal")), true);
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.superior.progress", prog, data.getInt("sup_goal")));
             }
         }
     }
@@ -335,8 +371,8 @@ public class SuperiorAbility extends Ability {
                         completeTask(player);
                     } else {
                         data.putInt("sup_prog", prog);
-                        player.displayClientMessage(
-                                Component.literal("§eProgress: " + prog + "/" + data.getInt("sup_goal")), true);
+                        AbilityUtil.sendActionBar(player,
+                                Component.translatable("lotm.black_emperor.superior.progress", prog, data.getInt("sup_goal")));
                     }
                 } else if (!player.isShiftKeyDown()) {
                     data.putBoolean("sup_was_sneaking", false);

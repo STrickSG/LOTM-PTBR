@@ -5,6 +5,10 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.mojang.logging.LogUtils;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.white_tower.handlers.WhiteTowerUtil;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.RitualisticMagicExpertAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.RitualisticMagicMasterAbility;
+import de.jakob.lotm.beyonders.acting.method.MoonActing;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.rendering.effectRendering.EffectParams;
@@ -111,7 +115,7 @@ public class RitualManager extends SimpleJsonResourceReloadListener {
         RitualRecipe ritual = entry.getValue();
 
         int sequence = BeyonderData.getSequence(player);
-        int required = ritual.conditions().minSequence();
+        int required = ritual.conditions().minSequence() + RitualisticMagicMasterAbility.leeway(player);
         if (sequence > required) {
             playRitualVisuals(ritual, player, tablePos);
             int gap = sequence - required;
@@ -120,6 +124,7 @@ public class RitualManager extends SimpleJsonResourceReloadListener {
         }
 
         float failureChance = de.jakob.lotm.beyonders.abilities.hermit.passives.QuickRitualsAbility.failureChance(player, ritual.failureChance());
+        failureChance = RitualisticMagicExpertAbility.failureChance(player, failureChance);
         if (failureChance > 0 && player.getRandom().nextFloat() < failureChance) {
             playRitualVisuals(ritual, player, tablePos);
             ServerScheduler.scheduleDelayed(30, () -> RitualBacklash.apply(ritual, id, player, tablePos, RitualBacklash.Cause.FAILURE_CHANCE, 0));
@@ -130,6 +135,10 @@ public class RitualManager extends SimpleJsonResourceReloadListener {
         if (!ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, FAILURE_RITUAL_ID).equals(id)) {
             RitualMemory.memorize(player, id);
             de.jakob.lotm.beyonders.abilities.hermit.passives.QuickRitualsAbility.onRitualCompleted(player);
+            WhiteTowerUtil.witnessRitual(player, tablePos, id);
+            if (RitualisticMagicMasterAbility.echoes(player)) {
+                ServerScheduler.scheduleDelayed(40, () -> performRitual(ritual, player, tablePos, sacrifices));
+            }
         }
     }
 
@@ -181,6 +190,9 @@ public class RitualManager extends SimpleJsonResourceReloadListener {
 
         playRitualVisuals(ritual, player, tablePos);
         handler.perform(result.params(), player, tablePos, sacrifices);
+        if ("summon_entity".equals(result.type())) {
+            MoonActing.summoningRitual(player);
+        }
     }
 
     private static void playRitualVisuals(RitualRecipe ritual, ServerPlayer player, BlockPos tablePos) {

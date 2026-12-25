@@ -1,0 +1,19 @@
+{
+  "type": "secret_organization",
+  "pathways": [
+    "error"
+  ],
+  "structures": [],
+  "enemies": [
+    "life_school_of_thought",
+    "secret_order"
+  ],
+  "allies": [],
+  "head_trial": {
+    "target": "life_school_of_thought",
+    "pathway": "wheel_of_fortune",
+    "strongest": 3,
+    "weakest": 4,
+    "count": 2
+  }
+}

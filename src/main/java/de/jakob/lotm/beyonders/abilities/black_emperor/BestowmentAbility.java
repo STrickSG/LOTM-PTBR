@@ -5,11 +5,9 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.attachments.ModAttachments;
-import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
-import de.jakob.lotm.util.helper.RingEffectManager;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -68,13 +66,13 @@ public class BestowmentAbility extends SelectableAbility {
         LivingEntity target = AbilityUtil.getTargetEntity(entity, 15, 1.5f);
         if (target == null) {
             AbilityUtil.sendActionBar(entity,
-                    Component.literal("No target in range.").withColor(0xFF5555));
+                    Component.translatable("lotm.black_emperor.bestowment.no_target_in_range").withColor(0xFF5555));
             return;
         }
 
         if (!canBestow(entity, target)) {
             AbilityUtil.sendActionBar(entity,
-                    Component.literal("Target resists Bestowment.").withColor(0xFF5555));
+                    Component.translatable("lotm.black_emperor.bestowment.target_resists_bestowment").withColor(0xFF5555));
             return;
         }
 
@@ -92,15 +90,11 @@ public class BestowmentAbility extends SelectableAbility {
      * Turning the target eager and rash.
      * Spams random abilities and adds a direct damage pulse so allies can still be hurt.
      */
-    private void bestowRash(ServerLevel level, LivingEntity caster, LivingEntity target) {
-        int duration = BlackEmperorProgression.scaleTicks(caster, 20 * 10, 20, 20 * 20);
+    private void bestowRash(ServerLevel level, LivingEntity player, LivingEntity target) {
+        int duration = BlackEmperorProgression.scaleTicks(player, 20 * 10, 20, 20 * 20);
         target.getPersistentData().putLong(RASH_UNTIL_KEY, level.getGameTime() + duration);
 
-        RingEffectManager.createRingForAll(target.position(), 2.6f, 18,
-                0.76f, 0.18f, 0.92f, 1.0f, 0.15f, 0.9f, level);
-        ParticleUtil.createParticleSpirals(level, ModParticles.LIGHTNING.get(),
-                target.position().add(0, 0.5, 0),
-                0.25, 0.9, 1.4, 0.07, 8, 24, 2, 2);
+        FxHandler.playAtFeet(level, "bestow_rash", target);
         final int[] eq = {0};
         final int[] ab = {0};
         ServerScheduler.scheduleForDuration(
@@ -173,16 +167,13 @@ public class BestowmentAbility extends SelectableAbility {
      * The feeling of sluggishness.
      * Reduces spirituality, cancels regeneration, and slows the target.
      */
-    private void bestowSluggish(ServerLevel level, LivingEntity caster, LivingEntity target) {
-        int duration = BlackEmperorProgression.scaleTicks(caster, 20 * 12, 12, 20 * 18);
+    private void bestowSluggish(ServerLevel level, LivingEntity player, LivingEntity target) {
+        int duration = BlackEmperorProgression.scaleTicks(player, 20 * 12, 12, 20 * 18);
         long until = level.getGameTime() + duration;
 
         target.getPersistentData().putLong(SLUGGISH_NEXT_CAST_UNTIL_KEY, until);
 
-        RingEffectManager.createRingForAll(target.position(), 2.3f, 18,
-                0.56f, 0.12f, 0.72f, 1.0f, 0.16f, 0.8f, level);
-        ParticleUtil.spawnSphereParticles(level, ModParticles.BLACK.get(),
-                target.position().add(0, 1, 0), 0.9f, 14);
+        FxHandler.playAtFeet(level, "bestow_sluggish", target);
 
         ServerScheduler.scheduleForDuration(
                 0, 40, duration,
@@ -206,22 +197,19 @@ public class BestowmentAbility extends SelectableAbility {
                 level
         );
 
-        AbilityUtil.sendActionBar(caster,
-                Component.literal("Sluggishness bestowed.").withColor(0xAA77FF));
+        AbilityUtil.sendActionBar(player,
+                Component.translatable("lotm.black_emperor.bestowment.sluggishness_bestowed").withColor(0xAA77FF));
     }
 
     /**
      * Making the target anxious.
      * Uses the mod's existing losing-control effect so sanity drops naturally.
      */
-    private void bestowAnxiety(ServerLevel level, LivingEntity caster, LivingEntity target) {
+    private void bestowAnxiety(ServerLevel level, LivingEntity player, LivingEntity target) {
         int duration = 20 * 10;
         target.getPersistentData().putLong(ANXIOUS_UNTIL_KEY, level.getGameTime() + duration);
 
-        RingEffectManager.createRingForAll(target.position(), 2.4f, 18,
-                0.62f, 0.18f, 0.78f, 1.0f, 0.16f, 0.85f, level);
-        ParticleUtil.spawnSphereParticles(level, ModParticles.BLACK.get(),
-                target.position().add(0, 1, 0), 1.0f, 16);
+        FxHandler.playAtFeet(level, "bestow_anxiety", target);
 
         ServerScheduler.scheduleForDuration(
                 0, 20, duration,
@@ -236,49 +224,46 @@ public class BestowmentAbility extends SelectableAbility {
                 level
         );
 
-        AbilityUtil.sendActionBar(caster,
-                Component.literal("Anxiety bestowed.").withColor(0xAA77FF));
+        AbilityUtil.sendActionBar(player,
+                Component.translatable("lotm.black_emperor.bestowment.anxiety_bestowed").withColor(0xAA77FF));
     }
 
     /**
      * Losing the will to fight.
      * Seals Beyonder abilities for a short period.
      */
-    private void bestowWillToFightSeal(ServerLevel level, LivingEntity caster, LivingEntity target) {
-        int duration = BlackEmperorProgression.scaleTicks(caster, 20 * 10, 20, Integer.MAX_VALUE);
+    private void bestowWillToFightSeal(ServerLevel level, LivingEntity player, LivingEntity target) {
+        int duration = BlackEmperorProgression.scaleTicks(player, 20 * 10, 20, Integer.MAX_VALUE);
         target.getPersistentData().putLong(SEALED_UNTIL_KEY, level.getGameTime() + duration);
 
-        RingEffectManager.createRingForAll(target.position(), 2.5f, 20,
-                0.68f, 0.14f, 0.82f, 1.0f, 0.18f, 0.9f, level);
-        ParticleUtil.spawnSphereParticles(level, ModParticles.LIGHTNING.get(),
-                target.position().add(0, 1, 0), 1.0f, 18);
+        FxHandler.playAtFeet(level, "bestow_fighting_will", target);
 
         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, 1, false, false, true));
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 1, false, false, true));
         for(Ability ability: LOTMCraft.abilityHandler.getAllAbilitiesForEntity(target)) {
             double chance = Math.random();
             if (chance < 0.4) {
-                AbilityUtil.sealSpecificTargetAbility(caster, target, ability.getId(), "Will to Fight seal", duration);
+                AbilityUtil.sealSpecificTargetAbility(player, target, ability.getId(), "lotm.black_emperor.bestowment.will_to_fight_seal", duration);
             }
         }
-        AbilityUtil.sendActionBar(caster,
-                Component.literal("Will to fight sealed, you lost some of your abilities for the next 10 seconds.").withColor(0xAA77FF));
+        AbilityUtil.sendActionBar(player,
+                Component.translatable("lotm.black_emperor.bestowment.will_to_fight_sealed_you").withColor(0xAA77FF));
 
         ServerScheduler.scheduleDelayed(duration, () ->
                 target.getPersistentData().remove(SEALED_UNTIL_KEY), level);
     }
 
-    private boolean canBestow(LivingEntity caster, LivingEntity target) {
+    private boolean canBestow(LivingEntity player, LivingEntity target) {
         if (!BeyonderData.isBeyonder(target)) return true;
 
-        int casterSeq = BeyonderData.getSequence(caster);
+        int playerSeq = BeyonderData.getSequence(player);
         int targetSeq = BeyonderData.getSequence(target);
-        if (targetSeq == 0 && casterSeq != 0) return false;
+        if (targetSeq == 0 && playerSeq != 0) return false;
 
-        if (targetSeq >= casterSeq) return true;
+        if (targetSeq >= playerSeq) return true;
 
-        int diff = casterSeq - targetSeq;
-        if (diff == 1 && casterSeq == 4) return random.nextFloat() < 0.40f;
+        int diff = playerSeq - targetSeq;
+        if (diff == 1 && playerSeq == 4) return random.nextFloat() < 0.40f;
         return false;
     }
 

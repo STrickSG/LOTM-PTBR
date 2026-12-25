@@ -23,7 +23,6 @@ public class StarConcealmentAbility extends Ability {
     public StarConcealmentAbility(String id) {
         super(id, 45f);
         canBeCopied = false;
-        canBeReplicated = false;
         canBeUsedInCharm = false;
         canBeUsedInArtifact = false;
         hasOptimalDistance = false;

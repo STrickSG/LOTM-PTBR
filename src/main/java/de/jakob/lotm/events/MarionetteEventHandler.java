@@ -5,7 +5,10 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.goals.*;
 import de.jakob.lotm.attachments.MarionetteComponent;
 import de.jakob.lotm.entity.goals.EntityLoadChunksGoal;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.TargetGoal;
@@ -13,11 +16,34 @@ import net.minecraft.world.level.ChunkPos;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+
+import java.util.Comparator;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class MarionetteEventHandler {
-    
+
+    private static final TicketType<ChunkPos> TICKET = TicketType.create("lotmcraft_marionette", Comparator.comparingLong(ChunkPos::toLong), 100);
+
+    @SubscribeEvent
+    public static void onLeave(EntityLeaveLevelEvent event) {
+        if (event.getLevel().isClientSide() || !(event.getEntity() instanceof Mob mob)) {
+            return;
+        }
+
+        Entity.RemovalReason reason = mob.getRemovalReason();
+        if (reason != null && (reason.shouldDestroy() || reason == Entity.RemovalReason.CHANGED_DIMENSION)) {
+            EntityLoadChunksGoal.release(mob);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        EntityLoadChunksGoal.reset();
+    }
+
     @SubscribeEvent
     public static void onEntityJoinWorld(EntityJoinLevelEvent event) {
         if (event.getEntity() instanceof Mob mob && !event.getLevel().isClientSide) {
@@ -46,20 +72,13 @@ public class MarionetteEventHandler {
                     return;
                 }
 
-                loadChunksAroundEntity(serverLevel, mob, 2);
+                loadChunksBriefly(serverLevel, mob.chunkPosition());
             }
         }
     }
 
-    private static void loadChunksAroundEntity(ServerLevel level, Mob mob, int radius) {
-        ChunkPos center = new ChunkPos(mob.blockPosition());
-
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
-                ChunkPos pos = new ChunkPos(center.x + dx, center.z + dz);
-                level.setChunkForced(pos.x, pos.z, true);
-            }
-        }
+    private static void loadChunksBriefly(ServerLevel level, ChunkPos center) {
+        level.getChunkSource().addRegionTicket(TICKET, center, 3, center);
     }
 
     @SubscribeEvent
@@ -73,6 +92,6 @@ public class MarionetteEventHandler {
             return;
         }
 
-        loadChunksAroundEntity(level, mob, 2);
+        loadChunksBriefly(level, new ChunkPos(BlockPos.containing(event.getTarget())));
     }
 }

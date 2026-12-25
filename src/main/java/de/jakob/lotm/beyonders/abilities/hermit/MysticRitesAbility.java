@@ -170,8 +170,10 @@ public class MysticRitesAbility extends SelectableAbility {
         List<String> usable = new ArrayList<>();
         int seq = BeyonderData.getSequence(entity);
         for (String[] entry : CONTRACTS) {
-            if (data.contracts().contains(entry[0]) && seq <= Integer.parseInt(entry[1])) usable.add(entry[0]);
+            boolean mentor = HermitUtil.atLeast(entity, 0);
+            if ((mentor || data.contracts().contains(entry[0])) && seq <= Integer.parseInt(entry[1])) usable.add(entry[0]);
         }
+
         if (usable.isEmpty()) {
             HermitUtil.warn(entity, "lotm.hermit.contract.missing");
             refund(entity);

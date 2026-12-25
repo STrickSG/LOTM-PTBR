@@ -2,6 +2,7 @@ package de.jakob.lotm.events;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.subordinates.SubordinateComponent;
 import de.jakob.lotm.util.helper.subordinates.SubordinateIndex;
 import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
@@ -84,8 +85,8 @@ public class SubordinateEventHandler {
         SubordinateIndex.get(server).remove(living.getUUID());
         ServerPlayer controller = server.getPlayerList().getPlayer(controllerId);
         if (controller != null) {
-            controller.displayClientMessage(Component.translatable("gui.lotm.subordinates.fallen", living.getDisplayName())
-                    .withColor(0xC9604F), true);
+            AbilityUtil.sendActionBar(controller, Component.translatable("gui.lotm.subordinates.fallen", living.getDisplayName())
+                    .withColor(0xC9604F));
         }
     }
 

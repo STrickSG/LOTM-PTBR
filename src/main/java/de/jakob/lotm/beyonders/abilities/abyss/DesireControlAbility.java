@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.abyss;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
+import de.jakob.lotm.beyonders.abilities.tyrant.handler.RageHandler;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
@@ -88,6 +89,9 @@ public class DesireControlAbility extends SelectableAbility {
         int amplifier = calculateAmplifier(entity, target);
 
         target.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, duration, amplifier, false, false));
+        if (RageHandler.hasRage(target)) {
+            RageHandler.add(target, 50f);
+        }
 
         if (target.hasData(ModAttachments.SANITY_COMPONENT)) {
             target.getData(ModAttachments.SANITY_COMPONENT)
@@ -126,6 +130,9 @@ public class DesireControlAbility extends SelectableAbility {
                 .forEach(target -> {
                     int amplifier = Math.max(0, calculateAmplifier(entity, target) - 1);
                     target.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 20 * 6, amplifier, false, false));
+                    if (RageHandler.hasRage(target)) {
+                        RageHandler.add(target, 25f);
+                    }
 
                     if (target.hasData(ModAttachments.SANITY_COMPONENT)) {
                         target.getData(ModAttachments.SANITY_COMPONENT)

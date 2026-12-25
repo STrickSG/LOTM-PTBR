@@ -1,10 +1,12 @@
 package de.jakob.lotm.beyonders.corruption.effect.sun;
 
 import de.jakob.lotm.util.PlayableMythicalCreatures;
+import de.jakob.lotm.attachments.CorruptionComponent;
 import de.jakob.lotm.beyonders.abilities.sun.SunPurity;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
+import de.jakob.lotm.beyonders.corruption.characteristic.PathwayConflicts;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffectProvider;
 import de.jakob.lotm.beyonders.corruption.effect.ExtraCharacteristics;
 import de.jakob.lotm.beyonders.corruption.effect.TriggerTimers;
@@ -23,6 +25,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.ArrayList;
 import java.util.Map;
 
 //every 300 seconds you are hit with purification, slowly lowering your sequence.
@@ -52,6 +55,10 @@ public class SunMajorEffects implements CorruptionEffectProvider {
         if (SunPurity.isEvil(player)) {
             player.hurt(ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, player), PURIFICATION_DAMAGE);
             if (!player.isAlive()) return;
+        }
+        if (expelLocking(player)) {
+            AbilityUtil.sendActionBar(player, Component.literal("The sun purifies you, and a foreign characteristic is cast out.").withColor(0xffad33));
+            return;
         }
         Integer sequence = ExtraCharacteristics.pick(player, true);
         if (sequence == null) {
@@ -104,7 +111,13 @@ public class SunMajorEffects implements CorruptionEffectProvider {
     public static void voluntaryPurge(ServerPlayer player) {
         String target = highestOther(player);
         if (target == null) {
-            AbilityUtil.sendActionBar(player, Component.literal("There is no corruption to purify.").withColor(0xffad33));
+            CorruptionTier sun = CorruptionManager.get(player).getPermanent().getOrDefault("sun", CorruptionTier.NONE);
+            AbilityUtil.sendActionBar(player, Component.literal(sun.level() > 0 ? "The sun does not purify its own corruption." : "There is no corruption to purify.").withColor(0xffad33));
+            return;
+        }
+        if (expelLocking(player)) {
+            TriggerTimers.forget(player.getUUID(), TIMER);
+            AbilityUtil.sendActionBar(player, Component.literal("You purify yourself, and a foreign characteristic is cast out.").withColor(0xffad33));
             return;
         }
         Integer sequence = ExtraCharacteristics.pick(player, true);
@@ -115,6 +128,61 @@ public class SunMajorEffects implements CorruptionEffectProvider {
         if (!expel(player, sequence, target)) return;
         TriggerTimers.forget(player.getUUID(), TIMER);
         AbilityUtil.sendActionBar(player, Component.literal("You purify yourself, and the corruption is cast out.").withColor(0xffad33));
+    }
+    private static boolean expelLocking(ServerPlayer player) {
+        if (!CorruptedCharacteristics.enabled(player.level())) return false;
+        CorruptionComponent c = CorruptionManager.get(player);
+        return c.hasNonAdj() ? expelNonAdj(player, c) : expelRecord(player, c);
+    }
+    private static boolean expelNonAdj(ServerPlayer player, CorruptionComponent c) {
+        int seq = PathwayConflicts.topNonAdjSeq(c);
+        if (seq < 0) return false;
+        BeyonderCharacteristicItem item = BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(c.getNonAdjPathway(), seq);
+        if (item == null) return false;
+        String carried = null;
+        CorruptionTier carriedTier = CorruptionTier.NONE;
+        for (String m : new ArrayList<>(c.getNonAdjMajorPathways())) {
+            if (m.equals("sun")) continue;
+            CorruptionTier t = c.getTier(m);
+            if (t.isAbove(carriedTier)) {
+                carried = m;
+                carriedTier = t;
+            }
+        }
+        ItemStack stack = new ItemStack(item);
+        c.removeNonAdj(seq);
+        if (!c.nonAdjEmpty()) {
+            PathwayConflicts.refreshNonAdjTier(player);
+        } else {
+            c.clearNonAdj();
+            if (carried != null) {
+                CorruptedCharacteristics.attach(stack, carried, carriedTier);
+                CorruptionManager.removePermanent(player, carried);
+            }
+            CorruptionManager.sync(player);
+        }
+        BeyonderData.playerMap.syncNonAdjCharacteristics(player);
+        player.drop(stack, false);
+        return true;
+    }
+    private static boolean expelRecord(ServerPlayer player, CorruptionComponent c) {
+        CorruptionComponent.CharRecord record = c.peekLockingRecord();
+        if (record == null) return false;
+        BeyonderCharacteristicItem item = BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(record.pathway(), record.charSeq());
+        if (item == null) return false;
+        ItemStack stack = new ItemStack(item);
+        c.removeRecord(record);
+        if (!c.hasLockingRecord(record.pathway())) {
+            CorruptionTier tier = c.getTier(record.pathway());
+            if (tier != CorruptionTier.NONE) {
+                CorruptedCharacteristics.attach(stack, record.pathway(), tier);
+                CorruptionManager.removePermanent(player, record.pathway());
+            }
+        }
+        CorruptionManager.sync(player);
+        BeyonderData.playerMap.syncNonAdjCharacteristics(player);
+        player.drop(stack, false);
+        return true;
     }
     @Override
     public void reset(ServerPlayer player) {

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
+import de.jakob.lotm.attachments.AbilityCooldownComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.entity.custom.projectiles.FireballEntity;
@@ -9,7 +10,6 @@ import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.VectorUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -31,7 +31,7 @@ public class CompressionAbility extends SelectableAbility {
         super(id, 1.0f, "burning");
         hideHoldBar(0);
 
-        baseDamage = 12f;
+        baseDamage = 13.8f;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(1600f, 600f, 500f, 200f, 200f, 120f, 70f, 60f));
         isHoldable(10000, 0);
@@ -61,6 +61,7 @@ public class CompressionAbility extends SelectableAbility {
         fireball(entity.level(), entity);
         if(ticks <= 20) {
             entity.getData(ModAttachments.COOLDOWN_COMPONENT.get()).setCooldown(this.getId(), 40);
+            AbilityCooldownComponent.syncToClient(entity);
         }
     }
 
@@ -95,9 +96,12 @@ public class CompressionAbility extends SelectableAbility {
         int MAX = (Seq <= 1) ? LIMITS[3] : (Seq <= 3) ? LIMITS[2] : (Seq <= 5) ? LIMITS[1] : LIMITS[0];
         if(BeyonderData.getSequence(entity) <= 2 && CHARGES<3) CHARGES=setCharges(entity, 3);
         else if(BeyonderData.getSequence(entity) <= 6 && CHARGES<1) CHARGES=setCharges(entity, 1);
-        MutableComponent text = Component.translatable("lotm.charges").append(": " + CHARGES).withStyle(ChatFormatting.DARK_RED);
-        if( CHARGES >= MAX ) text.append(" - MAX - ").withStyle(ChatFormatting.DARK_RED);
-        player.displayClientMessage(text, true);
+        Component value = CHARGES >= MAX
+                ? Component.literal(CHARGES + " / " + MAX).withStyle(ChatFormatting.RED)
+                : Component.literal(CHARGES + " / " + MAX);
+        AbilityUtil.sendStatus(player, getId(), getName(), value, (float) CHARGES / MAX, MAX / 3, CHARGES / 3,
+                BeyonderData.pathwayInfos.get("red_priest").color(), onHoldTickInverval + 10);
+
     }
 
     public void compress(Level level, LivingEntity entity) {
@@ -109,14 +113,14 @@ public class CompressionAbility extends SelectableAbility {
         level.playSound(null, startPos.x,startPos.y,startPos.z, SoundEvents.BLAZE_HURT, entity.getSoundSource(), 1.0f, 1.0f);
         int CHARGES = getCharges(entity);
         if(CHARGES >= MAX) {
-            entity.sendSystemMessage(Component.literal("You have the maximum amount of charges").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(entity, Component.literal("You have the maximum amount of charges").withStyle(ChatFormatting.RED));
             return;
         }
         CHARGES = setCharges(entity, CHARGES+1);
-        if(CHARGES == 3) entity.sendSystemMessage(Component.literal("You have unlocked the giant fireball").withStyle(ChatFormatting.YELLOW));
-        if(CHARGES == 6) entity.sendSystemMessage(Component.literal("Giant fireball have been enhanced").withStyle(ChatFormatting.GOLD));
-        if(CHARGES == 9) entity.sendSystemMessage(Component.literal("Giant fireball is getting greater").withStyle(ChatFormatting.RED));
-        if(CHARGES == 12) entity.sendSystemMessage(Component.literal("Giant fireball has reached its max potential").withStyle(ChatFormatting.DARK_RED));
+        if(CHARGES == 3) AbilityUtil.sendActionBar(entity, Component.literal("You have unlocked the giant fireball").withStyle(ChatFormatting.YELLOW));
+        if(CHARGES == 6) AbilityUtil.sendActionBar(entity, Component.literal("Giant fireball have been enhanced").withStyle(ChatFormatting.GOLD));
+        if(CHARGES == 9) AbilityUtil.sendActionBar(entity, Component.literal("Giant fireball is getting greater").withStyle(ChatFormatting.RED));
+        if(CHARGES == 12) AbilityUtil.sendActionBar(entity, Component.literal("Giant fireball has reached its max potential").withStyle(ChatFormatting.DARK_RED));
         BeyonderData.reduceSpirituality(entity, dynamicSpirituality.get(Seq)*0.60f);
 
     }
@@ -127,7 +131,7 @@ public class CompressionAbility extends SelectableAbility {
         int Seq = BeyonderData.getSequence(entity);
         int CHARGES =  getCharges(entity);
         if( CHARGES == 0 ) {
-            entity.sendSystemMessage(Component.literal("You have no charges").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(entity, Component.literal("You have no charges").withStyle(ChatFormatting.RED));
             return;
         }
         Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), 0, random.nextDouble(1, 2.85f), random.nextDouble(-.1, .6));

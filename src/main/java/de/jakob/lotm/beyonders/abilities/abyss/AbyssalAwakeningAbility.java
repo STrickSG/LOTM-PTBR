@@ -41,6 +41,7 @@ public class AbyssalAwakeningAbility extends ToggleAbility {
         canBeUsedInArtifact = false;
         cannotBeStolen = true;
         canBeShared = false;
+        canBeImitated = false;
     }
     @Override
     public Map<String, Integer> getRequirements() {return new HashMap<>(Map.of("abyss", 0));}

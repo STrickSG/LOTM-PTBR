@@ -17,6 +17,7 @@ import de.jakob.lotm.entity.custom.ability_entities.TimeChangeEntity;
 import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.sound.ModSounds;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.DamageLookup;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
@@ -235,7 +236,7 @@ public class NegativeEffect {
         switch (type) {
             case FULL_MOON_WHISPERS: // Temporarily reused Whispers Code, may change later
                 if (pulse) {
-                    player.displayClientMessage(Component.translatable("lotm.whisper." + player.getRandom().nextInt(5)), true);
+                    AbilityUtil.sendActionBar(player, Component.translatable("lotm.whisper." + player.getRandom().nextInt(5)));
                     SanityComponent sanityComponent = player.getData(ModAttachments.SANITY_COMPONENT);
                     sanityComponent.increaseSanityAndSync(-0.01f * (10 - sequence), player);
                 }
@@ -540,7 +541,7 @@ public class NegativeEffect {
                 break;
             case HEARING_WHISPERS:
                 if (pulse) {
-                    player.displayClientMessage(Component.translatable("lotm.whisper." + player.getRandom().nextInt(5)), true);
+                    AbilityUtil.sendActionBar(player, Component.translatable("lotm.whisper." + player.getRandom().nextInt(5)));
                     SanityComponent sanityComponent = player.getData(ModAttachments.SANITY_COMPONENT);
                     sanityComponent.increaseSanityAndSync(-0.01f * (10 - sequence), player);
                 }
@@ -1053,7 +1054,7 @@ public class NegativeEffect {
     }
 
     public Component getDisplayName() {
-        return Component.translatable("lotm.negative_effect." + type.name().toLowerCase());
+        return Component.translatable("lotm.negative_effect." + type.name().toLowerCase(Locale.ROOT));
     }
 
     public NegativeEffectType getType() {

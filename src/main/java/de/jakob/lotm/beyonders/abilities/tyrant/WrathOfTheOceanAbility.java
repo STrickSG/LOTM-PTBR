@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.tyrant;
 
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.handler.TyrantWater;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
@@ -27,9 +28,10 @@ public class WrathOfTheOceanAbility extends SelectableAbility {
     public WrathOfTheOceanAbility(String id) {
         super(id, 50);
         optimalDistance = 15.0f;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(20000f, 8000f, 5000f, 3000f));
+        dynamicSpirituality = new LinkedList<>(List.of(8000f, 2670f, 1330f, 670f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(20, 25, 30, 40));
@@ -44,7 +46,7 @@ public class WrathOfTheOceanAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 2500;
+        return 670;
     }
 
     @Override
@@ -89,7 +91,7 @@ public class WrathOfTheOceanAbility extends SelectableAbility {
 
         ServerScheduler.scheduleForDuration(0, 10, 1000, () -> {
             AbilityUtil.getNearbyEntities(caster, level, origin, 100, false).stream()
-                    .filter(t -> !isAquatic(t) && t.isInWater())
+                    .filter(t -> !isAquatic(t) && TyrantWater.inWater(t))
                     .forEach(t -> {
                         t.hurt(ModDamageTypes.source(level, ModDamageTypes.WATER, caster), damage);
                         level.playSound(null, t.blockPosition(), SoundEvents.GENERIC_BURN, SoundSource.PLAYERS, 0.6f, 0.8f + level.random.nextFloat() * 0.4f);
@@ -113,7 +115,7 @@ public class WrathOfTheOceanAbility extends SelectableAbility {
 
         ServerScheduler.scheduleForDuration(0, 5, 1000, () -> {
             AbilityUtil.getNearbyEntities(caster, level, origin, 100, false).stream()
-                    .filter(t -> !isAquatic(t) && t.isInWater())
+                    .filter(t -> !isAquatic(t) && TyrantWater.inWater(t))
                     .forEach(t -> {
                         Vec3 direction = t.position().subtract(origin);
 

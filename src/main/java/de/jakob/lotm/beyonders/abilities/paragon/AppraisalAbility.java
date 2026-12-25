@@ -14,6 +14,7 @@ import de.jakob.lotm.beyonders.potions.PotionRecipe;
 import de.jakob.lotm.beyonders.potions.PotionRecipeItem;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
@@ -67,7 +68,7 @@ public class AppraisalAbility extends Ability {
         if (stack.isEmpty()) stack = player.getItemInHand(InteractionHand.OFF_HAND);
         if (stack.isEmpty()) stack = player.getItemInHand(InteractionHand.MAIN_HAND);
         if (stack.isEmpty()) {
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.appraisal.nothing").withColor(COLOR));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.appraisal.nothing").withColor(COLOR));
             return;
         }
         appraise(player, stack);
@@ -105,13 +106,13 @@ public class AppraisalAbility extends Ability {
     }
 
     private static void line(ServerPlayer player, Component text) {
-        player.sendSystemMessage(Component.literal(" - ").withColor(COLOR).append(text.copy().withStyle(ChatFormatting.GRAY)));
+        AbilityUtil.sendChat(player, Component.literal(" - ").withColor(COLOR).append(text.copy().withStyle(ChatFormatting.GRAY)));
     }
 
     private static void appraise(ServerPlayer player, ItemStack stack) {
         if (stack.getItem() instanceof SealedArtifactItem && stack.has(ModDataComponents.SEALED_ARTIFACT_DATA)
                 && !player.isCreative() && BeyonderData.getSequence(player, false, true) > stack.get(ModDataComponents.SEALED_ARTIFACT_DATA).sequence()) {
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.appraisal.too_strong").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendChat(player, Component.translatable("ability.lotmcraft.appraisal.too_strong").withStyle(ChatFormatting.RED));
             boolean corrupted = CorruptedCharacteristics.isCorrupted(stack);
             line(player, Component.translatable(corrupted ? "ability.lotmcraft.appraisal.feels_corrupted" : "ability.lotmcraft.appraisal.feels_clean")
                     .withStyle(corrupted ? ChatFormatting.RED : ChatFormatting.GRAY));
@@ -119,7 +120,7 @@ public class AppraisalAbility extends Ability {
             return;
         }
 
-        player.sendSystemMessage(Component.translatable("ability.lotmcraft.appraisal.header", stack.getHoverName()).withColor(COLOR));
+        AbilityUtil.sendChat(player, Component.translatable("ability.lotmcraft.appraisal.header", stack.getHoverName()).withColor(COLOR));
 
         if (stack.getItem() instanceof SealedArtifactItem && stack.has(ModDataComponents.SEALED_ARTIFACT_DATA)) {
             SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);

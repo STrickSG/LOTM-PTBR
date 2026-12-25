@@ -1,5 +1,6 @@
 package de.jakob.lotm.gui.custom.characteristic_passing;
 
+import de.jakob.lotm.beyonders.characteristic_passing.DuelGames;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -10,7 +11,9 @@ import net.minecraft.sounds.SoundEvents;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 import java.util.Random;
 
 public class SnakeGame {
@@ -23,6 +26,8 @@ public class SnakeGame {
 
     private final Random random;
     private final Deque<int[]> body = new ArrayDeque<>();
+    private final List<Integer> turns = new ArrayList<>();
+    private int steps = 0;
     private final long start;
     private long lastStep;
     private int dx = 1;
@@ -49,10 +54,9 @@ public class SnakeGame {
     }
 
     private void placeApple() {
-        do {
-            appleX = random.nextInt(COLUMNS);
-            appleY = random.nextInt(ROWS);
-        } while (occupied(appleX, appleY));
+        int[] apple = DuelGames.placeApple(random, body);
+        appleX = apple[0];
+        appleY = apple[1];
     }
 
     public void key(int keyCode) {
@@ -81,6 +85,11 @@ public class SnakeGame {
         }
         while (now - lastStep >= STEP && endedAt < 0) {
             lastStep += STEP;
+            if (nextDx != dx || nextDy != dy) {
+                turns.add(steps);
+                turns.add(DuelGames.direction(nextDx, nextDy));
+            }
+            steps++;
             dx = nextDx;
             dy = nextDy;
             int[] head = body.peekFirst();
@@ -113,6 +122,14 @@ public class SnakeGame {
 
     public int apples() {
         return apples;
+    }
+
+    public int steps() {
+        return steps;
+    }
+
+    public int[] inputs() {
+        return turns.stream().mapToInt(Integer::intValue).toArray();
     }
 
     public void render(GuiGraphics graphics, Font font, int left, int top) {

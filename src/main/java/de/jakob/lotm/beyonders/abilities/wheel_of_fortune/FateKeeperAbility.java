@@ -11,6 +11,7 @@ import de.jakob.lotm.events.custom.TargetEntityEvent;
 import de.jakob.lotm.events.custom.TargetLocationEvent;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -28,6 +29,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -41,7 +43,7 @@ public class FateKeeperAbility extends SelectableAbility {
     private static final Map<UUID, UUID> viewing = new HashMap<>();
     private static final Set<UUID> keep = new HashSet<>();
     private static final Map<UUID, Integer> deny = new HashMap<>();
-    private static final Map<UUID, Long> hitting = new HashMap<>();
+    private static final Map<UUID, Long> hitting = EntityCleanup.track(new HashMap<>());
     private static boolean quiet;
 
     public FateKeeperAbility(String id) {
@@ -49,7 +51,7 @@ public class FateKeeperAbility extends SelectableAbility {
         canBeShared = false;
         canBeUsedByNPC = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(18500f, 15250f, 12000f, 5000f));
+        dynamicSpirituality = new LinkedList<>(List.of(18500f, 15000f, 10000f, 5000f));
     }
 
     @Override
@@ -90,7 +92,8 @@ public class FateKeeperAbility extends SelectableAbility {
     public static void postponeInstant(Prophecy prophecy, ServerPlayer target, int seconds) {
         if (!(target.level() instanceof ServerLevel level)) return;
         held.put(prophecy, level.getGameTime() + 20L * seconds);
-        target.sendSystemMessage(Component.translatable("ability.lotmcraft.fate_keeper.instant", seconds).withColor(0xFFc0f6fc));
+        AbilityUtil.sendActionBar(target, Component.translatable("ability.lotmcraft.fate_keeper.instant"
+, seconds).withColor(0xFFc0f6fc));
     }
 
     public static boolean withheld(Prophecy prophecy, long now) {
@@ -111,7 +114,7 @@ public class FateKeeperAbility extends SelectableAbility {
 
     public static void notify(ServerPlayer player, Prophecy prophecy) {
         if (quiet) return;
-        String action = prophecy.trigger() == null ? "fate" : prophecy.trigger().getActionType().name().toLowerCase();
+        String action = prophecy.trigger() == null ? "fate" : prophecy.trigger().getActionType().name().toLowerCase(Locale.ROOT);
         FateKeeperPassiveAbility.notice(player, action);
     }
 
@@ -173,8 +176,8 @@ public class FateKeeperAbility extends SelectableAbility {
                 long now = player.serverLevel().getGameTime();
                 int index = 0;
                 for (Prophecy prophecy : data.get().prophecies()) {
-                    String trigger = prophecy.triggerType() == null ? "?" : prophecy.triggerType().name().toLowerCase();
-                    String action = prophecy.trigger() == null ? "?" : prophecy.trigger().getActionType().name().toLowerCase();
+                    String trigger = prophecy.triggerType() == null ? "?" : prophecy.triggerType().name().toLowerCase(Locale.ROOT);
+                    String action = prophecy.trigger() == null ? "?" : prophecy.trigger().getActionType().name().toLowerCase(Locale.ROOT);
                     String caster = casterName(player, prophecy);
                     String wait = withheld(prophecy, now) ? " held" : "";
                     String lock = fixed(prophecy, target) ? " fixed" : "";

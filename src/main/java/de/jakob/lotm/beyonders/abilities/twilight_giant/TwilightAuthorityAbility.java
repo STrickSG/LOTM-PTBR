@@ -29,6 +29,7 @@ import de.jakob.lotm.entity.custom.ability_entities.twilight_giant.TwilightDomeE
 import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.ElectromagneticTornadoEntity;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -91,13 +92,14 @@ public class TwilightAuthorityAbility extends SelectableAbility {
     private static final Map<UUID, Long> grace = new HashMap<>();
     private static final Map<UUID, Long> swordStopUntil = new HashMap<>();
     private static final Map<UUID, Vec3> swordAnchor = new HashMap<>();
-    private static final Map<UUID, Long> slowUntil = new HashMap<>();
+    private static final Map<UUID, Long> slowUntil = EntityCleanup.track(new HashMap<>());
     private static final Map<UUID, Vec3> landAnchors = new HashMap<>();
     private static final Map<UUID, Float> tickPart = new HashMap<>();
 
     public TwilightAuthorityAbility(String id) {
         super(id, 1);
         canBeUsedByNPC = false;
+        canBeImitated = false;
     }
 
     @Override

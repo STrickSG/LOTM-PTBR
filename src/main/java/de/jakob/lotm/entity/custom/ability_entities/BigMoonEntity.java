@@ -132,11 +132,13 @@ public class BigMoonEntity extends Entity {
 
         ParticleUtil.spawnSphereParticles(serverLevel, dustParticleOptions, position(), 12.1f, 250);
 
-        AbilityUtil.damageNearbyEntities(serverLevel, getOwnerEntity(), 60, ModDamageTypes.SPIRITUAL, getDamage(), position(), true, false);
-        AbilityUtil.addPotionEffectToNearbyEntities(serverLevel, getOwnerEntity(), 60, position(), new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 5, 3, false, false, false));
-        AbilityUtil.getNearbyEntities(getOwnerEntity(), serverLevel, position(), 60).forEach(e ->  BeyonderData.reduceSpirituality(e, 3));
+        if(getDamage() > 0) {
+            AbilityUtil.damageNearbyEntities(serverLevel, getOwnerEntity(), 60, ModDamageTypes.SPIRITUAL, getDamage(), position(), true, false);
+            AbilityUtil.addPotionEffectToNearbyEntities(serverLevel, getOwnerEntity(), 60, position(), new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 5, 3, false, false, false));
+            AbilityUtil.getNearbyEntities(getOwnerEntity(), serverLevel, position(), 60).forEach(e ->  BeyonderData.reduceSpirituality(e, 3));
+        }
 
-        if(tickCount >= 20 * 30) {
+        if(tickCount >= (getDamage() > 0 ? 20 * 30 : Math.max(20 * 30, this.entityData.get(MAX_LIFETIME)))) {
             this.remove(RemovalReason.DISCARDED);
         }
     }

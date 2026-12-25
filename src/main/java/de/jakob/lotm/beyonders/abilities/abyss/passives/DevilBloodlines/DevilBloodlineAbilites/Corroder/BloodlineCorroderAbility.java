@@ -70,7 +70,7 @@ public class BloodlineCorroderAbility extends SelectableAbility {
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(570f, 330f, 230f, 160f, 140f, 100f, 80f));
 
-        baseDamage = 14.5f;
+        baseDamage = 17.3f;
     }
     @Override
     public Map<String, Integer> getRequirements() {

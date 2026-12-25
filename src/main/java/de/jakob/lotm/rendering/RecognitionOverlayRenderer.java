@@ -14,6 +14,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import org.joml.Matrix4f;
 
+import java.util.Locale;
+
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID, value = Dist.CLIENT)
 public final class RecognitionOverlayRenderer {
 
@@ -47,8 +49,8 @@ public final class RecognitionOverlayRenderer {
         float bob = (float) Math.sin(time * 0.12f + entity.getId() * 1.7f) * 0.8f;
 
         String path = ClientRecognitionCache.getPathway();
-        String pathFormatted = path.isEmpty() ? "Unknown" : path.substring(0, 1).toUpperCase() + path.substring(1);
-        int pathColor = HudTheme.withAlpha(HudTheme.pathwayColor(path.toLowerCase()), alpha);
+        String pathFormatted = path.isEmpty() ? "Unknown" : path.substring(0, 1).toUpperCase(Locale.ROOT) + path.substring(1);
+        int pathColor = HudTheme.withAlpha(HudTheme.pathwayColor(path.toLowerCase(Locale.ROOT)), alpha);
         int brass = HudTheme.withAlpha(HudTheme.BRASS, alpha);
         int parchment = HudTheme.withAlpha(HudTheme.PARCHMENT, alpha);
         int parchmentDim = HudTheme.withAlpha(HudTheme.PARCHMENT_DIM, alpha);

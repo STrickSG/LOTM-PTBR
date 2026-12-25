@@ -26,6 +26,7 @@ public class SunBlinkAbility extends Ability {
     public SunBlinkAbility(String id) {
         super(id, 2.5f, "light_strong", "blink_escape");
         hasOptimalDistance = false;
+        canBeImitated = false;
     }
 
     @Override

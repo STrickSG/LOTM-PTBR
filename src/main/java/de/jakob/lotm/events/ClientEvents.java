@@ -4,7 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.dimension.ModDimensions;
-import de.jakob.lotm.beyonders.abilities.darkness.NightmareAbility;
+import de.jakob.lotm.dimension.spirit_world.SpiritWorldCoordinatesOverlay;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.data.ClientCorrosionFovCache;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactItem;
@@ -44,9 +44,10 @@ import net.neoforged.neoforge.client.extensions.common.IClientBlockExtensions;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
-import net.neoforged.neoforge.client.settings.KeyModifier;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
+
+import java.util.Locale;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID, value = Dist.CLIENT)
 public class ClientEvents {
@@ -54,19 +55,28 @@ public class ClientEvents {
     @SubscribeEvent
     public static void onDebugText(CustomizeGuiOverlayEvent.DebugText event) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || ClientHandler.hideCoordinatesUntil <= 0 || minecraft.level.getGameTime() > ClientHandler.hideCoordinatesUntil) return;
+        if (minecraft.level == null || minecraft.player == null) return;
+        boolean hidden = ClientHandler.hideCoordinatesUntil > 0 && minecraft.level.getGameTime() <= ClientHandler.hideCoordinatesUntil;
+        boolean spiritWorld = minecraft.level.dimension() == ModDimensions.SPIRIT_WORLD_DIMENSION_KEY
+                && !SpiritWorldCoordinatesOverlay.seesCoordinates(minecraft.player.getUUID());
+        if (!hidden && !spiritWorld) return;
         event.getLeft().removeIf(ClientEvents::coordinateLine);
         event.getRight().removeIf(ClientEvents::coordinateLine);
     }
 
     private static boolean coordinateLine(String line) {
-        String text = line.toLowerCase();
-        return text.contains("xyz") || text.startsWith("block:") || text.startsWith("chunk:") || text.contains("facing:");
+        String text = line.toLowerCase(Locale.ROOT);
+        return text.contains("xyz") || text.startsWith("block:") || text.startsWith("chunk:") || text.contains("facing:")
+                || text.contains("targeted block") || text.contains("targeted fluid");
     }
 
     @SubscribeEvent
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
         LOTMCraft.pathwayInfosKey = new KeyMapping("key.beyonders.pathway_infos", GLFW.GLFW_KEY_J, "key.categories.beyonders");
+        LOTMCraft.factionHelpKey = new KeyMapping("key.lotmcraft.faction_help", GLFW.GLFW_KEY_O, "key.categories.beyonders");
+        LOTMCraft.parryKey = new KeyMapping("key.lotmcraft.parry", GLFW.GLFW_KEY_GRAVE_ACCENT, "key.categories.beyonders");
+        LOTMCraft.dodgeKey = new KeyMapping("key.lotmcraft.dodge", GLFW.GLFW_KEY_CAPS_LOCK, "key.categories.beyonders");
+        LOTMCraft.blockKey = new KeyMapping("key.lotmcraft.block", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_4, "key.categories.beyonders");
         LOTMCraft.toggleGriefingKey = new KeyMapping("key.beyonders.toggle_griefing", GLFW.GLFW_KEY_K, "key.categories.beyonders");
         LOTMCraft.nextAbilityKey = new KeyMapping("key.beyonders.next_ability", GLFW.GLFW_KEY_V, "key.categories.beyonders");
         LOTMCraft.previousAbilityKey = new KeyMapping("key.beyonders.previous_ability", GLFW.GLFW_KEY_X, "key.categories.beyonders");
@@ -74,14 +84,6 @@ public class ClientEvents {
         LOTMCraft.openWheelToggleKey = new KeyMapping("key.beyonders.open_wheel_toggle", GLFW.GLFW_KEY_LEFT_ALT, "key.categories.beyonders");
         LOTMCraft.openWheelHoldKey = new KeyMapping("key.beyonders.open_wheel_hold", GLFW.GLFW_KEY_Y, "key.categories.beyonders");
         LOTMCraft.useSelectedAbilityKey = new KeyMapping("key.beyonders.use_ability", GLFW.GLFW_KEY_M, "key.categories.beyonders");
-        // Slots 1-9 default to the number keys, slots 10-18 to Ctrl + number keys
-        LOTMCraft.useAbilityBarKeys = new KeyMapping[18];
-        for (int i = 0; i < LOTMCraft.useAbilityBarKeys.length; i++) {
-            int key = GLFW.GLFW_KEY_1 + (i % 9);
-            KeyModifier modifier = i < 9 ? KeyModifier.NONE : KeyModifier.CONTROL;
-            LOTMCraft.useAbilityBarKeys[i] = new KeyMapping("key.beyonders.use_ability_bar_ability_" + (i + 1),
-                    KeyConflictContext.IN_GAME, modifier, InputConstants.Type.KEYSYM, key, "key.categories.beyonders");
-        }
         LOTMCraft.toggleAbilityHotbarKey = new KeyMapping("key.beyonders.toggle_ability_hotbar", GLFW.GLFW_KEY_R, "key.categories.beyonders");
         LOTMCraft.nextArtifactAbilityKey = new KeyMapping("key.beyonders.next_artifact_ability", GLFW.GLFW_KEY_P, "key.categories.beyonders");
         LOTMCraft.returnToMainBody = new KeyMapping("key.beyonders.return_to_main_body", GLFW.GLFW_KEY_P, "key.categories.beyonders");
@@ -96,9 +98,20 @@ public class ClientEvents {
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.beyonders");
         LOTMCraft.toggleTickFreezeKey = new KeyMapping("key.beyonders.toggle_tick_freeze", KeyConflictContext.IN_GAME,
                 InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "key.categories.beyonders");
+        LOTMCraft.nextBarSetKey = new KeyMapping("key.beyonders.next_bar_set", GLFW.GLFW_KEY_UNKNOWN, "key.categories.beyonders");
+        LOTMCraft.previousBarSetKey = new KeyMapping("key.beyonders.previous_bar_set", GLFW.GLFW_KEY_UNKNOWN, "key.categories.beyonders");
+        int[] castSlotDefaults = {GLFW.GLFW_KEY_Z, GLFW.GLFW_KEY_X, GLFW.GLFW_KEY_C, GLFW.GLFW_KEY_V, GLFW.GLFW_KEY_B};
+        LOTMCraft.castSlotKeys = new KeyMapping[castSlotDefaults.length];
+        for (int i = 0; i < LOTMCraft.castSlotKeys.length; i++) {
+            LOTMCraft.castSlotKeys[i] = new KeyMapping("key.beyonders.cast_slot_" + (i + 1), castSlotDefaults[i], "key.categories.beyonders");
+        }
 
 
         event.register(LOTMCraft.pathwayInfosKey);
+        event.register(LOTMCraft.factionHelpKey);
+        event.register(LOTMCraft.parryKey);
+        event.register(LOTMCraft.dodgeKey);
+        event.register(LOTMCraft.blockKey);
         event.register(LOTMCraft.toggleGriefingKey);
         event.register(LOTMCraft.nextAbilityKey);
         event.register(LOTMCraft.previousAbilityKey);
@@ -106,9 +119,6 @@ public class ClientEvents {
         event.register(LOTMCraft.openWheelToggleKey);
         event.register(LOTMCraft.openWheelHoldKey);
         event.register(LOTMCraft.useSelectedAbilityKey);
-        for (KeyMapping keyMapping : LOTMCraft.useAbilityBarKeys) {
-            event.register(keyMapping);
-        }
         event.register(LOTMCraft.toggleAbilityHotbarKey);
         event.register(LOTMCraft.returnToMainBody);
         event.register(LOTMCraft.openArtifactWheel);
@@ -121,6 +131,11 @@ public class ClientEvents {
         event.register(LOTMCraft.nextMarionetteKey);
         event.register(LOTMCraft.openSubordinateMenuKey);
         event.register(LOTMCraft.toggleTickFreezeKey);
+        for (KeyMapping key : LOTMCraft.castSlotKeys) {
+            event.register(key);
+        }
+        event.register(LOTMCraft.nextBarSetKey);
+        event.register(LOTMCraft.previousBarSetKey);
     }
 
     @SubscribeEvent
@@ -215,18 +230,6 @@ public class ClientEvents {
             event.setRed(0.75f);
             event.setGreen(0.8f);
             event.setBlue(0.84f);
-            return;
-        }
-        if (mc.player != null && NightmareAbility.hasActiveNightmare(mc.player)) {
-            int color = 0xFFff2b4f; // ARGB (0xAARRGGBB)
-
-            float r = ((color >> 16) & 0xFF) / 255f;
-            float g = ((color >> 8) & 0xFF) / 255f;
-            float b = (color & 0xFF) / 255f;
-
-            event.setRed(r);
-            event.setGreen(g);
-            event.setBlue(b);
         }
     }
     @SubscribeEvent

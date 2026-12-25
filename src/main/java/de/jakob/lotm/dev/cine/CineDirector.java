@@ -9,9 +9,18 @@ import com.mojang.logging.LogUtils;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.AbilityCooldownComponent;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.attachments.TransformationComponent;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.StrataAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.beyonders.abilities.hermit.high.HermitHigh;
+import de.jakob.lotm.beyonders.abilities.hermit.high.MysticalReenactmentAbility;
+import de.jakob.lotm.beyonders.abilities.hermit.high.Reenactment;
+import de.jakob.lotm.beyonders.abilities.hermit.high.Reenactments;
+import de.jakob.lotm.beyonders.abilities.white_tower.arts.ArtCaster;
+import de.jakob.lotm.beyonders.abilities.white_tower.arts.ArtPresets;
+import de.jakob.lotm.beyonders.abilities.white_tower.arts.MysticArt;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.story.client.StoryClient;
@@ -19,13 +28,23 @@ import de.jakob.lotm.story.client.StoryCutscene;
 import de.jakob.lotm.story.client.StoryDialogueScreen;
 import de.jakob.lotm.story.network.StoryView;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityBarHelper;
+import de.jakob.lotm.util.helper.AbilityWheelHelper;
+import de.jakob.lotm.util.helper.AdvancementUtil;
 import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.CameraType;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.MouseHandler;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.PlayerSkin;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
@@ -45,6 +64,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -64,6 +84,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderFrameEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.lwjgl.opengl.GL11;
@@ -113,12 +134,27 @@ public final class CineDirector {
 
     private static int loadedChunks;
     private static int stableTicks;
+    private static final int SWEEP = 8;
+    private static int sweep;
+    private static int meshedTicks;
+    private static int sweepTicks;
+    private static boolean sweeping;
+    private static long stableSince;
+    private static int held;
+    private static int hopeless;
     private static int frame;
     private static int prerollFrames;
     private static int captureFrames;
     private static double fov = 70;
     private static CineEncoder encoder;
     private static ByteBuffer readback;
+    private static final CineAudio AUDIO = new CineAudio();
+
+    private static double[] mouseFrom = {0.5, 0.5};
+    private static double[] mouseTo = {0.5, 0.5};
+    private static double mouseStart;
+    private static double mouseTicks;
+    private static boolean mouseShown;
 
     private static volatile long fakeNanos;
     private static long fakeBase;
@@ -134,6 +170,26 @@ public final class CineDirector {
     private static volatile long dialogueOpenedAt = -1;
     private static long buttonsShownFake = -1;
     private static Field dialoguePageStart, dialogueOpened, dialogueButtonsShown, dialogueButtonsAt;
+    private static Field mouseX, mouseY;
+    private static final String[] POINTER = {
+            "#",
+            "##",
+            "#o#",
+            "#oo#",
+            "#ooo#",
+            "#oooo#",
+            "#ooooo#",
+            "#oooooo#",
+            "#ooooooo#",
+            "#oooooooo#",
+            "#ooooooooo#",
+            "#oooooo#####",
+            "#ooo#oo#",
+            "#oo##oo#",
+            "#o#  #oo#",
+            "##   #oo#",
+            "      ##"
+    };
 
     private CineDirector() {
     }
@@ -178,20 +234,44 @@ public final class CineDirector {
                 ticker = 0;
                 stableTicks = 0;
                 loadedChunks = -1;
+                sweeping = false;
+                hopeless = 0;
+                held = 0;
+                sweepTicks = 0;
+                meshedTicks = 0;
+                sweep = 0;
                 phase = Phase.SETTLE;
             }
             case SETTLE -> {
                 applyWindow(mc);
-                int loaded = mc.level.getChunkSource().getLoadedChunksCount();
+                int radius = mc.options.getEffectiveRenderDistance() - 1;
+                int wanted = 0, loaded = 0;
+                ChunkPos middle = mc.player.chunkPosition();
+                for (int x = -radius; x <= radius; x++) {
+                    for (int z = -radius; z <= radius; z++) {
+                        if (x * x + z * z > radius * radius) continue;
+                        wanted++;
+                        if (mc.level.getChunkSource().hasChunk(middle.x + x, middle.z + z)) loaded++;
+                    }
+                }
                 if (loaded != loadedChunks) {
                     loadedChunks = loaded;
                     stableTicks = 0;
+                    stableSince = System.nanoTime();
                 } else {
                     stableTicks++;
                 }
-                int radius = mc.options.getEffectiveRenderDistance();
-                boolean built = loaded >= 0.85 * Math.PI * radius * radius && stableTicks >= 40 && mc.levelRenderer.hasRenderedAllSections();
-                if (ticker >= scene.settle && (built || ticker >= scene.settle + 1500)) startRun(mc);
+                boolean built = loaded >= 0.97 * wanted && stableTicks >= 40 && System.nanoTime() - stableSince > 2_500_000_000L;
+                if (ticker >= scene.settle && (built || sweep > 0 || ticker >= scene.settle + 2000)) {
+                    if (!sweeping) log("terrain: " + loaded + " of " + wanted + " chunks loaded" + (built ? "" : ", gave up waiting for more"));
+                    sweeping = true;
+                    // sweep the camera path so every section it will see gets meshed before the take
+                    if (meshedTicks >= 15 || sweepTicks > 900) {
+                        sweepTicks = 0;
+                        meshedTicks = 0;
+                        if (sweep++ >= (scene.camera.keys.size() > 1 ? SWEEP : 0)) startRun(mc);
+                    }
+                }
             }
             case COOLDOWN -> {
                 if (ticker >= scene.cooldown) finish(mc);
@@ -236,6 +316,7 @@ public final class CineDirector {
         mc.options.enableVsync().set(false);
         mc.options.framerateLimit().set(260);
         mc.getWindow().updateVsync(false);
+        AUDIO.install(mc);
 
         Path root = root(mc);
         Files.createDirectories(root.resolve("queue"));
@@ -280,6 +361,8 @@ public final class CineDirector {
         origin = null;
         setupDone = false;
         setupError = null;
+        mouseShown = false;
+        mc.getSoundManager().stop();
         phase = Phase.SETUP;
         log("staging " + parsed.name);
 
@@ -306,12 +389,13 @@ public final class CineDirector {
 
         Path root = root(mc);
         String ffmpeg = System.getProperty("lotm.cine.ffmpeg", "ffmpeg");
-        encoder = new CineEncoder(ffmpeg, s.width, s.height, s.fps, s.crf, root.resolve("out").resolve(s.name + ".mp4").toFile(), root.resolve("out").resolve(s.name + ".ffmpeg.log").toFile());
+        encoder = new CineEncoder(ffmpeg, s.width, s.height, s.fps, s.crf, s.preset, root.resolve("out").resolve(s.name + ".mp4").toFile(), root.resolve("out").resolve(s.name + ".ffmpeg.log").toFile());
         if (readback == null || readback.capacity() != s.width * s.height * 4) {
             if (readback != null) MemoryUtil.memFree(readback);
             readback = MemoryUtil.memAlloc(s.width * s.height * 4);
         }
 
+        AUDIO.start(root.resolve("out").resolve(s.name + ".f32").toFile());
         frame = 0;
         prerollFrames = s.preroll * s.fps / 20;
         captureFrames = s.duration * s.fps / 20;
@@ -330,17 +414,35 @@ public final class CineDirector {
         if (!ENABLED) return;
         Minecraft mc = Minecraft.getInstance();
         Phase current = phase;
+        if (current != Phase.RUN && current != Phase.BOOT) {
+            try {
+                AUDIO.idle();
+            } catch (IOException e) {
+                fail(mc, e);
+            }
+        }
         if (current != Phase.RUN && current != Phase.SETTLE && current != Phase.COOLDOWN) return;
 
         try {
+            if (current == Phase.SETTLE && sweeping) {
+                sweepTicks++;
+                meshedTicks = mc.levelRenderer.hasRenderedAllSections() ? meshedTicks + 1 : 0;
+            }
             if (current == Phase.RUN) {
                 syncDialogueClock(mc);
-                if (frame >= prerollFrames) capture(mc);
-                frame++;
-                if (frame >= prerollFrames + captureFrames) {
-                    stopRun();
-                } else {
-                    advanceClock(mc);
+                // hold the clock for a few frames while chunk sections are still being meshed
+                boolean meshed = mc.levelRenderer.hasRenderedAllSections();
+                if (meshed || held++ >= (hopeless >= 12 ? 0 : frame < prerollFrames ? 6 : 1)) {
+                    hopeless = meshed ? 0 : hopeless + 1;
+                    held = 0;
+                    if (frame >= prerollFrames) capture(mc);
+                    AUDIO.frame(scene.fps, frame >= prerollFrames);
+                    frame++;
+                    if (frame >= prerollFrames + captureFrames) {
+                        stopRun();
+                    } else {
+                        advanceClock(mc);
+                    }
                 }
             }
             double[] focus = scene.camera.focus != null ? scene.camera.focus : new double[]{0, 1, 0};
@@ -386,6 +488,7 @@ public final class CineDirector {
     private static void stopRun() throws IOException, InterruptedException {
         serverRunning = false;
         releaseClock();
+        AUDIO.stop();
         int exit = encoder.finish();
         encoder = null;
         if (exit != 0) throw new IOException("ffmpeg exited with " + exit);
@@ -426,6 +529,7 @@ public final class CineDirector {
         }
         CineScene s = scene;
         try {
+            AUDIO.stop();
             log("FAILED " + (s == null ? "?" : s.name) + ": " + t);
             if (s != null) Files.writeString(statusFile(mc, s), "error " + t + (t.getCause() != null ? " / " + t.getCause() : ""));
         } catch (IOException ignored) {
@@ -485,6 +589,7 @@ public final class CineDirector {
 
     private static double sceneTime() {
         return switch (phase) {
+            case SETTLE -> scene.duration * (sweep % SWEEP) / (double) SWEEP;
             case RUN -> -scene.preroll + frame * 20.0 / scene.fps;
             case COOLDOWN -> scene.duration;
             default -> 0;
@@ -493,7 +598,10 @@ public final class CineDirector {
 
     private static void applyWindow(Minecraft mc) {
         Window window = mc.getWindow();
-        if (window.getWidth() != scene.width || window.getHeight() != scene.height) {
+        boolean scale = mc.options.guiScale().get() != scene.guiScale;
+        if (mc.options.renderDistance().get() != scene.renderDistance) mc.options.renderDistance().set(scene.renderDistance);
+        if (scale) mc.options.guiScale().set(scene.guiScale);
+        if (scale || window.getWidth() != scene.width || window.getHeight() != scene.height) {
             window.setWidth(scene.width);
             window.setHeight(scene.height);
             mc.resizeDisplay();
@@ -577,7 +685,7 @@ public final class CineDirector {
                 tag.merge(TagParser.parseTag(a.nbt));
                 entity.load(tag);
             }
-            entity.setSilent(true);
+            entity.setSilent(s.silent);
             level.addFreshEntity(entity);
             if (a.id != null) actors.put(a.id, entity);
         }
@@ -615,6 +723,7 @@ public final class CineDirector {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             try {
                 ToggleAbility.cleanUp(player.serverLevel(), player);
+                player.getData(ModAttachments.TRANSFORMATION_COMPONENT).setTransformedAndSync(false, player);
             } catch (RuntimeException e) {
                 LOGGER.warn("[cine] could not stop toggled abilities", e);
             }
@@ -755,8 +864,35 @@ public final class CineDirector {
             mob.setTarget(target);
         }
         if (e.swing) who.swing(InteractionHand.MAIN_HAND, true);
-        if (e.command != null) command(server, player, e.command);
-        if (e.dialogue != null || e.letterbox != null || e.closeScreen) {
+        if (e.command != null) command(server, player, e.command, e.at == null ? null : place(level, o, s.world.heading, e.at, false));
+        if (e.pressure != null) StrataAbility.setStacks(player, e.pressure);
+        if (e.bar != null) {
+            AbilityWheelHelper.setAbilities(player, new ArrayList<>(e.bar));
+            AbilityWheelHelper.setSelectedAbility(player, 0);
+            AbilityBarHelper.setAbilities(player, new ArrayList<>(e.bar));
+        }
+        if (e.advance != null) AdvancementUtil.advance(player, s.caster.pathway, e.advance);
+        if (e.reenact != null) {
+            Reenactment r = Reenactment.byId(e.reenact);
+            if (r == null) throw new IllegalArgumentException("unknown reenactment " + e.reenact);
+            if (!MysticalReenactmentAbility.castFree(level, player, r, null)) {
+                Reenactments.cast(level, player, r, HermitHigh.reenactmentPower(player, r), null);
+            }
+        }
+        if (e.art != null) {
+            MysticArt art = Stream.concat(ArtPresets.pool().stream(), ArtPresets.prophet().stream())
+                    .filter(a -> a.getName().equals(e.art))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalArgumentException("unknown mystic art " + e.art));
+            ArtCaster.cast(level, player, art, 1, 1, false);
+        }
+        if (e.interact != null) {
+            Entity target = actors.get(e.interact);
+            if (target == null) throw new IllegalArgumentException("unknown actor " + e.interact);
+            player.interactOn(target, InteractionHand.MAIN_HAND);
+        }
+        if (e.dialogue != null || e.letterbox != null || e.closeScreen || e.key != null || e.mouse != null || e.button != null
+                || e.click || e.scroll != 0) {
             Minecraft.getInstance().execute(() -> playClient(e));
         }
 
@@ -817,6 +953,39 @@ public final class CineDirector {
 
     private static void playClient(CineScene.Event e) {
         Minecraft mc = Minecraft.getInstance();
+        if (e.key != null) {
+            for (KeyMapping mapping : mc.options.keyMappings) {
+                if (mapping.getName().equals(e.key)) KeyMapping.click(mapping.getKey());
+            }
+        }
+        if (e.button != null && mc.screen != null) {
+            for (GuiEventListener child : mc.screen.children()) {
+                if (child instanceof AbstractWidget w && w.visible && w.getMessage().getString().toLowerCase().contains(e.button.toLowerCase())) {
+                    e.mouse = new double[]{(w.getX() + w.getWidth() * 0.6) / mc.getWindow().getGuiScaledWidth(),
+                            (w.getY() + w.getHeight() * 0.55) / mc.getWindow().getGuiScaledHeight()};
+                    break;
+                }
+            }
+            if (e.mouse == null) log("no button \"" + e.button + "\" on " + mc.screen.getClass().getSimpleName());
+        }
+        if (e.mouse != null) {
+            mouseFrom = mouseShown ? mousePosition() : e.mouse;
+            mouseTo = e.mouse;
+            mouseStart = sceneTime();
+            mouseTicks = e.over;
+            mouseShown = true;
+        }
+        if (mc.screen != null && (e.click || e.scroll != 0)) {
+            double[] at = mousePosition();
+            double x = at[0] * mc.getWindow().getGuiScaledWidth();
+            double y = at[1] * mc.getWindow().getGuiScaledHeight();
+            if (e.scroll != 0) mc.screen.mouseScrolled(x, y, 0, e.scroll);
+            if (e.click) {
+                Screen clicked = mc.screen;
+                clicked.mouseClicked(x, y, 0);
+                clicked.mouseReleased(x, y, 0);
+            }
+        }
         if (e.closeScreen) {
             mc.setScreen(null);
             dialogueOpenedAt = -1;
@@ -868,8 +1037,61 @@ public final class CineDirector {
         }
     }
 
+    private static double[] mousePosition() {
+        double u = mouseTicks <= 0 ? 1 : Math.max(0, Math.min(1, (sceneTime() - mouseStart) / mouseTicks));
+        u = u * u * (3 - 2 * u);
+        return new double[]{mouseFrom[0] + (mouseTo[0] - mouseFrom[0]) * u, mouseFrom[1] + (mouseTo[1] - mouseFrom[1]) * u};
+    }
+
+    /** Screens read the cursor from the mouse handler, so park it where the scripted pointer is. */
+    @SubscribeEvent
+    public static void onFrameStart(RenderFrameEvent.Pre event) {
+        if (!ENABLED || phase != Phase.RUN || scene == null || !scene.screens) return;
+        Minecraft mc = Minecraft.getInstance();
+        double[] at = mouseShown ? mousePosition() : new double[]{0, 0};
+        try {
+            if (mouseX == null) {
+                mouseX = MouseHandler.class.getDeclaredField("xpos");
+                mouseY = MouseHandler.class.getDeclaredField("ypos");
+                mouseX.setAccessible(true);
+                mouseY.setAccessible(true);
+            }
+            mouseX.setDouble(mc.mouseHandler, at[0] * mc.getWindow().getScreenWidth());
+            mouseY.setDouble(mc.mouseHandler, at[1] * mc.getWindow().getScreenHeight());
+        } catch (ReflectiveOperationException e) {
+            fail(mc, e);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onScreenDrawn(ScreenEvent.Render.Post event) {
+        if (!ENABLED || phase != Phase.RUN || !mouseShown) return;
+        Minecraft mc = Minecraft.getInstance();
+        double[] at = mousePosition();
+        double scale = mc.getWindow().getGuiScale();
+        GuiGraphics g = event.getGuiGraphics();
+        g.flush();
+        g.pose().pushPose();
+        g.pose().translate(at[0] * mc.getWindow().getGuiScaledWidth(), at[1] * mc.getWindow().getGuiScaledHeight(), 900);
+        g.pose().scale((float) (2 / scale), (float) (2 / scale), 1);
+        for (int row = 0; row < POINTER.length; row++) {
+            for (int col = 0; col < POINTER[row].length(); col++) {
+                char c = POINTER[row].charAt(col);
+                if (c == ' ') continue;
+                g.fill(col, row, col + 1, row + 1, c == '#' ? 0xFF101010 : 0xFFFFFFFF);
+            }
+        }
+        g.pose().popPose();
+        g.flush();
+    }
+
     private static void command(MinecraftServer server, ServerPlayer player, String command) {
-        server.getCommands().performPrefixedCommand(player.createCommandSourceStack().withPermission(4).withSuppressedOutput(), command);
+        command(server, player, command, null);
+    }
+
+    private static void command(MinecraftServer server, ServerPlayer player, String command, Vec3 at) {
+        CommandSourceStack source = player.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+        server.getCommands().performPrefixedCommand(at == null ? source : source.withPosition(at), command);
     }
 
 

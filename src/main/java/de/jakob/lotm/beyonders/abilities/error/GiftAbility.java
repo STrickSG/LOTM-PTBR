@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.error;
 
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.attachments.AbilityCooldownComponent;
 import de.jakob.lotm.attachments.CopiedAbilityComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
@@ -61,7 +62,7 @@ public class GiftAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(4000f, 1600f, 1000f, 670f, 650f, 430f, 400f));
+        dynamicSpirituality = new LinkedList<>(List.of(3000f, 1600f, 1000f, 650f, 550f, 400f, 300f));
 
     }
 
@@ -128,7 +129,16 @@ public class GiftAbility extends SelectableAbility {
     private void giftCorruption(Level level, LivingEntity entity) {
         if (!(entity instanceof ServerPlayer player)) return;
         LivingEntity target = AbilityUtil.getTargetEntity(entity, baseDistance, 2, true, true);
+        if (target == null) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.gift.no_target").withColor(0x6d32a8));
+            return;
+        }
+        if (CorruptionTransfer.giftablePathway(player) == null) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.gift.corruption_permanent").withColor(0x6d32a8));
+            return;
+        }
         boolean gifted = CorruptionTransfer.gift(player, target);
+        if (gifted) playGiftFx(entity, target);
         AbilityUtil.sendActionBar(entity, Component.translatable(gifted ? "ability.lotmcraft.gift.success" : "ability.lotmcraft.gift.failed", target.getName()).withColor(0x6d32a8));
     }
 
@@ -260,6 +270,7 @@ public class GiftAbility extends SelectableAbility {
                 if (seconds <= 0) return false;
                 if (friendly) {
                     target.getData(ModAttachments.COOLDOWN_COMPONENT).addToAll(-seconds * 20);
+                    AbilityCooldownComponent.syncToClient(target);
                 } else {
                     AbilityUtil.sealAllTargetAbilities(player, target, "gifted_thoughts", seconds * 20);
                     target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, seconds * 20, 2, false, true, true));

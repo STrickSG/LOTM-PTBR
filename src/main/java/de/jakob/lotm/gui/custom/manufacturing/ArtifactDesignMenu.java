@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 public class ArtifactDesignMenu extends ManufacturingMenu {
@@ -117,7 +118,7 @@ public class ArtifactDesignMenu extends ManufacturingMenu {
             int required = REQUIRED_NEGATIVES[grade()];
             add(options, costs, "I:pick_backlash:" + pickedNegatives.size() + ":" + required, "");
             for (NegativeEffect.NegativeEffectType type : NegativeEffect.availableEffects(pathway, sequence)) {
-                add(options, costs, "N:" + type.name().toLowerCase() + (pickedNegatives.contains(type) ? ";*" : ""), "N:" + type.name());
+                add(options, costs, "N:" + type.name().toLowerCase(Locale.ROOT) + (pickedNegatives.contains(type) ? ";*" : ""), "N:" + type.name());
             }
             if (pickedNegatives.size() == required) add(options, costs, "S:confirm_backlash", "confirm_backlash");
             return;

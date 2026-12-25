@@ -254,7 +254,7 @@ public final class JusticeManager {
             effect(player, debuffs.get(player.getRandom().nextInt(debuffs.size())), 0, 100);
         }
         if (player.tickCount % 200 == 0 && player.getRandom().nextFloat() < 0.1f) {
-            player.sendSystemMessage(Component.translatable("justice.lotmcraft.regress").withStyle(ChatFormatting.DARK_RED));
+            AbilityUtil.sendActionBar(player, Component.translatable("justice.lotmcraft.regress").withStyle(ChatFormatting.DARK_RED));
             AbilityUtil.sealAllTargetAbilities(player, player, "vows_broken", 20 * 60);
             player.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 20 * 6, 1, false, false, false));
         }
@@ -321,7 +321,7 @@ public final class JusticeManager {
         level.playSound(null, player.blockPosition(), SoundEvents.BELL_RESONATE, player.getSoundSource(), 1f, .6f);
 
         Component message = Component.translatable("justice.lotmcraft.fail." + Math.min(fails, 4), principle.shortName()).withStyle(ChatFormatting.RED);
-        player.sendSystemMessage(message);
+        AbilityUtil.sendActionBar(player, message);
         AbilityUtil.sendActionBar(player, message);
 
         if (fails == 1) addSanity(player, -SANITY_LOSS);

@@ -54,6 +54,24 @@
           "chance": 0.15
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:flower_of_good_fortune"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.15
+        }
+      ]
     }
   ],
   "random_sequence": "lotmcraft:entities/elder_treant"

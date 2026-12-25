@@ -2,9 +2,14 @@ package de.jakob.lotm.dimension.forsaken_land.worldgen;
 
 import com.mojang.serialization.MapCodec;
 import de.jakob.lotm.dimension.forsaken_land.ForsakenLandRegistries;
+import de.jakob.lotm.dimension.forsaken_land.chernobyl.ChernobylSites;
+import de.jakob.lotm.dimension.forsaken_land.isle.court.CourtFrame;
+import de.jakob.lotm.dimension.forsaken_land.isle.court.ForsakenCourt;
+import de.jakob.lotm.structure.ForcedStructureStart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -12,7 +17,10 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Optional;
@@ -27,7 +35,7 @@ import java.util.Optional;
  * ponds or river arms, its streets always lie at least two blocks above the sea and above any water around it, and
  * {@link CityOfSilverFoundationPiece} shapes the terrain underneath and around it (filling in the water it stands in).
  */
-public class CityOfSilverStructure extends Structure {
+public class CityOfSilverStructure extends Structure implements ForcedStructureStart {
 
     public static final MapCodec<CityOfSilverStructure> CODEC = simpleCodec(CityOfSilverStructure::new);
 
@@ -47,6 +55,7 @@ public class CityOfSilverStructure extends Structure {
     private static final float MAX_WET = 0.08f;
     /** Minimum height of the street surface above the highest water around the site. */
     private static final int ABOVE_WATER = 2;
+    private static final long FORCED_SEARCH_NANOS = 1_500_000_000L;
 
     public CityOfSilverStructure(StructureSettings settings) {
         super(settings);
@@ -65,14 +74,36 @@ public class CityOfSilverStructure extends Structure {
 
         int centerX = chunk.getMiddleBlockX();
         int centerZ = chunk.getMiddleBlockZ();
-        int x0 = centerX - SIZE / 2;
-        int z0 = centerZ - SIZE / 2;
 
         // cheap check first: the sampling below is expensive
         Holder<Biome> biome = ctx.biomeSource().getNoiseBiome(QuartPos.fromBlock(centerX), QuartPos.fromBlock(gen.getSeaLevel()),
                 QuartPos.fromBlock(centerZ), state.sampler());
         if (!ctx.validBiome().test(biome)) return Optional.empty();
 
+        Site site = sample(gen, height, state, centerX, centerZ);
+        if (site.wet > site.total * MAX_WET || site.relief > MAX_RELIEF) return Optional.empty();
+
+        int street = site.street;
+        if (street + HEIGHT > height.getMaxBuildHeight()) return Optional.empty();
+        return Optional.of(stub(ctx.structureTemplateManager(), centerX, centerZ, street));
+    }
+
+    private static GenerationStub stub(StructureTemplateManager templates, int centerX, int centerZ, int street) {
+        BlockPos origin = new BlockPos(centerX - SIZE / 2, street - STREET_LAYER, centerZ - SIZE / 2);
+        return new GenerationStub(new BlockPos(centerX, street, centerZ), builder -> {
+            builder.addPiece(new CityOfSilverFoundationPiece(origin, street));
+            for (int tx = 0; tx < TILES; tx++) {
+                for (int tz = 0; tz < TILES; tz++) {
+                    builder.addPiece(new CityOfSilverTilePiece(templates, tx, tz,
+                            origin.offset(tx * TILE, 0, tz * TILE)));
+                }
+            }
+        });
+    }
+
+    private static Site sample(ChunkGenerator gen, LevelHeightAccessor height, RandomState state, int centerX, int centerZ) {
+        int x0 = centerX - SIZE / 2;
+        int z0 = centerZ - SIZE / 2;
         int span = SIZE + 2 * MARGIN;
         int samplesPerSide = span / SAMPLE_STEP + 1;
         int total = samplesPerSide * samplesPerSide;
@@ -85,35 +116,71 @@ public class CityOfSilverStructure extends Structure {
                 int floor = gen.getFirstOccupiedHeight(x, z, Heightmap.Types.OCEAN_FLOOR_WG, height, state);
                 int surface = gen.getFirstOccupiedHeight(x, z, Heightmap.Types.WORLD_SURFACE_WG, height, state);
                 if (surface > floor) {
-                    if (++wet > total * MAX_WET) return Optional.empty();
+                    wet++;
                     waterTop = Math.max(waterTop, surface);
                 } else {
                     dry[nDry++] = floor;
                 }
             }
         }
+        if (nDry == 0) return new Site(0, wet, total, Math.max(gen.getSeaLevel() + 1, waterTop + ABOVE_WATER));
         Arrays.sort(dry, 0, nDry);
         int trim = nDry / 20;
-        if (dry[nDry - 1 - trim] - dry[trim] > MAX_RELIEF) return Optional.empty();
+        int relief = dry[nDry - 1 - trim] - dry[trim];
 
         // never below the water around it: the streets lie at least two blocks above the sea and every pond nearby
         int street = Math.max(Math.max(dry[nDry / 2], gen.getSeaLevel() + 1), wet > 0 ? waterTop + ABOVE_WATER : Integer.MIN_VALUE);
-        if (street + HEIGHT > height.getMaxBuildHeight()) return Optional.empty();
+        return new Site(relief, wet, total, street);
+    }
 
-        BlockPos origin = new BlockPos(x0, street - STREET_LAYER, z0);
-        return Optional.of(new GenerationStub(new BlockPos(centerX, street, centerZ), builder -> {
-            builder.addPiece(new CityOfSilverFoundationPiece(origin, street));
-            for (int tx = 0; tx < TILES; tx++) {
-                for (int tz = 0; tz < TILES; tz++) {
-                    builder.addPiece(new CityOfSilverTilePiece(ctx.structureTemplateManager(), tx, tz,
-                            origin.offset(tx * TILE, 0, tz * TILE)));
+    private static boolean excluded(RandomState state, int x, int z) {
+        CourtFrame court = ForsakenCourt.frameFor(state);
+        if (court != null && court.distance(x, z) < 260) return true;
+        return ChernobylSites.isFor(state) && ChernobylSites.near(x, z) != null;
+    }
+
+    @Override
+    public @Nullable StructureStart forcedStart(ServerLevel level, BlockPos near) {
+        ChunkGenerator gen = level.getChunkSource().getGenerator();
+        RandomState state = level.getChunkSource().randomState();
+        long deadline = System.nanoTime() + FORCED_SEARCH_NANOS;
+        int step = 64;
+        int bestX = near.getX(), bestZ = near.getZ();
+        double bestScore = Double.MAX_VALUE;
+        search:
+        for (int ring = 0; ring <= 6; ring++) {
+            int count = ring == 0 ? 1 : ring * 8;
+            for (int i = 0; i < count; i++) {
+                if (System.nanoTime() > deadline && bestScore < Double.MAX_VALUE) break search;
+                double a = ring == 0 ? 0.0 : Math.PI * 2 * i / count;
+                int x = near.getX() + (int) Math.round(Math.cos(a) * ring * step);
+                int z = near.getZ() + (int) Math.round(Math.sin(a) * ring * step);
+                ChunkPos c = new ChunkPos(new BlockPos(x, 0, z));
+                if (excluded(state, c.getMiddleBlockX(), c.getMiddleBlockZ())) continue;
+                Site site = sample(gen, level, state, c.getMiddleBlockX(), c.getMiddleBlockZ());
+                if (site.street + HEIGHT > level.getMaxBuildHeight()) continue;
+                double score = site.relief + 200.0 * site.wet / site.total + ring * 3;
+                if (score < bestScore) {
+                    bestScore = score;
+                    bestX = c.getMiddleBlockX();
+                    bestZ = c.getMiddleBlockZ();
                 }
+                if (site.relief <= 16 && site.wet == 0) break search;
             }
-        }));
+        }
+
+        ChunkPos chunk = new ChunkPos(new BlockPos(bestX, 0, bestZ));
+        Site site = sample(gen, level, state, chunk.getMiddleBlockX(), chunk.getMiddleBlockZ());
+        int street = Math.min(site.street, level.getMaxBuildHeight() - HEIGHT - 1);
+        GenerationStub stub = stub(level.getStructureManager(), chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), street);
+        return new StructureStart(this, chunk, 0, stub.getPiecesBuilder().build());
     }
 
     @Override
     public StructureType<?> type() {
         return ForsakenLandRegistries.CITY_OF_SILVER_TYPE.get();
+    }
+
+    private record Site(int relief, int wet, int total, int street) {
     }
 }

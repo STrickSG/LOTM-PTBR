@@ -1,12 +1,17 @@
 package de.jakob.lotm.entity.goals;
 
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 public class EntityLoadChunksGoal extends Goal {
@@ -14,6 +19,9 @@ public class EntityLoadChunksGoal extends Goal {
     private final Mob marionette;
     private static final int RADIUS = 1;
     private final Set<ChunkPos> currentlyForced = new HashSet<>();
+    private static final Map<ResourceKey<Level>, Map<Long, Integer>> USERS = new HashMap<>();
+    private ResourceKey<Level> dimension;
+    private long center = Long.MIN_VALUE;
 
     public EntityLoadChunksGoal(Mob marionette) {
         this.marionette = marionette;
@@ -35,39 +43,56 @@ public class EntityLoadChunksGoal extends Goal {
         if (!(marionette.level() instanceof ServerLevel level)) return;
 
         ChunkPos center = new ChunkPos(marionette.blockPosition());
-        Set<ChunkPos> shouldBeForced = new HashSet<>();
+        if (center.toLong() == this.center && level.dimension() == dimension) return;
+
+        release();
+        this.center = center.toLong();
+        dimension = level.dimension();
+        Map<Long, Integer> users = USERS.computeIfAbsent(dimension, key -> new HashMap<>());
 
         for (int dx = -RADIUS; dx <= RADIUS; dx++) {
             for (int dz = -RADIUS; dz <= RADIUS; dz++) {
                 ChunkPos pos = new ChunkPos(center.x + dx, center.z + dz);
-                shouldBeForced.add(pos);
+                currentlyForced.add(pos);
+                if (users.merge(pos.toLong(), 1, Integer::sum) == 1) {
+                    level.setChunkForced(pos.x, pos.z, true);
+                }
             }
         }
+    }
 
-        for (ChunkPos oldPos : currentlyForced) {
-            if (!shouldBeForced.contains(oldPos)) {
-                level.setChunkForced(oldPos.x, oldPos.z, false);
-            }
+    public void release() {
+        center = Long.MIN_VALUE;
+        if (dimension == null || marionette.getServer() == null) {
+            currentlyForced.clear();
+            return;
         }
 
-        for (ChunkPos newPos : shouldBeForced) {
-            if (!currentlyForced.contains(newPos)) {
-                level.setChunkForced(newPos.x, newPos.z, true);
-            }
+        ServerLevel level = marionette.getServer().getLevel(dimension);
+        Map<Long, Integer> users = USERS.get(dimension);
+        for (ChunkPos pos : currentlyForced) {
+            int left = users == null ? 0 : users.merge(pos.toLong(), -1, Integer::sum);
+            if (left > 0) continue;
+            if (users != null) users.remove(pos.toLong());
+            if (level != null) level.setChunkForced(pos.x, pos.z, false);
         }
-
         currentlyForced.clear();
-        currentlyForced.addAll(shouldBeForced);
+    }
+
+    public static void release(Mob mob) {
+        for (WrappedGoal goal : mob.goalSelector.getAvailableGoals()) {
+            if (goal.getGoal() instanceof EntityLoadChunksGoal chunks) {
+                chunks.release();
+            }
+        }
+    }
+
+    public static void reset() {
+        USERS.clear();
     }
 
     @Override
     public void stop() {
-        if (!(marionette.level() instanceof ServerLevel level)) return;
-
-        for (ChunkPos pos : currentlyForced) {
-            level.setChunkForced(pos.x, pos.z, false);
-        }
-        currentlyForced.clear();
+        release();
     }
 }
-

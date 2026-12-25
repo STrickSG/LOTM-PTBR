@@ -2,8 +2,8 @@ package de.jakob.lotm.beyonders.abilities.justiciar;
 
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
-import de.jakob.lotm.rendering.effectRendering.EffectIds;
-import de.jakob.lotm.rendering.effectRendering.EffectManager;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +22,7 @@ public class DeliveringJudgmentAbility extends Ability {
         super(id, 5f);
         hasOptimalDistance = false;
         canBeShared = false;
+        canBeImitated = false;
     }
 
     @Override
@@ -61,18 +62,19 @@ public class DeliveringJudgmentAbility extends Ability {
             return;
         }
 
+        FxHandler.play(serverLevel, "judgment_depart", entity.position(), 1);
         entity.teleportTo(target.getX(), target.getY(), target.getZ());
-        EffectManager.playEffect(EffectIds.WAYPOINT, target.getX(), target.getY(), target.getZ(), serverLevel);
+        FxHandler.play(serverLevel, "judgment_arrive", target.position(), 1);
 
         if (entity instanceof ServerPlayer sp) {
-            sp.sendSystemMessage(Component.translatable("ability.lotmcraft.delivering_judgment.arrived")
+            AbilityUtil.sendActionBar(sp, Component.translatable("ability.lotmcraft.delivering_judgment.arrived")
                     .withStyle(ChatFormatting.GOLD));
         }
     }
 
     private void sendFizzle(LivingEntity entity) {
         if (entity instanceof ServerPlayer sp) {
-            sp.sendSystemMessage(Component.translatable("ability.lotmcraft.delivering_judgment.no_target")
+            AbilityUtil.sendActionBar(sp, Component.translatable("ability.lotmcraft.delivering_judgment.no_target")
                     .withStyle(ChatFormatting.RED));
         }
     }

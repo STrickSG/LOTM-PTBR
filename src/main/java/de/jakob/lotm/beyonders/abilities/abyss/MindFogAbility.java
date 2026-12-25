@@ -29,6 +29,7 @@ public class MindFogAbility extends ToggleAbility {
 
     public MindFogAbility(String id) {
         super(id, "fog");
+        clientTicks = false;
         hasOptimalDistance = false;
         autoClear = false;
         interactionRadius = 20;

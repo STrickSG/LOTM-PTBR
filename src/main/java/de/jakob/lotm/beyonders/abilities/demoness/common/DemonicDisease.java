@@ -8,6 +8,8 @@ import de.jakob.lotm.beyonders.permanentWounds.WoundData;
 import de.jakob.lotm.beyonders.permanentWounds.Wounds;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -29,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class DemonicDisease {
     private static final Set<String> STURDY = Set.of("twilight_giant", "red_priest", "tyrant", "sun", "mother", "abyss");
     private static final Map<UUID, Integer> STAGE = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> FROZEN = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> FROZEN = EntityCleanup.track(new ConcurrentHashMap<>());
 
     private DemonicDisease() {
     }
@@ -91,7 +93,7 @@ public final class DemonicDisease {
         if (elapsed >= 60 && stage <= ROT_ORDER.length) {
             for (WoundData.Organ organ : ROT_ORDER) Wounds.inflict(player, WoundData.Injury.create("organ_rupture", null, organ, WoundData.Severity.CRITICAL));
             stage = ROT_ORDER.length + 1;
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.plague.flesh_failing").withColor(DemonessUtil.PLAGUE_COLOR), true);
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.plague.flesh_failing").withColor(DemonessUtil.PLAGUE_COLOR));
         }
         ROT_STAGE.put(player.getUUID(), stage);
         if (elapsed % 2 == 0) {
@@ -168,8 +170,8 @@ public final class DemonicDisease {
             if (stage < 2) {
                 STAGE.put(player.getUUID(), 2);
                 Wounds.inflict(player, WoundData.Injury.create("organ_rupture", null, organ, WoundData.Severity.CRITICAL));
-                player.displayClientMessage(Component.translatable(organ == WoundData.Organ.HEART ? "ability.lotmcraft.disease.cardiac_arrest" : "ability.lotmcraft.disease.aneurysm")
-                        .withColor(DemonessUtil.PLAGUE_COLOR), true);
+                AbilityUtil.sendActionBar(player, Component.translatable(organ == WoundData.Organ.HEART ? "ability.lotmcraft.disease.cardiac_arrest" : "ability.lotmcraft.disease.aneurysm")
+                        .withColor(DemonessUtil.PLAGUE_COLOR));
             }
             if (elapsed % 2 == 0) {
                 player.invulnerableTime = 0;
@@ -179,7 +181,7 @@ public final class DemonicDisease {
             if (stage < 1) {
                 STAGE.put(player.getUUID(), 1);
                 Wounds.inflict(player, WoundData.Injury.create("organ_puncture", null, WoundData.Organ.LUNGS, WoundData.Severity.SEVERE));
-                player.displayClientMessage(Component.translatable("ability.lotmcraft.disease.lungs").withColor(DemonessUtil.PLAGUE_COLOR), true);
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.disease.lungs").withColor(DemonessUtil.PLAGUE_COLOR));
             }
             if (elapsed % 5 == 0) {
                 player.invulnerableTime = 0;

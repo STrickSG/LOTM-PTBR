@@ -1,6 +1,8 @@
 package de.jakob.lotm.item;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.item.custom.hermit.CardOfBlasphemyItem;
+import de.jakob.lotm.item.custom.hermit.FairyTaleFragmentItem;
 import de.jakob.lotm.item.custom.hermit.PortraitItem;
 import de.jakob.lotm.item.custom.hermit.SpellPowderItem;
 import de.jakob.lotm.item.custom.hermit.SpellScrollItem;
@@ -32,6 +34,10 @@ public final class HermitItems {
             new Item.Properties().stacksTo(8).rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> PORTRAIT = ITEMS.registerItem("portrait", PortraitItem::new,
             new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> FAIRY_TALE_FRAGMENT = ITEMS.registerItem("fairy_tale_fragment", FairyTaleFragmentItem::new,
+            new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> CARD_OF_BLASPHEMY = ITEMS.registerItem("card_of_blasphemy", CardOfBlasphemyItem::new,
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
 
     private HermitItems() {
     }

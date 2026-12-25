@@ -120,6 +120,33 @@ public class ModEffects {
                     .addAttributeModifier(Attributes.MOVEMENT_SPEED, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "fear_speed"), -0.25f, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)
                     .addAttributeModifier(Attributes.ATTACK_DAMAGE, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "fear_damage"), -0.3f, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 
+    public static final Holder<MobEffect> BLOOD_SERVITUDE = MOB_EFFECTS.register("blood_servitude",
+            () -> new DemonessEffect(MobEffectCategory.HARMFUL, 0x8a0a1a));
+
+    public static final Holder<MobEffect> DIVINE_HEALING = MOB_EFFECTS.register("divine_healing",
+            () -> new DemonessEffect(MobEffectCategory.BENEFICIAL, 0xffb0c0));
+
+    public static final Holder<MobEffect> SHADOW_PHANTOM = MOB_EFFECTS.register("shadow_phantom",
+            () -> new DemonessEffect(MobEffectCategory.BENEFICIAL, 0x1a0f24));
+
+    public static final Holder<MobEffect> DRAGONS_BREATH = MOB_EFFECTS.register("dragons_breath",
+            () -> new DemonessEffect(MobEffectCategory.BENEFICIAL, 0xd9441a));
+
+    public static final Holder<MobEffect> SCENT_MASKING = MOB_EFFECTS.register("scent_masking",
+            () -> new DemonessEffect(MobEffectCategory.BENEFICIAL, 0x6a7a5a));
+
+    public static final Holder<MobEffect> ANTI_DREAMING = MOB_EFFECTS.register("anti_dreaming",
+            () -> new DemonessEffect(MobEffectCategory.BENEFICIAL, 0x9fb0ff));
+
+    public static final Holder<MobEffect> MOON_BLESSING = MOB_EFFECTS.register("moon_blessing",
+            () -> new DemonessEffect(MobEffectCategory.BENEFICIAL, 0xf5384b));
+
+    public static final Holder<MobEffect> BLOOD_MOON_SPIRIT = MOB_EFFECTS.register("blood_moon_spirit",
+            () -> new DemonessEffect(MobEffectCategory.BENEFICIAL, 0x7a0614));
+
+    public static final Holder<MobEffect> SPIRITUAL_DRAIN = MOB_EFFECTS.register("spiritual_drain",
+            () -> new DemonessEffect(MobEffectCategory.HARMFUL, 0x5a2a7a));
+
     public static void register(IEventBus eventBus) {
         MOB_EFFECTS.register(eventBus);
     }

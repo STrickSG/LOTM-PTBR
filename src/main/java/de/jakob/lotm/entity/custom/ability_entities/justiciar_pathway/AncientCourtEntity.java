@@ -1,8 +1,7 @@
 package de.jakob.lotm.entity.custom.ability_entities.justiciar_pathway;
 
-import de.jakob.lotm.rendering.effectRendering.EffectIds;
-import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -30,6 +29,9 @@ public class AncientCourtEntity extends Entity {
 
     public static final List<AncientCourtEntity> ACTIVE_COURTS = new CopyOnWriteArrayList<>();
     public static final int RADIUS = 240;
+    public static final int SINK_TICKS = 80;
+    private static final int FIRE_START = 50;
+    private static final int FIRE_PULSE = 40;
 
     private static final EntityDataAccessor<Integer> DURATION =
             SynchedEntityData.defineId(AncientCourtEntity.class, EntityDataSerializers.INT);
@@ -87,6 +89,16 @@ public class AncientCourtEntity extends Entity {
             return;
         }
 
+        if (lifetime == 1) {
+            FxHandler.playWide(serverLevel, "ancient_court_rise", position(), 1, 180);
+        }
+        if (lifetime == getDuration() - SINK_TICKS) {
+            FxHandler.playWide(serverLevel, "ancient_court_sink", position(), 1, 180);
+        }
+        if (lifetime >= FIRE_START && (lifetime - FIRE_START) % FIRE_PULSE == 0 && lifetime + FIRE_PULSE <= getDuration() - SINK_TICKS) {
+            FxHandler.playWide(serverLevel, "ancient_court_fire", position(), 1, 180);
+        }
+
         // Initialize prohibition on first tick
         if (currentProhibition == null) {
             currentProhibition = pickRandom(null);
@@ -107,7 +119,7 @@ public class AncientCourtEntity extends Entity {
         effectTimer++;
         if (effectTimer >= 100) {
             effectTimer = 0;
-            EffectManager.playEffect(EffectIds.ANCIENT_COURT, getX(), getY(), getZ(), serverLevel);
+            FxHandler.playWide(serverLevel, "ancient_court_hold", position(), 1, 180);
         }
 
         applyTickProhibitions(serverLevel);
@@ -196,7 +208,7 @@ public class AncientCourtEntity extends Entity {
                 .withStyle(ChatFormatting.GOLD);
         serverLevel.getServer().getPlayerList().getPlayers().forEach(p -> {
             if (p.level().equals(serverLevel) && p.distanceTo(this) <= RADIUS) {
-                p.sendSystemMessage(msg);
+                AbilityUtil.sendActionBar(p, msg);
             }
         });
     }

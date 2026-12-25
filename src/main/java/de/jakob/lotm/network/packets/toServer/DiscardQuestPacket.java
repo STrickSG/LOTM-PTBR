@@ -2,6 +2,7 @@ package de.jakob.lotm.network.packets.toServer;
 
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.QuestComponent;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
@@ -42,7 +43,7 @@ public record DiscardQuestPacket() implements CustomPacketPayload {
                 if (!component.getQuestProgress().isEmpty()) {
                     // Clear the active quest
                     component.getQuestProgress().clear();
-                    serverPlayer.sendSystemMessage(Component.translatable("lotm.quest.discarded").withColor(0xFF5722));
+                    AbilityUtil.sendActionBar(serverPlayer, Component.translatable("lotm.quest.discarded").withColor(0xFF5722));
                 }
             }
         });

@@ -32,6 +32,7 @@ public class JudgementOfJusticeAbility extends SelectableAbility {
 
     public JudgementOfJusticeAbility(String id) {
         super(id, 25, "light_source", "purification", "light_weak");
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(20, 25, 30, 40));
@@ -87,7 +88,7 @@ public class JudgementOfJusticeAbility extends SelectableAbility {
         ParticleUtil.spawnParticles(serverLevel, ParticleTypes.END_ROD, target.getEyePosition(), 25, .3, .6, .3, .08);
 
         if (target instanceof ServerPlayer targetPlayer) {
-            targetPlayer.sendSystemMessage(Component.translatable("justice.lotmcraft.judgement.bound", principle.title()).withStyle(ChatFormatting.GOLD));
+            AbilityUtil.sendActionBar(targetPlayer, Component.translatable("justice.lotmcraft.judgement.bound", principle.title()).withStyle(ChatFormatting.GOLD));
         }
     }
 

@@ -3,6 +3,7 @@ package de.jakob.lotm.story.network;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.story.client.StoryClient;
 import de.jakob.lotm.story.engine.StoryManager;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -150,9 +151,9 @@ public final class StoryNetwork {
                 if (!(context.player() instanceof ServerPlayer player)) return;
                 if (!de.jakob.lotm.story.engine.StoryManager.isEnabled(player.server)) return;
                 int n = de.jakob.lotm.story.engine.StoryItems.recover(player);
-                player.displayClientMessage(n > 0
+                AbilityUtil.sendActionBar(player, n > 0
                         ? Component.translatable("story.lotmcraft.journal.recovered", n).withStyle(net.minecraft.ChatFormatting.GOLD)
-                        : Component.translatable("story.lotmcraft.journal.nothing_lost").withStyle(net.minecraft.ChatFormatting.GRAY), false);
+                        : Component.translatable("story.lotmcraft.journal.nothing_lost").withStyle(net.minecraft.ChatFormatting.GRAY));
                 if (n > 0) player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                         net.minecraft.sounds.SoundEvents.ITEM_PICKUP, net.minecraft.sounds.SoundSource.PLAYERS, 0.6f, 0.8f);
             });

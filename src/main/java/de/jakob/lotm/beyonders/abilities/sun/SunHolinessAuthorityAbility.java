@@ -48,7 +48,7 @@ public class SunHolinessAuthorityAbility extends ToggleAbility {
         super(id, "purification", "purification_holy", "light_strong", "morale_boost");
         hasOptimalDistance = false;
         canBeCopied = false;
-        canBeReplicated = false;
+        canBeImitated = false;
         cannotBeStolen = true;
         tickRate = 10;
         instance = this;

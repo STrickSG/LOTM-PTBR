@@ -36,6 +36,8 @@ import java.util.stream.Collectors;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class TimeChangeEntity extends Entity {
 
+    public static final Set<TimeChangeEntity> LIVE = ConcurrentHashMap.newKeySet();
+
     private static final int PARTIAL_DURATION = 100; // 5 seconds
 
     private static final int RESISTANCE_DURATION = 600; // 30 seconds
@@ -71,6 +73,7 @@ public class TimeChangeEntity extends Entity {
     @Override
     public void onAddedToLevel() {
         super.onAddedToLevel();
+        LIVE.add(this);
 
         if (level().isClientSide) return;
 
@@ -174,6 +177,12 @@ public class TimeChangeEntity extends Entity {
                 }
             }
         }
+    }
+
+    @Override
+    public void onRemovedFromLevel() {
+        super.onRemovedFromLevel();
+        LIVE.remove(this);
     }
 
     @Override

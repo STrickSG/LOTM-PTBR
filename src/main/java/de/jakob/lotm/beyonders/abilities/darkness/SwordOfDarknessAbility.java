@@ -20,8 +20,10 @@ import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.FearResistanceAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
+import de.jakob.lotm.events.ConjuredWeaponHandler;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.util.BeyonderData;
@@ -53,7 +55,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static de.jakob.lotm.beyonders.abilities.darkness.SwordOfDarknessTiming.*;
+import static de.jakob.lotm.beyonders.abilities.darkness.handlers.SwordOfDarknessTiming.*;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class SwordOfDarknessAbility extends Ability {
@@ -74,9 +76,9 @@ public class SwordOfDarknessAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(3, 5, 6, 8));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(9500f, 6750f, 4400f, 2850f));
+        dynamicSpirituality = new LinkedList<>(List.of(9500f, 6750f, 3500f, 1750f));
 
-        baseDamage = 24;
+        baseDamage = 56;
         instance = this;
     }
 
@@ -99,6 +101,7 @@ public class SwordOfDarknessAbility extends Ability {
                 .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, damage - 1, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                 .add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, -2.6, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
                 .build());
+        ConjuredWeaponHandler.bind(sword, player);
         if (player.getMainHandItem().isEmpty()) player.setItemInHand(InteractionHand.MAIN_HAND, sword);
         else if (!inventory.add(sword)) player.drop(sword, false);
     }
@@ -157,8 +160,12 @@ public class SwordOfDarknessAbility extends Ability {
         Vec3 startLoc = entity.getEyePosition().add(entity.getLookAngle().scale(1.5));
         Vec3 targetLoc = AbilityUtil.getTargetLocation(entity, AIM_RANGE, 4);
         Vec3 dir = targetLoc.subtract(startLoc).normalize();
-        double travel = SLASH_RANGE;
-        double visualDistance = Mth.clamp(startLoc.distanceTo(targetLoc), 12, SLASH_RANGE);
+        Vec3 lateral = dir.cross(new Vec3(0, 1, 0));
+        lateral = lateral.lengthSqr() < 1.0E-4 ? new Vec3(1, 0, 0) : lateral.normalize();
+        Vec3 slashUp = lateral.cross(dir).normalize();
+        int seq = AbilityUtil.getSeqWithArt(entity, this);
+        double travel = slashRange(seq);
+        double visualDistance = Mth.clamp(startLoc.distanceTo(targetLoc), 12, travel);
         Vec3 endLoc = startLoc.add(dir.scale(visualDistance));
         int ticks = (int) Math.ceil(travel / SLASH_SPEED);
         int visualTicks = (int) Math.ceil(visualDistance / SLASH_SPEED);
@@ -166,9 +173,9 @@ public class SwordOfDarknessAbility extends Ability {
         EffectManager.playDirectionalEffect(EffectIds.DARKNESS_WORLD_CUT, startLoc.x, startLoc.y, startLoc.z,
                 endLoc.x, endLoc.y, endLoc.z, visualTicks + 45, serverLevel);
 
-        float damage = baseDamage * multiplier(entity);
-        int seq = AbilityUtil.getSeqWithArt(entity, this);
+        float damage = (seq <= 0 ? 140 : seq == 1 ? 101 : baseDamage) * multiplier(entity);
         AtomicInteger step = new AtomicInteger();
+        Set<UUID> struck = new HashSet<>();
 
         ServerScheduler.scheduleForDuration(0, 1, ticks, () -> {
             int s = step.getAndIncrement();
@@ -180,19 +187,22 @@ public class SwordOfDarknessAbility extends Ability {
             float damageMult = purified ? 0.5f : 1f;
 
             for (double y = -SLASH_HALF_HEIGHT; y <= SLASH_HALF_HEIGHT; y += 2) {
-                Vec3 point = center.add(0, y, 0);
-                AbilityUtil.damageNearbyEntities(serverLevel, entity, SLASH_RADIUS, damage / 2 * damageMult, point, true, false, false, 1,
-                        ModDamageTypes.source(level, ModDamageTypes.DARKNESS, entity));
-                AbilityUtil.damageNearbyEntities(serverLevel, entity, SLASH_RADIUS, damage / 2 * damageMult, point, true, false, false, 1,
-                        ModDamageTypes.source(level, ModDamageTypes.HORROR, entity));
+                Vec3 point = center.add(slashUp.scale(y));
+                for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, serverLevel, point, SLASH_RADIUS)) {
+                    if (!struck.add(target.getUUID())) continue;
+                    target.invulnerableTime = 0;
+                    target.hurt(ModDamageTypes.source(level, ModDamageTypes.DARKNESS, entity), damage / 2 * damageMult);
+                    target.invulnerableTime = 0;
+                    target.hurt(ModDamageTypes.source(level, ModDamageTypes.HORROR, entity), damage / 2 * damageMult);
+                }
             }
 
             if (seq <= 1) {
                 AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), 20).forEach(e -> {
                     int actualDuration = 20;
-                    e.addEffect(new MobEffectInstance(ModEffects.ASLEEP, actualDuration, 1, false, false, true));
-                    e.addEffect(new MobEffectInstance(MobEffects.DARKNESS, actualDuration, 5, false, false, false));
-                    e.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, actualDuration, 4, false, false, false));
+                    e.addEffect(FearResistanceAbility.weaken(e, new MobEffectInstance(ModEffects.ASLEEP, actualDuration, 1, false, false, true)));
+                    e.addEffect(FearResistanceAbility.weaken(e, new MobEffectInstance(MobEffects.DARKNESS, actualDuration, 5, false, false, false)));
+                    e.addEffect(FearResistanceAbility.weaken(e, new MobEffectInstance(MobEffects.BLINDNESS, actualDuration, 4, false, false, false)));
                     var pos = e.position();
                     e.setDeltaMovement(Vec3.ZERO);
                     e.setOnGround(true);
@@ -211,7 +221,7 @@ public class SwordOfDarknessAbility extends Ability {
                 for (double d = from; d <= to; d += 0.5) {
                     Vec3 col = startLoc.add(dir.scale(d));
                     for (double y = -SLASH_HALF_HEIGHT; y <= SLASH_HALF_HEIGHT; y += 0.5) {
-                        BlockPos bp = BlockPos.containing(col.add(0, y, 0));
+                        BlockPos bp = BlockPos.containing(col.add(slashUp.scale(y)));
                         if (!cleared.add(bp)) continue;
                         if (serverLevel.getBlockState(bp).getDestroySpeed(level, bp) < 0) continue;
                         serverLevel.setBlockAndUpdate(bp, Blocks.AIR.defaultBlockState());
@@ -222,6 +232,15 @@ public class SwordOfDarknessAbility extends Ability {
             STRIKING.remove(entity.getUUID());
             clearArtifactScaling(entity);
         }, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), serverLevel)));
+    }
+
+    private static double slashRange(int seq) {
+        return switch (seq) {
+            case 0 -> 180;
+            case 1 -> 150;
+            case 2 -> 120;
+            default -> SLASH_RANGE;
+        };
     }
 
     public static boolean strikes(DamageSource source) {
@@ -244,7 +263,7 @@ public class SwordOfDarknessAbility extends Ability {
 
     @Override
     protected float getSpiritualityCost() {
-        return 3000;
+        return 1750;
     }
 
     @Override

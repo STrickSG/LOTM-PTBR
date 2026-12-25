@@ -38,7 +38,7 @@ public class WeaponizingAbility extends SelectableAbility {
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(900f, 600f, 420f, 300f, 180f));
-        baseDamage = 14f;
+        baseDamage = 31.8f;
     }
 
     @Override

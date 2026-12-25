@@ -33,6 +33,7 @@ public record RecipeCorruptionSource(String recipePathway, int recipeSequence, C
             ItemStack stack = player.getItemInHand(hand);
             if (!(stack.getItem() instanceof PotionRecipeItem recipeItem)) continue;
             var recipe = recipeItem.getRecipe();
+            if (recipe == null || recipe.potion() == null) continue;
             int recipeSequence = recipe.potion().getSequence();
             String recipePathway = recipe.potion().getPathway();
             if (!CorruptionExposureHandler.shouldCorrupt(recipeSequence, playerSeq)) continue;

@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.error.passives;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.common.DivinationAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -19,6 +20,7 @@ public class FateAbility extends PassiveAbility {
 
     public FateAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override
@@ -30,7 +32,7 @@ public class FateAbility extends PassiveAbility {
     public void tick(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player)) return;
 
-        DivinationAbility.DIVINATION_IMMUNE.add(player.getUUID());
+        if (player.tickCount % 20 == 0) DivinationAbility.DIVINATION_IMMUNE.add(player.getUUID());
 
         if (player.tickCount % 40 != 0) return;
 
@@ -45,7 +47,7 @@ public class FateAbility extends PassiveAbility {
 
             current.add(other.getUUID());
             if (known.add(other.getUUID())) {
-                player.sendSystemMessage(Component.translatable("ability.lotmcraft.fate.impostor",
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.fate.impostor",
                         other.getGameProfile().getName(), (int) other.distanceTo(player)).withStyle(ChatFormatting.DARK_PURPLE));
             }
         }

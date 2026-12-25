@@ -5,6 +5,7 @@ import net.minecraft.nbt.CompoundTag;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 public record CustomPlague(String name, int[] values) {
 
@@ -53,7 +54,7 @@ public record CustomPlague(String name, int[] values) {
         }
 
         public String key() {
-            return wound() ? "gui.lotmcraft.wounds.disease." + disease.id() : "gui.lotmcraft.plague_creator.stat." + name().toLowerCase();
+            return wound() ? "gui.lotmcraft.wounds.disease." + disease.id() : "gui.lotmcraft.plague_creator.stat." + name().toLowerCase(Locale.ROOT);
         }
     }
 

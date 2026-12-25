@@ -25,11 +25,13 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.Clearable;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.world.InteractionResult;
+import de.jakob.lotm.beyonders.abilities.moon.passives.MoonPassiveEvents;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.beyonders.potions.BeyonderPotion;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.SealedDimensionData;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.combat.ReflectableShot;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.effect.ModEffects;
@@ -117,7 +119,7 @@ public class NightmareAbility extends SelectableAbility {
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(3000f, 2400f, 1900f, 900f, 600f, 400f, 250f, 100f));
 
-        baseDamage = 10;
+        baseDamage = 17.2f;
     }
 
     @Override
@@ -227,10 +229,13 @@ public class NightmareAbility extends SelectableAbility {
 
         AtomicBoolean hasHit = new AtomicBoolean(false);
 
-        ServerScheduler.scheduleUntil((ServerLevel) level, () -> {
+        float damage = baseDamage;
+        ReflectableShot shot = new ReflectableShot(entity, dir);
+        ServerScheduler.scheduleUntil((ServerLevel) level, shot.during(() -> {
             Vec3 pos = currentPos.get();
+            shot.tryReflect((ServerLevel) level, pos, 1.2);
 
-            if(AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 1.2f, ModDamageTypes.IMAGINATION, baseDamage, pos, true, false, true, 0)) {
+            if(AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 1.2f, ModDamageTypes.IMAGINATION, damage, pos, true, false, true, 0)) {
                 hasHit.set(true);
                 return;
             }
@@ -241,8 +246,8 @@ public class NightmareAbility extends SelectableAbility {
             }
             ParticleUtil.spawnParticles((ServerLevel) level, dustVerySmall, pos, 20, .25, 0);
 
-            currentPos.set(pos.add(dir));
-        }, () -> this.clearArtifactScaling(entity), hasHit);
+            currentPos.set(pos.add(shot.direction()));
+        }), () -> this.clearArtifactScaling(entity), hasHit);
     }
 
     private void restrict(Level level, LivingEntity entity) {
@@ -471,7 +476,9 @@ public class NightmareAbility extends SelectableAbility {
             LivingEntity looked = AbilityUtil.getTargetEntity(caster, reach, 2);
             if (looked != null && looked != caster) pool.add(looked);
         }
-        pool.removeIf(candidate -> candidate instanceof NightmareBodyEntity || candidate instanceof ControlBodyDouble);
+        pool.removeIf(candidate -> candidate instanceof NightmareBodyEntity || candidate instanceof ControlBodyDouble
+                || candidate.hasEffect(ModEffects.ANTI_DREAMING));
+        for (LivingEntity candidate : pool) MoonPassiveEvents.onDraggedIntoNightmare(caster, candidate);
         if (pool.isEmpty()) {
             bar(caster, "No target in sight.");
             return;
@@ -974,6 +981,7 @@ public class NightmareAbility extends SelectableAbility {
         if (entity == null) return;
         ServerLevel level = server.getLevel(spot.dimension);
         if (level == null) return;
+        if (entity instanceof ServerPlayer player) NightmareState.release(player);
         place(entity, level, new Vec3(spot.x, spot.y, spot.z), spot.yRot, spot.xRot);
         if (entity instanceof ServerPlayer player) {
             restoreInventory(player);

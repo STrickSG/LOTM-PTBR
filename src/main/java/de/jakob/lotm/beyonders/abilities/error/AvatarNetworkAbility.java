@@ -7,6 +7,8 @@ import de.jakob.lotm.beyonders.abilities.error.parasitism.AvatarRegistry;
 import de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteManager;
 import de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteRules;
 import de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteStage;
+import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
+import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -54,7 +56,8 @@ public class AvatarNetworkAbility extends SelectableAbility {
             AvatarManager.returnToBody(player);
             return;
         }
-        if (!ParasiteRules.avatarsUnlocked(player)) {
+        if (!BeyonderData.isBeyonder(player)
+                || !ParasiteRules.avatarsUnlocked(player, ControllingUtils.borrowedSequence(player, this, BeyonderData.getSequence(player)))) {
             ParasiteManager.bar(player, "ability.lotmcraft.parasitism.not_digested", ParasiteManager.WARN_COLOR);
             return;
         }

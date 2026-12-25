@@ -55,6 +55,7 @@ public class ColdBloodedSeedAbility extends Ability {
         cannotBeStolen = true;
         canBeShared = false;
         hasDynamicCooldown = true;
+        canBeImitated = false;
         dynamicCooldown = new LinkedList<>(List.of(60,80,100));
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(2250f,2000f, 1750f));

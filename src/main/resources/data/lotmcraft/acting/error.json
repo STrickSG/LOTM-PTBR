@@ -1,0 +1,800 @@
+{
+ "pathway": "error",
+ "thread": "theft, deception and exploiting the gaps in any system",
+ "sequences": {
+  "9": [
+   {
+    "id": "error_9_surface",
+    "tier": "surface",
+    "name": "Marauder - Surface",
+    "hint": "Do what the name Marauder says, plainly. It has to do with everyday deeds.",
+    "rule": "Take items from a container you didn't place, in a Settlement or structure\nHow: Take items from a container you did not place - in a settlement or inside a structure",
+    "realization": "So that is what a Marauder does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:loot",
+       "tag:settlement|structure"
+      ],
+      "base": 1.0,
+      "text": "Take items from a container you didn't place, in a Settlement or structure"
+     }
+    ]
+   },
+   {
+    "id": "error_9_deeper",
+    "tier": "deeper",
+    "name": "Marauder - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Take from a container while Subjects are within 16 blocks and none Sees you\nHow: Take items from a container you did not place - without being seen, at least 1 villagers within 16 blocks",
+    "realization": "A Marauder does not just do it. A Marauder does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:loot",
+       "tag:unseen",
+       "num_at_least:subjects_near:1"
+      ],
+      "base": 1.0,
+      "text": "Take from a container while Subjects are within 16 blocks and none Sees you"
+     }
+    ]
+   },
+   {
+    "id": "error_9_core",
+    "tier": "core",
+    "name": "Marauder - Core",
+    "hint": "What does it really mean to be a Marauder? Look past the name. It has to do with everyday deeds or where you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - Loot a container in a hostile Beyonder NPC camp, story vault or [MP] player base, then get 64 blocks away unhit: take items from a container you did not place - near hostile Beyonders or inside a structure; then spend a minute - at least 64 blocks away from where you looted, without being hit since\nReversed - Take one worthless item while 3+ Subjects are near and none Sees you: Take items from a container you did not place - without being seen, at least 3 villagers within 16 blocks, that is decorative (flower pot, painting, banner) or without being seen",
+    "realization": "Now I understand what the name means. I am a Marauder.",
+    "readings": [
+     {
+      "name": "Upright: Loot a container in a hostile Beyonder NPC camp, story vault or [MP] player base, then get 64 blocks away unhit",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:loot",
+         "tag:hostile_camp|structure",
+         "mark:error_heist"
+        ],
+        "base": 0.0,
+        "text": "Loot a container in a hostile Beyonder NPC camp, story vault or [MP] player base, then get 64 blocks away unhit"
+       },
+       {
+        "trigger": "minute",
+        "when": [
+         "far_from:error_heist:64",
+         "not_hit_since:error_heist",
+         "consume:error_heist"
+        ],
+        "base": 1.0,
+        "text": "Loot a container in a hostile Beyonder NPC camp, story vault or [MP] player base, then get 64 blocks away unhit"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Take one worthless item while 3+ Subjects are near and none Sees you",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:loot",
+         "tag:unseen",
+         "num_at_least:subjects_near:3",
+         "tag:useless|unseen",
+         "count:error_trifle:1:repeat"
+        ],
+        "base": 1.0,
+        "text": "Take one worthless item while 3+ Subjects are near and none Sees you"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "error_8_surface",
+    "tier": "surface",
+    "name": "Swindler - Surface",
+    "hint": "Do what the name Swindler says, plainly. It has to do with everyday deeds.",
+    "rule": "Trade with a villager\nHow: Trade with a villager",
+    "realization": "So that is what a Swindler does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:trade"
+      ],
+      "base": 1.0,
+      "text": "Trade with a villager"
+     }
+    ]
+   },
+   {
+    "id": "error_8_deeper",
+    "tier": "deeper",
+    "name": "Swindler - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Complete a trade below the villager's base price\nHow: Trade with a villager - at a discount",
+    "realization": "A Swindler does not just do it. A Swindler does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:trade",
+       "tag:discount"
+      ],
+      "base": 1.0,
+      "text": "Complete a trade below the villager's base price"
+     }
+    ]
+   },
+   {
+    "id": "error_8_core",
+    "tier": "core",
+    "name": "Swindler - Core",
+    "hint": "What does it really mean to be a Swindler? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head) or how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - A Wanting Subject accepts a lower-tier item than it asked for after you use a deception ability on it: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, solved through a cheaper substitute after deceiving them\nReversed - A hostile Beyonder NPC's ability on you is misdirected and you Win: Win a fight - against a hostile Beyonder NPC, within 30 s after you used error eloquence or mental disruption",
+    "realization": "Now I understand what the name means. I am a Swindler.",
+    "readings": [
+     {
+      "name": "Upright: A Wanting Subject accepts a lower-tier item than it asked for after you use a deception ability on it",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "credit_kind:swindle"
+        ],
+        "base": 1.0,
+        "text": "A Wanting Subject accepts a lower-tier item than it asked for after you use a deception ability on it"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: A hostile Beyonder NPC's ability on you is misdirected and you Win",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_target:hostile_npc",
+         "within:ability_error_eloquence_ability|ability_mental_disruption_ability:600"
+        ],
+        "base": 1.0,
+        "text": "A hostile Beyonder NPC's ability on you is misdirected and you Win"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "error_7_surface",
+    "tier": "surface",
+    "name": "Cryptologist - Surface",
+    "hint": "Do what the name Cryptologist says, plainly. It has to do with everyday deeds.",
+    "rule": "Craft or read a map, written book or sign\nHow: Craft a map, craft a book, place a sign, read a written book or use a map",
+    "realization": "So that is what a Cryptologist does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:craft_map|craft_book|place_sign|read_written_book|use_map"
+      ],
+      "base": 1.0,
+      "text": "Craft or read a map, written book or sign"
+     }
+    ]
+   },
+   {
+    "id": "error_7_deeper",
+    "tier": "deeper",
+    "name": "Cryptologist - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Reach a structure using a treasure map or story clue\nHow: Enter or walk through a place - by entering a structure, carrying map or written book",
+    "realization": "A Cryptologist does not just do it. A Cryptologist does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:visit",
+       "tag:entered_structure",
+       "has_item:map|written_book"
+      ],
+      "base": 1.0,
+      "text": "Reach a structure using a treasure map or story clue"
+     }
+    ]
+   },
+   {
+    "id": "error_7_core",
+    "tier": "core",
+    "name": "Cryptologist - Core",
+    "hint": "What does it really mean to be a Cryptologist? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Open a vault or story-locked door with no damage dealt in the 60 s before: Take items from a container you did not place - inside a structure, without having dealt damage in the last 60 s\nReversed - Hide a cache, record it only in a book you sign, and find it again 3+ days later with the book: Open a chest you placed and buried - carrying written book",
+    "realization": "Now I understand what the name means. I am a Cryptologist.",
+    "readings": [
+     {
+      "name": "Upright: Open a vault or story-locked door with no damage dealt in the 60 s before",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:loot",
+         "tag:structure",
+         "not_within:dealt_damage:1200"
+        ],
+        "base": 1.0,
+        "text": "Open a vault or story-locked door with no damage dealt in the 60 s before"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Hide a cache, record it only in a book you sign, and find it again 3+ days later with the book",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:open_buried_own",
+         "has_item:written_book"
+        ],
+        "base": 1.0,
+        "text": "Hide a cache, record it only in a book you sign, and find it again 3+ days later with the book"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "error_6_surface",
+    "tier": "surface",
+    "name": "Prometheus - Surface",
+    "hint": "Do what the name Prometheus says, plainly. It has to do with your powers.",
+    "rule": "Steal an ability with your powers\nHow: Use Ability Theft or Steal",
+    "realization": "So that is what a Prometheus does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:ability_theft|steal"
+      ],
+      "base": 1.0,
+      "text": "Steal an ability with your powers"
+     }
+    ]
+   },
+   {
+    "id": "error_6_deeper",
+    "tier": "deeper",
+    "name": "Prometheus - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight using a stolen ability\nHow: Win a fight - using ability theft or steal in the fight",
+    "realization": "A Prometheus does not just do it. A Prometheus does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_used:ability_theft|steal_"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight using a stolen ability"
+     }
+    ]
+   },
+   {
+    "id": "error_6_core",
+    "tier": "core",
+    "name": "Prometheus - Core",
+    "hint": "What does it really mean to be a Prometheus? Look past the name. It has to do with how you win fights or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Steal from a Stronger Beyonder and hit it with that ability: Win a fight - against someone stronger than you, using an ability that is not from your own pathway\nReversed - Gift a stolen ability to an Ally: Use Gift - the target is an ally (teammate, tamed or summoned creature)",
+    "realization": "Now I understand what the name means. I am a Prometheus.",
+    "readings": [
+     {
+      "name": "Upright: Steal from a Stronger Beyonder and hit it with that ability",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_stronger",
+         "fight_used_foreign"
+        ],
+        "base": 1.0,
+        "text": "Steal from a Stronger Beyonder and hit it with that ability"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Gift a stolen ability to an Ally",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:gift",
+         "target:ally"
+        ],
+        "base": 1.0,
+        "text": "Gift a stolen ability to an Ally"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "error_5_surface",
+    "tier": "surface",
+    "name": "Dream Stealer - Surface",
+    "hint": "Do what the name Dream Stealer says, plainly. It has to do with your powers.",
+    "rule": "Steal a target's thought or intent\nHow: Use Theft or Mundane Conceptual",
+    "realization": "So that is what a Dream Stealer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:theft|mundane_conceptual"
+      ],
+      "base": 1.0,
+      "text": "Steal a target's thought or intent"
+     }
+    ]
+   },
+   {
+    "id": "error_5_deeper",
+    "tier": "deeper",
+    "name": "Dream Stealer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Steal from a mob or NPC targeting you so it drops its target\nHow: Use Theft or Mundane Conceptual - the target was attacking you",
+    "realization": "A Dream Stealer does not just do it. A Dream Stealer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:theft|mundane_conceptual",
+       "target_targeting_me"
+      ],
+      "base": 1.0,
+      "text": "Steal from a mob or NPC targeting you so it drops its target"
+     }
+    ]
+   },
+   {
+    "id": "error_5_core",
+    "tier": "core",
+    "name": "Dream Stealer - Core",
+    "hint": "What does it really mean to be a Dream Stealer? Look past the name. It has to do with your powers or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - A Stronger foe you stole from mid-attack walks away and doesn't retarget for 60 s: Use Theft or Mundane Conceptual - on someone stronger than you, during a fight\nReversed - Steal from a sleeping villager at night, then sleep: use Theft or Mundane Conceptual - on someone sleeping, at night; then wake up from sleeping - within 10 min after you stole from a sleeper",
+    "realization": "Now I understand what the name means. I am a Dream Stealer.",
+    "readings": [
+     {
+      "name": "Upright: A Stronger foe you stole from mid-attack walks away and doesn't retarget for 60 s",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:theft|mundane_conceptual",
+         "stronger_than_me",
+         "fight"
+        ],
+        "base": 1.0,
+        "text": "A Stronger foe you stole from mid-attack walks away and doesn't retarget for 60 s"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Steal from a sleeping villager at night, then sleep",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:theft|mundane_conceptual",
+         "target_sleeping",
+         "night",
+         "mark:error_dream_steal"
+        ],
+        "base": 0.0,
+        "text": "Steal from a sleeping villager at night, then sleep"
+       },
+       {
+        "trigger": "event",
+        "when": [
+         "event:wake",
+         "within:error_dream_steal:12000"
+        ],
+        "base": 1.0,
+        "text": "Steal from a sleeping villager at night, then sleep"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "error_4_surface",
+    "tier": "surface",
+    "name": "Parasite - Surface",
+    "hint": "Do what the name Parasite says, plainly. It has to do with your powers.",
+    "rule": "Parasitise a mob\nHow: Use Parasitation",
+    "realization": "So that is what a Parasite does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:parasitation"
+      ],
+      "base": 1.0,
+      "text": "Parasitise a mob"
+     }
+    ]
+   },
+   {
+    "id": "error_4_deeper",
+    "tier": "deeper",
+    "name": "Parasite - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with where and how you spend your time.",
+    "rule": "Stay in hosts for 5 minutes in total, moving or seeing through them\nHow: Stay hidden inside a host for 5 min",
+    "realization": "A Parasite does not just do it. A Parasite does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:in_host:6000"
+      ],
+      "base": 1.0,
+      "text": "Stay in hosts for 5 minutes in total, moving or seeing through them"
+     }
+    ]
+   },
+   {
+    "id": "error_4_core",
+    "tier": "core",
+    "name": "Parasite - Core",
+    "hint": "What does it really mean to be a Parasite? Look past the name. It has to do with how you win fights or how you kill.",
+    "rule": "Either reading counts until you realize it.\nUpright - Ride a Beyonder NPC or [MP] player through a Fight without being expelled: Win a fight - while hidden in a host, against a Beyonder or a player\nReversed - Leave a host below 10% health and it dies within 5 s: Kill something - while hidden in a host, the target is below 10% health",
+    "realization": "Now I understand what the name means. I am a Parasite.",
+    "readings": [
+     {
+      "name": "Upright: Ride a Beyonder NPC or [MP] player through a Fight without being expelled",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "in_host",
+         "fight_target:beyonder|player"
+        ],
+        "base": 1.0,
+        "text": "Ride a Beyonder NPC or [MP] player through a Fight without being expelled"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Leave a host below 10% health and it dies within 5 s",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "in_host",
+         "target_low:0.1"
+        ],
+        "base": 1.0,
+        "text": "Leave a host below 10% health and it dies within 5 s"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "error_3_surface",
+    "tier": "surface",
+    "name": "Mentor of Deceit - Surface",
+    "hint": "Do what the name Mentor of Deceit says, plainly. It has to do with your powers.",
+    "rule": "Use a deception ability, such as divination mislead\nHow: Use Deceive",
+    "realization": "So that is what a Mentor of Deceit does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:deceive"
+      ],
+      "base": 1.0,
+      "text": "Use a deception ability, such as divination mislead"
+     }
+    ]
+   },
+   {
+    "id": "error_3_deeper",
+    "tier": "deeper",
+    "name": "Mentor of Deceit - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with walking away from fights.",
+    "rule": "A hostile attacks a decoy, or a divination returns your false data\nHow: Escape a fight (they give up on you) without dealing any damage - within 30 s after you used deceive minds  OR  Escape a fight (they give up on you) without dealing any damage - within 30 s after you used deceive world",
+    "realization": "A Mentor of Deceit does not just do it. A Mentor of Deceit does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "escape",
+      "when": [
+       "within:ability_deceive_minds_ability:600"
+      ],
+      "base": 1.0,
+      "text": "A hostile attacks a decoy, or a divination returns your false data"
+     },
+     {
+      "trigger": "escape",
+      "when": [
+       "within:ability_deceive_world_ability:600"
+      ],
+      "base": 1.0,
+      "text": "A hostile attacks a decoy, or a divination returns your false data"
+     }
+    ]
+   },
+   {
+    "id": "error_3_core",
+    "tier": "core",
+    "name": "Mentor of Deceit - Core",
+    "hint": "What does it really mean to be a Mentor of Deceit? Look past the name. It has to do with how you win fights or walking away from fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - An Ally Wins a Fight while the enemy is under your deception: Win a fight - with an ally within 16 blocks, within 60 s after you used deceive minds or deceive world\nReversed - A hostile Beyonder NPC hunting you loses your trail for 5 minutes: Escape a fight (they give up on you) without dealing any damage - against a hostile Beyonder NPC, lasting at least 30 s, within 5 min after you used any ability",
+    "realization": "Now I understand what the name means. I am a Mentor of Deceit.",
+    "readings": [
+     {
+      "name": "Upright: An Ally Wins a Fight while the enemy is under your deception",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_allies_near",
+         "within:ability_deceive_minds_ability|ability_deceive_world_ability:1200"
+        ],
+        "base": 1.0,
+        "text": "An Ally Wins a Fight while the enemy is under your deception"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: A hostile Beyonder NPC hunting you loses your trail for 5 minutes",
+      "deeds": [
+       {
+        "trigger": "escape",
+        "when": [
+         "fight_target:hostile_npc",
+         "fight_duration:600",
+         "within:ability_any:6000"
+        ],
+        "base": 1.0,
+        "text": "A hostile Beyonder NPC hunting you loses your trail for 5 minutes"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "error_2_surface",
+    "tier": "surface",
+    "name": "Trojan Horse of Destiny - Surface",
+    "hint": "Do what the name Trojan Horse of Destiny says, plainly. It has to do with your powers.",
+    "rule": "Use a fate-stealing ability\nHow: Use Fate, Steal Fate, Tamper Fate or Fate Siphoning",
+    "realization": "So that is what a Trojan Horse of Destiny does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:fate|steal_fate|tamper_fate|fate_siphoning"
+      ],
+      "base": 1.0,
+      "text": "Use a fate-stealing ability"
+     }
+    ]
+   },
+   {
+    "id": "error_2_deeper",
+    "tier": "deeper",
+    "name": "Trojan Horse of Destiny - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Use fate theft on an enemy mid-Fight and Win\nHow: Win a fight - using fate, steal fate or tamper fate in the fight",
+    "realization": "A Trojan Horse of Destiny does not just do it. A Trojan Horse of Destiny does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_used:fate|steal_fate|tamper_fate"
+      ],
+      "base": 1.0,
+      "text": "Use fate theft on an enemy mid-Fight and Win"
+     }
+    ]
+   },
+   {
+    "id": "error_2_core",
+    "tier": "core",
+    "name": "Trojan Horse of Destiny - Core",
+    "hint": "What does it really mean to be a Trojan Horse of Destiny? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head) or where and how you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - A Threatened Trouble your Prediction said would Fail ends in Success after you used fate theft on its Subject: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the Trouble is a threat, solved through changing their fate, you predicted its outcome by divining it first\nReversed - Stay inside a Subject's fate for a full in-game day: Stay hidden inside a host for 20 min",
+    "realization": "Now I understand what the name means. I am a Trojan Horse of Destiny.",
+    "readings": [
+     {
+      "name": "Upright: A Threatened Trouble your Prediction said would Fail ends in Success after you used fate theft on its Subject",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "trouble_type:threatened",
+         "credit_kind:fate",
+         "prediction"
+        ],
+        "base": 1.0,
+        "text": "A Threatened Trouble your Prediction said would Fail ends in Success after you used fate theft on its Subject"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Stay inside a Subject's fate for a full in-game day",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:in_host:24000"
+        ],
+        "base": 1.0,
+        "text": "Stay inside a Subject's fate for a full in-game day"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "error_1_surface",
+    "tier": "surface",
+    "name": "Worm of Time - Surface",
+    "hint": "Do what the name Worm of Time says, plainly. It has to do with your powers.",
+    "rule": "Steal time from a target\nHow: Use Time Manipulation or Conceptual Theft",
+    "realization": "So that is what a Worm of Time does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:time_manipulation|conceptual_theft"
+      ],
+      "base": 1.0,
+      "text": "Steal time from a target"
+     }
+    ]
+   },
+   {
+    "id": "error_1_deeper",
+    "tier": "deeper",
+    "name": "Worm of Time - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "A Stronger foe lands no hit in a Fight you Win while it is time-stolen\nHow: Win a fight - against someone stronger than you, without taking any damage, using time manipulation in the fight",
+    "realization": "A Worm of Time does not just do it. A Worm of Time does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_stronger",
+       "fight_no_damage_taken",
+       "fight_used:time_manipulation"
+      ],
+      "base": 1.0,
+      "text": "A Stronger foe lands no hit in a Fight you Win while it is time-stolen"
+     }
+    ]
+   },
+   {
+    "id": "error_1_hold",
+    "tier": "hold",
+    "name": "Worm of Time - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Worm of Time from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "return all stolen time within one in-game day\nHow: Get through a whole in-game day - having no ability uses today, having at least 1 meals today",
+    "realization": "I hold the Worm of Time. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:abilities:1",
+       "day_num_at_least:ate:1"
+      ],
+      "base": 1.0,
+      "text": "return all stolen time within one in-game day"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "error_0_surface",
+    "tier": "surface",
+    "name": "Error - Surface",
+    "hint": "Do what the name Error says, plainly. It has to do with your powers.",
+    "rule": "Use a loophole ability\nHow: Use Loophole",
+    "realization": "So that is what a Error does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:loophole"
+      ],
+      "base": 1.0,
+      "text": "Use a loophole ability"
+     }
+    ]
+   },
+   {
+    "id": "error_0_deeper",
+    "tier": "deeper",
+    "name": "Error - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Kill or affect a target its own immunity should have protected\nHow: Kill a boss or a Beyonder - within 10 s after you used loophole creation",
+    "realization": "A Error does not just do it. A Error does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target:boss|beyonder",
+       "within:ability_loophole_creation_ability:200"
+      ],
+      "base": 1.0,
+      "text": "Kill or affect a target its own immunity should have protected"
+     }
+    ]
+   },
+   {
+    "id": "error_0_hold",
+    "tier": "hold",
+    "name": "Error - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Error from becoming only the role? It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "see a Trouble you could take Credit for and leave it alone until it resolves\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, nobody helped (it solved itself), you divined it first, you did not touch it and were within 48 blocks",
+    "realization": "I hold the Error. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "nobody_credit",
+       "divined",
+       "no_interference"
+      ],
+      "base": 1.0,
+      "text": "see a Trouble you could take Credit for and leave it alone until it resolves"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "event",
+   "when": [
+    "event:gift",
+    "target:ally|subject"
+   ],
+   "base": 1.0,
+   "text": "drop an item within 3 blocks of an Ally or Subject and let them pick it up (a gift with no catch)."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "Nobody locks the back door. Nobody ever does.",
+   "That's not lying. That's editing.",
+   "Every rule is a door if you hold it at the right angle.",
+   "Mine. Probably.",
+   "They'd never notice it gone."
+  ],
+  "effect": "pocket"
+ }
+}

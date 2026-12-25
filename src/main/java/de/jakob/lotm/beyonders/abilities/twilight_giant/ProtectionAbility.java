@@ -101,6 +101,7 @@ public class ProtectionAbility extends ToggleAbility {
 
     @Override
     public void start(Level level, LivingEntity entity) {
+        if (level.isClientSide()) return;
         Vec3 forward = Vec3.directionFromRotation(0, entity.getYRot());
         int sequence = BeyonderData.getSequence(entity);
         double radius = sequence <= 4 ? Math.min(DOME_MAX_RADIUS, DOME_BASE_RADIUS + DOME_RADIUS_PER_SEQUENCE * (4 - sequence)) : 0;
@@ -132,6 +133,7 @@ public class ProtectionAbility extends ToggleAbility {
 
     @Override
     public void stop(Level level, LivingEntity entity) {
+        if (level.isClientSide()) return;
         Guard guard = guards.remove(entity.getUUID());
         if (guard instanceof Dome dome && level instanceof ServerLevel serverLevel) dome.discardVisual(serverLevel);
         if (guard instanceof Wall wall) wall.discardVisual();

@@ -6,6 +6,7 @@ import de.jakob.lotm.beyonders.abilities.core.PhysicalEnhancementsAbility.Physic
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 public final class SoulBuffs {
@@ -27,7 +28,7 @@ public final class SoulBuffs {
 
     public static PhysicalEnhancementsAbility getAbility(String pathway) {
         if (pathway == null) return null;
-        String abilityId = switch (pathway.toLowerCase()) {
+        String abilityId = switch (pathway.toLowerCase(Locale.ROOT)) {
             case "red_priest" -> "physical_enhancements_red_priest_ability";
             case "sun" -> "physical_enhancements_sun_ability";
             case "tyrant" -> "physical_enhancements_tyrant_ability";

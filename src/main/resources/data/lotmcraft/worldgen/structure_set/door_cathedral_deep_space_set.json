@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "lotmcraft:door_cathedral_deep_space",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 903114577,
+    "spacing": 56,
+    "separation": 20
+  }
+}

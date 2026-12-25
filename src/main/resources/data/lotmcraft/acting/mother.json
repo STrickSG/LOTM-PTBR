@@ -1,0 +1,807 @@
+{
+ "pathway": "mother",
+ "thread": "life and earth: planting, healing, growth and decay in balance",
+ "sequences": {
+  "9": [
+   {
+    "id": "mother_9_surface",
+    "tier": "surface",
+    "name": "Planter - Surface",
+    "hint": "Do what the name Planter says, plainly. It has to do with everyday deeds.",
+    "rule": "Plant crops, saplings or flowers; use bone meal\nHow: Plant a crop, plant a sapling, place a flower or use bone meal",
+    "realization": "So that is what a Planter does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:plant_crop|plant_sapling|place_flower|use_bonemeal"
+      ],
+      "base": 1.0,
+      "text": "Plant crops, saplings or flowers; use bone meal"
+     }
+    ]
+   },
+   {
+    "id": "mother_9_deeper",
+    "tier": "deeper",
+    "name": "Planter - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you live a whole day.",
+    "rule": "Harvest a full farm of 64+ crops you planted\nHow: Get through a whole in-game day - having at least 64 own crops harvested today",
+    "realization": "A Planter does not just do it. A Planter does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_at_least:harvested_own:64"
+      ],
+      "base": 1.0,
+      "text": "Harvest a full farm of 64+ crops you planted"
+     }
+    ]
+   },
+   {
+    "id": "mother_9_core",
+    "tier": "core",
+    "name": "Planter - Core",
+    "hint": "What does it really mean to be a Planter? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head) or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - Resolve a Wanting Trouble for food with crops you grew: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the Trouble is a wish for an item, with an item that you grew yourself\nReversed - Let a field you planted grow wild for 3 days unharvested: Get through a whole in-game day - having no own crops harvested today, on 3 days in a row (then every further day)",
+    "realization": "Now I understand what the name means. I am a Planter.",
+    "readings": [
+     {
+      "name": "Upright: Resolve a Wanting Trouble for food with crops you grew",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "trouble_type:wanting",
+         "value:item_source:grown"
+        ],
+        "base": 1.0,
+        "text": "Resolve a Wanting Trouble for food with crops you grew"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Let a field you planted grow wild for 3 days unharvested",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_below:harvested_own:1",
+         "streak:mother_wild:3"
+        ],
+        "base": 1.0,
+        "text": "Let a field you planted grow wild for 3 days unharvested"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "mother_8_surface",
+    "tier": "surface",
+    "name": "Doctor - Surface",
+    "hint": "Do what the name Doctor says, plainly. It has to do with your powers.",
+    "rule": "Heal a mob, villager or player\nHow: Use Healing, Medical Treatment or Giving Life",
+    "realization": "So that is what a Doctor does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:healing|medical_treatment|giving_life"
+      ],
+      "base": 1.0,
+      "text": "Heal a mob, villager or player"
+     }
+    ]
+   },
+   {
+    "id": "mother_8_deeper",
+    "tier": "deeper",
+    "name": "Doctor - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Heal an Ally or Subject below 30% health mid-Fight\nHow: Heal someone else (an ally, villager or animal) with an ability - the healed one was below 30% health, during a fight",
+    "realization": "A Doctor does not just do it. A Doctor does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:heal_other",
+       "num_below:health:0.3",
+       "fight"
+      ],
+      "base": 1.0,
+      "text": "Heal an Ally or Subject below 30% health mid-Fight"
+     }
+    ]
+   },
+   {
+    "id": "mother_8_core",
+    "tier": "core",
+    "name": "Doctor - Core",
+    "hint": "What does it really mean to be a Doctor? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head) or how you talk to troubled villagers (shift + right-click them).",
+    "rule": "Either reading counts until you realize it.\nUpright - Cure a Sick Subject (a zombie villager or a debuffed NPC): Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the Trouble is an illness\nReversed - Leave a dying Subject's choice to it (new dialogue): Shift + right-click a troubled villager (marker over their head) and choose \"Let them choose\"",
+    "realization": "Now I understand what the name means. I am a Doctor.",
+    "readings": [
+     {
+      "name": "Upright: Cure a Sick Subject (a zombie villager or a debuffed NPC)",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "trouble_type:sick"
+        ],
+        "base": 1.0,
+        "text": "Cure a Sick Subject (a zombie villager or a debuffed NPC)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Leave a dying Subject's choice to it (new dialogue)",
+      "deeds": [
+       {
+        "trigger": "dialogue",
+        "when": [
+         "value:option:let_choose"
+        ],
+        "base": 1.0,
+        "text": "Leave a dying Subject's choice to it (new dialogue)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "mother_7_surface",
+    "tier": "surface",
+    "name": "Harvest Priest - Surface",
+    "hint": "Do what the name Harvest Priest says, plainly. It has to do with everyday deeds or your powers.",
+    "rule": "Harvest or bless farmland\nHow: Harvest a crop you planted yourself  OR  Use Seed Catalyzation or Plant Controlling",
+    "realization": "So that is what a Harvest Priest does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:harvest_own"
+      ],
+      "base": 1.0,
+      "text": "Harvest or bless farmland"
+     },
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:seed_catalyzation|plant_controlling"
+      ],
+      "base": 1.0,
+      "text": "Harvest or bless farmland"
+     }
+    ]
+   },
+   {
+    "id": "mother_7_deeper",
+    "tier": "deeper",
+    "name": "Harvest Priest - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Bless a Settlement's fields before harvest (crops grow 2× for a day)\nHow: Use Seed Catalyzation - in a settlement",
+    "realization": "A Harvest Priest does not just do it. A Harvest Priest does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:seed_catalyzation",
+       "in_settlement"
+      ],
+      "base": 1.0,
+      "text": "Bless a Settlement's fields before harvest (crops grow 2× for a day)"
+     }
+    ]
+   },
+   {
+    "id": "mother_7_core",
+    "tier": "core",
+    "name": "Harvest Priest - Core",
+    "hint": "What does it really mean to be a Harvest Priest? Look past the name. It has to do with everyday deeds or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - Feed 5+ Subjects at a harvest gathering (drop food among them in 60 s): Drop an item next to an ally or villager (a gift) - that is food, at least 5 villagers fed within a minute\nReversed - Let a harvest rot back into the soil: Get through a whole in-game day - having no own crops harvested today, having at least 0 s of time in settlements today",
+    "realization": "Now I understand what the name means. I am a Harvest Priest.",
+    "readings": [
+     {
+      "name": "Upright: Feed 5+ Subjects at a harvest gathering (drop food among them in 60 s)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:gift",
+         "tag:food",
+         "num_at_least:fed_recent:5"
+        ],
+        "base": 1.0,
+        "text": "Feed 5+ Subjects at a harvest gathering (drop food among them in 60 s)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Let a harvest rot back into the soil",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_below:harvested_own:1",
+         "day_num_at_least:in_settlement:1"
+        ],
+        "base": 1.0,
+        "text": "Let a harvest rot back into the soil"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "mother_6_surface",
+    "tier": "surface",
+    "name": "Biologist - Surface",
+    "hint": "Do what the name Biologist says, plainly. It has to do with everyday deeds or your powers.",
+    "rule": "Breed animals or cross plants\nHow: Breed animals  OR  Use Crossbreeding",
+    "realization": "So that is what a Biologist does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:breed"
+      ],
+      "base": 1.0,
+      "text": "Breed animals or cross plants"
+     },
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:crossbreeding"
+      ],
+      "base": 1.0,
+      "text": "Breed animals or cross plants"
+     }
+    ]
+   },
+   {
+    "id": "mother_6_deeper",
+    "tier": "deeper",
+    "name": "Biologist - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Breed a rare variant\nHow: Breed animals - that is rare or that comes in variants (horse, panda, axolotl)",
+    "realization": "A Biologist does not just do it. A Biologist does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:breed",
+       "tag:rare|variant"
+      ],
+      "base": 1.0,
+      "text": "Breed a rare variant"
+     }
+    ]
+   },
+   {
+    "id": "mother_6_core",
+    "tier": "core",
+    "name": "Biologist - Core",
+    "hint": "What does it really mean to be a Biologist? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Study a mythical or Forsaken Land creature to completion (new journal entry): Complete a study (watch a mythical creature, or use abilities in a dangerous place for a while) - of a creature\nReversed - Leave a rare creature unstudied and unharmed: Enter or walk through a place - in a dangerous place (dangerous structure, the Abyss or Forsaken Land), having no kills today",
+    "realization": "Now I understand what the name means. I am a Biologist.",
+    "readings": [
+     {
+      "name": "Upright: Study a mythical or Forsaken Land creature to completion (new journal entry)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:study_complete",
+         "value:kind:creature"
+        ],
+        "base": 1.0,
+        "text": "Study a mythical or Forsaken Land creature to completion (new journal entry)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Leave a rare creature unstudied and unharmed",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:visit",
+         "in_dangerous",
+         "day_num_below:kills:1"
+        ],
+        "base": 1.0,
+        "text": "Leave a rare creature unstudied and unharmed"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "mother_5_surface",
+    "tier": "surface",
+    "name": "Druid - Surface",
+    "hint": "Do what the name Druid says, plainly. It has to do with your powers.",
+    "rule": "Command plants or animals\nHow: Use Nature Spells, Plant Controlling or Creature Commanding",
+    "realization": "So that is what a Druid does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:nature_spells|plant_controlling|creature_commanding"
+      ],
+      "base": 1.0,
+      "text": "Command plants or animals"
+     }
+    ]
+   },
+   {
+    "id": "mother_5_deeper",
+    "tier": "deeper",
+    "name": "Druid - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Summoned beasts or vines deal half the damage in a Fight you Win\nHow: Win a fight - with your allies, summons or marionettes dealing at least 50% of the damage",
+    "realization": "A Druid does not just do it. A Druid does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_owned_share:0.5"
+      ],
+      "base": 1.0,
+      "text": "Summoned beasts or vines deal half the damage in a Fight you Win"
+     }
+    ]
+   },
+   {
+    "id": "mother_5_core",
+    "tier": "core",
+    "name": "Druid - Core",
+    "hint": "What does it really mean to be a Druid? Look past the name. It has to do with your powers or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Regrow a barren or burnt area (convert 100+ blocks back to grass or forest): Use Blooming Area, Nature Spells or Reshaping Environment - under open sky\nReversed - Let nature reclaim an abandoned Settlement: Enter or walk through a place - inside a structure like village or ruin, having no blocks placed today",
+    "realization": "Now I understand what the name means. I am a Druid.",
+    "readings": [
+     {
+      "name": "Upright: Regrow a barren or burnt area (convert 100+ blocks back to grass or forest)",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:blooming_area|nature_spells|reshaping_environment",
+         "num_at_least:affected:0",
+         "open_sky:3"
+        ],
+        "base": 1.0,
+        "text": "Regrow a barren or burnt area (convert 100+ blocks back to grass or forest)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Let nature reclaim an abandoned Settlement",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:visit",
+         "in_structure:village|ruin",
+         "day_num_below:placed_blocks:1"
+        ],
+        "base": 1.0,
+        "text": "Let nature reclaim an abandoned Settlement"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "mother_4_surface",
+    "tier": "surface",
+    "name": "Classical Alchemist - Surface",
+    "hint": "Do what the name Classical Alchemist says, plainly. It has to do with your powers.",
+    "rule": "Create a golem or transmute matter\nHow: Use Golem Creation or Artificial Life",
+    "realization": "So that is what a Classical Alchemist does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:golem_creation|artificial_life"
+      ],
+      "base": 1.0,
+      "text": "Create a golem or transmute matter"
+     }
+    ]
+   },
+   {
+    "id": "mother_4_deeper",
+    "tier": "deeper",
+    "name": "Classical Alchemist - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with where and how you spend your time.",
+    "rule": "A golem you made protects a place through a night\nHow: Keep a creature you control within 16 blocks for 5 min - at night",
+    "realization": "A Classical Alchemist does not just do it. A Classical Alchemist does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:owned_near:6000",
+       "night"
+      ],
+      "base": 1.0,
+      "text": "A golem you made protects a place through a night"
+     }
+    ]
+   },
+   {
+    "id": "mother_4_core",
+    "tier": "core",
+    "name": "Classical Alchemist - Core",
+    "hint": "What does it really mean to be a Classical Alchemist? Look past the name. It has to do with where and how you spend your time or how you kill or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - A golem you made survives 7 days on its own: Keep a creature you control within 16 blocks for 20 min\nReversed - Unmake a golem you created: Kill an iron golem - the target is your own creature  OR  Set your own creature free (shift + right-click it with an empty hand) - that you created or control",
+    "realization": "Now I understand what the name means. I am a Classical Alchemist.",
+    "readings": [
+     {
+      "name": "Upright: A golem you made survives 7 days on its own",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:owned_near:24000"
+        ],
+        "base": 1.0,
+        "text": "A golem you made survives 7 days on its own"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Unmake a golem you created",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target_owned",
+         "target:golem"
+        ],
+        "base": 1.0,
+        "text": "Unmake a golem you created"
+       },
+       {
+        "trigger": "event",
+        "when": [
+         "event:release_owned",
+         "tag:owned"
+        ],
+        "base": 1.0,
+        "text": "Unmake a golem you created"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "mother_3_surface",
+    "tier": "surface",
+    "name": "Pallbearer - Surface",
+    "hint": "Do what the name Pallbearer says, plainly. It has to do with your powers.",
+    "rule": "Return the dead to the earth\nHow: Use Return To Earth or Life Deprivation",
+    "realization": "So that is what a Pallbearer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:return_to_earth|life_deprivation"
+      ],
+      "base": 1.0,
+      "text": "Return the dead to the earth"
+     }
+    ]
+   },
+   {
+    "id": "mother_3_deeper",
+    "tier": "deeper",
+    "name": "Pallbearer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Bury a fallen Ally's items\nHow: Store items dropped by a dead villager in a chest you placed and buried",
+    "realization": "A Pallbearer does not just do it. A Pallbearer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:bury_dead_items"
+      ],
+      "base": 1.0,
+      "text": "Bury a fallen Ally's items"
+     }
+    ]
+   },
+   {
+    "id": "mother_3_core",
+    "tier": "core",
+    "name": "Pallbearer - Core",
+    "hint": "What does it really mean to be a Pallbearer? Look past the name. It has to do with how you kill or everyday deeds or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - Bury a powerful being so new life grows from it (plant on its grave): kill a boss; then plant a sapling - within 10 min after you killed a boss\nReversed - Leave the dead unburied for a day: Get through a whole in-game day - having at least 1 kills today, having no blocks placed today",
+    "realization": "Now I understand what the name means. I am a Pallbearer.",
+    "readings": [
+     {
+      "name": "Upright: Bury a powerful being so new life grows from it (plant on its grave)",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target:boss",
+         "mark:kill_boss"
+        ],
+        "base": 0.0,
+        "text": "Bury a powerful being so new life grows from it (plant on its grave)"
+       },
+       {
+        "trigger": "event",
+        "when": [
+         "event:plant_sapling",
+         "within:kill_boss:12000"
+        ],
+        "base": 1.0,
+        "text": "Bury a powerful being so new life grows from it (plant on its grave)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Leave the dead unburied for a day",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_at_least:kills:1",
+         "day_num_below:placed_blocks:1"
+        ],
+        "base": 1.0,
+        "text": "Leave the dead unburied for a day"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "mother_2_surface",
+    "tier": "surface",
+    "name": "Desolate Matriarch - Surface",
+    "hint": "Do what the name Desolate Matriarch says, plainly. It has to do with your powers.",
+    "rule": "Bring decay to an area\nHow: Use Area Desolation",
+    "realization": "So that is what a Desolate Matriarch does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:area_desolation"
+      ],
+      "base": 1.0,
+      "text": "Bring decay to an area"
+     }
+    ]
+   },
+   {
+    "id": "mother_2_deeper",
+    "tier": "deeper",
+    "name": "Desolate Matriarch - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Turn decay on an enemy camp\nHow: Use Area Desolation - inside a structure like outpost, camp or fort",
+    "realization": "A Desolate Matriarch does not just do it. A Desolate Matriarch does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:area_desolation",
+       "in_structure:outpost|camp|fort"
+      ],
+      "base": 1.0,
+      "text": "Turn decay on an enemy camp"
+     }
+    ]
+   },
+   {
+    "id": "mother_2_core",
+    "tier": "core",
+    "name": "Desolate Matriarch - Core",
+    "hint": "What does it really mean to be a Desolate Matriarch? Look past the name. It has to do with your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Let decay feed new growth: decay an area, then regrow it: Use Blooming Area - within 10 min after you used area desolation\nReversed - Leave a desolation that lasts a week: Use Area Desolation - (every 7th time)",
+    "realization": "Now I understand what the name means. I am a Desolate Matriarch.",
+    "readings": [
+     {
+      "name": "Upright: Let decay feed new growth: decay an area, then regrow it",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:blooming_area",
+         "within:ability_area_desolation_ability:12000"
+        ],
+        "base": 1.0,
+        "text": "Let decay feed new growth: decay an area, then regrow it"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Leave a desolation that lasts a week",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:area_desolation",
+         "count:mother_desolations:7:repeat"
+        ],
+        "base": 1.0,
+        "text": "Leave a desolation that lasts a week"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "mother_1_surface",
+    "tier": "surface",
+    "name": "Naturewalker - Surface",
+    "hint": "Do what the name Naturewalker says, plainly. It has to do with your powers.",
+    "rule": "Walk as nature\nHow: Use Become One With Nature, Reshaping Environment or Wrath Of Nature",
+    "realization": "So that is what a Naturewalker does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:become_one_with_nature|reshaping_environment|wrath_of_nature"
+      ],
+      "base": 1.0,
+      "text": "Walk as nature"
+     }
+    ]
+   },
+   {
+    "id": "mother_1_deeper",
+    "tier": "deeper",
+    "name": "Naturewalker - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Turn a whole region green again\nHow: Use World Creation, Reshaping Environment or Natures Domain",
+    "realization": "A Naturewalker does not just do it. A Naturewalker does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:world_creation|reshaping_environment|natures_domain",
+       "num_at_least:affected:0"
+      ],
+      "base": 1.0,
+      "text": "Turn a whole region green again"
+     }
+    ]
+   },
+   {
+    "id": "mother_1_hold",
+    "tier": "hold",
+    "name": "Naturewalker - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Naturewalker from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "let a wildfire burn out without stopping it\nHow: Get through a whole in-game day - having no ability uses today, having no blocks placed today, having at least 500 blocks travelled today",
+    "realization": "I hold the Naturewalker. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:abilities:1",
+       "day_num_below:placed_blocks:1",
+       "day_num_at_least:travel:500"
+      ],
+      "base": 1.0,
+      "text": "let a wildfire burn out without stopping it"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "mother_0_surface",
+    "tier": "surface",
+    "name": "Mother - Surface",
+    "hint": "Do what the name Mother says, plainly. It has to do with your powers.",
+    "rule": "Nurture all life\nHow: Use Life Authority, Mother Authority, Natures Domain or Earth Authority",
+    "realization": "So that is what a Mother does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:life_authority|mother_authority|natures_domain|earth_authority"
+      ],
+      "base": 1.0,
+      "text": "Nurture all life"
+     }
+    ]
+   },
+   {
+    "id": "mother_0_deeper",
+    "tier": "deeper",
+    "name": "Mother - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Raise a Settlement's population\nHow: See a village you visited grow in population overnight",
+    "realization": "A Mother does not just do it. A Mother does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:population_up"
+      ],
+      "base": 1.0,
+      "text": "Raise a Settlement's population"
+     }
+    ]
+   },
+   {
+    "id": "mother_0_hold",
+    "tier": "hold",
+    "name": "Mother - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Mother from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "let an Ally or tamed animal leave your side for 3 days\nHow: Get through a whole in-game day - having no time near allies today, on 3 days in a row (then every further day)",
+    "realization": "I hold the Mother. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:near_ally:1",
+       "streak:mother_apart:3"
+      ],
+      "base": 1.0,
+      "text": "let an Ally or tamed animal leave your side for 3 days"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "event",
+   "when": [
+    "event:eat",
+    "tag:grown",
+    "allies_near:1:8"
+   ],
+   "base": 1.0,
+   "text": "eat food you grew within 8 blocks of an Ally or Subject."
+  },
+  {
+   "trigger": "event",
+   "when": [
+    "event:eat",
+    "tag:grown",
+    "subjects_near:1:8"
+   ],
+   "base": 1.0,
+   "text": "eat food you grew within 8 blocks of an Ally or Subject."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "Everything grows if you let it.",
+   "Life wants to live. Help it.",
+   "That one is sick. I could fix it. I should fix it.",
+   "Seeds everywhere. So many seeds.",
+   "Killing it would be such a waste."
+  ],
+  "effect": "passive_kill"
+ }
+}

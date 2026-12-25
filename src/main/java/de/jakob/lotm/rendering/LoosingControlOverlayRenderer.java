@@ -27,6 +27,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID, value = Dist.CLIENT)
 public class LoosingControlOverlayRenderer {
@@ -248,7 +249,7 @@ public class LoosingControlOverlayRenderer {
             g.pose().translate(sx, sy, 0);
             float s = 0.9F + 0.5F * (age / (float) t.life());
             g.pose().scale(s, s, 1);
-            int color = (alpha << 24) | (t.text().equals(t.text().toUpperCase()) ? 0xC0101A : 0xB8A8A0);
+            int color = (alpha << 24) | (t.text().equals(t.text().toUpperCase(Locale.ROOT)) ? 0xC0101A : 0xB8A8A0);
             g.drawString(font, text, -font.width(text) / 2, 0, color, false);
             g.pose().popPose();
         }

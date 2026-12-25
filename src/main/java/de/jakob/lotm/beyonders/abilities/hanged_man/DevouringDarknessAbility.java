@@ -15,6 +15,7 @@ public class DevouringDarknessAbility extends Ability {
     public DevouringDarknessAbility(String id) {
         super(id, 90f, "darkness");
         hasOptimalDistance = false;
+        canBeImitated = false;
     }
 
     @Override

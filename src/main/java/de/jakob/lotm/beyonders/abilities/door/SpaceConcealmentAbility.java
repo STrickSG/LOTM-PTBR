@@ -46,9 +46,9 @@ public class SpaceConcealmentAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 2, 2, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(18000f, 6700f, 3750f, 2500f, 2340f));
+        dynamicSpirituality = new LinkedList<>(List.of(5400f, 2010f, 1120f, 750f, 700f));
 
-        baseDamage = 12f;
+        baseDamage = 15.1f;
     }
 
     @Override
@@ -58,7 +58,7 @@ public class SpaceConcealmentAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 3000;
+        return 900;
     }
 
     @Override

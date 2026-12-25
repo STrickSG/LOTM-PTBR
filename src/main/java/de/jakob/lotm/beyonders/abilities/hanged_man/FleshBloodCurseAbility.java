@@ -19,7 +19,7 @@ public class FleshBloodCurseAbility extends Ability {
         super(id, 45f, "curse");
         canBeUsedByNPC = false;
         autoClear = false;
-        baseDamage = 4.5f;
+        baseDamage = 9.8f;
     }
 
     @Override

@@ -88,6 +88,7 @@ public class DegenerationAbility extends SelectableAbility {
         this.canBeReplicated = false;
         this.canBeUsedInArtifact = false;
         this.cannotBeStolen = true;
+        this.canBeImitated = false;
         canBeShared = false;
     }
     @Override

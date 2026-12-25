@@ -2,12 +2,14 @@ package de.jakob.lotm.network.packets.toServer;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.door.TravelersDoorAbility;
+import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record SyncTravelersDoorCoordinatesPacket(double x, double y, double z, int id) implements CustomPacketPayload {
@@ -32,6 +34,9 @@ public record SyncTravelersDoorCoordinatesPacket(double x, double y, double z, i
         context.enqueueWork(() -> {
             if (context.flow().getReceptionSide().isServer()) {
                 if(context.player().getId() != packet.id) {
+                    return;
+                }
+                if(!(context.player() instanceof ServerPlayer player) || !PendingSelectionRequests.consume(player, "travelers_door_coordinates")) {
                     return;
                 }
                 TravelersDoorAbility.travelersDoorUsers.put(context.player().getUUID(), BlockPos.containing(packet.x, packet.y, packet.z));

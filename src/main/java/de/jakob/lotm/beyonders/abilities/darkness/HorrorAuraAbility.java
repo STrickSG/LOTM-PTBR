@@ -9,6 +9,7 @@ import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.FearResistanceAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.network.PacketHandler;
@@ -53,13 +54,13 @@ public class HorrorAuraAbility extends ToggleAbility {
         super(id, "darkness");
         hasOptimalDistance = false;
         autoClear = false;
+        canBeImitated = false;
         doesNotIncreaseDigestion = false;
         postsUsedAbilityEventManually = true;
         interactionRadius = RADIUS;
         interactionCacheTicks = 5;
         canBeShared = false;
         tickRate = 10;
-        baseDamage = 2;
     }
 
     @Override
@@ -142,28 +143,28 @@ public class HorrorAuraAbility extends ToggleAbility {
 
             int seconds = stare / 20;
             int stareAmp = Math.min(4, seconds / 2);
-            target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 30, 3, false, false, false));
-            target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 30, 3, false, false, false));
-            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, Math.max(2, stareAmp), false, false, false));
+            target.addEffect(FearResistanceAbility.weaken(target, new MobEffectInstance(MobEffects.DARKNESS, 30, 3, false, false, false)));
+            target.addEffect(FearResistanceAbility.weaken(target, new MobEffectInstance(MobEffects.BLINDNESS, 30, 3, false, false, false)));
+            target.addEffect(FearResistanceAbility.weaken(target, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, Math.max(2, stareAmp), false, false, false)));
             if (stare > 0) {
-                target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 30, stareAmp, false, false, false));
+                target.addEffect(FearResistanceAbility.weaken(target, new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 30, stareAmp, false, false, false)));
             }
 
-            BeyonderData.addModifier(target, "horror_aura", .6);
+            BeyonderData.addModifier(target, "horror_aura", FearResistanceAbility.modifier(target, .6));
             //target.hurt(ModDamageTypes.source(level, ModDamageTypes.HORROR, entity), baseDamage);
 
             if (casterSeq == 0 && !looking) {
-                target.getData(ModAttachments.SANITY_COMPONENT.get()).decreaseSanityWithSequenceDifference(sanityAmount(seq) * 0.2f, target, targetSeq, seq);
+                target.getData(ModAttachments.SANITY_COMPONENT.get()).decreaseSanityWithSequenceDifference(sanityAmount(seq) * 0.2f * FearResistanceAbility.factor(target), target, targetSeq, seq);
             }
             if (!looking) continue;
             target.getData(ModAttachments.SANITY_COMPONENT.get()).decreaseSanityWithSequenceDifference(
-                    sanityAmount(seq) * (1f + seconds * 0.35f), target, targetSeq, seq);
+                    sanityAmount(seq) * (1f + seconds * 0.35f) * FearResistanceAbility.factor(target), target, targetSeq, seq);
             if (seconds >= 2 && target.getRandom().nextInt(Math.max(8, 28 - seconds)) == 0) {
-                target.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 40, 0, false, true));
-                target.hurt(ModDamageTypes.source(level, ModDamageTypes.LOOSING_CONTROL, entity), 2f + seconds * 0.25f);
+                target.addEffect(FearResistanceAbility.weaken(target, new MobEffectInstance(ModEffects.LOOSING_CONTROL, 40, 0, false, true)));
+                target.hurt(ModDamageTypes.source(level, ModDamageTypes.LOOSING_CONTROL, entity), 2.8f + seconds * 0.56f);
             }
             if (seconds >= 8 && target.getRandom().nextInt(60) == 0) {
-                target.hurt(ModDamageTypes.source(level, ModDamageTypes.HORROR, entity), targetSeq < casterSeq ? 10f : Float.MAX_VALUE);
+                target.hurt(ModDamageTypes.source(level, ModDamageTypes.HORROR, entity), targetSeq < casterSeq ? 14f : Float.MAX_VALUE);
             }
             if (BeyonderData.getSequence(entity) == 0 && seconds / 16f > 0.75f) {
                 AbilityUtil.sealAllTargetAbilities(entity, target, "horror_authority", Math.min(20 * 8, seconds * 10));

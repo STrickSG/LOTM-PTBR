@@ -45,9 +45,9 @@ public class FlameSpellsAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(4, 4, 5, 6, 7, 8, 10));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(1050f, 610f, 430f, 310f, 270f, 190f, 150f));
+        dynamicSpirituality = new LinkedList<>(List.of(1050f, 610f, 430f, 310f, 270f, 130f, 80f));
 
-        baseDamage = 14f;
+        baseDamage = 17.3f;
     }
 
     @Override
@@ -59,7 +59,7 @@ public class FlameSpellsAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 150;
+        return 80;
     }
 
     private static boolean hasFlameDevilBloodline(LivingEntity entity) {

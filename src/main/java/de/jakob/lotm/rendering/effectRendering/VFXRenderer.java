@@ -2,13 +2,16 @@ package de.jakob.lotm.rendering.effectRendering;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.util.data.EntityLocation;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
@@ -50,10 +53,29 @@ public class VFXRenderer {
         activeEffects.values().forEach(ActiveEffect::tick);
     }
 
-    public static void addActiveEffect(UUID id, int effectIndex, double x, double y, double z,
-                                       LivingEntity entity, boolean followEntity, EffectParams overrides) {
-        ActiveEffect effect = EffectFactory.createEffect(effectIndex, id, x, y, z, entity, followEntity, overrides);
+    public static ActiveEffect addActiveEffect(UUID id, int effectIndex, double x, double y, double z,
+                                               LivingEntity entity, boolean followEntity, EffectParams overrides) {
+        ActiveEffect effect;
+        try {
+            effect = EffectFactory.createEffect(effectIndex, id, x, y, z, entity, followEntity, overrides);
+        } catch (IllegalArgumentException e) {
+            LOTMCraft.LOGGER.warn("Ignoring effect {}: {}", effectIndex, e.getMessage());
+            return null;
+        }
         activeEffects.put(effect.getId(), effect);
+        return effect;
+    }
+
+    public static ActiveEffect addFollowingEffect(int effectIndex, Entity entity, EffectParams overrides) {
+        ActiveEffect effect;
+        try {
+            effect = EffectRegistry.create(effectIndex, new EntityLocation(entity), overrides);
+        } catch (IllegalArgumentException e) {
+            LOTMCraft.LOGGER.warn("Ignoring effect {}: {}", effectIndex, e.getMessage());
+            return null;
+        }
+        activeEffects.put(effect.getId(), effect);
+        return effect;
     }
 
     public static void updateEffectPosition(UUID id, double x, double y, double z) {
@@ -74,6 +96,11 @@ public class VFXRenderer {
                 effect.cancel();
             }
         }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        clearActiveEffects();
     }
 
     public static void clearActiveEffects() {

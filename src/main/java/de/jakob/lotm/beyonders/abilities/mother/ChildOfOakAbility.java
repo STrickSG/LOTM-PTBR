@@ -23,6 +23,7 @@ public class ChildOfOakAbility extends ToggleAbility {
 
     public ChildOfOakAbility(String id) {
         super(id);
+        this.clientTicks = false;
         this.tickRate = 5;
         this.shouldBeHidden = true;
         this.canBeShared = false;

@@ -11,6 +11,7 @@ import java.util.Map;
 public class AnalysisAbility extends PassiveAbility {
     public AnalysisAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

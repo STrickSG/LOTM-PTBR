@@ -7,6 +7,7 @@ import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.shapeShifting.ShapeShiftingUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -78,7 +79,7 @@ public class BloodlineSkinshifterAbility extends ToggleAbility {
     public void start(Level level, LivingEntity entity) {
         if (level.isClientSide()) return;
         entity.getPersistentData().putBoolean(ACTIVE_TAG, true);
-        if (entity instanceof ServerPlayer player) {player.displayClientMessage(Component.translatable("ability.lotmcraft.skin_harvest.on"), true);}
+        if (entity instanceof ServerPlayer player) {AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.skin_harvest.on"));}
     }
     @Override
     public void tick(Level level, LivingEntity entity) {
@@ -87,7 +88,7 @@ public class BloodlineSkinshifterAbility extends ToggleAbility {
     public void stop(Level level, LivingEntity entity) {
         if (level.isClientSide()) return;
         entity.getPersistentData().remove(ACTIVE_TAG);
-        if (entity instanceof ServerPlayer player) {player.displayClientMessage(Component.translatable("ability.lotmcraft.skin_harvest.off"), true);}
+        if (entity instanceof ServerPlayer player) {AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.skin_harvest.off"));}
     }
     //Skin mask drops
     @SubscribeEvent
@@ -129,7 +130,7 @@ public class BloodlineSkinshifterAbility extends ToggleAbility {
         data.remove(MASK_UPGRADED_TAG);
         ShapeShiftingUtil.resetShape(player);
         player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK, SoundSource.PLAYERS, 1.0f, 1.0f);
-        player.displayClientMessage(Component.translatable("ability.lotmcraft.skin_mask.shattered"), true);
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.skin_mask.shattered"));
     }
     public static boolean isUpgradedShapeshifter(LivingEntity entity) {
         return isValidShapeshifter(entity) && BeyonderData.getSequence(entity) <= SpiritDisguiseUtil.UPGRADE_SEQUENCE;

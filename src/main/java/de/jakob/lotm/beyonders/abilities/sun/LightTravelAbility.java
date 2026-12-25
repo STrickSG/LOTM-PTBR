@@ -28,6 +28,7 @@ public class LightTravelAbility extends Ability {
         super(id, 30);
         hasOptimalDistance = false;
         canBeUsedByNPC = false;
+        canBeImitated = false;
     }
 
     @Override
@@ -76,6 +77,10 @@ public class LightTravelAbility extends Ability {
         } else {
             BlockPos column = new BlockPos(request.x(), 0, request.z());
             if (!level.getWorldBorder().isWithinBounds(column)) return;
+            if (!inRange(player, column, menu.range())) {
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.light_travel.too_far", menu.range()).withColor(0xffd04f));
+                return;
+            }
             level.getChunk(column.getX() >> 4, column.getZ() >> 4);
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ());
             destination = new Vec3(column.getX() + .5, y, column.getZ() + .5);

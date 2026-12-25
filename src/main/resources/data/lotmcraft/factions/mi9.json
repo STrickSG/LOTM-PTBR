@@ -1,0 +1,24 @@
+{
+  "type": "kingdom",
+  "pathways": [
+    "justiciar",
+    "black_emperor"
+  ],
+  "structures": [
+    "lotmcraft:unit_8"
+  ],
+  "enemies": [
+    "iron_and_blood_cross_order",
+    "blood_sanctify_sect"
+  ],
+  "allies": [
+    "evernight_church"
+  ],
+  "head_trial": {
+    "target": "iron_and_blood_cross_order",
+    "pathway": "red_priest",
+    "strongest": 3,
+    "weakest": 4,
+    "count": 2
+  }
+}

@@ -77,6 +77,11 @@ public class SpiritBlockProjectileEntity extends Entity {
         this.blockState = state;
     }
 
+    public void setOwner(LivingEntity owner) {
+        this.ownerUUID = owner.getUUID();
+        this.cachedOwner = owner;
+    }
+
     @Nullable
     public LivingEntity getOwner() {
         if (this.cachedOwner != null && this.cachedOwner.isAlive()) {

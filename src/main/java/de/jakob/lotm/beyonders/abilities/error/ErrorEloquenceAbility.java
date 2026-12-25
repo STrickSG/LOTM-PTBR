@@ -48,7 +48,7 @@ public class ErrorEloquenceAbility extends ToggleAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 0.6f;
+        return 0.3f;
     }
 
     public static boolean isDeceivingWords(LivingEntity entity) {

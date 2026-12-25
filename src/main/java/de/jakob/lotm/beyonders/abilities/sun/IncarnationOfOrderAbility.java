@@ -35,6 +35,7 @@ public class IncarnationOfOrderAbility extends SelectableAbility {
         hasOptimalDistance = false;
         canBeUsedByNPC = false;
         canBeCopied = false;
+        canBeImitated = false;
     }
 
     @Override

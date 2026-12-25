@@ -1,0 +1,785 @@
+{
+ "pathway": "visionary",
+ "thread": "the mind as a stage: observe it, read it, then rewrite it",
+ "sequences": {
+  "9": [
+   {
+    "id": "visionary_9_surface",
+    "tier": "surface",
+    "name": "Spectator - Surface",
+    "hint": "Do what the name Spectator says, plainly. It has to do with where and how you spend your time.",
+    "rule": "Stay within 24 blocks of a fight between other entities for 20 s, dealing no damage\nHow: Stand still and silent near monsters or inside a structure for 20 s",
+    "realization": "So that is what a Spectator does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:silent_still:400"
+      ],
+      "base": 1.0,
+      "text": "Stay within 24 blocks of a fight between other entities for 20 s, dealing no damage"
+     }
+    ]
+   },
+   {
+    "id": "visionary_9_deeper",
+    "tier": "deeper",
+    "name": "Spectator - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Observe a mob with an ability, then take no damage from its next 3 attacks\nHow: Win a fight - without taking any damage, within 60 s after you used spectating",
+    "realization": "A Spectator does not just do it. A Spectator does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_no_damage_taken",
+       "within:ability_spectating_ability:1200"
+      ],
+      "base": 1.0,
+      "text": "Observe a mob with an ability, then take no damage from its next 3 attacks"
+     }
+    ]
+   },
+   {
+    "id": "visionary_9_core",
+    "tier": "core",
+    "name": "Spectator - Core",
+    "hint": "What does it really mean to be a Spectator? Look past the name. It has to do with where and how you spend your time or how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Watch a fight between others (raid, Beyonder NPC vs mob, [MP] players) from start to end within 32 blocks, dealing no damage: Stand still and silent near monsters or inside a structure for 60 s - with at least 2 villagers within 16 blocks\nReversed - Observe an enemy for 10 s, then Win the Fight taking no damage: Win a fight - without taking any damage, within 30 s after you used spectating",
+    "realization": "Now I understand what the name means. I am a Spectator.",
+    "readings": [
+     {
+      "name": "Upright: Watch a fight between others (raid, Beyonder NPC vs mob, [MP] players) from start to end within 32 blocks, dealing no damage",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:silent_still:1200",
+         "subjects_near:2:16"
+        ],
+        "base": 1.0,
+        "text": "Watch a fight between others (raid, Beyonder NPC vs mob, [MP] players) from start to end within 32 blocks, dealing no damage"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Observe an enemy for 10 s, then Win the Fight taking no damage",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_no_damage_taken",
+         "within:ability_spectating_ability:600"
+        ],
+        "base": 1.0,
+        "text": "Observe an enemy for 10 s, then Win the Fight taking no damage"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "visionary_8_surface",
+    "tier": "surface",
+    "name": "Telepathist - Surface",
+    "hint": "Do what the name Telepathist says, plainly. It has to do with your powers.",
+    "rule": "Read a mob's or Subject's emotions\nHow: Use Telepathy",
+    "realization": "So that is what a Telepathist does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:telepathy"
+      ],
+      "base": 1.0,
+      "text": "Read a mob's or Subject's emotions"
+     }
+    ]
+   },
+   {
+    "id": "visionary_8_deeper",
+    "tier": "deeper",
+    "name": "Telepathist - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Read an enemy, then avoid all its attacks for 10 s\nHow: Win a fight - without taking any damage, within 20 s after you used telepathy",
+    "realization": "A Telepathist does not just do it. A Telepathist does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_no_damage_taken",
+       "within:ability_telepathy_ability:400"
+      ],
+      "base": 1.0,
+      "text": "Read an enemy, then avoid all its attacks for 10 s"
+     }
+    ]
+   },
+   {
+    "id": "visionary_8_core",
+    "tier": "core",
+    "name": "Telepathist - Core",
+    "hint": "What does it really mean to be a Telepathist? Look past the name. It has to do with walking away from fights or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Read a hostile Beyonder NPC before it aggros and leave without a fight: Escape a fight (they give up on you) without dealing any damage - against a hostile Beyonder NPC, within 30 s after you used telepathy\nReversed - Get within 4 blocks of a hostile Beyonder NPC before it aggros, using a calm ability on yourself: Use Telepathy - the target is a hostile Beyonder NPC, a Beyonder NPC or a player",
+    "realization": "Now I understand what the name means. I am a Telepathist.",
+    "readings": [
+     {
+      "name": "Upright: Read a hostile Beyonder NPC before it aggros and leave without a fight",
+      "deeds": [
+       {
+        "trigger": "escape",
+        "when": [
+         "fight_target:hostile_npc",
+         "fight_no_damage_dealt",
+         "within:ability_telepathy_ability:600"
+        ],
+        "base": 1.0,
+        "text": "Read a hostile Beyonder NPC before it aggros and leave without a fight"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Get within 4 blocks of a hostile Beyonder NPC before it aggros, using a calm ability on yourself",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:telepathy",
+         "target:hostile_npc|beyonder_npc|player"
+        ],
+        "base": 1.0,
+        "text": "Get within 4 blocks of a hostile Beyonder NPC before it aggros, using a calm ability on yourself"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "visionary_7_surface",
+    "tier": "surface",
+    "name": "Psychiatrist - Surface",
+    "hint": "Do what the name Psychiatrist says, plainly. It has to do with your powers.",
+    "rule": "Calm or provoke a mob or Subject\nHow: Use Placate, Frenzy, Awe or Psychological Cue",
+    "realization": "So that is what a Psychiatrist does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:placate|frenzy|awe|psychological_cue"
+      ],
+      "base": 1.0,
+      "text": "Calm or provoke a mob or Subject"
+     }
+    ]
+   },
+   {
+    "id": "visionary_7_deeper",
+    "tier": "deeper",
+    "name": "Psychiatrist - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Calm an enemy targeting you or an Ally so it drops its target\nHow: Use Placate - the target was attacking you  OR  Use Placate - the target was attacking a villager or ally",
+    "realization": "A Psychiatrist does not just do it. A Psychiatrist does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:placate",
+       "target_targeting_me"
+      ],
+      "base": 1.0,
+      "text": "Calm an enemy targeting you or an Ally so it drops its target"
+     },
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:placate",
+       "target_attacking_subject"
+      ],
+      "base": 1.0,
+      "text": "Calm an enemy targeting you or an Ally so it drops its target"
+     }
+    ]
+   },
+   {
+    "id": "visionary_7_core",
+    "tier": "core",
+    "name": "Psychiatrist - Core",
+    "hint": "What does it really mean to be a Psychiatrist? Look past the name. It has to do with your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Raise an Ally's sanity or lower a corrupted Beyonder NPC's frenzy: Use Placate - the target is an ally (teammate, tamed or summoned creature)  OR  Use Placate - the target is corrupted\nReversed - Hold a target at high frenzy for 60 s without it losing control: Use Frenzy - (every third time)",
+    "realization": "Now I understand what the name means. I am a Psychiatrist.",
+    "readings": [
+     {
+      "name": "Upright: Raise an Ally's sanity or lower a corrupted Beyonder NPC's frenzy",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:placate",
+         "target:ally"
+        ],
+        "base": 1.0,
+        "text": "Raise an Ally's sanity or lower a corrupted Beyonder NPC's frenzy"
+       },
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:placate",
+         "target_corrupted"
+        ],
+        "base": 1.0,
+        "text": "Raise an Ally's sanity or lower a corrupted Beyonder NPC's frenzy"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Hold a target at high frenzy for 60 s without it losing control",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:frenzy",
+         "count:visionary_frenzy:3:repeat"
+        ],
+        "base": 1.0,
+        "text": "Hold a target at high frenzy for 60 s without it losing control"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "visionary_6_surface",
+    "tier": "surface",
+    "name": "Hypnotist - Surface",
+    "hint": "Do what the name Hypnotist says, plainly. It has to do with your powers.",
+    "rule": "Hypnotise a mob\nHow: Use Battle Hypnosis or Hypnosis",
+    "realization": "So that is what a Hypnotist does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:battle_hypnosis|hypnosis"
+      ],
+      "base": 1.0,
+      "text": "Hypnotise a mob"
+     }
+    ]
+   },
+   {
+    "id": "visionary_6_deeper",
+    "tier": "deeper",
+    "name": "Hypnotist - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "A hypnotised mob or Subject damages an enemy\nHow: Kill something - through your marionette or that you created or control",
+    "realization": "A Hypnotist does not just do it. A Hypnotist does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "tag:by_marionette|owned"
+      ],
+      "base": 1.0,
+      "text": "A hypnotised mob or Subject damages an enemy"
+     }
+    ]
+   },
+   {
+    "id": "visionary_6_core",
+    "tier": "core",
+    "name": "Hypnotist - Core",
+    "hint": "What does it really mean to be a Hypnotist? Look past the name. It has to do with your powers or how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Hypnotise a Stronger Beyonder: Use Battle Hypnosis - on someone stronger than you\nReversed - Hypnotise yourself while below 25% health, then Win: Win a fight - dropping below 25% health, using hypnosis in the fight",
+    "realization": "Now I understand what the name means. I am a Hypnotist.",
+    "readings": [
+     {
+      "name": "Upright: Hypnotise a Stronger Beyonder",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:battle_hypnosis",
+         "stronger_than_me"
+        ],
+        "base": 1.0,
+        "text": "Hypnotise a Stronger Beyonder"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Hypnotise yourself while below 25% health, then Win",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_min_health:0.25",
+         "fight_used:hypnosis"
+        ],
+        "base": 1.0,
+        "text": "Hypnotise yourself while below 25% health, then Win"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "visionary_5_surface",
+    "tier": "surface",
+    "name": "Dreamwalker - Surface",
+    "hint": "Do what the name Dreamwalker says, plainly. It has to do with your powers.",
+    "rule": "Enter a sleeping mob's or villager's dream\nHow: Use Dream Traversal or Nightmare Spectator - on someone sleeping",
+    "realization": "So that is what a Dreamwalker does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:dream_traversal|nightmare_spectator",
+       "target_sleeping"
+      ],
+      "base": 1.0,
+      "text": "Enter a sleeping mob's or villager's dream"
+     }
+    ]
+   },
+   {
+    "id": "visionary_5_deeper",
+    "tier": "deeper",
+    "name": "Dreamwalker - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people.",
+    "rule": "Get a Trouble's Answer from inside its Subject's dream\nHow: Find out what a troubled villager needs - by entering their dream",
+    "realization": "A Dreamwalker does not just do it. A Dreamwalker does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_divined",
+      "when": [
+       "tag:dream"
+      ],
+      "base": 1.0,
+      "text": "Get a Trouble's Answer from inside its Subject's dream"
+     }
+    ]
+   },
+   {
+    "id": "visionary_5_core",
+    "tier": "core",
+    "name": "Dreamwalker - Core",
+    "hint": "What does it really mean to be a Dreamwalker? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head) or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - A Subject whose dream you entered resolves its Trouble as Success with your Credit: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, you entered their dream\nReversed - Spend a whole night inside dreams: Use Sleep Inducement - the target is a hostile mob, a monster or a hostile Beyonder NPC",
+    "realization": "Now I understand what the name means. I am a Dreamwalker.",
+    "readings": [
+     {
+      "name": "Upright: A Subject whose dream you entered resolves its Trouble as Success with your Credit",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "dreamed"
+        ],
+        "base": 1.0,
+        "text": "A Subject whose dream you entered resolves its Trouble as Success with your Credit"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Spend a whole night inside dreams",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:sleep_inducement",
+         "target:hostile|monster|hostile_npc"
+        ],
+        "base": 1.0,
+        "text": "Spend a whole night inside dreams"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "visionary_4_surface",
+    "tier": "surface",
+    "name": "Manipulator - Surface",
+    "hint": "Do what the name Manipulator says, plainly. It has to do with your powers.",
+    "rule": "Plant a suggestion in a target\nHow: Use Manipulation or Psychological Cue",
+    "realization": "So that is what a Manipulator does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:manipulation|psychological_cue"
+      ],
+      "base": 1.0,
+      "text": "Plant a suggestion in a target"
+     }
+    ]
+   },
+   {
+    "id": "visionary_4_deeper",
+    "tier": "deeper",
+    "name": "Manipulator - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Make 2+ mobs fight each other\nHow: Use Manipulation - the target is a hostile mob or a monster",
+    "realization": "A Manipulator does not just do it. A Manipulator does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:manipulation",
+       "target:hostile|monster"
+      ],
+      "base": 1.0,
+      "text": "Make 2+ mobs fight each other"
+     }
+    ]
+   },
+   {
+    "id": "visionary_4_core",
+    "tier": "core",
+    "name": "Manipulator - Core",
+    "hint": "What does it really mean to be a Manipulator? Look past the name. It has to do with how you kill or the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Either reading counts until you realize it.\nUpright - Two hostile groups fight each other while you stay Unseen by both: Kill something - through your marionette, without any enemy seeing you\nReversed - A Subject resolves its own Trouble after your suggestion, with no damage dealt by you: Have a villager's Trouble (the marker over their head) end - it ends well, you advised them or planted the idea",
+    "realization": "Now I understand what the name means. I am a Manipulator.",
+    "readings": [
+     {
+      "name": "Upright: Two hostile groups fight each other while you stay Unseen by both",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "tag:by_marionette",
+         "fight_unseen"
+        ],
+        "base": 1.0,
+        "text": "Two hostile groups fight each other while you stay Unseen by both"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: A Subject resolves its own Trouble after your suggestion, with no damage dealt by you",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "suggested"
+        ],
+        "base": 1.0,
+        "text": "A Subject resolves its own Trouble after your suggestion, with no damage dealt by you"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "visionary_3_surface",
+    "tier": "surface",
+    "name": "Dream Weaver - Surface",
+    "hint": "Do what the name Dream Weaver says, plainly. It has to do with your powers.",
+    "rule": "Weave a dream or illusion\nHow: Use Dream Weave",
+    "realization": "So that is what a Dream Weaver does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:dream_weave"
+      ],
+      "base": 1.0,
+      "text": "Weave a dream or illusion"
+     }
+    ]
+   },
+   {
+    "id": "visionary_3_deeper",
+    "tier": "deeper",
+    "name": "Dream Weaver - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Trap an enemy in a woven dream during a Fight and Win\nHow: Win a fight - using dream weave or dream maze in the fight",
+    "realization": "A Dream Weaver does not just do it. A Dream Weaver does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_used:dream_weave|dream_maze"
+      ],
+      "base": 1.0,
+      "text": "Trap an enemy in a woven dream during a Fight and Win"
+     }
+    ]
+   },
+   {
+    "id": "visionary_3_core",
+    "tier": "core",
+    "name": "Dream Weaver - Core",
+    "hint": "What does it really mean to be a Dream Weaver? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head) or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - A Sick Subject spends a full night in your dream and wakes cured: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the Trouble is an illness, solved through a dream\nReversed - A nightmare makes a hostile Beyonder NPC flee and stay away for a day: Use Nightmare or Dream Weave - the target is a hostile Beyonder NPC",
+    "realization": "Now I understand what the name means. I am a Dream Weaver.",
+    "readings": [
+     {
+      "name": "Upright: A Sick Subject spends a full night in your dream and wakes cured",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "trouble_type:sick",
+         "credit_kind:dream"
+        ],
+        "base": 1.0,
+        "text": "A Sick Subject spends a full night in your dream and wakes cured"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: A nightmare makes a hostile Beyonder NPC flee and stay away for a day",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:nightmare|dream_weave",
+         "target:hostile_npc"
+        ],
+        "base": 1.0,
+        "text": "A nightmare makes a hostile Beyonder NPC flee and stay away for a day"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "visionary_2_surface",
+    "tier": "surface",
+    "name": "Discerner - Surface",
+    "hint": "Do what the name Discerner says, plainly. It has to do with your powers.",
+    "rule": "See through an illusion or disguise\nHow: Use Discernment",
+    "realization": "So that is what a Discerner does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:discernment"
+      ],
+      "base": 1.0,
+      "text": "See through an illusion or disguise"
+     }
+    ]
+   },
+   {
+    "id": "visionary_2_deeper",
+    "tier": "deeper",
+    "name": "Discerner - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Reveal an invisible or disguised enemy, then Win\nHow: Win a fight - within 60 s after you used discernment",
+    "realization": "A Discerner does not just do it. A Discerner does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "within:ability_discernment_ability:1200"
+      ],
+      "base": 1.0,
+      "text": "Reveal an invisible or disguised enemy, then Win"
+     }
+    ]
+   },
+   {
+    "id": "visionary_2_core",
+    "tier": "core",
+    "name": "Discerner - Core",
+    "hint": "What does it really mean to be a Discerner? Look past the name. It has to do with your powers or everyday deeds or how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Solve a story mystery before its reveal (story deed): Use Discernment - the target is a Beyonder or a player  OR  Name the right culprit in an informant case\nReversed - Let a disguised story NPC or [MP] player stay unexposed through a whole chapter: Win a fight - without taking any damage, within 60 s after you used dream maze or pure idealism",
+    "realization": "Now I understand what the name means. I am a Discerner.",
+    "readings": [
+     {
+      "name": "Upright: Solve a story mystery before its reveal (story deed)",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:discernment",
+         "target:beyonder|player"
+        ],
+        "base": 1.0,
+        "text": "Solve a story mystery before its reveal (story deed)"
+       },
+       {
+        "trigger": "event",
+        "when": [
+         "event:case_solved"
+        ],
+        "base": 1.0,
+        "text": "Solve a story mystery before its reveal (story deed)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Let a disguised story NPC or [MP] player stay unexposed through a whole chapter",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_no_damage_taken",
+         "within:ability_dream_maze_ability|ability_pure_idealism_ability:1200"
+        ],
+        "base": 1.0,
+        "text": "Let a disguised story NPC or [MP] player stay unexposed through a whole chapter"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "visionary_1_surface",
+    "tier": "surface",
+    "name": "Author - Surface",
+    "hint": "Do what the name Author says, plainly. It has to do with your powers.",
+    "rule": "Use Mind World authority\nHow: Use Story Writing, Disaster Fantasia or Mind World",
+    "realization": "So that is what a Author does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:story_writing|disaster_fantasia|mind_world"
+      ],
+      "base": 1.0,
+      "text": "Use Mind World authority"
+     }
+    ]
+   },
+   {
+    "id": "visionary_1_deeper",
+    "tier": "deeper",
+    "name": "Author - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "A target carries out your command within 10 s\nHow: Use Story Writing or Mind World - the target is a villager, friendly NPC or player or a monster",
+    "realization": "A Author does not just do it. A Author does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:story_writing|mind_world",
+       "target:subject|monster"
+      ],
+      "base": 1.0,
+      "text": "A target carries out your command within 10 s"
+     }
+    ]
+   },
+   {
+    "id": "visionary_1_hold",
+    "tier": "hold",
+    "name": "Author - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Author from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "a full in-game day without using authority on any Subject\nHow: Get through a whole in-game day - having no authority abilities used on villagers today, having at least 2 min of time in settlements today",
+    "realization": "I hold the Author. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:authority_on_subjects:1",
+       "day_num_at_least:in_settlement:2400"
+      ],
+      "base": 1.0,
+      "text": "a full in-game day without using authority on any Subject"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "visionary_0_surface",
+    "tier": "surface",
+    "name": "Visionary - Surface",
+    "hint": "Do what the name Visionary says, plainly. It has to do with your powers.",
+    "rule": "Read the minds around you\nHow: Use Envision or Mind World",
+    "realization": "So that is what a Visionary does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:envision|mind_world"
+      ],
+      "base": 1.0,
+      "text": "Read the minds around you"
+     }
+    ]
+   },
+   {
+    "id": "visionary_0_deeper",
+    "tier": "deeper",
+    "name": "Visionary - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Affect 10+ Subjects with one ability\nHow: Use Mind World or Envision - at least 10 villagers or NPCs around",
+    "realization": "A Visionary does not just do it. A Visionary does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:mind_world|envision",
+       "num_at_least:affected:10"
+      ],
+      "base": 1.0,
+      "text": "Affect 10+ Subjects with one ability"
+     }
+    ]
+   },
+   {
+    "id": "visionary_0_hold",
+    "tier": "hold",
+    "name": "Visionary - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Visionary from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "a full in-game day with no mind ability used on yourself\nHow: Get through a whole in-game day - having no mind abilities used on yourself today",
+    "realization": "I hold the Visionary. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:mind_self:1"
+      ],
+      "base": 1.0,
+      "text": "a full in-game day with no mind ability used on yourself"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "state",
+   "when": [
+    "held:near_company_8:6000",
+    "day_num_below:cat_mind:1"
+   ],
+   "base": 1.0,
+   "text": "stay within 8 blocks of an Ally or Subject for 5 minutes using no mind ability."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "They're angry. No - afraid. It's always fear underneath.",
+   "I could make them agree. It would be so easy.",
+   "Watch first. Act later. Or never.",
+   "Is that what they think, or what I want them to think?",
+   "Everyone is an open book if you sit still long enough."
+  ],
+  "effect": "dream_wake"
+ }
+}

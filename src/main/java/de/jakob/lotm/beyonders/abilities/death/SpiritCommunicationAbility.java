@@ -106,6 +106,7 @@ public class SpiritCommunicationAbility extends SelectableAbility {
                 .map(p -> new PlayerInfo(p.getUUID(), p.getGameProfile().getName()))
                 .toList();
 
+        PendingSelectionRequests.arm(player, DivinationAbility.PLAYER_DIVINATION, DivinationAbility.SELECTION_TIMEOUT_TICKS, players.stream().map(info -> info.uuid().toString()).toList());
         PacketDistributor.sendToPlayer(player, new OpenPlayerDivinationScreenPacket(players, PlayerSelectionWorkType.DIVINATION));
     }
 

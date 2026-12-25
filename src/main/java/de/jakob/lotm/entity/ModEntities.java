@@ -18,7 +18,12 @@ import de.jakob.lotm.entity.custom.ability_entities.mother_pathway.BloomingAreaE
 import de.jakob.lotm.entity.custom.ability_entities.mother_pathway.CoffinEntity;
 import de.jakob.lotm.entity.custom.ability_entities.mother_pathway.DesolateAreaEntity;
 import de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway.FirePlateEntity;
+import de.jakob.lotm.entity.custom.ability_entities.moon.MoonBoltEntity;
+import de.jakob.lotm.entity.custom.boss.AdamEntity;
+import de.jakob.lotm.entity.custom.boss.SasrirEntity;
+import de.jakob.lotm.entity.custom.npc.FactionNPCEntity;
 import de.jakob.lotm.entity.custom.npc.ForsWallEntity;
+import de.jakob.lotm.entity.custom.npc.TraderNPCEntity;
 import de.jakob.lotm.entity.custom.projectiles.*;
 import de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway.WarBannerEntity;
 import de.jakob.lotm.entity.custom.ability_entities.justiciar_pathway.AncientCourtEntity;
@@ -457,6 +462,11 @@ public class ModEntities {
                             de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.StarDomeEntity::new, MobCategory.MISC)
                     .sized(0.5f, 0.5f).clientTrackingRange(10).updateInterval(20).noSave().fireImmune().build("star_dome"));
 
+    public static final Supplier<EntityType<de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.HermitFieldEntity>> HERMIT_FIELD =
+            ENTITY_TYPES.register("hermit_field", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.HermitFieldEntity>of(
+                            de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.HermitFieldEntity::new, MobCategory.MISC)
+                    .sized(0.4f, 0.4f).clientTrackingRange(12).updateInterval(1).noSave().fireImmune().build("hermit_field"));
+
     public static final Supplier<EntityType<de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.SpiritBarrierEntity>> SPIRIT_BARRIER =
             ENTITY_TYPES.register("spirit_barrier", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.SpiritBarrierEntity>of(
                             de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.SpiritBarrierEntity::new, MobCategory.MISC)
@@ -532,6 +542,13 @@ public class ModEntities {
                     .clientTrackingRange(64)
                     .updateInterval(1)
                     .build("lightning"));
+
+    public static final Supplier<EntityType<MoonBoltEntity>> MOON_BOLT =
+            ENTITY_TYPES.register("moon_bolt", () -> EntityType.Builder.<MoonBoltEntity>of(MoonBoltEntity::new, MobCategory.MISC)
+                    .sized(0.3f, 0.3f)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .build("moon_bolt"));
 
     public static final Supplier<EntityType<TendrilEntity>> TENDRIL =
             ENTITY_TYPES.register("tendril", () -> EntityType.Builder.<TendrilEntity>of(TendrilEntity::new, MobCategory.MISC)
@@ -773,12 +790,41 @@ public class ModEntities {
                     .updateInterval(2)
                     .build("beyonder_npc"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<FactionNPCEntity>> FACTION_NPC =
+            ENTITY_TYPES.register("faction_npc", () -> EntityType.Builder.<FactionNPCEntity>of(FactionNPCEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f)
+                    .clientTrackingRange(32)
+                    .updateInterval(2)
+                    .build("faction_npc"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<TraderNPCEntity>> TRADER_NPC =
+            ENTITY_TYPES.register("trader_npc", () -> EntityType.Builder.<TraderNPCEntity>of(TraderNPCEntity::new, MobCategory.MISC)
+                    .sized(0.6f, 1.95f)
+                    .clientTrackingRange(32)
+                    .updateInterval(2)
+                    .build("trader_npc"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<ForsWallEntity>> FORS_WALL =
             ENTITY_TYPES.register("fors_wall", () -> EntityType.Builder.<ForsWallEntity>of(ForsWallEntity::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.95f)
                     .clientTrackingRange(32)
                     .updateInterval(2)
                     .build("fors_wall"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SasrirEntity>> SASRIR =
+            ENTITY_TYPES.register("sasrir", () -> EntityType.Builder.<SasrirEntity>of(SasrirEntity::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f)
+                    .clientTrackingRange(32)
+                    .updateInterval(2)
+                    .fireImmune()
+                    .build("sasrir"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<AdamEntity>> ADAM =
+            ENTITY_TYPES.register("adam", () -> EntityType.Builder.<AdamEntity>of(AdamEntity::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f)
+                    .clientTrackingRange(32)
+                    .updateInterval(2)
+                    .build("adam"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<de.jakob.lotm.entity.custom.ParasiteWormEntity>> PARASITE_WORM =
             ENTITY_TYPES.register("parasite_worm", () -> EntityType.Builder.<de.jakob.lotm.entity.custom.ParasiteWormEntity>of(de.jakob.lotm.entity.custom.ParasiteWormEntity::new, MobCategory.MISC)
@@ -826,6 +872,13 @@ public class ModEntities {
                     .sized(0.4F, 0.3F)
                     .noSave()
                     .build("demoness_snake"));
+
+    public static final Supplier<EntityType<SubconsciousProjectionEntity>> SUBCONSCIOUS_PROJECTION =
+            ENTITY_TYPES.register("subconscious_projection", () -> EntityType.Builder.<SubconsciousProjectionEntity>of(SubconsciousProjectionEntity::new, MobCategory.MISC)
+                    .sized(0.6F, 1.8F)
+                    .noSave()
+                    .noSummon()
+                    .build("subconscious_projection"));
 
     public static final Supplier<EntityType<NightmareBodyEntity>> NIGHTMARE_BODY =
             ENTITY_TYPES.register("nightmare_body", () -> EntityType.Builder.<NightmareBodyEntity>of(NightmareBodyEntity::new, MobCategory.MISC)
@@ -1002,6 +1055,9 @@ public class ModEntities {
                 || entity instanceof MonsterBirdEntity
                 || entity instanceof DeepSeaNagaEntity
                 || entity instanceof de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity
+                || entity instanceof ShadowSwallowingPythonEntity
+                || entity instanceof de.jakob.lotm.entity.custom.treant.TreantEntity
+                || entity instanceof ThousandEyedEvilEntity
                 || SpiritHandler.isSpirit(entity);
 
     }
@@ -1025,6 +1081,17 @@ public class ModEntities {
         else if (entity instanceof DeepSeaNagaEntity) return 6;
         else if (entity instanceof MonsterBirdEntity) return 9;
         else if (entity instanceof de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity) return de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity.SEQUENCE;
+        else if (entity instanceof ShadowSwallowingPythonEntity) return 7;
+        else if (entity instanceof ThousandEyedEvilEntity) return 5;
+        else if (entity instanceof de.jakob.lotm.entity.custom.treant.TreantEntity treant) {
+            return switch (treant.kind()) {
+                case BASE -> 8;
+                case PRIEST -> 7;
+                case MIST, FLAME -> 6;
+                case DARK, HIGH_PRIEST -> 5;
+                case ELDER, KING -> 4;
+            };
+        }
 
         return LOTMCraft.NON_BEYONDER_SEQ;
     }

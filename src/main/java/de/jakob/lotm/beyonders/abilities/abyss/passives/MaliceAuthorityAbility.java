@@ -18,6 +18,7 @@ import java.util.Map;
 public class MaliceAuthorityAbility extends PassiveAbility {
     public MaliceAuthorityAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
     @Override
     public Map<String, Integer> getRequirements() {return new HashMap<>(Map.of("abyss", 2));}

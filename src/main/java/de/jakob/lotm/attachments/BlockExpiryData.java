@@ -22,6 +22,7 @@ public class BlockExpiryData extends SavedData {
     private record Entry(long expireAt, BlockState state, BlockState originalState) {}
 
     private final Map<BlockPos, Entry> expiries = new HashMap<>();
+    private long nextDue = Long.MIN_VALUE;
 
     public static final SavedData.Factory<BlockExpiryData> FACTORY =
             new SavedData.Factory<>(BlockExpiryData::new, BlockExpiryData::load, null);
@@ -40,6 +41,7 @@ public class BlockExpiryData extends SavedData {
         BlockState state = level.getBlockState(pos);
         if (state.isAir()) return false;
         expiries.put(pos.immutable(), new Entry(level.getGameTime() + ticksFromNow, state, originalState));
+        nextDue = Math.min(nextDue, level.getGameTime() + ticksFromNow);
         setDirty();
         return true;
     }
@@ -61,12 +63,19 @@ public class BlockExpiryData extends SavedData {
         if (expiries.isEmpty()) return;
         // Collect first, then process, so removals can't cause a ConcurrentModificationException
         long now = level.getGameTime();
+        if (now < nextDue) return;
+        long next = Long.MAX_VALUE;
         List<Map.Entry<BlockPos, Entry>> due = new ArrayList<>();
         for (var e : expiries.entrySet()) {
-            if (now >= e.getValue().expireAt() && level.isLoaded(e.getKey())) {
-                due.add(e);
+            long at = e.getValue().expireAt();
+            if (now >= at && level.isLoaded(e.getKey())) {
+                if (due.size() < 4096) due.add(e);
+                else next = now + 1;
+            } else {
+                next = Math.min(next, now >= at ? now + 20 : at);
             }
         }
+        nextDue = next;
         if (due.isEmpty()) return;
 
         for (var e : due) {

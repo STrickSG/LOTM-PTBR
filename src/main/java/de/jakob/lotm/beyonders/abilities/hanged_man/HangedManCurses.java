@@ -5,6 +5,7 @@ import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.util.data.Location;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.server.level.ServerLevel;
@@ -28,7 +29,7 @@ public final class HangedManCurses {
 
     public enum Kind {SHADOW, FLESH, PROFANE}
 
-    private static final Map<UUID, Long> GRABBED_SHADOWS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> GRABBED_SHADOWS = EntityCleanup.track(new ConcurrentHashMap<>());
     private static final Map<UUID, Long> HEAL_BLOCKED = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> PROFANE_STACKS = new ConcurrentHashMap<>();
     private static final Map<UUID, UUID> ACTIVE = new ConcurrentHashMap<>();

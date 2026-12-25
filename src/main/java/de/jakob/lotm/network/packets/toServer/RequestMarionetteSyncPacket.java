@@ -49,8 +49,10 @@ public record RequestMarionetteSyncPacket(List<Integer> entityIds) implements Cu
                     .map(e -> (LivingEntity) e)
                     .map(living -> {
                         var data = living.getData(ModAttachments.MARIONETTE_COMPONENT);
-                        return new MarionetteEntry(living.getId(), data.getCurrentMode().ordinal(),
-                                data.shouldAttack(), data.isMarionette());
+                        return data.isMarionette() && serverPlayer.getUUID().toString().equals(data.getControllerUUID())
+                                ? new MarionetteEntry(living.getId(), data.getCurrentMode().ordinal(),
+                                data.shouldAttack(), data.isMarionette())
+                                : new MarionetteEntry(living.getId(), 0, false, false);
                     }).toList();
 
             PacketHandler.sendToPlayer(serverPlayer, new SyncMarionettesToClient(menu.containerId, marionetteEntries));

@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.hanged_man;
 
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
@@ -23,7 +24,7 @@ public class ShadowManipulationAbility extends Ability {
     public ShadowManipulationAbility(String id) {
         super(id, 9f, "shadow");
         optimalDistance = 10.0f;
-        baseDamage = 4f;
+        baseDamage = 8.4f;
     }
 
     @Override
@@ -60,7 +61,7 @@ public class ShadowManipulationAbility extends Ability {
         if (lurking) ShadowLurkingAbility.forceStop(serverLevel, entity);
 
         int ticks = duration;
-        ServerScheduler.scheduleForDuration(0, 1, ticks, () -> {
+        TargetLock.hold(entity, target, ServerScheduler.scheduleForDuration(0, 1, ticks, () -> {
             if (!target.isAlive()) return;
             Vec3 pos = target.position();
             if (pos.distanceToSqr(anchor) > 0.04) {
@@ -71,7 +72,7 @@ public class ShadowManipulationAbility extends Ability {
             target.hurtMarked = true;
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 5, false, false));
             target.addEffect(new MobEffectInstance(MobEffects.JUMP, 3, 128, false, false));
-        }, serverLevel);
+        }, serverLevel));
     }
 
     @Override

@@ -220,7 +220,7 @@ public class LightningBranchEntity extends Entity {
             // Check entities
             List<Entity> entities = level().getEntities(this, new AABB(branch.startPos, currentEnd).inflate(0.5));
             for (Entity entity : entities) {
-                if (entity != this && !entity.isSpectator() && entity != source) {
+                if (entity instanceof LivingEntity && !entity.isSpectator() && entity != source) {
                     onHitEntity(entity, branch.depth);
                 }
             }

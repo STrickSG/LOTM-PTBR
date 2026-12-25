@@ -8,6 +8,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ReviveHelper;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.ChatFormatting;
@@ -89,13 +90,13 @@ public class ReincarnationAbility extends PassiveAbility {
         long cooldownUntil = player.getPersistentData().getLong(NBT_COOLDOWN_TIME);
         if (now < cooldownUntil) {
             long remainingMinutes = (cooldownUntil - now) / 60000;
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.reincarnation.on_cooldown", remainingMinutes).withStyle(ChatFormatting.DARK_RED));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.reincarnation.on_cooldown", remainingMinutes).withStyle(ChatFormatting.DARK_RED));
             return;
         }
         if (!(player.level() instanceof ServerLevel serverLevel)) return;
         BlockPos safePos = findSafeTeleportPos(serverLevel, player.getRandom(), player.blockPosition());
         if (safePos == null) {
-            player.sendSystemMessage(Component.literal("[Reincarnation] Could not find a safe teleport position — staying in place.").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(player, Component.literal("[Reincarnation] Could not find a safe teleport position — staying in place.").withStyle(ChatFormatting.RED));
         }
         boolean revived = ReviveHelper.revive(
                 player,
@@ -130,8 +131,8 @@ public class ReincarnationAbility extends PassiveAbility {
         }
 
         int sealMinutes = sealTicks / (20 * 60);
-        player.sendSystemMessage(Component.translatable("ability.lotmcraft.reincarnation.triggered").withStyle(ChatFormatting.DARK_AQUA));
-        player.sendSystemMessage(Component.translatable("ability.lotmcraft.reincarnation.debuff_applied", sealMinutes).withStyle(ChatFormatting.DARK_RED));
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.reincarnation.triggered").withStyle(ChatFormatting.DARK_AQUA));
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.reincarnation.debuff_applied", sealMinutes).withStyle(ChatFormatting.DARK_RED));
     }
 
     private static final int MIN_DISTANCE = 500;

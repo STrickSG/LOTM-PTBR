@@ -63,10 +63,16 @@ public final class StoryPreparingScreen extends Screen {
     }
 
     private float alpha() {
-        long now = System.currentTimeMillis();
-        float in = StoryUi.ease((now - openedAt) / 600f);
-        float out = closingAt < 0 ? 1f : 1f - StoryUi.ease((now - closingAt) / 900f);
-        return Mth.clamp(Math.min(in, out), 0f, 1f);
+        float in = StoryUi.ease((System.currentTimeMillis() - openedAt) / 600f);
+        return Math.min(in, backgroundAlpha());
+    }
+
+    private float backgroundAlpha() {
+        return closingAt < 0 ? 1f : Mth.clamp(1f - StoryUi.ease((System.currentTimeMillis() - closingAt) / 900f), 0f, 1f);
+    }
+
+    boolean coversGame() {
+        return closingAt < 0;
     }
 
     private static int argb(float a, int rgb) {
@@ -83,7 +89,8 @@ public final class StoryPreparingScreen extends Screen {
         shownProgress += (target - shownProgress) * 0.08f;
 
         // Night-ink background with a faint warm glow behind the sigil.
-        g.fillGradient(0, 0, w, h, argb(a * 0.97f, 0x0B0A10), argb(a * 0.99f, 0x050408));
+        float bg = backgroundAlpha();
+        g.fillGradient(0, 0, w, h, argb(bg, 0x0B0A10), argb(bg, 0x050408));
         int cx = w / 2, cy = Math.max(48, h / 2 - 46);
         for (int r = 70; r > 0; r -= 10) g.fill(cx - r * 2, cy - r, cx + r * 2, cy + r, argb(a * 0.012f, 0xE3C58B));
 

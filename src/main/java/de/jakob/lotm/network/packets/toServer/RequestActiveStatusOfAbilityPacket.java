@@ -31,7 +31,9 @@ public record RequestActiveStatusOfAbilityPacket(String abilityId) implements Cu
         context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
             Ability ability = LOTMCraft.abilityHandler.getById(packet.abilityId());
-            PacketHandler.sendToPlayer(player, new SyncAbilityActiveStatusPacket(ability.canUse(player)));
+            if (ability != null) {
+                PacketHandler.sendToPlayer(player, new SyncAbilityActiveStatusPacket(ability.canUse(player), ability.usageSealed(player)));
+            }
         });
     }
 }

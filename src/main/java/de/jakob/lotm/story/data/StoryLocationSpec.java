@@ -35,6 +35,7 @@ public final class StoryLocationSpec {
     public final @Nullable String near;
     public final int searchRadius;
     public final int maxDistance;
+    public final boolean buildIfMissing;
     public final @Nullable StoryLocationSpec fallback;
     public final @Nullable ResourceLocation structure;
     public final @Nullable Rotation rotation;
@@ -89,6 +90,7 @@ public final class StoryLocationSpec {
         if (near != null) StoryParseContext.refLocation(near);
         searchRadius = StoryJson.getInt(json, "search_radius", 16);
         maxDistance = StoryJson.getInt(json, "max_distance", 1000);
+        buildIfMissing = StoryJson.getBool(json, "build_if_missing", false);
         fallback = json.has("fallback") ? new StoryLocationSpec(id, inherit(json, json.getAsJsonObject("fallback"))) : null;
         structure = json.has("structure") ? StoryJson.requireId(json, "structure") : null;
         String rot = StoryJson.getString(json, "rotation", "none").toLowerCase(Locale.ROOT);

@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.red_priest;
 
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.damage.Destruction;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.projectiles.SpearOfDestructionProjectileEntity;
 import de.jakob.lotm.network.PacketHandler;
@@ -33,14 +34,15 @@ public class FlameAuthorityAbility extends SelectableAbility {
         super(id, 8f, "burning");
         optimalDistance = 12.0f;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(3, 5));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(6800f, 4000f));
+        dynamicSpirituality = new LinkedList<>(List.of(4800f, 1600f));
 
-        baseDamage = 40;
+        baseDamage = 101;
     }
 
     @Override
@@ -50,7 +52,7 @@ public class FlameAuthorityAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 1800;
+        return 1600;
     }
 
     @Override
@@ -81,10 +83,10 @@ public class FlameAuthorityAbility extends SelectableAbility {
                 512
         );
 
-        float damage = baseDamage/4;
+        float damage = baseDamage/10;
 
         ServerScheduler.scheduleForDuration(0, 5, (int) (20 * 12),
-                () -> AbilityUtil.damageNearbyEntities(serverLevel, entity, 15, ModDamageTypes.CHAOS, damage, startPos, true, false, 20 * 40),
+                () -> Destruction.run(() -> AbilityUtil.damageNearbyEntities(serverLevel, entity, 15, ModDamageTypes.CHAOS, damage, startPos, true, false, 20 * 40)),
                 null,
                 serverLevel,
                 () -> AbilityUtil.getTimeInArea(entity, new Location(startPos, serverLevel)));
@@ -107,11 +109,12 @@ public class FlameAuthorityAbility extends SelectableAbility {
 
         //Damage
         double multiplier = multiplier(entity);
-        float damage = baseDamage/4;
+        float damage = baseDamage/6;
 
         ServerScheduler.scheduleForDuration(
                 0, 5, (int) (20 * 6),
-                () -> AbilityUtil.damageNearbyEntities(serverLevel, entity, 22.5, ModDamageTypes.CHAOS, damage, pos, true, false, 20 * 40),
+                () -> Destruction.run(() -> AbilityUtil.damageNearbyEntities(serverLevel, entity, 22.5, ModDamageTypes.CHAOS, damage, pos, true, false, 20 * 40)),
+
                 null,
                 serverLevel,
                 () -> AbilityUtil.getTimeInArea(entity, new Location(pos, serverLevel)));

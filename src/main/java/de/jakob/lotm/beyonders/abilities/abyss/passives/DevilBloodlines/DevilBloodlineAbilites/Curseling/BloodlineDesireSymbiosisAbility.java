@@ -215,7 +215,7 @@ public class BloodlineDesireSymbiosisAbility extends Ability {
         ParticleUtil.spawnParticles(level, ParticleTypes.SOUL, linker.position().add(0, 1, 0), 40, .5, .02);
         level.playSound(null, linker.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1.2f, 0.6f);
         // The target is told what their desire is, but not who linked it
-        target.sendSystemMessage(tr("target_notice", desire.text).withColor(MESSAGE_COLOR));
+        AbilityUtil.sendActionBar(target, tr("target_notice", desire.text).withColor(MESSAGE_COLOR));
         level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.8f, 0.4f);
 
         UUID linkerId = linker.getUUID();

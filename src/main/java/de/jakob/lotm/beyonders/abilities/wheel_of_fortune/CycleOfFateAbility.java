@@ -17,7 +17,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.vehicle.MinecartHopper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EnderChestBlock;
+import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -31,6 +35,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
@@ -57,6 +62,7 @@ public class CycleOfFateAbility extends SelectableAbility {
         canBeReplicated = false;
         canBeShared = false;
         canBeUsedInArtifact = false;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(35000f, 17500f));
@@ -430,12 +436,38 @@ public class CycleOfFateAbility extends SelectableAbility {
     @SubscribeEvent
     public static void onEntityUse(PlayerInteractEvent.EntityInteract event) {
         if (CycleOfFateEntity.separated(event.getEntity(), event.getTarget())) event.setCanceled(true);
+        else if (event.getTarget() instanceof MinecartHopper
+                && (CycleOfFateEntity.inside(event.getLevel(), event.getTarget().position())
+                || CycleOfFateEntity.inside(event.getLevel(), event.getEntity().position()))) event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void onEntityUseSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
         if (CycleOfFateEntity.separated(event.getEntity(), event.getTarget())) event.setCanceled(true);
     }
+
+    @SubscribeEvent
+    public static void onBlockUse(PlayerInteractEvent.RightClickBlock event) {
+        if (CycleOfFateEntity.separated(event.getEntity(), Vec3.atCenterOf(event.getPos()))) {
+            event.setCanceled(true);
+            return;
+        }
+        Block block = event.getLevel().getBlockState(event.getPos()).getBlock();
+        if (!(block instanceof HopperBlock) && !(block instanceof EnderChestBlock)) return;
+        if (CycleOfFateEntity.inside(event.getLevel(), Vec3.atCenterOf(event.getPos()))
+                || CycleOfFateEntity.inside(event.getLevel(), event.getEntity().position())) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
+        if (CycleOfFateEntity.separated(event.getEntity(), Vec3.atCenterOf(event.getPos()))) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onBlockBreak(BlockEvent.BreakEvent event) {
+        if (CycleOfFateEntity.separated(event.getPlayer(), Vec3.atCenterOf(event.getPos()))) event.setCanceled(true);
+    }
+
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onCrossHurt(LivingIncomingDamageEvent event) {

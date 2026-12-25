@@ -43,7 +43,7 @@ public final class SealingEvents {
             event.setCanceled(true);
             AbilityUtil.sendActionBar(player, Component.translatable(gate.roomValid() ? "block.lotmcraft.artifact_gate.room_valid" : "block.lotmcraft.artifact_gate.room_invalid",
                     ArtifactGateBlockEntity.MAX_WIDTH, ArtifactGateBlockEntity.MAX_WIDTH, ArtifactGateBlockEntity.MAX_HEIGHT).withStyle(ChatFormatting.AQUA));
-            player.sendSystemMessage(Component.translatable("block.lotmcraft.artifact_gate.info",
+            AbilityUtil.sendActionBar(player, Component.translatable("block.lotmcraft.artifact_gate.info",
                     Math.round(gate.stored()), Math.round(gate.total()), String.format("%.1f", gate.consumption()),
                     Component.translatable(gate.powered() ? "block.lotmcraft.artifact_gate.active" : "block.lotmcraft.artifact_gate.inactive")).withStyle(ChatFormatting.AQUA));
         }

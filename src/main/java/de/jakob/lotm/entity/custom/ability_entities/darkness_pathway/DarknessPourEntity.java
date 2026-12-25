@@ -135,6 +135,15 @@ public class DarknessPourEntity extends Entity {
         });
     }
 
+    public static boolean covers(LivingEntity entity) {
+        for (DarknessPourEntity pour : active) {
+            if (pour.level() == entity.level() && pour.distanceToSqr(entity) <= pour.shown * pour.shown) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void releasePull(LivingEntity target) {
         UUID id = target.getUUID();
         for (DarknessPourEntity pour : active) {

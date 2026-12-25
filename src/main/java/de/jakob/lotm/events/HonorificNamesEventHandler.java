@@ -3,7 +3,9 @@ package de.jakob.lotm.events;
 import com.mojang.datafixers.util.Pair;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.tyrant.handler.SeaKingdom;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.playerMap.PendingPrayer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -61,7 +63,7 @@ public class HonorificNamesEventHandler {
             timeout.remove(playerUUID);
             input.remove(playerUUID);
 
-            event.getPlayer().sendSystemMessage(Component.translatable("lotmcraft.honorific_timeout")
+            AbilityUtil.sendActionBar(event.getPlayer(), Component.translatable("lotmcraft.honorific_timeout")
                     .withStyle(ChatFormatting.DARK_RED));
 
             return;
@@ -74,7 +76,7 @@ public class HonorificNamesEventHandler {
                     getPlayer(isInTransferring.get(playerUUID));
 
             if(target != null){
-                target.sendSystemMessage(Component.translatable("lotmcraft.honorific_praying_message", rawMessage)
+                AbilityUtil.sendActionBar(target, Component.translatable("lotmcraft.honorific_praying_message", rawMessage)
                         .withStyle(ChatFormatting.DARK_GREEN));
             }
 
@@ -120,13 +122,14 @@ public class HonorificNamesEventHandler {
             }
 
             if(targetUUID.equals(playerUUID)){
-                target.sendSystemMessage(Component.translatable("lotmcraft.own_praying")
+                AbilityUtil.sendActionBar(target, Component.translatable("lotmcraft.own_praying")
                         .withStyle(ChatFormatting.GREEN));
                 return;
             }
 
-            if(BeyonderData.getSequence(target) == 3 && target.distanceTo(event.getPlayer()) >= 4000.0f){
-                target.sendSystemMessage(Component.translatable("lotmcraft.far_away_praying")
+            if(BeyonderData.getSequence(target) == 3 && target.distanceTo(event.getPlayer()) >= 4000.0f
+                    && !SeaKingdom.prayerReaches(target, event.getPlayer())){
+                AbilityUtil.sendActionBar(target, Component.translatable("lotmcraft.far_away_praying")
                         .withStyle(ChatFormatting.RED));
                 return;
             }
@@ -137,7 +140,7 @@ public class HonorificNamesEventHandler {
 
             storePendingPrayer(event.getPlayer(), target);
 
-            target.sendSystemMessage(formNotification(event.getPlayer()));
+            AbilityUtil.sendActionBar(target, formNotification(event.getPlayer()));
 
             if(BeyonderData.getSequence(target) == 2 && BeyonderData.getPathway(target).equals("sun")){
                 var component = target.getData(ModAttachments.RITUALS.get());

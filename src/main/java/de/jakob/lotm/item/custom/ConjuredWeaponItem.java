@@ -69,6 +69,11 @@ public class ConjuredWeaponItem extends SwordItem {
     }
 
     @Override
+    public boolean canFitInsideContainerItems() {
+        return false;
+    }
+
+    @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         if (!(level instanceof ServerLevel serverLevel) || level.getGameTime() % 10 != 0) return;
         if (level.getGameTime() > expiry(stack)) {

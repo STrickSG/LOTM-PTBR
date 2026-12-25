@@ -15,6 +15,7 @@ public class WarCharmAbility extends PassiveAbility {
 
     public WarCharmAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

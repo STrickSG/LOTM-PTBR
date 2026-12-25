@@ -56,6 +56,7 @@ public class DeceitAbility extends SelectableAbility {
         canBeUsedInArtifact = false;
         canBeShared = false;
 
+        canBeImitated = false;
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(5, 7, 9));
 

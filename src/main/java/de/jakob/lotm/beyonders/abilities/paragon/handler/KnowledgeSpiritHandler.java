@@ -78,7 +78,7 @@ public final class KnowledgeSpiritHandler {
         ServerLevel level = victim.serverLevel();
         level.sendParticles(ParticleTypes.SCULK_SOUL, victim.getX(), victim.getEyeY(), victim.getZ(), 20, 0.4, 0.4, 0.4, 0.02);
         level.playSound(null, victim.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.PLAYERS, 0.8f, 1.4f);
-        victim.sendSystemMessage(Component.translatable("ability.lotmcraft.knowledge_spirit.struck").withStyle(ChatFormatting.DARK_PURPLE));
+        AbilityUtil.sendActionBar(victim, Component.translatable("ability.lotmcraft.knowledge_spirit.struck").withStyle(ChatFormatting.DARK_PURPLE));
     }
 
     @SubscribeEvent
@@ -107,7 +107,7 @@ public final class KnowledgeSpiritHandler {
         if (target.getPersistentData().getUUID(INFECT_KEY).equals(diviner.getUUID())) return false;
         target.getPersistentData().remove(INFECT_KEY);
         strike(diviner, "paragon");
-        diviner.sendSystemMessage(Component.literal("§cDivination failed"));
+        AbilityUtil.sendActionBar(diviner, Component.literal("§cDivination failed"));
         return true;
     }
 

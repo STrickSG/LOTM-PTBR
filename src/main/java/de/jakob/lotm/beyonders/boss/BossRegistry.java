@@ -73,6 +73,30 @@ public final class BossRegistry {
                         .barOverlay(BossEvent.BossBarOverlay.NOTCHED_10)
                         .build()
         );
+        register(
+                ModEntities.SASRIR.get(),
+                BossDefinition.builder()
+                        .hostility(BossDefinition.Hostility.ALWAYS)
+                        .idleBehavior(BossDefinition.IdleBehavior.STAY, 0.0)
+                        .targetRange(64.0)
+                        .barRange(80.0)
+                        .alert(Component.translatable("entity.lotmcraft.sasrir").withColor(0x9c7bd6), Component.translatable("entity.lotmcraft.sasrir.title"), 10, 60, 20)
+                        .barTitle(Component.translatable("entity.lotmcraft.sasrir"))
+                        .barColor(BossEvent.BossBarColor.PURPLE)
+                        .barOverlay(BossEvent.BossBarOverlay.NOTCHED_10)
+                        .build()
+        );
+        register(
+                ModEntities.ADAM.get(),
+                BossDefinition.builder()
+                        .hostility(BossDefinition.Hostility.RETALIATE)
+                        .idleBehavior(BossDefinition.IdleBehavior.STAY, 0.0)
+                        .alert(Component.translatable("entity.lotmcraft.adam").withColor(0xf2d480), Component.translatable("entity.lotmcraft.adam.title"), 10, 50, 20)
+                        .barTitle(Component.translatable("entity.lotmcraft.adam"))
+                        .barColor(BossEvent.BossBarColor.YELLOW)
+                        .barOverlay(BossEvent.BossBarOverlay.NOTCHED_10)
+                        .build()
+        );
 
         var lights = de.jakob.lotm.entity.custom.animated.BbMobs.sevenLights();
         var kinds = de.jakob.lotm.entity.custom.seven_lights.SevenLightEntity.Light.values();

@@ -23,7 +23,6 @@ public class StarlightCageAbility extends Ability {
         super(id, 16f);
         isHoldable(12);
         canBeCopied = false;
-        canBeReplicated = false;
         canBeUsedInCharm = false;
         canBeUsedInArtifact = false;
         optimalDistance = 14f;

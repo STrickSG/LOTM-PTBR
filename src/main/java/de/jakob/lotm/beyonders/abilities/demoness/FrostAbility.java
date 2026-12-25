@@ -46,13 +46,14 @@ public class FrostAbility extends SelectableAbility {
         optimalDistance = 10.0f;
         postsUsedAbilityEventManually = true;
 
+        canBeImitated = false;
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3, 3, 3));
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(625f, 250f, 187.5f, 90f, 70f, 50f, 37.5f, 25f, 10f, 10f));
 
-        baseDamage = 7f;
+        baseDamage = 14.6f;
         isHoldable(20 * 60 * 10, 4);
         hideHoldBar(4);
     }
@@ -137,7 +138,7 @@ public class FrostAbility extends SelectableAbility {
         }
         level.sendParticles(ParticleTypes.SNOWFLAKE, center.x, center.y + 1, center.z, 60, 3, 2, 3, 0.05);
         if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("ability.lotmcraft.frost.ice_age_radius", (int) radius).withColor(DemonessUtil.FROST_COLOR), true);
+            AbilityUtil.sendActionBar(player, net.minecraft.network.chat.Component.translatable("ability.lotmcraft.frost.ice_age_radius", (int) radius).withColor(DemonessUtil.FROST_COLOR));
         }
     }
 
@@ -281,7 +282,7 @@ public class FrostAbility extends SelectableAbility {
         level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.GLASS_BREAK, entity.getSoundSource(), 1.0f, 1.0f);
         FrostSpearProjectileEntity spear = new FrostSpearProjectileEntity(level, entity, baseDamage, BeyonderData.isGriefingEnabled(entity));
         spear.setPos(startPos.x, startPos.y, startPos.z);
-        spear.shoot(direction.x, direction.y, direction.z, 2f * multiplier(entity), 0);
+        spear.shoot(direction.x, direction.y, direction.z, 3f, 0);
         level.addFreshEntity(spear);
     }
 

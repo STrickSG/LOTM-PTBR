@@ -117,6 +117,7 @@ public class CoordinateInputScreen extends Screen {
                 }
                 case "teleportation" -> PacketHandler.sendToServer(new TeleportToCoordinatesPacket(TeleportUse.TELEPORTATION, x, y, z));
                 case "false_information" -> PacketHandler.sendToServer(new TeleportToCoordinatesPacket(TeleportUse.FALSE_INFORMATION, x, y, z));
+                case "calamity_infusion" -> PacketHandler.sendToServer(new TeleportToCoordinatesPacket(TeleportUse.CALAMITY_INFUSION, x, y, z));
                 case "envision_location" -> PacketHandler.sendToServer(new TeleportToCoordinatesPacket(TeleportUse.ENVISION_LOCATION, x, y, z));
                 case "teleportation_authority_self", "teleportation_authority_self_and_nearby", "teleportation_authority_targets" -> PacketHandler.sendToServer(new UseTeleportationAuthorityPacket(use, x, y, z, entity.getId()));
             }

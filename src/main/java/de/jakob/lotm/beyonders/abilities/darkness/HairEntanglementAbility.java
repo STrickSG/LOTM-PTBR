@@ -11,6 +11,7 @@ import de.jakob.lotm.LOTMCraft;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.util.Mth;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.entity.custom.ability_entities.TendrilEntity;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.entity.goals.NPCAI;
@@ -68,7 +69,7 @@ public class HairEntanglementAbility extends SelectableAbility {
         optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(2, 3, 4, 5, 6));
+        dynamicCooldown = new LinkedList<>(List.of(4, 6, 8, 10, 12));
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(10000f, 4000f, 3000f, 2250f, 1900f));
@@ -185,10 +186,10 @@ public class HairEntanglementAbility extends SelectableAbility {
             }
         }
         UUID bind = duration > 0 ? FxHandler.playOnBody(serverLevel, "hair_bind", targetEntity) : null;
-        ServerScheduler.scheduleDelayed(duration, () -> FxHandler.cancelOnEntity(serverLevel, bind), serverLevel);
+        TargetLock.hold(entity, targetEntity, ServerScheduler.scheduleDelayed(duration, () -> FxHandler.cancelOnEntity(serverLevel, bind), serverLevel));
 
         AtomicReference<UUID> taskIdRef = new AtomicReference<>();
-        UUID taskId = ServerScheduler.scheduleForDuration(0, 5, duration, () -> {
+        UUID taskId = TargetLock.hold(entity, targetEntity, ServerScheduler.scheduleForDuration(0, 5, duration, () -> {
             // Burn Binding
             if(InteractionHandler.isInteractionPossible(loc, "burning")) {
                 ServerScheduler.cancel(taskIdRef.get());
@@ -233,11 +234,12 @@ public class HairEntanglementAbility extends SelectableAbility {
             targetEntity.hurtMarked = true;
 
             targetEntity.teleportTo(pos.x, pos.y, pos.z);
-        }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
+        }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level))),
+                () -> locks.forEach(TendrilEntity::release));
         taskIdRef.set(taskId);
 
 
-        ServerScheduler.scheduleDelayed(duration, () -> pacifiedEntities.remove(targetEntity.getUUID()));
+        TargetLock.hold(entity, targetEntity, ServerScheduler.scheduleDelayed(duration, () -> pacifiedEntities.remove(targetEntity.getUUID())));
     }
 
     private static void lashOut(ServerLevel level, List<Vec3> anchors, Vec3 targetLoc) {

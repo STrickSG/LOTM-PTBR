@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.corruption.effect.fool;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffectProvider;
 import de.jakob.lotm.network.packets.toServer.HoldAbilityPacket;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,13 +45,13 @@ public class FoolNormalEffects implements CorruptionEffectProvider {
     private static void startWorms(ServerPlayer player, long now) {
         wormsUntil.put(player.getUUID(), now + WORM_TICKS);
         HoldAbilityPacket.resetCharge(player.getUUID());
-        player.displayClientMessage(Component.literal("Your skin crawls...").withStyle(ChatFormatting.DARK_GREEN), true);
+        AbilityUtil.sendActionBar(player, Component.literal("Your skin crawls...").withStyle(ChatFormatting.DARK_GREEN));
         // sync "worms on" when we have the model
     }
     public static void cancelWorms(ServerPlayer player) {
         if (wormsUntil.remove(player.getUUID()) == null) return;
         nextWorms.put(player.getUUID(), player.level().getGameTime() + interval(player));
-        player.displayClientMessage(Component.literal("The worms crawl back beneath your skin.").withStyle(ChatFormatting.GRAY), true);
+        AbilityUtil.sendActionBar(player, Component.literal("The worms crawl back beneath your skin.").withStyle(ChatFormatting.GRAY));
         // sync "worms off" when we have the model
     }
     public static boolean hasWorms(UUID id) { return wormsUntil.containsKey(id); }

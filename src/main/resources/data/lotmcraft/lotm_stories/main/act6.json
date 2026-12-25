@@ -129,13 +129,14 @@
       "lazy": true
     },
     "silver_city": {
-      "_comment": "The City of Silver the world generated; the fallback is just a point if there is none within reach.",
+      "_comment": "The City of Silver the world generated; if there is none within reach, the story builds one near the fallback point.",
       "dimension": "lotmcraft:forsaken_land",
       "lazy": true,
       "locate": "lotmcraft:city_of_silver",
       "relative_to": "fl_arrival",
       "max_distance": 2600,
       "search_radius": 6,
+      "build_if_missing": true,
       "fallback": {
         "relative_to": "fl_arrival",
         "dx": 900,

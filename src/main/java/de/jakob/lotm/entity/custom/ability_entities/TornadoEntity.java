@@ -1,6 +1,7 @@
 package de.jakob.lotm.entity.custom.ability_entities;
 
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.MarionetteUtils;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryLoosingControlHandler;
@@ -32,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 import javax.annotation.Nullable;
 import java.util.*;
 
-public class TornadoEntity extends Entity {
+public class TornadoEntity extends Entity implements TargetLock.Grip {
     private static final EntityDataAccessor<Float> SPEED = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DAMAGE = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(TornadoEntity.class, EntityDataSerializers.FLOAT);
@@ -176,6 +177,21 @@ public class TornadoEntity extends Entity {
         }
         return null;
     }
+
+    @Override
+    public boolean isHolding(Entity entity) {
+        return entity.getUUID().equals(getTargetUUID());
+    }
+
+    @Override
+    public UUID holderId() {
+        return getCasterUUID();
+    }
+
+    @Override
+    public void letGo() {
+        setTargetUUID(null);
+    }
     
     @Nullable
     private Entity getTarget() {
@@ -262,7 +278,7 @@ public class TornadoEntity extends Entity {
 
         Vec3 finalMovement = (new Vec3(horizontalMovement.x, yMovement, horizontalMovement.z)).normalize().scale(getSpeed());
         this.setDeltaMovement(finalMovement);
-        this.move(MoverType.SELF, this.getDeltaMovement());
+        glide(finalMovement);
         this.hurtMarked = true;
 
         spawnParticles();
@@ -273,6 +289,21 @@ public class TornadoEntity extends Entity {
 
             damageNearbyEntities();
         }
+    }
+
+    private void glide(Vec3 movement) {
+        double x = getX() + movement.x;
+        double z = getZ() + movement.z;
+        if (!solid(getX(), getZ())) {
+            if (solid(x, getZ())) x = getX();
+            if (solid(x, z)) z = getZ();
+        }
+        setPos(x, getY() + movement.y, z);
+    }
+
+    private boolean solid(double x, double z) {
+        BlockPos pos = BlockPos.containing(x, getY(), z);
+        return !level().getBlockState(pos).getCollisionShape(level(), pos).isEmpty();
     }
     
     private void damageNearbyEntities() {

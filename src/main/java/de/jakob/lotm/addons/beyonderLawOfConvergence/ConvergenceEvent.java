@@ -36,6 +36,8 @@ public class ConvergenceEvent {
         if(!(player.level() instanceof ServerLevel level)) return;
         if(!BeyonderData.isBeyonder(player)) return;
 
+        if(ConvergenceHunt.tick(player)) return;
+
         if(level.dimension() != Level.OVERWORLD) return;
 
         var data = player.getData(ModAttachments.BEYONDER_COMPONENT);
@@ -49,6 +51,8 @@ public class ConvergenceEvent {
         if(convergenceTimer < spawnTime) {
             return;
         }
+
+        if(ConvergenceHunt.start(player, seq)) return;
 
         String path = BeyonderData.getPathway(player);
 
@@ -131,6 +135,7 @@ public class ConvergenceEvent {
             return;
         }
 
+        entity.getPersistentData().putUUID("lotm_convergence_target", player.getUUID());
         level.addFreshEntity(entity);
         entity.setTarget(player);
         de.jakob.lotm.beyonders.abilities.sun.passives.IntuitionAbility.onConvergence(player);

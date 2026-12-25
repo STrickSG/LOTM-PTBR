@@ -1,0 +1,790 @@
+{
+ "pathway": "tyrant",
+ "thread": "the sea and the storm: freedom, rage and dominion over whatever can't be tamed",
+ "sequences": {
+  "9": [
+   {
+    "id": "tyrant_9_surface",
+    "tier": "surface",
+    "name": "Sailor - Surface",
+    "hint": "Do what the name Sailor says, plainly. It has to do with where and how you spend your time or everyday deeds.",
+    "rule": "Be At sea for 2 minutes; catch fish\nHow: Be out at sea (ocean, in a boat or swimming) for 2 min  OR  Catch something while fishing",
+    "realization": "So that is what a Sailor does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:at_sea:2400"
+      ],
+      "base": 1.0,
+      "text": "Be At sea for 2 minutes; catch fish"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:fish"
+      ],
+      "base": 1.0,
+      "text": "Be At sea for 2 minutes; catch fish"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_9_deeper",
+    "tier": "deeper",
+    "name": "Sailor - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with where and how you spend your time or how you live a whole day.",
+    "rule": "Stay At sea for 2 minutes in a thunderstorm, or cross 500 blocks of ocean by boat\nHow: Be out at sea during a thunderstorm for 2 min  OR  Get through a whole in-game day - having at least 500 blocks travelled at sea today",
+    "realization": "A Sailor does not just do it. A Sailor does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:at_sea_storm:2400"
+      ],
+      "base": 1.0,
+      "text": "Stay At sea for 2 minutes in a thunderstorm, or cross 500 blocks of ocean by boat"
+     },
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_at_least:sea_travel:500"
+      ],
+      "base": 1.0,
+      "text": "Stay At sea for 2 minutes in a thunderstorm, or cross 500 blocks of ocean by boat"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_9_core",
+    "tier": "core",
+    "name": "Sailor - Core",
+    "hint": "What does it really mean to be a Sailor? Look past the name. It has to do with where and how you spend your time or where you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - Stay At sea for a full in-game day in one trip: Be out at sea (ocean, in a boat or swimming) for 10 min\nReversed - Sail 2,000 blocks from spawn without placing a bed on the way: Spend a minute - out at sea, (counts once you have done it with 5 different places, then for each new one)",
+    "realization": "Now I understand what the name means. I am a Sailor.",
+    "readings": [
+     {
+      "name": "Upright: Stay At sea for a full in-game day in one trip",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:at_sea:12000"
+        ],
+        "base": 1.0,
+        "text": "Stay At sea for a full in-game day in one trip"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Sail 2,000 blocks from spawn without placing a bed on the way",
+      "deeds": [
+       {
+        "trigger": "minute",
+        "when": [
+         "at_sea",
+         "distinct:tyrant_waters:5:pos"
+        ],
+        "base": 1.0,
+        "text": "Sail 2,000 blocks from spawn without placing a bed on the way"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "tyrant_8_surface",
+    "tier": "surface",
+    "name": "Folk of Rage - Surface",
+    "hint": "Do what the name Folk of Rage says, plainly. It has to do with everyday deeds.",
+    "rule": "Deal melee damage within 5 s of being hit\nHow: Hit back within 5 s of being hit",
+    "realization": "So that is what a Folk of Rage does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:revenge_hit"
+      ],
+      "base": 1.0,
+      "text": "Deal melee damage within 5 s of being hit"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_8_deeper",
+    "tier": "deeper",
+    "name": "Folk of Rage - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Win against a Stronger foe within 30 s of it hitting you\nHow: Hit back within 5 s of being hit - the target is stronger than you",
+    "realization": "A Folk of Rage does not just do it. A Folk of Rage does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:revenge_hit",
+       "target_stronger"
+      ],
+      "base": 1.0,
+      "text": "Win against a Stronger foe within 30 s of it hitting you"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_8_core",
+    "tier": "core",
+    "name": "Folk of Rage - Core",
+    "hint": "What does it really mean to be a Folk of Rage? Look past the name. It has to do with how you kill.",
+    "rule": "Either reading counts until you realize it.\nUpright - Kill an Ally's or Subject's attacker within 10 s of the hit: Kill something - that just hurt a villager or player\nReversed - Take 3 hits without striking back, then kill with a single blow: Kill something - letting them hit you 3 times before striking back, that had only hit villagers once",
+    "realization": "Now I understand what the name means. I am a Folk of Rage.",
+    "readings": [
+     {
+      "name": "Upright: Kill an Ally's or Subject's attacker within 10 s of the hit",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "tag:avenged"
+        ],
+        "base": 1.0,
+        "text": "Kill an Ally's or Subject's attacker within 10 s of the hit"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Take 3 hits without striking back, then kill with a single blow",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "fight_hits_before_strike:3",
+         "tag:first_hit_only"
+        ],
+        "base": 1.0,
+        "text": "Take 3 hits without striking back, then kill with a single blow"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "tyrant_7_surface",
+    "tier": "surface",
+    "name": "Seafarer - Surface",
+    "hint": "Do what the name Seafarer says, plainly. It has to do with everyday deeds.",
+    "rule": "Use a compass or map At sea; find an ocean structure\nHow: Use a compass or use a map - out at sea  OR  Enter or walk through a place - inside a structure like ocean, ship or monument",
+    "realization": "So that is what a Seafarer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:use_compass|use_map",
+       "at_sea"
+      ],
+      "base": 1.0,
+      "text": "Use a compass or map At sea; find an ocean structure"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:visit",
+       "in_structure:ocean|ship|monument"
+      ],
+      "base": 1.0,
+      "text": "Use a compass or map At sea; find an ocean structure"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_7_deeper",
+    "tier": "deeper",
+    "name": "Seafarer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with where you spend your time.",
+    "rule": "Carry an Ally or villager 300+ blocks across ocean in your boat\nHow: Spend a minute - out at sea, with an ally within 4 blocks, (every 15th time)",
+    "realization": "A Seafarer does not just do it. A Seafarer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "minute",
+      "when": [
+       "at_sea",
+       "allies_near:1:4",
+       "count:tyrant_ferry:15"
+      ],
+      "base": 1.0,
+      "text": "Carry an Ally or villager 300+ blocks across ocean in your boat"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_7_core",
+    "tier": "core",
+    "name": "Seafarer - Core",
+    "hint": "What does it really mean to be a Seafarer? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Reach an ocean monument, story island or the Forsaken Isle by sea: Enter or walk through a place - inside a structure like monument, forsaken isle or island, out at sea\nReversed - Reach an island you have never visited without carrying a map or compass: Enter or walk through a place - inside a structure like island, (only with a new structure - one you have not done it with before), not carrying map or compass",
+    "realization": "Now I understand what the name means. I am a Seafarer.",
+    "readings": [
+     {
+      "name": "Upright: Reach an ocean monument, story island or the Forsaken Isle by sea",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:visit",
+         "in_structure:monument|forsaken_isle|island",
+         "at_sea"
+        ],
+        "base": 1.0,
+        "text": "Reach an ocean monument, story island or the Forsaken Isle by sea"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Reach an island you have never visited without carrying a map or compass",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:visit",
+         "in_structure:island",
+         "first:tyrant_islands:structure",
+         "!has_item:map|compass"
+        ],
+        "base": 1.0,
+        "text": "Reach an island you have never visited without carrying a map or compass"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "tyrant_6_surface",
+    "tier": "surface",
+    "name": "Wind-blessed - Surface",
+    "hint": "Do what the name Wind-blessed says, plainly. It has to do with your powers.",
+    "rule": "Use a flight or wind ability\nHow: Use Wind, Float or Flight",
+    "realization": "So that is what a Wind-blessed does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:wind|float|flight"
+      ],
+      "base": 1.0,
+      "text": "Use a flight or wind ability"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_6_deeper",
+    "tier": "deeper",
+    "name": "Wind-blessed - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight where at least half your hits landed while airborne\nHow: Win a fight - landing at least 50% of your hits in the air",
+    "realization": "A Wind-blessed does not just do it. A Wind-blessed does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_airborne_share:0.5"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight where at least half your hits landed while airborne"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_6_core",
+    "tier": "core",
+    "name": "Wind-blessed - Core",
+    "hint": "What does it really mean to be a Wind-blessed? Look past the name. It has to do with your powers or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - Lift an Ally below 30% health out of a Fight: Use Floating Wind or Wind Manipulation - the target is an ally (teammate, tamed or summoned creature), the target is below 30% health, during a fight\nReversed - Travel 1,000 blocks airborne in one flight: Get through a whole in-game day - having at least 1000 blocks travelled through the air today",
+    "realization": "Now I understand what the name means. I am a Wind-blessed.",
+    "readings": [
+     {
+      "name": "Upright: Lift an Ally below 30% health out of a Fight",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:floating_wind|wind_manipulation",
+         "target:ally",
+         "target_low:0.3",
+         "fight"
+        ],
+        "base": 1.0,
+        "text": "Lift an Ally below 30% health out of a Fight"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Travel 1,000 blocks airborne in one flight",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_at_least:air_travel:1000"
+        ],
+        "base": 1.0,
+        "text": "Travel 1,000 blocks airborne in one flight"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "tyrant_5_surface",
+    "tier": "surface",
+    "name": "Ocean Songster - Surface",
+    "hint": "Do what the name Ocean Songster says, plainly. It has to do with your powers.",
+    "rule": "Sing underwater or command sea life\nHow: Use Siren Song or Water Mastery - in water",
+    "realization": "So that is what a Ocean Songster does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:siren_song|water_mastery",
+       "in_water"
+      ],
+      "base": 1.0,
+      "text": "Sing underwater or command sea life"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_5_deeper",
+    "tier": "deeper",
+    "name": "Ocean Songster - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight underwater\nHow: Win a fight - fighting underwater the whole time",
+    "realization": "A Ocean Songster does not just do it. A Ocean Songster does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_underwater"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight underwater"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_5_core",
+    "tier": "core",
+    "name": "Ocean Songster - Core",
+    "hint": "What does it really mean to be a Ocean Songster? Look past the name. It has to do with how you kill or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Clear an ocean monument: Kill a guardian - the target is a boss\nReversed - Change the weather with a song ability: Use Siren Song or Torrential Downpour - while it rains",
+    "realization": "Now I understand what the name means. I am a Ocean Songster.",
+    "readings": [
+     {
+      "name": "Upright: Clear an ocean monument",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target:guardian",
+         "target_boss"
+        ],
+        "base": 1.0,
+        "text": "Clear an ocean monument"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Change the weather with a song ability",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:siren_song|torrential_downpour",
+         "raining"
+        ],
+        "base": 1.0,
+        "text": "Change the weather with a song ability"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "tyrant_4_surface",
+    "tier": "surface",
+    "name": "Cataclysmic Interrer - Surface",
+    "hint": "Do what the name Cataclysmic Interrer says, plainly. It has to do with your powers.",
+    "rule": "Call a storm or lightning\nHow: Use Lightning, Storm, Hurricane or Torrential Downpour",
+    "realization": "So that is what a Cataclysmic Interrer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:lightning|storm|hurricane|torrential_downpour"
+      ],
+      "base": 1.0,
+      "text": "Call a storm or lightning"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_4_deeper",
+    "tier": "deeper",
+    "name": "Cataclysmic Interrer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Kill 5+ enemies with one storm or lightning cast\nHow: Win a fight - killing at least 5, using lightning, storm or hurricane in the fight",
+    "realization": "A Cataclysmic Interrer does not just do it. A Cataclysmic Interrer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_kills:5",
+       "fight_used:lightning|storm|hurricane"
+      ],
+      "base": 1.0,
+      "text": "Kill 5+ enemies with one storm or lightning cast"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_4_core",
+    "tier": "core",
+    "name": "Cataclysmic Interrer - Core",
+    "hint": "What does it really mean to be a Cataclysmic Interrer? Look past the name. It has to do with how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Every raider dies within 10 s of one cataclysm cast: Win a fight - against a raider, killing at least 4, lasting at least 0 s, using lightning, storm or hurricane in the fight\nReversed - Win a Fight against 5+ enemies using no area ability: Win a fight - against at least 5 enemies, without area abilities",
+    "realization": "Now I understand what the name means. I am a Cataclysmic Interrer.",
+    "readings": [
+     {
+      "name": "Upright: Every raider dies within 10 s of one cataclysm cast",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_target:raider",
+         "fight_kills:4",
+         "fight_duration:10",
+         "fight_used:lightning|storm|hurricane"
+        ],
+        "base": 1.0,
+        "text": "Every raider dies within 10 s of one cataclysm cast"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Win a Fight against 5+ enemies using no area ability",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_enemies:5",
+         "fight_no_area"
+        ],
+        "base": 1.0,
+        "text": "Win a Fight against 5+ enemies using no area ability"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "tyrant_3_surface",
+    "tier": "surface",
+    "name": "Sea King - Surface",
+    "hint": "Do what the name Sea King says, plainly. It has to do with your powers.",
+    "rule": "Command water or sea creatures\nHow: Use Water, Whirlpool or Wrath Of The Ocean",
+    "realization": "So that is what a Sea King does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:water|whirlpool|wrath_of_the_ocean"
+      ],
+      "base": 1.0,
+      "text": "Command water or sea creatures"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_3_deeper",
+    "tier": "deeper",
+    "name": "Sea King - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with where and how you spend your time.",
+    "rule": "Keep 64 blocks of sea clear of hostiles for 10 minutes\nHow: Be out at sea (ocean, in a boat or swimming) for 10 min - not during a fight",
+    "realization": "A Sea King does not just do it. A Sea King does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:at_sea:12000",
+       "!fight"
+      ],
+      "base": 1.0,
+      "text": "Keep 64 blocks of sea clear of hostiles for 10 minutes"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_3_core",
+    "tier": "core",
+    "name": "Sea King - Core",
+    "hint": "What does it really mean to be a Sea King? Look past the name. It has to do with walking away from fights or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - A hostile Beyonder NPC or [MP] player flees or drops its target on you At sea: Escape a fight (they give up on you) without dealing any damage - against a hostile Beyonder NPC or a player, out at sea\nReversed - Release all commanded sea creatures and leave the sea for a day: Get through a whole in-game day - having no ability uses today, not at sea",
+    "realization": "Now I understand what the name means. I am a Sea King.",
+    "readings": [
+     {
+      "name": "Upright: A hostile Beyonder NPC or [MP] player flees or drops its target on you At sea",
+      "deeds": [
+       {
+        "trigger": "escape",
+        "when": [
+         "fight_target:hostile_npc|player",
+         "at_sea"
+        ],
+        "base": 1.0,
+        "text": "A hostile Beyonder NPC or [MP] player flees or drops its target on you At sea"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Release all commanded sea creatures and leave the sea for a day",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_below:abilities:1",
+         "!at_sea"
+        ],
+        "base": 1.0,
+        "text": "Release all commanded sea creatures and leave the sea for a day"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "tyrant_2_surface",
+    "tier": "surface",
+    "name": "Calamity - Surface",
+    "hint": "Do what the name Calamity says, plainly. It has to do with your powers.",
+    "rule": "Take storm form\nHow: Use Calamity, Storm Hell or Lightning Storm",
+    "realization": "So that is what a Calamity does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:calamity|storm_hell|lightning_storm"
+      ],
+      "base": 1.0,
+      "text": "Take storm form"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_2_deeper",
+    "tier": "deeper",
+    "name": "Calamity - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Change the weather mid-Fight and Win\nHow: Win a fight - while the weather changed during the fight",
+    "realization": "A Calamity does not just do it. A Calamity does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_weather_changed"
+      ],
+      "base": 1.0,
+      "text": "Change the weather mid-Fight and Win"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_2_core",
+    "tier": "core",
+    "name": "Calamity - Core",
+    "hint": "What does it really mean to be a Calamity? Look past the name. It has to do with how you win fights or where and how you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - Kill 20+ hostiles in a Settlement during one storm with no Subject dying: Win a fight - in a settlement, during a thunderstorm, killing at least 20\nReversed - Stand still for 60 s inside your own storm among enemies, taking no damage: Stand still in the rain near monsters without being hurt for 60 s - without taking any damage",
+    "realization": "Now I understand what the name means. I am a Calamity.",
+    "readings": [
+     {
+      "name": "Upright: Kill 20+ hostiles in a Settlement during one storm with no Subject dying",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "in_settlement",
+         "thunder",
+         "fight_kills:20"
+        ],
+        "base": 1.0,
+        "text": "Kill 20+ hostiles in a Settlement during one storm with no Subject dying"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Stand still for 60 s inside your own storm among enemies, taking no damage",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:storm_still:1200",
+         "fight_no_damage_taken"
+        ],
+        "base": 1.0,
+        "text": "Stand still for 60 s inside your own storm among enemies, taking no damage"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "tyrant_1_surface",
+    "tier": "surface",
+    "name": "Thunder God - Surface",
+    "hint": "Do what the name Thunder God says, plainly. It has to do with your powers.",
+    "rule": "Call thunder over an area\nHow: Use Heavenly Punishment, Roar Of The Thunder, Ocean Of Lightning or Storm Hell",
+    "realization": "So that is what a Thunder God does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:heavenly_punishment|roar_of_the_thunder|ocean_of_lightning|storm_hell"
+      ],
+      "base": 1.0,
+      "text": "Call thunder over an area"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_1_deeper",
+    "tier": "deeper",
+    "name": "Thunder God - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Land the killing thunder strike on a boss or Stronger foe\nHow: Kill a boss - with lightning or with an ability",
+    "realization": "A Thunder God does not just do it. A Thunder God does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "tag:lightning|ability",
+       "target:boss"
+      ],
+      "base": 1.0,
+      "text": "Land the killing thunder strike on a boss or Stronger foe"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_1_hold",
+    "tier": "hold",
+    "name": "Thunder God - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Thunder God from becoming only the role? It has to do with walking away from fights.",
+    "rule": "a hostile Beyonder NPC or [MP] player attacks you and you leave without retaliating\nHow: Escape a fight (they give up on you) without dealing any damage - against a hostile Beyonder NPC or a player",
+    "realization": "I hold the Thunder God. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "escape",
+      "when": [
+       "fight_target:hostile_npc|player",
+       "fight_no_damage_dealt"
+      ],
+      "base": 1.0,
+      "text": "a hostile Beyonder NPC or [MP] player attacks you and you leave without retaliating"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "tyrant_0_surface",
+    "tier": "surface",
+    "name": "Tyrant - Surface",
+    "hint": "Do what the name Tyrant says, plainly. It has to do with your powers.",
+    "rule": "Dominate sea, sky or storm\nHow: Use Electromagnetic Tornado, Thunder Authority, Water Authority or Matter Authority",
+    "realization": "So that is what a Tyrant does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:electromagnetic_tornado|thunder_authority|water_authority|matter_authority"
+      ],
+      "base": 1.0,
+      "text": "Dominate sea, sky or storm"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_0_deeper",
+    "tier": "deeper",
+    "name": "Tyrant - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Enemies that enter your domain flee or die\nHow: Kill something - within 2 min after you used thunder authority or water authority",
+    "realization": "A Tyrant does not just do it. A Tyrant does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "within:ability_thunder_authority_ability|ability_water_authority_ability:2400"
+      ],
+      "base": 1.0,
+      "text": "Enemies that enter your domain flee or die"
+     }
+    ]
+   },
+   {
+    "id": "tyrant_0_hold",
+    "tier": "hold",
+    "name": "Tyrant - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Tyrant from becoming only the role? It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "resolve a Wanting Trouble on its own terms, giving exactly the item asked\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, solved through giving the item, the Trouble is a wish for an item, not giving the cheaper substitute",
+    "realization": "I hold the Tyrant. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "credit",
+       "credit_kind:item",
+       "trouble_type:wanting",
+       "!value:lower_tier:true"
+      ],
+      "base": 1.0,
+      "text": "resolve a Wanting Trouble on its own terms, giving exactly the item asked"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "state",
+   "when": [
+    "held:water_night:6000",
+    "!fight"
+   ],
+   "base": 1.0,
+   "text": "spend 5 minutes near water at night without fighting."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "Who dares?",
+   "The sea doesn't forgive. Neither do I.",
+   "Hit me again. Go on.",
+   "Thunder sounds like home.",
+   "Kneel."
+  ],
+  "effect": "retaliate"
+ }
+}

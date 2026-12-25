@@ -25,6 +25,7 @@ public class SpaceDistortionAbility extends Ability {
         super(id, 45);
         optimalDistance = 12.0f;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(10, 15, 25));

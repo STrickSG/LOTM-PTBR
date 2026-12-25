@@ -4,6 +4,7 @@ import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.ChatFormatting;
@@ -62,7 +63,7 @@ public class UndyingSealAbility extends Ability {
 
         spawnSealActivationEffects(serverLevel, player);
 
-        player.sendSystemMessage(Component.translatable("ability.lotmcraft.undying_seal.activated")
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.undying_seal.activated")
                 .withStyle(ChatFormatting.DARK_AQUA));
     }
 

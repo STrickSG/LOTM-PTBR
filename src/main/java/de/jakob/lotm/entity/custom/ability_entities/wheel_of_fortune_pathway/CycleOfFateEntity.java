@@ -156,6 +156,16 @@ public class CycleOfFateEntity extends Entity {
         return false;
     }
 
+    public static boolean covers(Level level, BlockPos pos) {
+        Set<CycleOfFateEntity> entities = ACTIVE_ENTITIES.get(level);
+        if (entities == null) return false;
+        entities.removeIf(Entity::isRemoved);
+        for (CycleOfFateEntity existing : entities) {
+            if (existing.centerPos != null && pos.distSqr(existing.centerPos) < (double) RECORD_RADIUS * RECORD_RADIUS) return true;
+        }
+        return false;
+    }
+
     public static boolean markedOverlap(Level level, BlockPos pos) {
         Set<CycleOfFateEntity> entities = ACTIVE_ENTITIES.get(level);
         if (entities == null) return false;
@@ -281,6 +291,12 @@ public class CycleOfFateEntity extends Entity {
             }
         }
 
+        for (ItemEntity item : serverLevel.getEntitiesOfClass(ItemEntity.class, boundingBox.inflate(16))) {
+            if (!item.isRemoved() && !trackedEntityUUIDs.contains(item.getUUID()) && droppedByMember(item)) {
+                item.discard();
+            }
+        }
+
         // Undo Marionette Controlling
         List<Player> players = serverLevel.getEntitiesOfClass(Player.class, boundingBox);
         for(Player player : players) {
@@ -336,6 +352,7 @@ public class CycleOfFateEntity extends Entity {
             admit(serverLevel);
             seal(serverLevel);
             cutProjectiles(serverLevel);
+            holdItems(serverLevel);
             if (!paused && ++rollbackTicker >= 300) {
                 rollbackTicker = 0;
                 restore();
@@ -366,6 +383,7 @@ public class CycleOfFateEntity extends Entity {
         seal(serverLevel);
         reject(serverLevel);
         cutProjectiles(serverLevel);
+        holdItems(serverLevel);
     }
 
     private boolean markLives(ServerLevel level) {
@@ -453,6 +471,27 @@ public class CycleOfFateEntity extends Entity {
         }
     }
 
+    private boolean droppedByMember(ItemEntity item) {
+        Entity thrower = item.getOwner();
+        return thrower != null && trackedEntityUUIDs.contains(thrower.getUUID());
+    }
+
+    private void holdItems(ServerLevel level) {
+        if (centerPos == null) return;
+        Vec3 center = Vec3.atCenterOf(centerPos);
+        double limit = (double) RECORD_RADIUS * RECORD_RADIUS;
+        AABB box = new AABB(centerPos).inflate(RECORD_RADIUS + 16);
+        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box)) {
+            if (item.position().distanceToSqr(center) < limit || !droppedByMember(item)) continue;
+            Vec3 direction = item.position().subtract(center);
+            if (direction.lengthSqr() < 1.0E-4) direction = new Vec3(0, 0, 1);
+            else direction = direction.normalize();
+            Vec3 spot = center.add(direction.scale(RECORD_RADIUS - 1));
+            item.teleportTo(spot.x, spot.y, spot.z);
+            item.setDeltaMovement(Vec3.ZERO);
+        }
+    }
+
     private void cutProjectiles(ServerLevel level) {
         if (centerPos == null) return;
         Vec3 center = Vec3.atCenterOf(centerPos);
@@ -502,6 +541,10 @@ public class CycleOfFateEntity extends Entity {
         if (first == null || second == null || first == second) return false;
         if (cycleOf(first) != cycleOf(second)) return true;
         return CycleOfFateAbility.splits(first, second);
+    }
+
+    public static boolean inside(Level level, Vec3 pos) {
+        return level instanceof ServerLevel serverLevel && cycleAt(serverLevel, pos) != null;
     }
 
     public static boolean separated(Entity entity, Vec3 pos) {

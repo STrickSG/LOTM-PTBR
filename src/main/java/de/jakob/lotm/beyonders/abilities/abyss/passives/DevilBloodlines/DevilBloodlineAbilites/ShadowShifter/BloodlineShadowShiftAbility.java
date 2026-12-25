@@ -7,6 +7,7 @@ import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.AvatarEntity;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
@@ -42,7 +43,7 @@ public class BloodlineShadowShiftAbility extends PassiveAbility {
     private static final long COOLDOWN = 20L * 600L;
     // Shadow clone survives for 1 min.
     private static final long CLONE_DURATION = 20L * 60L;
-    private static final Map<UUID, Long> cooldowns = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> cooldowns = EntityCleanup.track(new ConcurrentHashMap<>());
     private static final DustParticleOptions SHADOW_DUST = new DustParticleOptions(new Vector3f(0.05F, 0.0F, 0.08F), 2.0F);
     private static final DustParticleOptions WISP_DUST = new DustParticleOptions(new Vector3f(0.25F, 0.0F, 0.35F), 1.2F);
     public BloodlineShadowShiftAbility(String id) {super(id);}

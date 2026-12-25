@@ -21,14 +21,15 @@ public class BlackHoleAbility extends Ability {
         optimalDistance = 15.0f;
         canBeCopied = false;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(60000f, 35000f));
+        dynamicSpirituality = new LinkedList<>(List.of(18000f, 7500f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(40, 100));
 
-        baseDamage = 1.5f;
+        baseDamage = 4.1f;
     }
 
     @Override
@@ -38,7 +39,7 @@ public class BlackHoleAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 25000;
+        return 7500;
     }
 
     @Override

@@ -1,12 +1,15 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.acting.method.ActingDetectors;
 import de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway.HunterTrapEntity;
 import de.jakob.lotm.entity.goals.NPCAI;
+import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,7 +37,7 @@ public class TrapAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 3, 4, 5, 6, 7, 8));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(1200f, 455f, 260f, 160f, 150f, 84f, 64f, 62.5f, 32f, 48f));
+        dynamicSpirituality = new LinkedList<>(List.of(1200f, 455f, 260f, 160f, 150f, 84f, 64f, 62.5f, 16f, 14f));
 
         baseDamage = 5f;
     }
@@ -87,6 +90,10 @@ public class TrapAbility extends SelectableAbility {
         Vec3 pos = groundBelow(serverLevel, entity.position());
         trap.setPos(pos.x, pos.y, pos.z);
         serverLevel.addFreshEntity(trap);
+        if (entity instanceof ServerPlayer sp && BeyonderData.isBeyonder(sp)) {
+            ActingDetectors.event(sp, "trap_set", null);
+        }
+
         serverLevel.playSound(null, BlockPos.containing(pos), kind == HunterTrapEntity.Kind.SNARE ? SoundEvents.TRIPWIRE_ATTACH : SoundEvents.CHAIN_PLACE,
                 SoundSource.PLAYERS, 0.8f, 0.9f);
     }

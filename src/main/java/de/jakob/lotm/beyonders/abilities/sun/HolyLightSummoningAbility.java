@@ -80,7 +80,7 @@ public class HolyLightSummoningAbility extends Ability {
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
 
-        ServerScheduler.scheduleForDuration(0, 1, 22, () -> {
+        ServerScheduler.scheduleForDuration(0, 1, 22, () -> withScaledDamage(entity, () -> {
             Vec3 pos = currentPos.get();
 
             BlockPos blockPos = BlockPos.containing(pos);
@@ -103,7 +103,7 @@ public class HolyLightSummoningAbility extends Ability {
             AbilityUtil.getNearbyEntities(null, (ServerLevel) level, pos, 2.5 * (int) multiplier(entity)).forEach(e -> SunPurity.purify(e, entity, 20 * 6));
 
             currentPos.set(pos.subtract(0, 2.5, 0));
-        }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
+        }), null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
 
         ServerScheduler.scheduleDelayed(22, () -> {
             NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, initialPos.subtract(0, 18, 0), entity, this, interactionFlags, interactionRadius, interactionCacheTicks));

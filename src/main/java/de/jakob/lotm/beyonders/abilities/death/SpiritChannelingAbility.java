@@ -6,6 +6,7 @@ import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.util.data.ClientSpiritCache;
 import de.jakob.lotm.util.data.Location;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncSpiritChannelingPacket;
@@ -33,6 +34,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -85,9 +87,9 @@ public class SpiritChannelingAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(1, 2, 2, 2, 2, 3, 3, 4));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(2650f, 1500f, 1050f, 760f, 670f, 470f, 370f, 300f));
+        dynamicSpirituality = new LinkedList<>(List.of(2650f, 1500f, 1050f, 760f, 670f, 470f, 370f, 230f));
 
-        baseDamage = 10f;
+        baseDamage = 17.2f;
     }
 
     @Override
@@ -97,7 +99,7 @@ public class SpiritChannelingAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 300;
+        return 230;
     }
 
     @Override
@@ -252,7 +254,7 @@ public class SpiritChannelingAbility extends SelectableAbility {
 
         spawnSpiritReleaseParticles((ServerLevel) level, entity, type);
 
-        String spiritNameKey = "ability.lotmcraft.spirit_channeling.spirit_name." + type.name().toLowerCase();
+        String spiritNameKey = "ability.lotmcraft.spirit_channeling.spirit_name." + type.name().toLowerCase(Locale.ROOT);
         AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.spirit_channeling.released", Component.translatable(spiritNameKey)).withColor(0xFF334f23));
     }
 
@@ -451,9 +453,10 @@ public class SpiritChannelingAbility extends SelectableAbility {
         int targetSeq = de.jakob.lotm.util.BeyonderData.getSequence(target);
         if (targetSeq <= casterSeq - 1) return;
 
+        float bind = 1.0f;
         AtomicBoolean done = new AtomicBoolean(false);
 
-        ServerScheduler.scheduleForDuration(0, 2, (int) (20 * 4 * multiplier(entity)), () -> {
+        TargetLock.hold(entity, target, ServerScheduler.scheduleForDuration(0, 2, (int) (20 * 4 * multiplier(entity)), () -> {
             if (target.isDeadOrDying()) {
                 done.set(true);
                 return;
@@ -461,14 +464,14 @@ public class SpiritChannelingAbility extends SelectableAbility {
 
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 100, false, false, false));
             target.addEffect(new MobEffectInstance(MobEffects.JUMP, 20, 128, false, false, false));
-            target.hurt(ModDamageTypes.source(level, ModDamageTypes.BEYONDER_GENERIC, entity), 1.0f);
+            target.hurt(ModDamageTypes.source(level, ModDamageTypes.BEYONDER_GENERIC, entity), bind);
             target.invulnerableTime = 0;
 
             ParticleUtil.spawnParticles((ServerLevel) level, STONE_DUST, target.position().add(0, target.getEyeHeight() / 2, 0),
                     10, 0.4, target.getEyeHeight() / 2, 0.4, 0);
             ParticleUtil.spawnParticles((ServerLevel) level, EARTH_DUST_SMALL, target.position().add(0, target.getEyeHeight() / 2, 0),
                     6, 0.3, target.getEyeHeight() / 2, 0.3, 0);
-        }, null, (ServerLevel) level, () -> 1.0);
+        }, null, (ServerLevel) level, () -> 1.0));
     }
 
     private void earthenFist(Level level, LivingEntity entity) {

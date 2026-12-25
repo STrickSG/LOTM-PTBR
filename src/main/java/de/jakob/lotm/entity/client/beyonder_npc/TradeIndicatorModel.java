@@ -1,7 +1,4 @@
-package de.jakob.lotm.entity.client.beyonder_npc;// Made with Blockbench 5.1.4
-// Exported for Minecraft version 1.17 or later with Mojang mappings
-// Paste this class into your mod and generate all required imports
-
+package de.jakob.lotm.entity.client.beyonder_npc;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -17,30 +14,27 @@ import net.minecraft.world.entity.Entity;
 public class TradeIndicatorModel<T extends Entity> extends EntityModel<T> {
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "trade_indicator"), "main");
-	private final ModelPart bb_main;
+	private final ModelPart root;
 
 	public TradeIndicatorModel(ModelPart root) {
-		this.bb_main = root.getChild("bb_main");
+		this.root = root.getChild("purse");
 	}
 
 	public static LayerDefinition createBodyLayer() {
-		MeshDefinition meshdefinition = new MeshDefinition();
-		PartDefinition partdefinition = meshdefinition.getRoot();
+		MeshDefinition mesh = new MeshDefinition();
+		PartDefinition parts = mesh.getRoot();
 
-		PartDefinition bb_main = partdefinition.addOrReplaceChild("bb_main", CubeListBuilder.create().texOffs(0, 0).addBox(-1.0F, -12.0F, -6.0F, 2.0F, 12.0F, 12.0F, new CubeDeformation(0.0F))
-		.texOffs(0, 24).addBox(-1.0F, -13.0F, -5.0F, 2.0F, 1.0F, 10.0F, new CubeDeformation(0.0F))
-		.texOffs(0, 35).addBox(-1.0F, -14.0F, -3.0F, 2.0F, 1.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 24.0F, 0.0F));
+		PartDefinition purse = parts.addOrReplaceChild("purse", CubeListBuilder.create()
+				.texOffs(0, 0).addBox(-2.5F, -0.5F, -2.5F, 5.0F, 4.0F, 5.0F, CubeDeformation.NONE)
+				.texOffs(0, 10).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 1.0F, 3.0F, CubeDeformation.NONE)
+				.texOffs(16, 10).addBox(-1.5F, -1.5F, -1.5F, 3.0F, 1.0F, 3.0F, new CubeDeformation(0.2F))
+				.texOffs(0, 15).addBox(-2.0F, -2.5F, -2.0F, 4.0F, 1.0F, 4.0F, CubeDeformation.NONE), PartPose.ZERO);
 
-		PartDefinition cube_r1 = bb_main.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(28, 11).addBox(-1.0F, 0.0F, -5.0F, 2.0F, 1.0F, 10.0F, new CubeDeformation(0.0F))
-		.texOffs(0, 42).addBox(-1.0F, -1.0F, -3.0F, 2.0F, 1.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -6.0F, -7.0F, 1.5708F, 0.0F, 0.0F));
+		purse.addOrReplaceChild("coin", CubeListBuilder.create()
+				.texOffs(0, 21).addBox(-1.5F, -1.5F, -0.5F, 3.0F, 3.0F, 1.0F, CubeDeformation.NONE),
+				PartPose.offsetAndRotation(1.6F, 2.0F, -2.9F, -0.25F, -0.35F, 0.2F));
 
-		PartDefinition cube_r2 = bb_main.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(32, 35).addBox(-1.0F, -1.0F, -3.0F, 2.0F, 1.0F, 6.0F, new CubeDeformation(0.0F))
-		.texOffs(28, 0).addBox(-1.0F, 0.0F, -5.0F, 2.0F, 1.0F, 10.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 1.0F, 0.0F, 3.1416F, 0.0F, 0.0F));
-
-		PartDefinition cube_r3 = bb_main.addOrReplaceChild("cube_r3", CubeListBuilder.create().texOffs(24, 24).addBox(-1.0F, 0.0F, -5.0F, 2.0F, 1.0F, 10.0F, new CubeDeformation(0.0F))
-		.texOffs(16, 35).addBox(-1.0F, -1.0F, -3.0F, 2.0F, 1.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -6.0F, 7.0F, -1.5708F, 0.0F, 0.0F));
-
-		return LayerDefinition.create(meshdefinition, 64, 64);
+		return LayerDefinition.create(mesh, 32, 32);
 	}
 
 	@Override
@@ -50,6 +44,6 @@ public class TradeIndicatorModel<T extends Entity> extends EntityModel<T> {
 
 	@Override
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
-		bb_main.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+		root.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
 	}
 }

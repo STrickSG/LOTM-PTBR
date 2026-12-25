@@ -55,9 +55,10 @@ public class DisasterManifestationAbility extends SelectableAbility {
         optimalDistance = 15.0f;
         postsUsedAbilityEventManually = true;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(10000f, 4000f, 2500f));
+        dynamicSpirituality = new LinkedList<>(List.of(4000f, 1330f, 750f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(10, 15, 20));
@@ -72,7 +73,7 @@ public class DisasterManifestationAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 2500;
+        return 750;
     }
 
     @Override

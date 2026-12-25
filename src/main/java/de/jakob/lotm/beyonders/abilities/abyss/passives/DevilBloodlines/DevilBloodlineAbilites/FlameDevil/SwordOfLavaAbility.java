@@ -6,6 +6,7 @@ import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.AvatarEntity;
+import de.jakob.lotm.events.ConjuredWeaponHandler;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.util.BeyonderData;
@@ -78,9 +79,9 @@ public class SwordOfLavaAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(23, 27, 31, 37, 43, 51, 60));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(2100f, 1200f, 870f, 610f, 540f, 380f, 300f));
+        dynamicSpirituality = new LinkedList<>(List.of(2100f, 1200f, 870f, 610f, 540f, 250f, 160f));
 
-        baseDamage = 15f;
+        baseDamage = 17.3f;
     }
 
     @Override
@@ -89,7 +90,7 @@ public class SwordOfLavaAbility extends Ability {
     }
     @Override
     public float getSpiritualityCost() {
-        return 300;
+        return 160;
     }
     @Override
     public boolean meetsBloodlineRequirement(LivingEntity entity) {
@@ -106,16 +107,17 @@ public class SwordOfLavaAbility extends Ability {
         // Using the ability again dismisses the sword
         if (hasLavaSword(player)) {
             removeLavaSwords(player);
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.sword_of_lava.dismissed").withColor(0xE25822), true);
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.sword_of_lava.dismissed").withColor(0xE25822));
             return;
         }
         int slot = getEmptyHotbarSlot(player);
         if (slot < 0) {
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.sword_of_lava.no_slot").withColor(0xE25822), true);
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.sword_of_lava.no_slot").withColor(0xE25822));
             return;
         }
         ItemStack sword = new ItemStack(ModItems.LAVA_SWORD.get());
         sword.set(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.builder().add(Attributes.ATTACK_DAMAGE, new AttributeModifier(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "lava_sword_damage"), getSwordDamage(AbilityUtil.getSeqWithArt(player, this)), AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND).build());
+        ConjuredWeaponHandler.bind(sword, player);
         player.getInventory().setItem(slot, sword);
         if (!player.hasInfiniteMaterials()) {BeyonderData.reduceSpirituality(player, CONJURE_COST);}
         level.playSound(null, player.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 2.0f, 0.5f);

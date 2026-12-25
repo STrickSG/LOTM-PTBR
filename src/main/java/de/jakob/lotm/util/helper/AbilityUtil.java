@@ -3,25 +3,36 @@ package de.jakob.lotm.util.helper;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.*;
 import de.jakob.lotm.attachments.TransformationComponent;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.RedefineTargetAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.error.DeceitAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.SoothsayerMythic;
 import de.jakob.lotm.beyonders.permanentWounds.BodyPartDamageHandler;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.MurphysLawAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.DisorderAuthorityPassiveAbility;
+import de.jakob.lotm.beyonders.abilities.hermit.high.HermitHigh;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.StormIncarnationAbility;
+import de.jakob.lotm.combat.DodgeHandler;
+import de.jakob.lotm.combat.Reflection;
+import de.jakob.lotm.damage.Destruction;
 import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.dimension.SubconsciousSeaHandler;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.custom.AvatarEntity;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.entity.custom.ability_entities.TimeChangeEntity;
 import de.jakob.lotm.events.custom.*;
+import de.jakob.lotm.faction.NpcFactionRules;
+import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.handlers.ClientHandler;
+import de.jakob.lotm.network.packets.toClient.AbilityFeedPacket;
+import de.jakob.lotm.network.packets.toClient.AbilityStatusPacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.subordinates.SubordinateComponent;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.LastStandAbility;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,6 +42,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -61,6 +73,9 @@ public class AbilityUtil {
     //invul for skills
     public static Map<UUID, Integer> invul = new ConcurrentHashMap<>();
 
+    private static final Map<UUID, String> LAST_CHAT = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_CHAT_TIME = new ConcurrentHashMap<>();
+
     // ==================== SEQUENCE UTILITY METHODS ====================
 
     public static int getSequenceDifference(LivingEntity source, LivingEntity target) {
@@ -79,7 +94,7 @@ public class AbilityUtil {
             return 10 - BeyonderData.getSequence(target);
         }
 
-        return getSequenceDifference(BeyonderData.getSequence(target), BeyonderData.getSequence(source));
+        return getSequenceDifference(HermitHigh.contestSequence(target), HermitHigh.contestSequence(source));
     }
 
     public static int getSequenceDifference(int sourceSeq, int targetSeq){
@@ -88,7 +103,7 @@ public class AbilityUtil {
 
     public static boolean isTargetSignificantlyWeaker(LivingEntity source, LivingEntity target) {
         if (LastStandAbility.tramples(source, target)) return true;
-        return isTargetSignificantlyWeaker(BeyonderData.getSequence(source), BeyonderData.getSequence(target));
+        return isTargetSignificantlyWeaker(contestSeq(source), contestSeq(target));
     }
 
     public static boolean isTargetSignificantlyWeaker(int sourceSeq, int targetSeq) {
@@ -104,7 +119,12 @@ public class AbilityUtil {
     }
 
     public static boolean isTargetSignificantlyStronger(LivingEntity source, LivingEntity target) {
-        return isTargetSignificantlyStronger(BeyonderData.getSequence(source), BeyonderData.getSequence(target));
+        return isTargetSignificantlyStronger(contestSeq(source), contestSeq(target));
+    }
+
+    private static int contestSeq(LivingEntity e) {
+        int seq = BeyonderData.getSequence(e);
+        return seq == LOTMCraft.NON_BEYONDER_SEQ ? seq : Math.max(0, HermitHigh.contestSequence(e));
     }
 
     public static boolean isTargetSignificantlyStronger(int sourceSeq, int targetSeq) {
@@ -225,6 +245,10 @@ public class AbilityUtil {
             return false;
         }
 
+        if (source instanceof BeyonderNPCEntity npc && NpcFactionRules.shieldsFromSplash(npc, target)) {
+            return false;
+        }
+
         // Avatar cannot damage original owner
         if (source instanceof AvatarEntity avatar && target.getUUID() == avatar.getOriginalOwner()) {
             return false;
@@ -261,6 +285,7 @@ public class AbilityUtil {
      * @param allowAllies If true, allows targeting allies (for support abilities)
      */
     public static boolean mayTarget(LivingEntity source, LivingEntity target, boolean allowAllies, boolean targetMarionettes) {
+        source = Reflection.resolve(source);
         if (source == null || target == null) return true;
 
         if(source == target) return false;
@@ -461,11 +486,15 @@ public class AbilityUtil {
     public static LivingEntity getTargetEntity(LivingEntity entity, int radius, float entityDetectionRadius,
                                                boolean onlyAllowWithLineOfSight, boolean allowAllies, boolean targetMarionettes,
                                                boolean ignoreBlocks) {
+        radius = StormIncarnationAbility.range(entity, radius);
         LivingEntity targetEntity = getTargetEntityInternal(entity, radius, entityDetectionRadius,
                 onlyAllowWithLineOfSight, allowAllies, targetMarionettes, ignoreBlocks);
 
 
         if (targetEntity instanceof ArmorStand) return null;
+
+        LivingEntity projected = SubconsciousSeaHandler.redirect(entity, targetEntity);
+        if (projected != null) targetEntity = projected;
 
         // Only fire event if we're not being called from getTargetLocation
         if (!INSIDE_GET_TARGET_LOCATION.get()) {
@@ -487,6 +516,7 @@ public class AbilityUtil {
     @Nullable
     public static Entity getTargetEntityNonLivingIncluded(LivingEntity entity, int radius, float entityDetectionRadius,
                                                boolean onlyAllowWithLineOfSight, boolean allowAllies, boolean targetMarionettes) {
+        radius = StormIncarnationAbility.range(entity, radius);
         Entity targetEntity = getNonLivingTargetEntityInternal(entity, radius, entityDetectionRadius,
                 onlyAllowWithLineOfSight, allowAllies, targetMarionettes);
 
@@ -515,6 +545,7 @@ public class AbilityUtil {
         // Raycast for entities
         Vec3 lookDirection = entity.getLookAngle().normalize();
         Vec3 startPosition = entity.position().add(0, entity.getEyeHeight(), 0);
+        List<Entity> candidates = rayCandidates(entity, startPosition, lookDirection, radius, entityDetectionRadius);
 
         for (int i = 0; i < radius; i++) {
             Vec3 currentPosition = startPosition.add(lookDirection.scale(i));
@@ -525,18 +556,16 @@ public class AbilityUtil {
                     currentPosition.add(entityDetectionRadius, entityDetectionRadius, entityDetectionRadius)
             );
 
-            List<LivingEntity> nearbyEntities = entity.level().getEntities(entity, detectionBox).stream()
-                    .filter(e -> e instanceof LivingEntity && e != entity)
-                    .map(e -> (LivingEntity) e)
-                    .filter(e -> mayTarget(entity, e, allowAllies, targetMarionettes))
-                    .toList();
-
-            if (!nearbyEntities.isEmpty()) {
-                return nearbyEntities.get(0);
+            for (Entity candidate : candidates) {
+                if (candidate instanceof LivingEntity living && candidate.getBoundingBox().intersects(detectionBox)
+                        && !DodgeHandler.evades(entity, living) && mayTarget(entity, living, allowAllies, targetMarionettes)) {
+                    return living;
+                }
             }
 
             // Check for blocks
             if(!ignoreBlocks) {
+                if (!entity.level().hasChunkAt(BlockPos.containing(currentPosition))) break;
                 BlockState block = entity.level().getBlockState(BlockPos.containing(currentPosition));
                 if (!block.getCollisionShape(entity.level(), BlockPos.containing(currentPosition)).isEmpty()) {
                     break;
@@ -566,6 +595,7 @@ public class AbilityUtil {
         // Raycast for entities
         Vec3 lookDirection = entity.getLookAngle().normalize();
         Vec3 startPosition = entity.position().add(0, entity.getEyeHeight(), 0);
+        List<Entity> candidates = rayCandidates(entity, startPosition, lookDirection, radius, entityDetectionRadius);
 
         for (int i = 0; i < radius; i++) {
             Vec3 currentPosition = startPosition.add(lookDirection.scale(i));
@@ -576,23 +606,38 @@ public class AbilityUtil {
                     currentPosition.add(entityDetectionRadius, entityDetectionRadius, entityDetectionRadius)
             );
 
-            List<Entity> nearbyEntities = entity.level().getEntities(entity, detectionBox).stream()
-                    .filter(e -> e != entity)
-                    .filter(e -> !(e instanceof LivingEntity living) || mayTarget(entity, living, allowAllies, targetMarionettes))
-                    .toList();
-
-            if (!nearbyEntities.isEmpty()) {
-                return nearbyEntities.get(0);
+            for (Entity candidate : candidates) {
+                if (candidate.getBoundingBox().intersects(detectionBox) && !DodgeHandler.evades(entity, candidate)
+                        && (!(candidate instanceof LivingEntity living) || mayTarget(entity, living, allowAllies, targetMarionettes))) {
+                    return candidate;
+                }
             }
 
             // Check for blocks
-            BlockState block = entity.level().getBlockState(BlockPos.containing(currentPosition));
-            if (!block.getCollisionShape(entity.level(), BlockPos.containing(currentPosition)).isEmpty()) {
-                break;
+            if (entity.level().hasChunkAt(BlockPos.containing(currentPosition))) {
+                BlockState block = entity.level().getBlockState(BlockPos.containing(currentPosition));
+                if (block.getCollisionShape(entity.level(), BlockPos.containing(currentPosition)).isEmpty()) {
+                    continue;
+                }
             }
+            break;
         }
 
         return null;
+    }
+
+    private static List<Entity> rayCandidates(LivingEntity entity, Vec3 start, Vec3 direction, int radius, float detectionRadius) {
+        if (radius <= 0) return List.of();
+
+        Vec3 end = start.add(direction.scale(radius - 1));
+        List<Entity> candidates = new ArrayList<>();
+        for (Entity candidate : entity.level().getEntities(entity, new AABB(start, end).inflate(detectionRadius))) {
+            AABB reach = candidate.getBoundingBox().inflate(detectionRadius + 0.01);
+            if (reach.contains(start) || reach.clip(start, end).isPresent()) {
+                candidates.add(candidate);
+            }
+        }
+        return candidates;
     }
 
     // ==================== TARGET LOCATION METHODS ====================
@@ -608,6 +653,7 @@ public class AbilityUtil {
 
     public static Vec3 getTargetLocation(LivingEntity entity, int radius, float entityDetectionRadius,
                                          boolean positionAtEntityFeet, boolean allowAllies) {
+        radius = StormIncarnationAbility.range(entity, radius);
         INSIDE_GET_TARGET_LOCATION.set(true);
 
         try {
@@ -622,6 +668,7 @@ public class AbilityUtil {
             Vec3 lookDirection = entity.getLookAngle().normalize();
             Vec3 startPosition = entity.position().add(0, entity.getEyeHeight(), 0);
             Vec3 targetPosition = startPosition;
+            List<Entity> candidates = rayCandidates(entity, startPosition, lookDirection, radius, entityDetectionRadius);
 
             for (int i = 0; i < radius; i++) {
                 targetPosition = startPosition.add(lookDirection.scale(i));
@@ -632,15 +679,12 @@ public class AbilityUtil {
                         targetPosition.add(entityDetectionRadius, entityDetectionRadius, entityDetectionRadius)
                 );
 
-                List<Entity> nearbyEntities = entity.level().getEntities(entity, detectionBox).stream()
-                        .filter(e -> e instanceof LivingEntity && e != entity)
-                        .filter(e -> mayTarget(entity, (LivingEntity) e, allowAllies, false))
-                        .toList();
-
-                if (!nearbyEntities.isEmpty()) {
-                    Entity target = nearbyEntities.get(0);
-                    Vec3 location = getEntityTargetPosition(target, positionAtEntityFeet);
-                    return fireTargetLocationEvent(entity, radius, entityDetectionRadius, positionAtEntityFeet, allowAllies, location);
+                for (Entity target : candidates) {
+                    if (target instanceof LivingEntity living && target.getBoundingBox().intersects(detectionBox)
+                            && !DodgeHandler.evades(entity, living) && mayTarget(entity, living, allowAllies, false)) {
+                        Vec3 location = getEntityTargetPosition(target, positionAtEntityFeet);
+                        return fireTargetLocationEvent(entity, radius, entityDetectionRadius, positionAtEntityFeet, allowAllies, location);
+                    }
                 }
 
                 // Check for blocks
@@ -662,13 +706,13 @@ public class AbilityUtil {
 
     @Nullable
     private static LivingEntity getCurrentTarget(LivingEntity entity) {
+        LivingEntity target = null;
         if (entity instanceof BeyonderNPCEntity npc) {
-            return npc.getCurrentTarget();
+            target = npc.getCurrentTarget();
+        } else if (entity instanceof Mob mob) {
+            target = mob.getTarget();
         }
-        if (entity instanceof Mob mob) {
-            return mob.getTarget();
-        }
-        return null;
+        return DodgeHandler.evades(entity, target) ? null : target;
     }
 
     private static Vec3 getEntityTargetPosition(Entity entity, boolean atFeet) {
@@ -762,6 +806,19 @@ public class AbilityUtil {
         return pos.getCenter().distanceTo(startPos);
     }
 
+    public static boolean isGroundWithin(Level level, Entity entity, double distance) {
+        Vec3 startPos = entity.position();
+
+        for (double depth = 0; depth <= distance + 0.5; depth += 0.5) {
+            BlockPos pos = BlockPos.containing(startPos.subtract(0, depth, 0));
+            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+                return pos.getCenter().distanceTo(startPos) <= distance;
+            }
+        }
+
+        return false;
+    }
+
     // ==================== NEARBY ENTITY RETRIEVAL ====================
 
     public static List<LivingEntity> getNearbyEntities(@Nullable LivingEntity exclude, ServerLevel level,
@@ -789,19 +846,21 @@ public class AbilityUtil {
         return getNearbyEntitiesInternal(exclude, level, center, radius, allowCreativeMode, true, false);
     }
 
-    private static <T extends Entity> List<T> getNearbyEntitiesInternal(@Nullable LivingEntity exclude,
+    private static <T extends Entity> List<T> getNearbyEntitiesInternal(@Nullable LivingEntity caster,
                                                                         ServerLevel level, Vec3 center,
                                                                         double radius, boolean allowCreativeMode,
                                                                         boolean includeAllEntities, boolean allowAllies) {
+        LivingEntity exclude = Reflection.resolve(caster);
         AABB detectionBox = createDetectionBox(center, radius);
         double radiusSquared = radius * radius;
 
         Class<T> entityClass = (Class<T>) (includeAllEntities ? Entity.class : LivingEntity.class);
 
-        return level.getEntitiesOfClass(entityClass, detectionBox).stream()
+        List<T> found = level.getEntitiesOfClass(entityClass, detectionBox).stream()
                 .filter(e -> !(e instanceof Player player) || (!player.isCreative() || allowCreativeMode))
                 .filter(entity -> entity.position().distanceToSqr(center) <= radiusSquared)
                 .filter(entity -> entity != exclude)
+                .filter(entity -> !(entity instanceof LivingEntity living && RedefineTargetAbility.skipsAoe(exclude, living)))
                 .filter(entity -> {
                     if (!(entity instanceof LivingEntity living)) return true;
                     if (!DisorderAuthorityPassiveAbility.skipsAoe(living)) return true;
@@ -811,6 +870,16 @@ public class AbilityUtil {
                 .filter(entity -> !(entity instanceof ArmorStand))
                 .filter(e -> exclude == null || (!(e instanceof LivingEntity le) || mayTarget(exclude, le, allowAllies, false)))
                 .toList();
+
+        if (includeAllEntities || !SubconsciousSeaHandler.dreamer(exclude)) return found;
+
+        List<T> projected = new ArrayList<>();
+        for (T entity : found) {
+            LivingEntity owner = SubconsciousSeaHandler.redirect(exclude, entity);
+            T result = (T) (owner != null && mayTarget(exclude, owner, allowAllies, false) ? owner : entity);
+            if (!projected.contains(result)) projected.add(result);
+        }
+        return projected;
     }
 
     private static AABB createDetectionBox(Vec3 center, double radius) {
@@ -943,11 +1012,12 @@ public class AbilityUtil {
     /**
      * Core method for damaging nearby entities with all options.
      */
-    public static boolean damageNearbyEntities(ServerLevel level, LivingEntity source, double minRadius,
+    public static boolean damageNearbyEntities(ServerLevel level, LivingEntity attacker, double minRadius,
                                                double maxRadius, double damage, Vec3 center,
                                                boolean ignoreSource, boolean distanceFalloff,
                                                boolean ignoreCooldown, int cooldownTicks, int fireTicks,
                                                DamageSource damageSource) {
+        LivingEntity source = Reflection.resolve(attacker);
         AABB detectionBox = createDetectionBox(center, maxRadius);
         List<LivingEntity> nearbyEntities = level.getEntitiesOfClass(LivingEntity.class, detectionBox)
                 .stream()
@@ -971,7 +1041,7 @@ public class AbilityUtil {
             float finalDamage = calculateDamageWithFalloff(damage, distanceSquared, maxRadius, distanceFalloff);
 
             if (ignoreCooldown || entity.invulnerableTime <= 0) {
-                BodyPartDamageHandler.hurtSpread(entity, damageSource, finalDamage);
+                BodyPartDamageHandler.hurtSpread(entity, Destruction.active(level, entity, damageSource), finalDamage);
 
                 if (cooldownTicks >= 0) {
                     entity.invulnerableTime = cooldownTicks;
@@ -1296,6 +1366,10 @@ public class AbilityUtil {
 
     public static double getTimeInArea(@Nullable LivingEntity entity, Location location) {
         Level level = location.getLevel();
+        if (TimeChangeEntity.LIVE.stream().noneMatch(e -> e.level() == level)) {
+            return 1.0;
+        }
+
         TimeChangeEntity timeChangeEntity = level.getEntitiesOfClass(TimeChangeEntity.class,
                 new AABB(BlockPos.containing(location.getPosition())).inflate(100))
                 .stream()
@@ -1316,12 +1390,51 @@ public class AbilityUtil {
 
     // ==================== UI UTILITY METHODS ====================
 
-    public static void sendActionBar(LivingEntity entity, Component message) {
+    public static void sendActionBar(Entity entity, Component message) {
+        if (entity != null && entity.level().isClientSide()) {
+            ClientHandler.handleLocalAbilityFeed(entity, message);
+            return;
+        }
         if (!(entity instanceof ServerPlayer player)) {
             return;
         }
-        ClientboundSetActionBarTextPacket packet = new ClientboundSetActionBarTextPacket(message);
-        player.connection.send(packet);
+        PacketHandler.sendToPlayer(player, new AbilityFeedPacket(message));
+    }
+
+    public static void sendChat(Entity entity, Component message) {
+        if (!(entity instanceof Player player)) {
+            return;
+        }
+        String text = message.getString();
+        long now = player.level().getGameTime();
+        if (text.equals(LAST_CHAT.get(player.getUUID())) && now - LAST_CHAT_TIME.getOrDefault(player.getUUID(), 0L) < 40) {
+            return;
+        }
+        LAST_CHAT.put(player.getUUID(), text);
+        LAST_CHAT_TIME.put(player.getUUID(), now);
+        player.displayClientMessage(message, false);
+    }
+
+    public static void refreshRegeneration(LivingEntity entity, int duration, int amplifier, boolean ambient, boolean visible,
+                                           boolean showIcon, int interval) {
+        MobEffectInstance current = entity.getEffect(MobEffects.REGENERATION);
+        if (current != null && (current.isInfiniteDuration() || current.getAmplifier() > amplifier)) return;
+
+        if (current == null || current.getAmplifier() != amplifier) {
+            entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, duration, amplifier, ambient, visible, showIcon));
+        } else if (current.getDuration() <= interval) {
+            int period = Math.max(1, 50 >> amplifier);
+            int extra = (duration + period - 1) / period * period;
+            entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, current.getDuration() + extra, amplifier, ambient, visible, showIcon));
+        }
+    }
+
+    public static void sendStatus(LivingEntity entity, String key, Component title, Component value, float progress,
+                                  int marks, int litMarks, int color, int ticks) {
+        if (!(entity instanceof ServerPlayer player)) {
+            return;
+        }
+        PacketHandler.sendToPlayer(player, new AbilityStatusPacket(key, title, value, progress, marks, litMarks, color, ticks));
     }
 
     public static boolean isUndead(LivingEntity entity){

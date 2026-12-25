@@ -30,6 +30,7 @@ public class ToxicSmokeAbility extends Ability {
         super(id, 5.5f, "poison");
 
         hasOptimalDistance = true;
+        canBeImitated = false;
         optimalDistance = 7.0f;
 
         baseDamage = 8f;

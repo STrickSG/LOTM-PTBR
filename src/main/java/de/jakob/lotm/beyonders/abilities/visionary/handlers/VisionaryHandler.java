@@ -154,7 +154,10 @@ public class VisionaryHandler {
     }
 
     public static boolean shouldStayInvisible(int seq, LivingEntity target){
+        if(!target.level().isClientSide && target.hasEffect(ModEffects.SCENT_MASKING))
+            return true;
         if(isInvisible(target)){
+
             if(target.level().isClientSide)
                 return (seq+1) > PsychologicalInvisibilityAbility.invisiblePlayersClient.get(target.getUUID());
             else

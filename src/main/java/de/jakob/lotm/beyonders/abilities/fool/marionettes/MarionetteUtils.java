@@ -14,6 +14,7 @@ import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.goals.EntityLoadChunksGoal;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -107,6 +108,10 @@ public class MarionetteUtils {
             return false;
         }
 
+        if (SubordinateUtils.isSubordinate(entity)) {
+            SubordinateUtils.release(entity);
+        }
+
         component.setMarionette(true);
         component.setControllerUUID(controller.getStringUUID());
         if (controller instanceof LivingEntity livingController) {
@@ -177,11 +182,12 @@ public class MarionetteUtils {
 
     @SubscribeEvent
     public static void onSanityDrop(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof LivingEntity entity)) return;
+        if (!(event.getEntity() instanceof LivingEntity entity) || entity.level().isClientSide) return;
 
         if (entity.tickCount % 60 == 0) return;
 
-        if (!isMarionette(entity)) {
+        if (!entity.hasData(ModAttachments.MARIONETTE_COMPONENT) || !isMarionette(entity)) {
+
             return;
         }
 

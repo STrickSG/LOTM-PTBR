@@ -33,6 +33,7 @@ public class PoisonousFlameAbility extends Ability {
 
         hasOptimalDistance = true;
         optimalDistance = 2.0f;
+        canBeImitated = false;
 
         baseDamage = 8.5f;
     }

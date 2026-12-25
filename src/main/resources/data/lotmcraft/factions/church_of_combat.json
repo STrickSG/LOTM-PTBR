@@ -1,0 +1,23 @@
+{
+  "type": "orthodox_church",
+  "pathways": [
+    "twilight_giant"
+  ],
+  "structures": [
+    "lotmcraft:church_of_combat"
+  ],
+  "enemies": [
+    "numinous_episcopate",
+    "blood_sanctify_sect"
+  ],
+  "allies": [
+    "evernight_church"
+  ],
+  "head_trial": {
+    "target": "blood_sanctify_sect",
+    "pathway": "abyss",
+    "strongest": 3,
+    "weakest": 4,
+    "count": 2
+  }
+}

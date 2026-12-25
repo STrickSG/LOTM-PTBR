@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.sun.notarization.contract;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -48,7 +49,7 @@ public final class BreachPenalty {
         int seq = BeyonderData.getSequence(p);
         float f = strength(c, seq);
         if (f <= 0f) {
-            p.sendSystemMessage(Component.translatable("contractnotary.msg.immune").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+            AbilityUtil.sendActionBar(p, Component.translatable("contractnotary.msg.immune").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             return;
         }
         if (!c.penalty.kills()) {
@@ -59,7 +60,7 @@ public final class BreachPenalty {
         ContractFx.judgment(p, 10);
         if (f >= 1f) {
             if (c.penalty == ContractPenalty.DEATH_WITHOUT_RECOURSE) de.jakob.lotm.beyonders.abilities.sun.FinalDeath.mark(p, 20);
-            p.sendSystemMessage(Component.translatable("contractnotary.msg.death").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
+            AbilityUtil.sendActionBar(p, Component.translatable("contractnotary.msg.death").withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
             p.invulnerableTime = 0;
             p.hurt(p.damageSources().genericKill(), Float.MAX_VALUE);
             if (p.isAlive()) seal(p, c, 1f);
@@ -67,7 +68,7 @@ public final class BreachPenalty {
         }
         p.invulnerableTime = 0;
         p.hurt(p.damageSources().genericKill(), p.getMaxHealth() * f);
-        p.sendSystemMessage(Component.translatable("contractnotary.msg.death_survived", Math.round(f * 100))
+        AbilityUtil.sendActionBar(p, Component.translatable("contractnotary.msg.death_survived", Math.round(f * 100))
                 .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
         if (p.isAlive()) seal(p, c, sealStrength(c, seq));
     }
@@ -81,7 +82,7 @@ public final class BreachPenalty {
         add(p, MobEffects.GLOWING, ticks, 0);
         ContractSavedData.get(p.server).seal(p.getUUID(), now + ticks);
         ContractFx.judgment(p, 6);
-        p.sendSystemMessage(Component.translatable("contractnotary.msg.judgment", ContractRules.formatDuration(ticks / 20))
+        AbilityUtil.sendActionBar(p, Component.translatable("contractnotary.msg.judgment", ContractRules.formatDuration(ticks / 20))
                 .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
     }
 
@@ -95,7 +96,7 @@ public final class BreachPenalty {
         add(p, MobEffects.DAMAGE_RESISTANCE, ticks, 1);
         ContractSavedData.get(p.server).setEmpowered(p.getUUID(), now + ticks, 1);
         ContractFx.blessing(p);
-        p.sendSystemMessage(Component.translatable("contractnotary.msg.blessing").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        AbilityUtil.sendActionBar(p, Component.translatable("contractnotary.msg.blessing").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
     }
 
 }

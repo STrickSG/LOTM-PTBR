@@ -13,6 +13,7 @@ public class LordOfShadowsAbility extends PassiveAbility {
 
     public LordOfShadowsAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

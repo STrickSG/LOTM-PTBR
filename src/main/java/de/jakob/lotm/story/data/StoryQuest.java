@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public final class StoryQuest {
 
@@ -68,7 +69,7 @@ public final class StoryQuest {
         this.repeatable = StoryJson.getBool(json, "repeatable", false);
         this.requiresSequence = StoryJson.getInt(json, "requires_sequence", -1);
         if (requiresSequence >= 0) StoryParseContext.refQuest(gateQuest(requiresSequence));
-        this.mode = Mode.valueOf(StoryJson.getString(json, "mode", "all").toUpperCase());
+        this.mode = Mode.valueOf(StoryJson.getString(json, "mode", "all").toUpperCase(Locale.ROOT));
         this.objectives = new ArrayList<>();
         for (JsonObject o : StoryJson.objectList(json.get("objectives"))) objectives.add(StoryObjectives.parse(o));
         this.onStart = new ArrayList<>();
@@ -100,7 +101,7 @@ public final class StoryQuest {
         this.failWhen = json.has("fail_when") ? StoryConditions.parseField(json, "fail_when") : null;
         this.timeLimitSeconds = StoryJson.getInt(json, "time_limit", 0);
         this.next = parseNext(json.get("next"));
-        this.nextMode = NextMode.valueOf(StoryJson.getString(json, "next_mode", "all").toUpperCase());
+        this.nextMode = NextMode.valueOf(StoryJson.getString(json, "next_mode", "all").toUpperCase(Locale.ROOT));
         this.nextOnFail = parseNext(json.get("next_on_fail"));
     }
 

@@ -27,6 +27,7 @@ public class SeedOfFilthAbility extends Ability {
     public SeedOfFilthAbility(String id) {
         super(id, 45f, "curse");
         optimalDistance = 16f;
+        canBeImitated = false;
     }
 
     @Override
@@ -61,8 +62,8 @@ public class SeedOfFilthAbility extends Ability {
         if (owner.level() != level || owner == entity) return;
         SpiritVisionAbility.setGlowingForPlayer(entity, owner, true);
         if (entity.tickCount % 600 < 20) {
-            owner.displayClientMessage(Component.translatable("ability.lotmcraft.seed_of_filth.leak", entity.getDisplayName(),
-                    entity.getBlockX(), entity.getBlockY(), entity.getBlockZ()).withColor(0x8A6A3A), true);
+            AbilityUtil.sendActionBar(owner, Component.translatable("ability.lotmcraft.seed_of_filth.leak", entity.getDisplayName(),
+                    entity.getBlockX(), entity.getBlockY(), entity.getBlockZ()).withColor(0x8A6A3A));
         }
     }
 

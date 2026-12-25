@@ -18,6 +18,7 @@ public class MirrorEntitySummoningAbility extends HistoricalVoidSummoningAbility
 
     public MirrorEntitySummoningAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

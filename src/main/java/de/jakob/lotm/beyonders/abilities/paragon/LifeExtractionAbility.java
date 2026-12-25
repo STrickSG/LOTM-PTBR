@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.paragon;
 
 import de.jakob.lotm.beyonders.abilities.paragon.handler.ParagonVfx;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.combat.ReflectableShot;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.util.BeyonderData;
@@ -40,7 +41,7 @@ public class LifeExtractionAbility extends SelectableAbility {
 
     public LifeExtractionAbility(String id) {
         super(id, 2f);
-        baseDamage = 8f;
+        baseDamage = 7.6f;
         canBeUsedInArtifact = true;
     }
 
@@ -89,13 +90,18 @@ public class LifeExtractionAbility extends SelectableAbility {
         Vec3 direction = entity.getLookAngle().normalize();
         Vec3[] position = {entity.getEyePosition().add(direction.scale(0.8))};
         boolean[] done = {false};
+        ReflectableShot shot = new ReflectableShot(entity, direction);
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.SCULK_CLICKING, SoundSource.PLAYERS, 1f, 1.4f);
         if (absorb) ParagonVfx.absorb(serverLevel, entity, 40);
 
         ServerScheduler.scheduleForDuration(0, 1, LIFETIME, () -> {
             if (done[0]) return;
             for (double travelled = 0; travelled < SPEED; travelled += 0.5) {
-                Vec3 point = position[0].add(direction.scale(travelled));
+                Vec3 point = position[0].add(shot.direction().scale(travelled));
+                if (shot.tryReflect(serverLevel, point, HIT_RADIUS)) {
+                    position[0] = point;
+                    return;
+                }
                 if (!absorb) serverLevel.sendParticles(LIFE, point.x, point.y, point.z, 2, 0.05, 0.05, 0.05, 0);
                 BlockPos pos = BlockPos.containing(point);
                 BlockState state = serverLevel.getBlockState(pos);
@@ -111,15 +117,15 @@ public class LifeExtractionAbility extends SelectableAbility {
                     return;
                 }
                 List<LivingEntity> hits = serverLevel.getEntitiesOfClass(LivingEntity.class, new AABB(point, point).inflate(HIT_RADIUS),
-                        other -> other != entity && other.isAlive() && other.getBoundingBox().inflate(HIT_RADIUS / 2).contains(point)
-                                && !(other instanceof Player player && (player.isCreative() || player.isSpectator())) && AbilityUtil.mayTarget(entity, other));
+                        other -> other != shot.holder() && other.isAlive() && other.getBoundingBox().inflate(HIT_RADIUS / 2).contains(point)
+                                && !(other instanceof Player player && (player.isCreative() || player.isSpectator())) && AbilityUtil.mayTarget(shot.holder(), other));
                 if (hits.isEmpty()) continue;
-                if (!absorb) ParagonVfx.absorbLife(serverLevel, entity, List.of(hits.getFirst()));
-                drain(serverLevel, entity, List.of(hits.getFirst()), damage, absorb);
+                if (!absorb) ParagonVfx.absorbLife(serverLevel, shot.holder(), List.of(hits.getFirst()));
+                drain(serverLevel, shot.holder(), List.of(hits.getFirst()), damage, absorb);
                 done[0] = true;
                 return;
             }
-            position[0] = position[0].add(direction.scale(SPEED));
+            position[0] = position[0].add(shot.direction().scale(SPEED));
         }, serverLevel);
     }
 

@@ -18,6 +18,7 @@ import java.util.Map;
 public class UnderWaterBreathingAbility extends ToggleAbility {
     public UnderWaterBreathingAbility(String id) {
         super(id);
+        clientTicks = false;
 
         canBeUsedByNPC = false;
     }

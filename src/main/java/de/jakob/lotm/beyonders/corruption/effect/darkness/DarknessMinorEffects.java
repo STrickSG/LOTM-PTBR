@@ -4,6 +4,7 @@ import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffectProvider;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -36,7 +37,7 @@ public class DarknessMinorEffects implements CorruptionEffectProvider {
         player.addEffect(new MobEffectInstance(ModEffects.ASLEEP, SLEEP_TICKS, 1, false, false, true));
         player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, SLEEP_TICKS, 5, false, false, false));
         player.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, SLEEP_TICKS, 4, false, false, false));
-        player.displayClientMessage(Component.literal("You nod off...").withStyle(ChatFormatting.DARK_GRAY), true);
+        AbilityUtil.sendActionBar(player, Component.literal("You nod off...").withStyle(ChatFormatting.DARK_GRAY));
 
         UUID[] id = new UUID[1];
         id[0] = ServerScheduler.scheduleForDuration(0, 3, SLEEP_TICKS, () -> {

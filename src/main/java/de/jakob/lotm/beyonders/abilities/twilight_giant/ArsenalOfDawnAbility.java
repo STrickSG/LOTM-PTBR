@@ -39,6 +39,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.entity.projectile.ThrownTrident;
@@ -52,11 +53,8 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Unbreakable;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -66,6 +64,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
@@ -78,7 +77,6 @@ import net.neoforged.neoforge.event.entity.player.ArrowNockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -125,11 +123,19 @@ public class ArsenalOfDawnAbility extends SelectableAbility {
     private static final String OWNER_TAG = "lotm_dawn_owner";
     private static final String CREATOR_TAG = "lotm_dawn_creator";
     private static final int SWEEP_INTERVAL = 2*20;
+    private static final Set<String> ALL_GEAR = union(ARMOR, WEAPONS, SILVER_ARMOR, TWILIGHT);
     private static final Set<UUID> restoringArmor = new HashSet<>();
     private static final float EVIL_DAMAGE_MULTIPLIER = 2.0f;
     private static final String[] PURIFICATION_FLAGS = {"purification"};
     private static final int UPKEEP_INTERVAL = 20;
     private static final float UPKEEP_COST = 8;
+
+    @SafeVarargs
+    private static Set<String> union(Set<String>... sets) {
+        Set<String> all = new HashSet<>();
+        for (Set<String> set : sets) all.addAll(set);
+        return Set.copyOf(all);
+    }
 
     public ArsenalOfDawnAbility(String id) {
         super(id, 0);
@@ -223,9 +229,33 @@ public class ArsenalOfDawnAbility extends SelectableAbility {
     }
 
     @SubscribeEvent
-    public static void onSpearSpawn(EntityJoinLevelEvent event) {
-        if (event.getLevel().isClientSide() || event.loadedFromDisk() || !(event.getEntity() instanceof ThrownTrident trident) || !is(trident.getWeaponItem(), SPEAR)) return;
-        ServerScheduler.scheduleDelayed(1, () -> PacketHandler.sendToTrackingAndSelf(trident, new SyncDawnSpearThrowPacket(trident.getId())), (ServerLevel) event.getLevel());
+    public static void onEntityJoin(EntityJoinLevelEvent event) {
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        Entity entity = event.getEntity();
+        if (entity instanceof ItemEntity item) {
+            if (is(item.getItem(), WEAPONS)) event.setCanceled(true);
+        } else if (entity instanceof ItemFrame frame) {
+            if (is(frame.getItem(), WEAPONS)) ServerScheduler.scheduleDelayed(1, () -> frame.setItem(ItemStack.EMPTY), level);
+        } else if (entity instanceof Container container) {
+            ServerScheduler.scheduleDelayed(1, () -> clearAway(container), level);
+        } else if (entity instanceof ThrownTrident trident && !event.loadedFromDisk() && is(trident.getWeaponItem(), SPEAR)) {
+            ServerScheduler.scheduleDelayed(1, () -> PacketHandler.sendToTrackingAndSelf(trident, new SyncDawnSpearThrowPacket(trident.getId())), level);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onContainerOpen(PlayerContainerEvent.Open event) {
+        if (event.getEntity() instanceof ServerPlayer player) sweepMenu(player, event.getContainer());
+    }
+
+    @SubscribeEvent
+    public static void onContainerClose(PlayerContainerEvent.Close event) {
+        if (event.getEntity() instanceof ServerPlayer player) sweepMenu(player, event.getContainer());
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) clearAway(player.getEnderChestInventory());
     }
 
     @SubscribeEvent
@@ -266,10 +296,14 @@ public class ArsenalOfDawnAbility extends SelectableAbility {
         stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
     }
 
-    public static String kind(ItemStack stack) {
+    private static CompoundTag tag(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        if (data == null || !data.contains(TAG)) return "";
-        return data.copyTag().getString(TAG);
+        return data == null ? null : data.getUnsafe();
+    }
+
+    public static String kind(ItemStack stack) {
+        CompoundTag tag = tag(stack);
+        return tag == null ? "" : tag.getString(TAG);
     }
 
     public static boolean is(ItemStack stack, Set<String> kinds) {
@@ -285,12 +319,13 @@ public class ArsenalOfDawnAbility extends SelectableAbility {
     }
 
     public static boolean isShareable(ItemStack stack) {
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        return data != null && data.contains(OWNER_TAG);
+        CompoundTag tag = tag(stack);
+        return tag != null && tag.contains(OWNER_TAG);
     }
 
     public static boolean isOwnedBy(ItemStack stack, Player player) {
-        return !isShareable(stack) || player.getUUID().equals(stack.get(DataComponents.CUSTOM_DATA).copyTag().getUUID(OWNER_TAG));
+        CompoundTag tag = tag(stack);
+        return tag == null || !tag.contains(OWNER_TAG) || player.getUUID().equals(tag.getUUID(OWNER_TAG));
     }
 
     public static boolean hasAny(Player player, Set<String> kinds) {
@@ -372,10 +407,7 @@ public class ArsenalOfDawnAbility extends SelectableAbility {
     }
 
     private static boolean toggleActive(Player player, String id) {
-        for (ToggleAbility ability : ToggleAbility.getActiveAbilitiesForEntity(player)) {
-            if (id.equals(ability.getId())) return true;
-        }
-        return false;
+        return LOTMCraft.abilityHandler.getById(id) instanceof ToggleAbility ability && ability.isActiveForEntity(player);
     }
 
     private static boolean keepArmor(Player player, EquipmentSlot slot, ItemStack from, ItemStack to) {
@@ -423,10 +455,7 @@ public class ArsenalOfDawnAbility extends SelectableAbility {
     @SubscribeEvent
     public static void onDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof Player player && !player.level().isClientSide()) {
-            removeAll(player, ARMOR);
-            removeAll(player, WEAPONS);
-            removeAll(player, SILVER_ARMOR);
-            removeAll(player, TWILIGHT);
+            removeAll(player, ALL_GEAR);
         }
     }
 
@@ -442,51 +471,32 @@ public class ArsenalOfDawnAbility extends SelectableAbility {
         MinecraftServer server = event.getServer();
         if (server.getTickCount() % SWEEP_INTERVAL != 0) return;
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            UUID id = player.getUUID();
-            boolean changed = strip(player.getInventory().items, id);
-            changed |= strip(player.getInventory().armor, id);
-            changed |= strip(player.getInventory().offhand, id);
-            if (storedAway(player.containerMenu.getCarried(), id)) {
-                player.containerMenu.setCarried(ItemStack.EMPTY);
-                changed = true;
-            }
-            for (Slot slot : player.containerMenu.slots) {
-                if (!storedAway(slot.getItem(), slot.container instanceof Inventory ? id : null)) continue;
-                slot.set(ItemStack.EMPTY);
-                changed = true;
-            }
-            if (changed) {
-                player.getInventory().setChanged();
-                player.containerMenu.broadcastChanges();
-                player.containerMenu.sendAllDataToRemote();
-            }
-            clearAway(player.getEnderChestInventory());
+            sweepMenu(player);
         }
-        for (ServerLevel level : server.getAllLevels()) {
-            List<ItemEntity> drops = new ArrayList<>();
-            for (Entity entity : level.getAllEntities()) {
-                if (entity instanceof ItemEntity item && is(item.getItem(), WEAPONS)) drops.add(item);
-                else if (entity instanceof ItemFrame frame && is(frame.getItem(), WEAPONS)) frame.setItem(ItemStack.EMPTY);
-                else if (entity instanceof Container container) clearAway(container);
-            }
-            for (ItemEntity drop : drops) drop.discard();
-            int range = server.getPlayerList().getViewDistance();
-            Set<Long> seen = new HashSet<>();
-            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-                if (player.serverLevel() != level) continue;
-                int cx = player.chunkPosition().x;
-                int cz = player.chunkPosition().z;
-                for (int x = cx - range; x <= cx + range; x++) {
-                    for (int z = cz - range; z <= cz + range; z++) {
-                        if (!seen.add(ChunkPos.asLong(x, z))) continue;
-                        LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
-                        if (chunk == null) continue;
-                        for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
-                            if (blockEntity instanceof Container container) clearAway(container);
-                        }
-                    }
-                }
-            }
+    }
+
+    private static void sweepMenu(ServerPlayer player) {
+        sweepMenu(player, player.containerMenu);
+    }
+
+    private static void sweepMenu(ServerPlayer player, AbstractContainerMenu menu) {
+        UUID id = player.getUUID();
+        boolean changed = strip(player.getInventory().items, id);
+        changed |= strip(player.getInventory().armor, id);
+        changed |= strip(player.getInventory().offhand, id);
+        if (storedAway(menu.getCarried(), id)) {
+            menu.setCarried(ItemStack.EMPTY);
+            changed = true;
+        }
+        for (Slot slot : menu.slots) {
+            if (!storedAway(slot.getItem(), slot.container instanceof Inventory ? id : null)) continue;
+            slot.set(ItemStack.EMPTY);
+            changed = true;
+        }
+        if (changed) {
+            player.getInventory().setChanged();
+            menu.broadcastChanges();
+            menu.sendAllDataToRemote();
         }
     }
 
@@ -515,9 +525,8 @@ public class ArsenalOfDawnAbility extends SelectableAbility {
     }
 
     private static UUID owner(ItemStack stack) {
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        if (data == null) return null;
-        CompoundTag tag = data.copyTag();
+        CompoundTag tag = tag(stack);
+        if (tag == null) return null;
         if (tag.contains(CREATOR_TAG, Tag.TAG_STRING)) return UUID.fromString(tag.getString(CREATOR_TAG));
         if (tag.hasUUID(CREATOR_TAG)) return tag.getUUID(CREATOR_TAG);
         if (tag.hasUUID(OWNER_TAG)) return tag.getUUID(OWNER_TAG);
@@ -529,10 +538,15 @@ public class ArsenalOfDawnAbility extends SelectableAbility {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDawnReduction(LivingIncomingDamageEvent event) {
         if (event.getEntity().level().isClientSide()) return;
-        float reduction = setReduction(event.getEntity(), ARMOR);
-        if (reduction <= 0) reduction = setReduction(event.getEntity(), SILVER_ARMOR);
+        float reduction = armorReduction(event.getEntity());
         if (reduction <= 0) return;
         event.setAmount(event.getAmount() * (1.0F - reduction));
+    }
+
+    public static float armorReduction(LivingEntity entity) {
+        float reduction = setReduction(entity, ARMOR);
+        if (reduction <= 0) reduction = setReduction(entity, SILVER_ARMOR);
+        return reduction;
     }
 
     private static float setReduction(LivingEntity entity, Set<String> kinds) {
@@ -540,9 +554,9 @@ public class ArsenalOfDawnAbility extends SelectableAbility {
         for (EquipmentSlot slot : ARMOR_SLOTS) {
             ItemStack stack = entity.getItemBySlot(slot);
             if (!is(stack, kinds)) return 0;
-            CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-            if (data == null || !data.contains(REDUCTION_TAG)) return 0;
-            reduction = Math.min(reduction, data.copyTag().getFloat(REDUCTION_TAG));
+            CompoundTag tag = tag(stack);
+            if (!tag.contains(REDUCTION_TAG)) return 0;
+            reduction = Math.min(reduction, tag.getFloat(REDUCTION_TAG));
         }
         return reduction;
     }

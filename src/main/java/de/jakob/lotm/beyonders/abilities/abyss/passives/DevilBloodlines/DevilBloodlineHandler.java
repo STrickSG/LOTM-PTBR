@@ -10,7 +10,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 public class DevilBloodlineHandler {
     @SubscribeEvent
     public static void onEntityTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof LivingEntity entity)) {
+        if (!(event.getEntity() instanceof LivingEntity entity) || entity.tickCount % 20 != 0) {
             return;
         }
         if (!(entity.level() instanceof ServerLevel level)) {

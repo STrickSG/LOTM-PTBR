@@ -19,6 +19,7 @@ public class BloomingAreaAbility extends Ability {
 
         canBeUsedByNPC = false;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(4, 8, 14));

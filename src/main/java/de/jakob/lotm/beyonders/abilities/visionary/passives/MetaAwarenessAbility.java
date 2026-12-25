@@ -4,6 +4,8 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.events.HonorificNamesEventHandler;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import de.jakob.lotm.util.playerMap.PendingPrayer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -26,13 +28,14 @@ import net.neoforged.neoforge.event.ServerChatEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class MetaAwarenessAbility extends PassiveAbility {
-    private static final Map<UUID, Long> COOLDOWNS = new HashMap<>();
+    private static final Map<UUID, Long> COOLDOWNS = EntityCleanup.track(new HashMap<>());
     private static final long COOLDOWN_MS = 10000; // 10s cooldown
 
     public static final Set<String> COMMON_WORDS = Set.of(
@@ -51,6 +54,7 @@ public class MetaAwarenessAbility extends PassiveAbility {
 
     public MetaAwarenessAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override
@@ -96,7 +100,7 @@ public class MetaAwarenessAbility extends PassiveAbility {
             }
 
             if (!match) {
-                if (!msg.toLowerCase().contains(username.toLowerCase())
+                if (!msg.toLowerCase(Locale.ROOT).contains(username.toLowerCase(Locale.ROOT))
                         && !BeyonderData.playerMap.containsHonorificNameWithLine(msg)) continue;
             }
 
@@ -146,8 +150,9 @@ public class MetaAwarenessAbility extends PassiveAbility {
                 new com.mojang.datafixers.util.Pair<>(target.getUUID(), sender.getUUID()));
 
         // Use reflection-free approach: directly notify target
-        target.sendSystemMessage(
+        AbilityUtil.sendActionBar(target,
                 Component.empty()
+
                         .append(Component.literal("[Meta Awareness] ")
                                 .withStyle(ChatFormatting.LIGHT_PURPLE))
                         .append(msg.isEmpty()? "" : "Message: " + msg + "\n")
@@ -191,7 +196,7 @@ public class MetaAwarenessAbility extends PassiveAbility {
             }
 
             if (!match) {
-                if (!text.toLowerCase().contains(username.toLowerCase())
+                if (!text.toLowerCase(Locale.ROOT).contains(username.toLowerCase(Locale.ROOT))
                         && !BeyonderData.playerMap.containsHonorificNameWithLine(text)) continue;
             }
 

@@ -25,13 +25,14 @@ public class StructuralCollapseAbility extends Ability {
         interactionRadius = 35;
         canBeShared = false;
 
+        canBeImitated = false;
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(7, 13, 15));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(15000f, 6700f, 5000f));
+        dynamicSpirituality = new LinkedList<>(List.of(4000f, 1330f, 750f));
 
-        baseDamage = 34f;
+        baseDamage = 53.3f;
     }
 
     @Override
@@ -41,7 +42,7 @@ public class StructuralCollapseAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 1200;
+        return 670;
     }
 
     @Override

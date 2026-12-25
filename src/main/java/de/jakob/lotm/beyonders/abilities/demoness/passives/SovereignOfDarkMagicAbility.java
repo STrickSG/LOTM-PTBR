@@ -43,6 +43,7 @@ public class SovereignOfDarkMagicAbility extends PassiveAbility {
 
     public SovereignOfDarkMagicAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

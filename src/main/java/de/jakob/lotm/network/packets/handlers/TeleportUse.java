@@ -9,7 +9,8 @@ import javax.annotation.Nullable;
 public enum TeleportUse {
     TELEPORTATION,
     ENVISION_LOCATION,
-    FALSE_INFORMATION;
+    FALSE_INFORMATION,
+    CALAMITY_INFUSION;
 
     public static final StreamCodec<ByteBuf, TeleportUse> STREAM_CODEC =
             ByteBufCodecs.VAR_INT.map(TeleportUse::fromId, TeleportUse::ordinal);

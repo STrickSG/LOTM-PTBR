@@ -6,10 +6,11 @@ import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
-import de.jakob.lotm.beyonders.abilities.tyrant.TorrentialDownpourAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.CataclysmBeaconingAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.projectiles.FireballEntity;
 import de.jakob.lotm.entity.custom.projectiles.GiantFireballEntity;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -37,7 +38,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public final class DownpourFlameHandler {
-    private static final double RADIUS = 36;
     private static final float FIRE_DAMAGE_FACTOR = 0.5f;
     private static final int FIREBALL_LIFE = 10;
     private static final int MAX_BURN_TICKS = 20;
@@ -51,17 +51,17 @@ public final class DownpourFlameHandler {
     }
 
     private static boolean inDownpour(ServerLevel level, Vec3 position) {
-        for (TorrentialDownpourAbility.TorrentialDownpourData data : TorrentialDownpourAbility.getActiveDownpours()) {
+        for (CataclysmBeaconingAbility.TorrentialDownpourData data : CataclysmBeaconingAbility.getActiveDownpours()) {
             if (data.frozen() || data.loc().getLevel() != level) continue;
-            if (data.loc().getPosition().distanceToSqr(position) <= RADIUS * RADIUS) return true;
+            if (data.loc().getPosition().distanceToSqr(position) <= data.radius() * data.radius()) return true;
         }
         return false;
     }
 
-    private static TorrentialDownpourAbility.TorrentialDownpourData strongDownpour(ServerLevel level, LivingEntity entity) {
-        for (TorrentialDownpourAbility.TorrentialDownpourData data : TorrentialDownpourAbility.getActiveDownpours()) {
+    private static CataclysmBeaconingAbility.TorrentialDownpourData strongDownpour(ServerLevel level, LivingEntity entity) {
+        for (CataclysmBeaconingAbility.TorrentialDownpourData data : CataclysmBeaconingAbility.getActiveDownpours()) {
             if (data.frozen() || data.sequence() > 3 || data.loc().getLevel() != level || entity.getUUID().equals(data.owner())) continue;
-            if (data.loc().getPosition().distanceToSqr(entity.position()) <= RADIUS * RADIUS) return data;
+            if (data.loc().getPosition().distanceToSqr(entity.position()) <= data.radius() * data.radius()) return data;
         }
         return null;
     }
@@ -80,7 +80,7 @@ public final class DownpourFlameHandler {
     @SubscribeEvent
     public static void onAbilityUse(AbilityUseEvent event) {
         LivingEntity user = event.getEntity();
-        if (!(user.level() instanceof ServerLevel level) || TorrentialDownpourAbility.getActiveDownpours().isEmpty()) return;
+        if (!(user.level() instanceof ServerLevel level) || CataclysmBeaconingAbility.getActiveDownpours().isEmpty()) return;
         Ability ability = event.getAbility();
         boolean fire = isFireAbility(ability);
         boolean perception = PERCEPTION.contains(ability.getId());
@@ -92,7 +92,7 @@ public final class DownpourFlameHandler {
             level.sendParticles(ParticleTypes.CLOUD, user.getX(), user.getEyeY(), user.getZ(), 10, 0.3, 0.3, 0.3, 0.02);
             level.playSound(null, user.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1f, 1f);
         }
-        user.sendSystemMessage(Component.translatable(fire ? "ability.lotmcraft.torrential_downpour.fire_failed" : "ability.lotmcraft.torrential_downpour.perception_failed").withColor(0xFF1e78ff));
+        AbilityUtil.sendActionBar(user, Component.translatable(fire ? "ability.lotmcraft.torrential_downpour.fire_failed" : "ability.lotmcraft.torrential_downpour.perception_failed").withColor(0xFF1e78ff));
     }
 
     private static void suppressPerception(ServerLevel level) {
@@ -100,7 +100,7 @@ public final class DownpourFlameHandler {
             for (String id : PERCEPTION) {
                 if (LOTMCraft.abilityHandler.getById(id) instanceof ToggleAbility toggle && toggle.isActiveForEntity(entity)) {
                     toggle.forceCancel(level, entity);
-                    entity.sendSystemMessage(Component.translatable("ability.lotmcraft.torrential_downpour.perception_failed").withColor(0xFF1e78ff));
+                    AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.torrential_downpour.perception_failed").withColor(0xFF1e78ff));
                 }
             }
         }
@@ -108,17 +108,17 @@ public final class DownpourFlameHandler {
 
     private static AABB everywhere(ServerLevel level) {
         AABB box = null;
-        for (TorrentialDownpourAbility.TorrentialDownpourData data : TorrentialDownpourAbility.getActiveDownpours()) {
+        for (CataclysmBeaconingAbility.TorrentialDownpourData data : CataclysmBeaconingAbility.getActiveDownpours()) {
             if (data.frozen() || data.sequence() > 3 || data.loc().getLevel() != level) continue;
             Vec3 center = data.loc().getPosition();
-            AABB area = new AABB(center, center).inflate(RADIUS, 24, RADIUS);
+            AABB area = new AABB(center, center).inflate(data.radius(), 24, data.radius());
             box = box == null ? area : box.minmax(area);
         }
         return box == null ? new AABB(0, 0, 0, 0, 0, 0) : box;
     }
 
     private static void sense(ServerLevel level) {
-        for (TorrentialDownpourAbility.TorrentialDownpourData data : TorrentialDownpourAbility.getActiveDownpours()) {
+        for (CataclysmBeaconingAbility.TorrentialDownpourData data : CataclysmBeaconingAbility.getActiveDownpours()) {
             if (data.frozen() || data.sequence() > 3 || data.loc().getLevel() != level || data.owner() == null) continue;
             if (!(level.getEntity(data.owner()) instanceof Player owner)) continue;
             Vec3 center = data.loc().getPosition();
@@ -126,12 +126,12 @@ public final class DownpourFlameHandler {
             boolean global = data.sequence() <= 2;
             for (Player player : level.players()) {
                 if (player == owner || player.isSpectator()) continue;
-                boolean underRain = player.distanceToSqr(center) <= RADIUS * RADIUS || (global && level.isRainingAt(player.blockPosition().above()));
+                boolean underRain = player.distanceToSqr(center) <= data.radius() * data.radius() || (global && level.isRainingAt(player.blockPosition().above()));
                 if (!underRain) continue;
                 felt.add(player.getName().getString() + " (" + direction(player.getBlockX() - owner.getBlockX(), player.getBlockZ() - owner.getBlockZ()) + ", " + (int) player.distanceTo(owner) + "m)");
             }
             if (felt.isEmpty()) continue;
-            owner.sendSystemMessage(Component.translatable("ability.lotmcraft.torrential_downpour.sense", String.join(", ", felt)).withColor(0xFF1e78ff));
+            AbilityUtil.sendActionBar(owner, Component.translatable("ability.lotmcraft.torrential_downpour.sense", String.join(", ", felt)).withColor(0xFF1e78ff));
         }
     }
 
@@ -157,21 +157,21 @@ public final class DownpourFlameHandler {
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel level) || !isFire(event.getSource())) return;
-        if (TorrentialDownpourAbility.getActiveDownpours().isEmpty() || !inDownpour(level, victim.position())) return;
+        if (CataclysmBeaconingAbility.getActiveDownpours().isEmpty() || !inDownpour(level, victim.position())) return;
         event.setAmount(event.getAmount() * FIRE_DAMAGE_FACTOR);
     }
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
-        if (TorrentialDownpourAbility.getActiveDownpours().isEmpty()) {
+        if (CataclysmBeaconingAbility.getActiveDownpours().isEmpty()) {
             drenched.clear();
             return;
         }
-        for (TorrentialDownpourAbility.TorrentialDownpourData data : TorrentialDownpourAbility.getActiveDownpours()) {
+        for (CataclysmBeaconingAbility.TorrentialDownpourData data : CataclysmBeaconingAbility.getActiveDownpours()) {
             if (data.frozen() || data.loc().getLevel() != level) continue;
             Vec3 center = data.loc().getPosition();
-            AABB area = new AABB(center, center).inflate(RADIUS, 24, RADIUS);
+            AABB area = new AABB(center, center).inflate(data.radius(), 24, data.radius());
             for (Projectile projectile : level.getEntitiesOfClass(Projectile.class, area, DownpourFlameHandler::isFlaming)) {
                 int ticks = drenched.merge(projectile.getUUID(), 1, Integer::sum);
                 if (ticks < FIREBALL_LIFE) continue;

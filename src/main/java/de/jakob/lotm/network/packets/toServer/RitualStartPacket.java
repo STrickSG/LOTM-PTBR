@@ -42,6 +42,7 @@ public record RitualStartPacket(BlockPos pos, String field1, String field2, Stri
             if (!(context.player() instanceof ServerPlayer serverPlayer)) return;
 
             Level level = serverPlayer.level();
+            if (serverPlayer.distanceToSqr(payload.pos().getX() + 0.5, payload.pos().getY() + 0.5, payload.pos().getZ() + 0.5) > 64 || !level.isLoaded(payload.pos())) return;
             if (level.getBlockEntity(payload.pos()) instanceof RitualisticTableBlockEntity be) {
 
                 // basic sanity check so a modified client can't fake distance

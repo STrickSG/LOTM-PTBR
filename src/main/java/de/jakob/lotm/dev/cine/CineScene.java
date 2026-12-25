@@ -13,12 +13,16 @@ public class CineScene {
     public int settle = 40;
     public int cooldown = 20;
     public int crf = 14;
+    public String preset = "medium";
+    public boolean silent = true;
     public boolean throttle = true;
     public boolean gui;
     /** keep screens (story dialogue) open instead of closing every screen each tick */
     public boolean screens;
     /** with gui: only these HUD layers are drawn (e.g. "minecraft:boss_overlay"); null = all */
     public List<String> hud;
+    public int guiScale = 0;
+    public int renderDistance = 20;
     /** Iris shader pack on (true) or off (false) for this take; null = leave as it is */
     public Boolean shaders;
 
@@ -101,6 +105,19 @@ public class CineScene {
         public Boolean letterbox;
         /** client side: close the open screen */
         public boolean closeScreen;
+        public double[] at;
+        public String reenact;
+        public String art;
+        public Integer pressure;
+        public List<String> bar;
+        public Integer advance;
+        public String interact;
+        public String key;
+        public double[] mouse;
+        public int over;
+        public String button;
+        public boolean click;
+        public double scroll;
     }
 
     public static class Dialogue {

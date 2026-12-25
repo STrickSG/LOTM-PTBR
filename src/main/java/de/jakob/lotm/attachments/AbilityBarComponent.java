@@ -11,6 +11,15 @@ import java.util.ArrayList;
 
 public class AbilityBarComponent implements INBTSerializable<CompoundTag> {
     private ArrayList<String> abilities = new ArrayList<>();
+    private int size = 20;
+
+    public int getSize() {
+        return size;
+    }
+
+    public void setSize(int size) {
+        this.size = size;
+    }
 
     public ArrayList<String> getAbilities() {
         return abilities;
@@ -23,6 +32,7 @@ public class AbilityBarComponent implements INBTSerializable<CompoundTag> {
     public AbilityBarComponent copy(){
         var result = new AbilityBarComponent();
         result.abilities = new ArrayList<>(abilities);
+        result.size = size;
 
         return result;
     }
@@ -37,12 +47,14 @@ public class AbilityBarComponent implements INBTSerializable<CompoundTag> {
         }
 
         tag.put("Abilities", list);
+        tag.putInt("Size", size);
         return tag;
     }
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
         abilities.clear();
+        size = tag.contains("Size", Tag.TAG_INT) ? tag.getInt("Size") : 20;
 
         if (tag.contains("Abilities", Tag.TAG_LIST)) {
             ListTag list = tag.getList("Abilities", Tag.TAG_STRING);

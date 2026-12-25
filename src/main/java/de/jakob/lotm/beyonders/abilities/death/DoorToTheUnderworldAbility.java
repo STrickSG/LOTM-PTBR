@@ -42,7 +42,7 @@ public class DoorToTheUnderworldAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(4, 5, 6, 7, 8, 10));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(3350f, 1950f, 1400f, 970f, 860f, 600f));
+        dynamicSpirituality = new LinkedList<>(List.of(3350f, 1950f, 1400f, 970f, 860f, 570f));
 
         baseDamage = 16f;
     }
@@ -54,7 +54,7 @@ public class DoorToTheUnderworldAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 600;
+        return 570;
     }
 
     @Override

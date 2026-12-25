@@ -55,10 +55,15 @@ public class LightConcealmentAbility extends Ability {
     private static final Map<UUID, Hidden> hidden = new HashMap<>();
     private static final List<Zone> unshadowedZones = new ArrayList<>();
 
+    public static void clearServerState() {
+        hidden.clear();
+    }
+
     public LightConcealmentAbility(String id) {
         super(id, 8);
         canBeUsedByNPC = false;
         hasDynamicSpirituality = true;
+        canBeImitated = false;
         dynamicSpirituality = new LinkedList<>(List.of(4400f, 2800f, 1800f, 1100f));
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 4, 6, 8));

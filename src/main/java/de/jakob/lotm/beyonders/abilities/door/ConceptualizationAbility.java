@@ -1,32 +1,25 @@
 package de.jakob.lotm.beyonders.abilities.door;
 
 import de.jakob.lotm.entity.goals.NPCAI;
-import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.DisabledFlightComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
+import de.jakob.lotm.beyonders.abilities.common.ImmaterialForm;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
-import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.neoforged.bus.api.EventPriority;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.UUID;
 
-@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class ConceptualizationAbility extends ToggleAbility {
     private static HashSet<UUID> active = new HashSet<>();
 
@@ -37,6 +30,7 @@ public class ConceptualizationAbility extends ToggleAbility {
         canBeReplicated = false;
         canBeUsedInArtifact = false;
         canBeShared = false;
+        canBeImitated = false;
         tickRate = 1;
 
     }
@@ -62,6 +56,7 @@ public class ConceptualizationAbility extends ToggleAbility {
         TransformationComponent transformationComponent = entity.getData(ModAttachments.TRANSFORMATION_COMPONENT);
         transformationComponent.setTransformedAndSync(true, entity);
         transformationComponent.setTransformationIndexAndSync(TransformationComponent.TransformationType.CONCEPTUALIZATION, entity);
+        ImmaterialForm.enter(entity, ImmaterialForm.Form.CONCEPTUALIZATION, getId());
     }
 
     @Override
@@ -122,6 +117,7 @@ public class ConceptualizationAbility extends ToggleAbility {
         }
 
         active.remove(entity.getUUID());
+        ImmaterialForm.exit(entity);
 
         TransformationComponent transformationComponent = entity.getData(ModAttachments.TRANSFORMATION_COMPONENT);
         if(transformationComponent.isTransformed() && transformationComponent.getTransformationIndex() == TransformationComponent.TransformationType.CONCEPTUALIZATION.getIndex()) {
@@ -132,21 +128,6 @@ public class ConceptualizationAbility extends ToggleAbility {
             entity.resetFallDistance();
             entity.fallDistance = 0;
         });
-    }
-
-    @SubscribeEvent(priority = EventPriority.LOW)
-    public static void onLivingDamage(LivingIncomingDamageEvent event) {
-        var entity = event.getEntity();
-        if(!active.contains(entity.getUUID())) return;
-
-        var source = event.getSource();
-        if(source.is(ModDamageTypes.INFORMATION_DESTRUCTION)){
-            active.remove(entity.getUUID());
-            return;
-        }
-
-        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
-        event.setCanceled(true);
     }
 
     @Override

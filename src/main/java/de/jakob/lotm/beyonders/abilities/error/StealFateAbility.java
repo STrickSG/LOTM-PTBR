@@ -10,6 +10,7 @@ import de.jakob.lotm.beyonders.abilities.error.handler.ErrorUtil;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.FateKeeperPassiveAbility;
 import de.jakob.lotm.beyonders.abilities.error.handler.FateHandler;
 import de.jakob.lotm.beyonders.abilities.error.handler.TheftHandler;
+import de.jakob.lotm.beyonders.abilities.moon.curses.SharedDestiny;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
 import de.jakob.lotm.events.ProhibitionHandler;
 import de.jakob.lotm.util.BeyonderData;
@@ -36,6 +37,7 @@ public class StealFateAbility extends SelectableAbility {
 
     public StealFateAbility(String id) {
         super(id, 30);
+        canBeImitated = false;
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(15, 20, 30));
 
@@ -172,6 +174,7 @@ public class StealFateAbility extends SelectableAbility {
             }
 
             BeyonderData.playerMap.get(targetPlayer.getUUID()).ifPresent(data -> {
+                SharedDestiny.liftProphecy(targetPlayer);
                 List<Prophecy> prophecies = new ArrayList<>(data.prophecies());
                 Collections.shuffle(prophecies, rng);
                 for (int i = 0; i < Math.ceil(prophecies.size() * fraction); i++) {
@@ -182,7 +185,7 @@ public class StealFateAbility extends SelectableAbility {
                 }
             });
 
-            targetPlayer.displayClientMessage(Component.translatable("ability.lotmcraft.steal_fate.victim").withColor(ErrorUtil.FATE_COLOR), false);
+            AbilityUtil.sendActionBar(targetPlayer, Component.translatable("ability.lotmcraft.steal_fate.victim").withColor(ErrorUtil.FATE_COLOR));
         }
 
         FateHandler.redirectHunters(level, thief, target);

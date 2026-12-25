@@ -1,6 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.red_priest.hunt;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.common.ImmaterialForm;
+import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.beyonders.abilities.red_priest.CullAbility;
 import de.jakob.lotm.beyonders.abilities.red_priest.ExplosiveHitsAbility;
 import de.jakob.lotm.beyonders.abilities.red_priest.WeaknessInvestigationAbility;
@@ -10,11 +12,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -35,6 +39,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -53,9 +58,14 @@ public final class RedPriestCombatHandler {
     private record BarrierStrike(BlockPos pos, int hits, long tick) {
     }
 
+    private record Cast(long tick, Set<Integer> struck) {
+    }
+
     private static final Map<UUID, Swing> SWINGS = new ConcurrentHashMap<>();
     private static final Map<UUID, BarrierStrike> BARRIER_STRIKES = new ConcurrentHashMap<>();
     private static final int BARRIER_STREAK = 50;
+    private static final Map<UUID, Cast> CASTS = new ConcurrentHashMap<>();
+    private static final int CAST_WINDOW = 200;
 
     private RedPriestCombatHandler() {
     }
@@ -80,28 +90,59 @@ public final class RedPriestCombatHandler {
         Entity direct = event.getSource().getDirectEntity();
         if (!(sourceEntity instanceof LivingEntity attacker) || attacker == target) return;
 
-        if (direct == attacker) {
-            if (attacker instanceof Player) {
-                Swing swing = SWINGS.get(attacker.getUUID());
-                if (swing != null && swing.targetId() == target.getId() && swing.tick() == level.getGameTime() && swing.factor() != 1f) {
-                    event.setAmount(event.getAmount() * swing.factor());
+        if (direct != attacker) {
+            if (attacker instanceof ServerPlayer player) {
+                if (direct instanceof Projectile projectile && "minecraft".equals(BuiltInRegistries.ENTITY_TYPE.getKey(projectile.getType()).getNamespace())) {
+                    Vec3 now = projectile.position();
+                    Vec3 before = now.subtract(projectile.getDeltaMovement());
+                    float factor = grade(player, target, before, projectile.getDeltaMovement(), now);
+                    if (factor != 1f) event.setAmount(event.getAmount() * factor);
+                } else {
+                    abilityHit(event, player, target);
                 }
-            } else if (attacker instanceof Mob && event.getSource().is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK)) {
-                ExplosiveHitsAbility.detonate(attacker, target);
             }
             return;
         }
 
-        if (direct instanceof Projectile projectile && attacker instanceof ServerPlayer player) {
-            Vec3 now = projectile.position();
-            Vec3 before = now.subtract(projectile.getDeltaMovement());
-            float factor = grade(player, target, before, projectile.getDeltaMovement(), now);
-            if (factor != 1f) event.setAmount(event.getAmount() * factor);
+        if (attacker instanceof Player) {
+            Swing swing = SWINGS.get(attacker.getUUID());
+            if (swing != null && swing.targetId() == target.getId() && swing.tick() == level.getGameTime()) {
+                if (swing.factor() != 1f) event.setAmount(event.getAmount() * swing.factor());
+            } else if (attacker instanceof ServerPlayer player && !event.getSource().is(DamageTypes.PLAYER_ATTACK)) {
+                abilityHit(event, player, target);
+            }
+        } else if (attacker instanceof Mob && event.getSource().is(net.minecraft.world.damagesource.DamageTypes.MOB_ATTACK)) {
+            ExplosiveHitsAbility.detonate(attacker, target);
         }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onAbilityCast(AbilityUseEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || event.getAbility() instanceof CullAbility) return;
+        if (!CullAbility.isActive(player)) return;
+        CASTS.put(player.getUUID(), new Cast(player.level().getGameTime(), ConcurrentHashMap.newKeySet()));
+    }
+
+    private static void abilityHit(LivingIncomingDamageEvent event, ServerPlayer player, LivingEntity target) {
+        Cast cast = CASTS.get(player.getUUID());
+        if (cast == null || player.level().getGameTime() - cast.tick() > CAST_WINDOW) return;
+        if (!CullAbility.isActive(player) || target.distanceToSqr(player) >= 48 * 48 || ImmaterialForm.inForm(target)) return;
+        if (!cast.struck().add(target.getId())) return;
+        event.setAmount(event.getAmount() * cull(player, target, BeyonderData.getSequence(player)));
+    }
+
+    private static float cull(ServerPlayer player, LivingEntity target, int seq) {
+        float closeness = CullMarks.grade(player, target);
+        CullMarks.restart(player, target, closeness);
+        if (CullTiming.perfect(closeness)) {
+            player.level().playSound(null, target.blockPosition(), SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 1.1f, 0.6f);
+        }
+        return CullTiming.multiplier(closeness, seq);
     }
 
     private static float grade(ServerPlayer player, LivingEntity target, Vec3 from, Vec3 dir, Vec3 segmentEnd) {
         float factor = 1f;
+        if (ImmaterialForm.inForm(target)) return factor;
         int seq = BeyonderData.getSequence(player);
 
         if (WeaknessInvestigationAbility.isActive(player)) {
@@ -118,12 +159,7 @@ public final class RedPriestCombatHandler {
         }
 
         if (CullAbility.isActive(player) && target.distanceToSqr(player) < 48 * 48) {
-            float closeness = CullMarks.grade(player, target);
-            factor *= CullTiming.multiplier(closeness, seq);
-            CullMarks.restart(player, target, closeness);
-            if (CullTiming.perfect(closeness)) {
-                player.level().playSound(null, target.blockPosition(), SoundEvents.TRIDENT_HIT, SoundSource.PLAYERS, 1.1f, 0.6f);
-            }
+            factor *= cull(player, target, seq);
         }
         return factor;
     }
@@ -184,6 +220,7 @@ public final class RedPriestCombatHandler {
         UUID id = event.getEntity().getUUID();
         SWINGS.remove(id);
         BARRIER_STRIKES.remove(id);
+        CASTS.remove(id);
         WeakSpots.forget(id);
         CullMarks.forget(id);
     }

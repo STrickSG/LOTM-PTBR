@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "lotmcraft:door_cathedral_end",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 667120345,
+    "spacing": 64,
+    "separation": 24,
+    "exclusion_zone": {
+      "other_set": "minecraft:end_cities",
+      "chunk_count": 6
+    }
+  }
+}

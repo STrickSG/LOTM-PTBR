@@ -55,6 +55,8 @@ public final class CharacteristicPassing {
         final float[] memory = {0f, 0f};
         final float[] puzzle = {0f, 0f};
         final float[] maze = {0f, 0f};
+        final int[] progress = new int[2];
+        final int[] phaseStart = new int[2];
         final int[] board = new int[9];
         final float[] points = new float[2];
         int stage = 0;
@@ -113,7 +115,7 @@ public final class CharacteristicPassing {
         }
         REQUESTS.put(target.getUUID(), new Request(player.getUUID(), now + 600));
         target.sendSystemMessage(Component.translatable("lotmcraft.characteristic_passing.invite", player.getDisplayName()).withStyle(ChatFormatting.GOLD));
-        player.sendSystemMessage(Component.translatable("lotmcraft.characteristic_passing.invited", target.getDisplayName()).withStyle(ChatFormatting.GRAY));
+        AbilityUtil.sendActionBar(player, Component.translatable("lotmcraft.characteristic_passing.invited", target.getDisplayName()).withStyle(ChatFormatting.GRAY));
         return null;
     }
 
@@ -121,6 +123,7 @@ public final class CharacteristicPassing {
         Duel duel = new Duel(first.getUUID(), second.getUUID(), first.getRandom().nextLong(), now(first.server) + 20 * 240);
         DUELS.put(first.getUUID(), duel);
         DUELS.put(second.getUUID(), duel);
+        Arrays.fill(duel.phaseStart, now(first.server));
         for (ServerPlayer player : new ServerPlayer[]{first, second}) {
             player.closeContainer();
             CompoundTag tag = kind("start");
@@ -140,14 +143,23 @@ public final class CharacteristicPassing {
         if (duel == null) return;
         int index = duel.index(player.getUUID());
         switch (kind) {
-            case "scores" -> {
-                if (duel.stage != 0 || duel.rhythm[index] >= 0f) return;
-                duel.rhythm[index] = Math.clamp(tag.getFloat("rhythm"), 0f, 1f);
-                duel.snake[index] = Math.clamp(tag.getInt("snake"), 0, 360);
-                duel.memory[index] = Math.clamp(tag.getFloat("memory"), 0f, 1f);
-                duel.puzzle[index] = Math.clamp(tag.getFloat("puzzle"), 0f, 1f);
-                duel.maze[index] = Math.clamp(tag.getFloat("maze"), 0f, 1f);
-                if (duel.rhythm[1 - index] >= 0f) beginBoard(player.server, duel);
+            case "game" -> {
+                int phase = duel.progress[index];
+                if (duel.stage != 0 || phase >= 5 || tag.getInt("phase") != phase) return;
+                int at = now(player.server);
+                long elapsed = (at - duel.phaseStart[index]) * 50L;
+                duel.phaseStart[index] = at;
+                duel.progress[index] = phase + 1;
+                long[] seeds = DuelGames.seeds(duel.seed);
+                switch (phase) {
+                    case 0 -> duel.rhythm[index] = DuelGames.rhythm(tag.getLongArray("inputs"), elapsed);
+                    case 1 -> duel.snake[index] = DuelGames.snake(seeds[0], tag.getIntArray("inputs"), tag.getInt("steps"), elapsed);
+                    case 2 -> duel.memory[index] = DuelGames.memory(seeds[1], tag.getIntArray("inputs"), elapsed);
+                    case 3 -> duel.puzzle[index] = DuelGames.puzzle(seeds[2], tag.getIntArray("inputs"), elapsed);
+                    default -> duel.maze[index] = DuelGames.maze(seeds[3], tag.getIntArray("inputs"), elapsed);
+                }
+                if (phase < 4) return;
+                if (duel.progress[1 - index] >= 5) beginBoard(player.server, duel);
                 else send(player, kind("waiting"));
             }
             case "move" -> {
@@ -415,7 +427,7 @@ public final class CharacteristicPassing {
         CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
         persisted.put(CHARGE, charge);
         player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
-        player.sendSystemMessage(Component.translatable(type < 0 ? "lotmcraft.characteristic_passing.charged_item" : "lotmcraft.characteristic_passing.charged_mythical", type)
+        AbilityUtil.sendActionBar(player, Component.translatable(type < 0 ? "lotmcraft.characteristic_passing.charged_item" : "lotmcraft.characteristic_passing.charged_mythical", type)
                 .withStyle(ChatFormatting.GOLD));
     }
 

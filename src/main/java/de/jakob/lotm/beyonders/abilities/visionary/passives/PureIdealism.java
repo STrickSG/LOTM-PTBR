@@ -20,6 +20,7 @@ import java.util.Map;
 public class PureIdealism extends PassiveAbility {
     public PureIdealism(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

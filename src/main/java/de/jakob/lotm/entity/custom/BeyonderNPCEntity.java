@@ -8,11 +8,13 @@ import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.goals.AbilityUseGoal;
 import de.jakob.lotm.entity.goals.BeyonderCombatGoal;
 import de.jakob.lotm.entity.goals.RangedCombatGoal;
+import de.jakob.lotm.faction.FactionAffiliation;
+import de.jakob.lotm.faction.NpcFactionRules;
 import de.jakob.lotm.gamerule.ModGameRules;
-import de.jakob.lotm.gui.custom.trades.BeyonderTradeMenu;
 import de.jakob.lotm.item.ModItems;
-import de.jakob.lotm.beyonders.quest.QuestManager;
+import de.jakob.lotm.beyonders.quest.QuestHelper;
 import de.jakob.lotm.beyonders.quest.QuestRegistry;
+import de.jakob.lotm.beyonders.quest.dialogue.NpcDialogue;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.Config;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -52,8 +54,10 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.AABB;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class BeyonderNPCEntity extends PathfinderMob {
     // ========================= Constants =========================
@@ -89,6 +93,8 @@ public class BeyonderNPCEntity extends PathfinderMob {
             SynchedEntityData.defineId(BeyonderNPCEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Optional<UUID>> TARGET_PLAYER_UUID =
             SynchedEntityData.defineId(BeyonderNPCEntity.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<String> FACTION =
+            SynchedEntityData.defineId(BeyonderNPCEntity.class, EntityDataSerializers.STRING);
 
     // ========================= Instance Fields =========================
     private String _pathway = "none";
@@ -101,9 +107,14 @@ public class BeyonderNPCEntity extends PathfinderMob {
 
     private boolean shouldIgnoreGamerule = false;
 
+    private boolean naturalSpawn = false;
+    private boolean conversable = false;
+    private String forcedQuest = null;
+
     // ========================= Constructors =========================
     public BeyonderNPCEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         this(entityType, level, false);
+        this.naturalSpawn = true;
     }
 
     public BeyonderNPCEntity(EntityType<? extends PathfinderMob> entityType, Level level, boolean hostile) {
@@ -130,7 +141,7 @@ public class BeyonderNPCEntity extends PathfinderMob {
             this._pathway = pathway;
             this._sequence = sequence;
             if(!level.isClientSide) {
-                BeyonderData.setBeyonder(this, pathway, sequence);
+                BeyonderData.setBeyonder(this, pathway, sequence, false, true, true, false);
             }
         }
         else {
@@ -142,7 +153,7 @@ public class BeyonderNPCEntity extends PathfinderMob {
                 _sequence = random.nextInt(BeyonderData.getHighestImplementedSequence(_pathway), 10);
             }
             if(!level.isClientSide) {
-                BeyonderData.setBeyonder(this, _pathway, _sequence);
+                BeyonderData.setBeyonder(this, _pathway, _sequence, false, true, true, false);
             }
         }
         this._hasQuest = _hasQuest;
@@ -215,12 +226,20 @@ public class BeyonderNPCEntity extends PathfinderMob {
                 this.getPersistentData().putBoolean("Initialized", true);
                 NpcCorruption.roll(this);
 
-                if ((random.nextFloat() < QUEST_SPAWN_CHANCE * Config.BEYONDER_QUEST_CHANCE_MULTIPLIER.get() || this._hasQuest == Boolean.TRUE) && this._hasQuest != Boolean.FALSE) {
+                this.conversable = (naturalSpawn || this._hasQuest == Boolean.TRUE || this._hasTrade == Boolean.TRUE)
+                        && !this.getPersistentData().getBoolean("VoidSummoned");
+                this.getPersistentData().putBoolean("lotm_conversable", conversable);
+
+                if (forcedQuest != null && QuestRegistry.getQuest(forcedQuest) != null) {
+                    setQuestId(forcedQuest);
+                } else if ((random.nextFloat() < questChance() * Config.BEYONDER_QUEST_CHANCE_MULTIPLIER.get() || this._hasQuest == Boolean.TRUE) && this._hasQuest != Boolean.FALSE) {
                     String randomQuestId = QuestRegistry.getRandomMatchingQuest(this);
                     if (randomQuestId != null) {
                         setQuestId(randomQuestId);
                     }
-                } else if((random.nextFloat() < TRADE_SPAWN_CHANCE * Config.BEYONDER_TRADE_CHANCE_MULTIPLIER.get() || this._hasTrade == Boolean.TRUE) && this._hasTrade != Boolean.FALSE) {
+                }
+
+                if((random.nextFloat() < tradeChance() * Config.BEYONDER_TRADE_CHANCE_MULTIPLIER.get() || this._hasTrade == Boolean.TRUE) && this._hasTrade != Boolean.FALSE) {
                     ListTag trades = new ListTag();
                     for(int i = 0; i < random.nextInt(2, 5); i++) {
                         TradeEntry entry = generateRandomTrade(random);
@@ -232,11 +251,16 @@ public class BeyonderNPCEntity extends PathfinderMob {
                     tradesCompound.put("trades", trades);
                     setTrades(tradesCompound);
                 }
+            } else if (this.getPersistentData().contains("lotm_conversable")) {
+                this.conversable = this.getPersistentData().getBoolean("lotm_conversable");
+            } else {
+                this.conversable = !this.getPersistentData().getBoolean("VoidSummoned") && !this.getPersistentData().hasUUID("lotm_beyonder_summoner");
+                this.getPersistentData().putBoolean("lotm_conversable", conversable);
             }
 
             // Sync beyonder data
             if (this._sequence != -1 && !this._pathway.equals("none")) {
-                BeyonderData.setBeyonder(this, this._pathway, _sequence);
+                BeyonderData.setBeyonder(this, this._pathway, _sequence, false, true, true, false);
             }
             updateGoalsBasedOnHostilityAndTrades();
         }
@@ -270,13 +294,31 @@ public class BeyonderNPCEntity extends PathfinderMob {
 
         this.goalSelector.addGoal(3, new BeyonderCombatGoal(this, 1.0D));
 
-        if(!hasTrades()) this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0D));
+        if(!hasTrades() && wanders()) this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0D));
 
         if (isHostile()) {
-            this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+            this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+                    target -> !(target instanceof Player player && NpcFactionRules.spares(this, player))));
         } else {
             this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Monster.class, true));
+            this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+                    target -> target instanceof Player player && NpcFactionRules.hostileTo(this, player)));
         }
+
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, BeyonderNPCEntity.class, 10, true, false,
+                target -> target instanceof BeyonderNPCEntity other && NpcFactionRules.enemies(this, other)));
+    }
+
+    protected boolean wanders() {
+        return true;
+    }
+
+    protected float questChance() {
+        return QUEST_SPAWN_CHANCE;
+    }
+
+    protected float tradeChance() {
+        return TRADE_SPAWN_CHANCE;
     }
 
     @Override
@@ -291,6 +333,15 @@ public class BeyonderNPCEntity extends PathfinderMob {
 
         if (this.level().isClientSide) {
             return;
+        }
+
+        QuestHelper.tickVanish(this);
+        if (this.isRemoved()) {
+            return;
+        }
+
+        if (getFactionId().isEmpty() && this.level() instanceof ServerLevel serverLevel) {
+            setFactionId(canJoinFaction() ? FactionAffiliation.roll(serverLevel, this) : "rogue");
         }
 
         if (isPuppetWarrior() && tickCounter >= getMaxLifetimeIfPuppet()) {
@@ -340,7 +391,7 @@ public class BeyonderNPCEntity extends PathfinderMob {
                 this.hasEffect(ModEffects.MUTATED) ||
                 isPuppetWarrior() ||
                 isHostile() ||
-                getCurrentTarget() != null ||
+                getCurrentTarget() instanceof Player ||
                 this.getPersistentData().getBoolean("VoidSummoned");
     }
 
@@ -399,6 +450,14 @@ public class BeyonderNPCEntity extends PathfinderMob {
         super.dropCustomDeathLoot(level, damageSource, recentlyHit);
     }
 
+    public void clearPathway() {
+        this._pathway = "none";
+        this._sequence = -1;
+        if (!this.level().isClientSide) {
+            BeyonderData.clearBeyonderData(this);
+        }
+    }
+
     public void setShouldDrop(Boolean value){
         shouldDrop = value;
     }
@@ -425,20 +484,39 @@ public class BeyonderNPCEntity extends PathfinderMob {
             return InteractionResult.PASS;
         }
 
-        if (hasTrades()) {
-            serverPlayer.openMenu(new net.minecraft.world.SimpleMenuProvider(
-                    (windowId, inv, p) -> new BeyonderTradeMenu(windowId, inv, this.getId()),
-                    net.minecraft.network.chat.Component.literal("Trades")
-            ), buf -> buf.writeVarInt(this.getId()));
-            return InteractionResult.SUCCESS;
-        }
-
-        if (getQuestId().isEmpty()) {
+        ItemStack held = player.getItemInHand(hand);
+        if (!held.isEmpty() && (player.isShiftKeyDown() || interactsWithEntities(held.getItem()))) {
             return InteractionResult.PASS;
         }
 
-        QuestManager.openQuestDialog(serverPlayer, getQuestId(), getId());
-        return InteractionResult.SUCCESS;
+        boolean questNpc = QuestHelper.isQuestNpc(this) && !isHostile();
+        if (!questNpc && !canConverse()) {
+            return InteractionResult.PASS;
+        }
+
+        return NpcDialogue.open(serverPlayer, this) ? InteractionResult.SUCCESS : InteractionResult.PASS;
+    }
+
+    public void setPlacedByCommand(@Nullable String questId) {
+        this.naturalSpawn = true;
+        this.forcedQuest = questId;
+    }
+
+    public boolean canConverse() {
+        return isAlive() && conversable && !shouldClearQuest();
+    }
+
+    private static final Map<Class<?>, Boolean> ENTITY_ITEMS = new ConcurrentHashMap<>();
+
+    private static boolean interactsWithEntities(Item item) {
+        return ENTITY_ITEMS.computeIfAbsent(item.getClass(), type -> {
+            try {
+                return type.getMethod("interactLivingEntity", ItemStack.class, Player.class, LivingEntity.class, InteractionHand.class)
+                        .getDeclaringClass() != Item.class;
+            } catch (NoSuchMethodException e) {
+                return false;
+            }
+        });
     }
 
     // ========================= Trade System =========================
@@ -585,6 +663,7 @@ public class BeyonderNPCEntity extends PathfinderMob {
         builder.define(IS_PUPPET_WARRIOR, false);
         builder.define(MAX_LIFETIME_IF_IS_PUPPET, DEFAULT_PUPPET_LIFETIME);
         builder.define(TARGET_PLAYER_UUID, Optional.empty());
+        builder.define(FACTION, "");
     }
 
     @Override
@@ -603,6 +682,8 @@ public class BeyonderNPCEntity extends PathfinderMob {
 
         compound.putString("Pathway", _pathway);
         compound.putInt("Sequence", _sequence);
+        compound.putBoolean("ShouldDrop", shouldDrop);
+        compound.putString("Faction", getFactionId());
     }
 
     @Override
@@ -621,6 +702,8 @@ public class BeyonderNPCEntity extends PathfinderMob {
 
         if (compound.contains("Pathway")) _pathway = compound.getString("Pathway");
         if (compound.contains("Sequence")) _sequence = compound.getInt("Sequence");
+        if (compound.contains("ShouldDrop")) shouldDrop = compound.getBoolean("ShouldDrop");
+        if (compound.contains("Faction")) setFactionId(compound.getString("Faction"));
     }
 
     // ========================= Getters and Setters =========================
@@ -654,6 +737,9 @@ public class BeyonderNPCEntity extends PathfinderMob {
             }
         }
         String skinName = getSkinName();
+        if (skinName.startsWith("moonform:")) {
+            skinName = "amon";
+        }
         if (skinName.contains("/")) {
             return ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/entity/" + skinName + ".png");
         }
@@ -675,6 +761,37 @@ public class BeyonderNPCEntity extends PathfinderMob {
 
     public int get_sequence() {
         return BeyonderData.getSequence(this);
+    }
+
+    public void setPathwayAndSequence(String pathway, int sequence) {
+        this._pathway = pathway;
+        this._sequence = sequence;
+        if (!this.level().isClientSide) {
+            BeyonderData.setBeyonder(this, pathway, sequence);
+        }
+    }
+
+    public String getFactionId() {
+        return this.entityData.get(FACTION);
+    }
+
+    public void setFactionId(String factionId) {
+        this.entityData.set(FACTION, factionId);
+    }
+
+    public boolean isRogue() {
+        String faction = getFactionId();
+        return faction.isEmpty() || faction.equals("rogue");
+    }
+
+    private boolean canJoinFaction() {
+        if (this.getClass() != BeyonderNPCEntity.class) {
+            return false;
+        }
+        if (this.getPersistentData().getBoolean("VoidSummoned") || isPuppetWarrior()) {
+            return false;
+        }
+        return conversable || this.getPersistentData().hasUUID("lotm_convergence_target");
     }
 
     public String getQuestId() {
@@ -737,6 +854,11 @@ public class BeyonderNPCEntity extends PathfinderMob {
     }
 
     // ========================= Despawn =========================
+
+    @Override
+    public boolean requiresCustomPersistence() {
+        return super.requiresCustomPersistence() || this.getPersistentData().getBoolean("lotm_quest_keep");
+    }
 
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {

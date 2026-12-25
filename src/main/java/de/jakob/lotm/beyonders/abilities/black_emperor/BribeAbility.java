@@ -1,15 +1,16 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor;
 
 import de.jakob.lotm.entity.goals.NPCAI;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.AuthoritySupport;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.CharmAbility;
 import de.jakob.lotm.entity.custom.projectiles.BribeProjectile;
-import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import de.jakob.lotm.util.helper.BribeConnectionRegistry;
-import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -27,6 +28,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -40,7 +42,7 @@ public class BribeAbility extends SelectableAbility {
         public static final BribeTypes[] VALUES = values();
     }
     private static final RandomSource RANDOM = RandomSource.create();
-    private static final Map<UUID, BribeTypes> SELECTED = new ConcurrentHashMap<>();
+    private static final Map<UUID, BribeTypes> SELECTED = EntityCleanup.track(new ConcurrentHashMap<>());
     private static final HashMap<UUID, UUID> charmed = CharmAbility.getCharmed();
     private static final HashSet<UUID> onCharmedCooldown = new HashSet<>();
     private static final Map<UUID, UUID> ARROGANCE = new HashMap<>();
@@ -50,6 +52,11 @@ public class BribeAbility extends SelectableAbility {
     protected static final String ARROGANCE_TAG = "BRIBE_ARROGANCE";
     protected static final String CONNECTION_TAG = "BRIBE_CONNECTION";
 
+    public static void clearServerState() {
+        SELECTED.clear();
+        ARROGANCE.clear();
+        onCharmedCooldown.clear();
+    }
 
     public BribeAbility(String id) {
         super(id, 5);
@@ -94,7 +101,7 @@ public class BribeAbility extends SelectableAbility {
 
         ItemStack offhand = entity.getOffhandItem();
         if (offhand.isEmpty()) {
-            entity.sendSystemMessage(Component.literal("You must be holding an item in your off-hand").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(entity, Component.translatable("lotm.black_emperor.bribe.you_must_be_holding_an").withStyle(ChatFormatting.RED));
             if(entity instanceof Player player) AbilityUtil.refund(player, this);
             return;
         }
@@ -127,10 +134,14 @@ public class BribeAbility extends SelectableAbility {
 
     public static void apply(Level level, LivingEntity player, LivingEntity target, BribeTypes type) {
         if (!(level instanceof ServerLevel level1)) return;
+        if (player == target) return;
+        if (shouldStrike(player)) {
+            strike(level1, player, target);
+        }
         if(BeyonderData.isBeyonder(target)) {
             double chance = BlackEmperorEloquenceAbility.calculateMultiplier(BeyonderData.getSequence(player), BeyonderData.getSequence(target));
             if(RANDOM.nextDouble() > chance) {
-                player.sendSystemMessage(Component.literal("Your bribe attempt failed due to sequence gap").withStyle(ChatFormatting.DARK_GRAY));
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.bribe.your_bribe_attempt_failed_due").withStyle(ChatFormatting.DARK_GRAY));
                 return;
             }
 
@@ -140,6 +151,24 @@ public class BribeAbility extends SelectableAbility {
             case ARROGANCE  -> applyArrogance(player, target, level1);
             case CHARM      -> applyCharm(player, target, level1);
             case CONNECTION -> applyConnection(player, target, level1);
+        }
+    }
+
+    private static boolean shouldStrike(LivingEntity player) {
+        return BeyonderData.isBeyonder(player) && "black_emperor".equals(BeyonderData.getPathway(player, true)) && BeyonderData.getSequence(player) <= 1;
+    }
+
+    private static void strike(ServerLevel level, LivingEntity player, LivingEntity target) {
+        int sequence = Math.max(0, BeyonderData.getSequence(player));
+        float damage = 8.0f + (9 - sequence) * 2.0f;
+        target.invulnerableTime = 0;
+        target.hurt(level.damageSources().mobAttack(player), damage);
+        Vec3 look = player.getLookAngle();
+        target.setDeltaMovement(target.getDeltaMovement().add(look.x * 0.7, 0.45, look.z * 0.7));
+        target.hurtMarked = true;
+        FxHandler.playAtFeet(level, "bribe_strike", target);
+        if (target instanceof ServerPlayer targetPlayer) {
+            AuthoritySupport.bar(targetPlayer, "lotm.black_emperor.bribe.imperial_attack");
         }
     }
 
@@ -163,14 +192,12 @@ public class BribeAbility extends SelectableAbility {
                 20 * 5,
                 20*duration,
                 () -> {
-                    UUID mappedCaster = ARROGANCE.get(target.getUUID());
-                    if (mappedCaster == null || !mappedCaster.equals(player.getUUID())) {
+                    UUID mappedPlayer = ARROGANCE.get(target.getUUID());
+                    if (mappedPlayer == null || !mappedPlayer.equals(player.getUUID())) {
                         return;
                     }
 
-                    ParticleUtil.createParticleSpirals(serverLevel, ModParticles.LIGHTNING.get(),
-                            target.position().add(0, 0.5, 0),
-                            0.25, 0.9, 1.4, 0.07, 8, 24, 2, 2);
+                    FxHandler.playAtFeet(serverLevel, "bribe_arrogance", target);
 
 //                    target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 40, 0, false, false, true));
 
@@ -183,8 +210,8 @@ public class BribeAbility extends SelectableAbility {
                     );
                 },
                 () -> {
-                    UUID mappedCaster = ARROGANCE.get(target.getUUID());
-                    if (mappedCaster != null && mappedCaster.equals(player.getUUID())) {
+                    UUID mappedPlayer = ARROGANCE.get(target.getUUID());
+                    if (mappedPlayer != null && mappedPlayer.equals(player.getUUID())) {
                         ARROGANCE.remove(target.getUUID());
                     }
                 },
@@ -195,7 +222,7 @@ public class BribeAbility extends SelectableAbility {
     private static void applyCharm(LivingEntity player, LivingEntity target, ServerLevel level) {
         if(charmed.containsKey(target.getUUID()) || onCharmedCooldown.contains(target.getUUID())) {
             if(player instanceof ServerPlayer serverPlayer) {
-                ClientboundSetActionBarTextPacket packet = new ClientboundSetActionBarTextPacket(Component.literal("The entity was charmed already.").withColor(0xFFf980ff));
+                ClientboundSetActionBarTextPacket packet = new ClientboundSetActionBarTextPacket(Component.translatable("lotm.black_emperor.bribe.the_entity_was_charmed_already").withColor(0xFFf980ff));
                 serverPlayer.connection.send(packet);
                 AbilityUtil.refund(serverPlayer, new BribeAbility("briber_ability"));
             }
@@ -211,8 +238,8 @@ public class BribeAbility extends SelectableAbility {
             charmed.remove(target.getUUID());
         });
 
-        target.sendSystemMessage(Component.literal("You feel yourself being charmed.").withStyle(ChatFormatting.DARK_GRAY));
-        player.sendSystemMessage(Component.literal("You charmed " + target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
+        AbilityUtil.sendActionBar(target, Component.translatable("lotm.black_emperor.bribe.you_feel_yourself_being_charmed").withStyle(ChatFormatting.DARK_GRAY));
+        AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.briber.charmed", target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
 
         // Force-ally the direct target
         if (RANDOM.nextDouble() < 0.20) {
@@ -230,7 +257,7 @@ public class BribeAbility extends SelectableAbility {
                 if (nearby == target || nearby == player) continue;
                 if(AllyUtil.areAllies(nearby, target)) {
                     AllyUtil.removeAllies(nearby, target);
-                    target.sendSystemMessage(Component.literal("You feel your self compelled to betray " + nearby.getName()).withStyle(ChatFormatting.GOLD));
+                    AbilityUtil.sendActionBar(target, Component.translatable("lotm.black_emperor.briber.compelled_to_betray", nearby.getName()).withStyle(ChatFormatting.GOLD));
                 }
             }
         }
@@ -240,7 +267,7 @@ public class BribeAbility extends SelectableAbility {
     private static void applyConnection(LivingEntity player, LivingEntity target, ServerLevel level) {
         int duration = 600; // 30s
         BribeConnectionRegistry.link(player, target, duration);
-        player.sendSystemMessage(Component.literal("You established a connection with " + target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
+        AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.briber.connection", target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
         applyTagFor(player, target, CONNECTION_TAG, duration);
     }
 

@@ -34,9 +34,9 @@ public class PurificationAbility extends SelectableAbility {
     public PurificationAbility(String id) {
         super(id, 8, "purification", "purification_holy");
         optimalDistance = 10f;
-        baseDamage = 18f;
+        baseDamage = 23.5f;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(3000f, 1500f, 900f, 650f, 600f));
+        dynamicSpirituality = new LinkedList<>(List.of(3000f, 1500f, 900f, 440f, 350f));
         isHoldable(20*50,2);
     }
 
@@ -47,7 +47,7 @@ public class PurificationAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 600;
+        return 350;
     }
 
     @Override
@@ -97,6 +97,10 @@ public class PurificationAbility extends SelectableAbility {
         SealedArtifactData data = hand == null ? null : player.getItemInHand(hand).get(ModDataComponents.SEALED_ARTIFACT_DATA);
         if (data == null) {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.purification.no_artifact").withColor(COLOR));
+            return;
+        }
+        if (SealedArtifactItem.holdsNoCharacteristic(player.getItemInHand(hand))) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.purification.manufactured").withColor(COLOR));
             return;
         }
         if (data.sequence() < AbilityUtil.getSeqWithArt(player, this)) {

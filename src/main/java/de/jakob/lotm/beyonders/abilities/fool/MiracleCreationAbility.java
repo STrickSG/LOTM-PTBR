@@ -7,6 +7,7 @@ import de.jakob.lotm.network.packets.handlers.PendingTeleportRequests;
 import de.jakob.lotm.network.packets.handlers.TeleportUse;
 import de.jakob.lotm.rendering.MiracleWheelOverlay;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -46,9 +47,10 @@ public class MiracleCreationAbility extends SelectableAbility {
     public MiracleCreationAbility(String id) {
         super(id, 5);
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(20000f, 8750f, 7000f));
+        dynamicSpirituality = new LinkedList<>(List.of(6000f, 2620f, 2100f));
 
         baseDamage = 1; //needed only to hook into multiplier
     }
@@ -60,7 +62,7 @@ public class MiracleCreationAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 7000;
+        return 2100;
     }
 
     @Override
@@ -91,7 +93,8 @@ public class MiracleCreationAbility extends SelectableAbility {
         switch (abilityIndex) {
             case 0 -> {
                 if(!BeyonderData.isGriefingEnabled(entity)) {
-                    player.displayClientMessage(Component.translatable("lotm.griefing_required").withColor(0xFF5555), true);
+                    AbilityUtil.sendActionBar(player, Component.translatable("lotm.griefing_required").withColor(0xFF5555));
+
                     return;
                 }
                 MiracleWheelOverlay.getInstance().open(player, STRUCTURE_MIRACLES);

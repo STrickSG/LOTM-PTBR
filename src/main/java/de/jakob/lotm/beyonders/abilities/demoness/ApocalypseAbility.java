@@ -43,10 +43,11 @@ public class ApocalypseAbility extends Ability {
         interactionRadius = 50;
         interactionCacheTicks = 110;
         canBeShared = false;
+        canBeImitated = false;
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(10, 20));
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(10000f, 6000f));
+        dynamicSpirituality = new LinkedList<>(List.of(8000f, 2670f));
         baseDamage = 17f;
     }
 
@@ -57,7 +58,7 @@ public class ApocalypseAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 6000;
+        return 2670;
     }
 
     @Override

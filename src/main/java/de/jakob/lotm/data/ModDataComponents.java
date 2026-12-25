@@ -101,6 +101,12 @@ public class ModDataComponents {
                             .persistent(Codec.STRING)
                             .build());
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> SEALED_ARTIFACT_CALMED_UNTIL =
+            DATA_COMPONENT_TYPES.register("sealed_artifact_calmed_until",
+                    () -> DataComponentType.<Long>builder()
+                            .persistent(Codec.LONG)
+                            .build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> SEALED_ARTIFACT_NEXT_PULSE =
             DATA_COMPONENT_TYPES.register("sealed_artifact_next_pulse",
                     () -> DataComponentType.<Long>builder()
@@ -145,6 +151,13 @@ public class ModDataComponents {
             DATA_COMPONENT_TYPES.register("sealed_artifact_generated_failed",
                     () -> DataComponentType.<Boolean>builder()
                             .persistent(Codec.BOOL)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> TRACKED_ID =
+            DATA_COMPONENT_TYPES.register("tracked_id",
+                    () -> DataComponentType.<UUID>builder()
+                            .persistent(UUIDUtil.CODEC)
+                            .networkSynchronized(UUIDUtil.STREAM_CODEC)
                             .build());
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<UUID>> CONCEALED_BUNDLE_OWNER =
@@ -306,6 +319,13 @@ public class ModDataComponents {
                             .networkSynchronized(ByteBufCodecs.VAR_LONG)
                             .build());
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> NO_DECAY =
+            DATA_COMPONENT_TYPES.register("no_decay",
+                    () -> DataComponentType.<Boolean>builder()
+                            .persistent(Codec.BOOL)
+                            .networkSynchronized(ByteBufCodecs.BOOL)
+                            .build());
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> DECAY_PAUSED =
             DATA_COMPONENT_TYPES.register("decay_paused",
                     () -> DataComponentType.<Long>builder()
@@ -372,6 +392,20 @@ public class ModDataComponents {
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> PORTRAIT_NAME =
             DATA_COMPONENT_TYPES.register("portrait_name",
+                    () -> DataComponentType.<String>builder()
+                            .persistent(Codec.STRING)
+                            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> FAIRY_TALE =
+            DATA_COMPONENT_TYPES.register("fairy_tale",
+                    () -> DataComponentType.<String>builder()
+                            .persistent(Codec.STRING)
+                            .networkSynchronized(ByteBufCodecs.STRING_UTF8)
+                            .build());
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> CARD_PATHWAY =
+            DATA_COMPONENT_TYPES.register("card_pathway",
                     () -> DataComponentType.<String>builder()
                             .persistent(Codec.STRING)
                             .networkSynchronized(ByteBufCodecs.STRING_UTF8)

@@ -56,6 +56,8 @@ public class MobEvents {
         if(!(event.getEntity() instanceof BeyonderNPCEntity npc)) return;
 
         if (npc.getPersistentData().getBoolean("lotm_degen_clone")) return;
+        if (npc.getPersistentData().getBoolean("lotm_moon_life_substitute")) return;
+        if (npc.getPersistentData().hasUUID("lotm_convergence_slot")) return;
 
         BlockPos pos = npc.getOnPos();
 

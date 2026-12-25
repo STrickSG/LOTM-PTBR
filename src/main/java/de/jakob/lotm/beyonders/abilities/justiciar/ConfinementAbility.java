@@ -7,11 +7,9 @@ import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -24,7 +22,6 @@ import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import org.joml.Vector3f;
 
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -33,10 +30,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class ConfinementAbility extends Ability {
 
     public static final List<ConfinementZone> ACTIVE_ZONES = new CopyOnWriteArrayList<>();
-
-    private static final DustParticleOptions GOLD_DUST      = new DustParticleOptions(new Vector3f(1.0f, 0.80f, 0.0f), 1.3f);
-    private static final DustParticleOptions PALE_GOLD_DUST = new DustParticleOptions(new Vector3f(1.0f, 0.92f, 0.45f), 0.85f);
-    private static final DustParticleOptions EMBER_DUST     = new DustParticleOptions(new Vector3f(1.0f, 0.35f, 0.05f), 1.0f);
 
     public ConfinementAbility(String id) {
         super(id, 30f, "confinement");
@@ -85,82 +78,17 @@ public class ConfinementAbility extends Ability {
         ConfinementZone zone = new ConfinementZone(entity.getUUID(), center, radius, serverLevel, placed);
         ACTIVE_ZONES.add(zone);
 
-        spawnSummonEffect(serverLevel, center, radius);
+        FxHandler.play(serverLevel, "confinement_rise", center, radius / 6.0);
 
         Location centerLoc = new Location(center, serverLevel);
 
-        ServerScheduler.scheduleForDuration(0, 8, duration, () -> {
+        ServerScheduler.scheduleForDuration(20, 40, duration, () -> {
                     if (!zone.isActive()) return;
-                    spawnEdgeParticles(serverLevel, center, radius);
-                    spawnCornerFlares(serverLevel, center, radius);
+                    FxHandler.play(serverLevel, "confinement_hold", center, radius / 6.0);
                 }, () -> removeZone(zone, serverLevel), serverLevel,
                 () -> AbilityUtil.getTimeInArea(entity, centerLoc));
 
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, center, entity, this, interactionFlags, radius, 20 * 2));
-    }
-
-    private static void spawnSummonEffect(ServerLevel level, Vec3 center, int radius) {
-        Location loc = new Location(center, level);
-
-        ParticleUtil.createParticleSpirals(
-                GOLD_DUST, loc,
-                0.5, radius, radius, 3.0, 2.0, 60, 4, 3
-        );
-
-        ServerScheduler.scheduleForDuration(0, 1, 25, () -> {
-            for (int corner = 0; corner < 8; corner++) {
-                double cx = center.x + ((corner & 1) == 0 ? -radius : radius);
-                double cy = center.y + ((corner & 2) == 0 ? -radius : radius);
-                double cz = center.z + ((corner & 4) == 0 ? -radius : radius);
-                level.sendParticles(GOLD_DUST, cx, cy, cz, 2, 0.15, 0.15, 0.15, 0);
-                level.sendParticles(ParticleTypes.ENCHANT, cx, cy, cz, 3, 0.2, 0.2, 0.2, 0.08);
-            }
-        }, level);
-    }
-
-    private static void spawnEdgeParticles(ServerLevel level, Vec3 center, int r) {
-        double cx = center.x, cy = center.y, cz = center.z;
-        double step = 0.7;
-        double pulse = Math.sin(System.currentTimeMillis() * 0.004) * 0.08;
-
-        for (int sx : new int[]{-r, r}) {
-            for (int sz : new int[]{-r, r}) {
-                for (double dy = -r; dy <= r; dy += step) {
-                    level.sendParticles(GOLD_DUST, cx + sx, cy + dy + pulse, cz + sz, 1, 0.03, 0.03, 0.03, 0);
-                    if (Math.random() < 0.12) {
-                        level.sendParticles(PALE_GOLD_DUST, cx + sx, cy + dy, cz + sz, 1, 0.05, 0.05, 0.05, 0);
-                    }
-                }
-            }
-        }
-        for (int sy : new int[]{-r, r}) {
-            for (int sz : new int[]{-r, r}) {
-                for (double dx = -r; dx <= r; dx += step) {
-                    level.sendParticles(GOLD_DUST, cx + dx, cy + sy + pulse, cz + sz, 1, 0.03, 0.03, 0.03, 0);
-                }
-            }
-        }
-        for (int sx : new int[]{-r, r}) {
-            for (int sy : new int[]{-r, r}) {
-                for (double dz = -r; dz <= r; dz += step) {
-                    level.sendParticles(GOLD_DUST, cx + sx, cy + sy + pulse, cz + dz, 1, 0.03, 0.03, 0.03, 0);
-                }
-            }
-        }
-    }
-
-    private static void spawnCornerFlares(ServerLevel level, Vec3 center, int r) {
-        for (int corner = 0; corner < 8; corner++) {
-            double cx = center.x + ((corner & 1) == 0 ? -r : r);
-            double cy = center.y + ((corner & 2) == 0 ? -r : r);
-            double cz = center.z + ((corner & 4) == 0 ? -r : r);
-            if (Math.random() < 0.4) {
-                level.sendParticles(EMBER_DUST, cx, cy, cz, 1, 0.1, 0.15, 0.1, 0);
-            }
-            if (Math.random() < 0.2) {
-                level.sendParticles(ParticleTypes.ENCHANT, cx, cy, cz, 2, 0.15, 0.15, 0.15, 0.05);
-            }
-        }
     }
 
     private static void removeZone(ConfinementZone zone, ServerLevel level) {
@@ -169,6 +97,7 @@ public class ConfinementAbility extends Ability {
                 level.removeBlock(pos, false);
             }
         }
+        if (zone.isActive()) FxHandler.play(level, "confinement_break", zone.center, zone.radius / 6.0);
         zone.deactivate();
         ACTIVE_ZONES.remove(zone);
     }

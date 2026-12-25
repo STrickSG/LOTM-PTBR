@@ -1,5 +1,6 @@
 package de.jakob.lotm.gui.custom.characteristic_passing;
 
+import de.jakob.lotm.beyonders.characteristic_passing.DuelGames;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -8,6 +9,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 
+import java.util.Arrays;
 import java.util.Random;
 
 public class RhythmGame {
@@ -24,6 +26,7 @@ public class RhythmGame {
     private final float[] circleY = new float[CIRCLES];
     private final float[] circleScore = new float[CIRCLES];
     private final boolean[] circleDone = new boolean[CIRCLES];
+    private final long[] circleDelta = new long[CIRCLES];
     private final long start;
 
     private String judgement = "";
@@ -37,6 +40,7 @@ public class RhythmGame {
             circleX[i] = RADIUS + random.nextFloat() * (AREA_W - RADIUS * 2);
             circleY[i] = RADIUS + random.nextFloat() * (AREA_H - RADIUS * 2);
         }
+        Arrays.fill(circleDelta, Long.MAX_VALUE);
         start = Util.getMillis();
     }
 
@@ -72,6 +76,10 @@ public class RhythmGame {
         return total / CIRCLES;
     }
 
+    public long[] inputs() {
+        return circleDelta.clone();
+    }
+
     public void click(double mouseX, double mouseY, int left, int top) {
         long now = Util.getMillis();
         for (int i = 0; i < CIRCLES; i++) {
@@ -81,8 +89,8 @@ public class RhythmGame {
             double dx = mouseX - (left + circleX[i]);
             double dy = mouseY - (top + circleY[i]);
             if (dx * dx + dy * dy > RADIUS * RADIUS) return;
-            long abs = Math.abs(delta);
-            float score = abs <= 80L ? 1f : abs <= 160L ? 0.66f : abs <= LATE ? 0.33f : 0f;
+            float score = DuelGames.hitScore(delta);
+            circleDelta[i] = delta;
             judge(i, score);
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_HAT, score > 0f ? 1.4f : 0.6f));
             return;

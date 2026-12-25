@@ -1,0 +1,771 @@
+{
+ "pathway": "black_emperor",
+ "thread": "order's shadow: loopholes, bribery, corruption and disorder that hides inside rules",
+ "sequences": {
+  "9": [
+   {
+    "id": "black_emperor_9_surface",
+    "tier": "surface",
+    "name": "Lawyer - Surface",
+    "hint": "Do what the name Lawyer says, plainly. It has to do with everyday deeds or your powers.",
+    "rule": "Negotiate a trade or contract\nHow: Trade with a villager  OR  Use Blackemperor Eloquence",
+    "realization": "So that is what a Lawyer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:trade"
+      ],
+      "base": 1.0,
+      "text": "Negotiate a trade or contract"
+     },
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:blackemperor_eloquence"
+      ],
+      "base": 1.0,
+      "text": "Negotiate a trade or contract"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_9_deeper",
+    "tier": "deeper",
+    "name": "Lawyer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Settle a Dispute Trouble between two Subjects (new dialogue) in your client's favour\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the Trouble is a dispute, ruling for the one who asked you",
+    "realization": "A Lawyer does not just do it. A Lawyer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "credit",
+       "trouble_type:dispute",
+       "value:for_client:true"
+      ],
+      "base": 1.0,
+      "text": "Settle a Dispute Trouble between two Subjects (new dialogue) in your client's favour"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_9_core",
+    "tier": "core",
+    "name": "Lawyer - Core",
+    "hint": "What does it really mean to be a Lawyer? Look past the name. It has to do with how you talk to troubled villagers (shift + right-click them) or the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Either reading counts until you realize it.\nUpright - Win a Dispute through a rule's exact wording (new: dispute terms with a loophole option): Shift + right-click a troubled villager (marker over their head) and choose \"Rule on the exact wording\"\nReversed - Take the losing side of a Dispute and win it: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the one who asked you was in the wrong, ruling for the one who asked you",
+    "realization": "Now I understand what the name means. I am a Lawyer.",
+    "readings": [
+     {
+      "name": "Upright: Win a Dispute through a rule's exact wording (new: dispute terms with a loophole option)",
+      "deeds": [
+       {
+        "trigger": "dialogue",
+        "when": [
+         "value:option:rule_loophole"
+        ],
+        "base": 1.0,
+        "text": "Win a Dispute through a rule's exact wording (new: dispute terms with a loophole option)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Take the losing side of a Dispute and win it",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "value:client_was_losing:true",
+         "value:for_client:true"
+        ],
+        "base": 1.0,
+        "text": "Take the losing side of a Dispute and win it"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "black_emperor_8_surface",
+    "tier": "surface",
+    "name": "Barbarian - Surface",
+    "hint": "Do what the name Barbarian says, plainly. It has to do with how you kill.",
+    "rule": "Fight with brute force\nHow: Kill something - with a melee weapon",
+    "realization": "So that is what a Barbarian does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "tag:melee"
+      ],
+      "base": 1.0,
+      "text": "Fight with brute force"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_8_deeper",
+    "tier": "deeper",
+    "name": "Barbarian - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight by breaking an unspoken rule (attacking a trader, fighting in a sanctuary)\nHow: Win a fight - against a villager or an iron golem",
+    "realization": "A Barbarian does not just do it. A Barbarian does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_target:villager|golem"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight by breaking an unspoken rule (attacking a trader, fighting in a sanctuary)"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_8_core",
+    "tier": "core",
+    "name": "Barbarian - Core",
+    "hint": "What does it really mean to be a Barbarian? Look past the name. It has to do with how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Overpower a Stronger foe: Win a fight - against someone stronger than you, using only fists, sword, axe or mace\nReversed - Win a Fight while keeping every rule of a duel (new: duel challenge with terms): Win a fight - within 5 min after you challenged someone to a duel (/acting duel), without using abilities, without eating or drinking during the fight",
+    "realization": "Now I understand what the name means. I am a Barbarian.",
+    "readings": [
+     {
+      "name": "Upright: Overpower a Stronger foe",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_stronger",
+         "fight_weapon:fists|sword|axe|mace"
+        ],
+        "base": 1.0,
+        "text": "Overpower a Stronger foe"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Win a Fight while keeping every rule of a duel (new: duel challenge with terms)",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "within:duel:6000",
+         "fight_no_abilities",
+         "fight_no_heal"
+        ],
+        "base": 1.0,
+        "text": "Win a Fight while keeping every rule of a duel (new: duel challenge with terms)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "black_emperor_7_surface",
+    "tier": "surface",
+    "name": "Briber - Surface",
+    "hint": "Do what the name Briber says, plainly. It has to do with everyday deeds.",
+    "rule": "Give an item to a mob, villager or NPC to change its behaviour (new bribe interaction)\nHow: Bribe a hostile mob (shift + right-click it holding an emerald, gold or food)",
+    "realization": "So that is what a Briber does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:bribe"
+      ],
+      "base": 1.0,
+      "text": "Give an item to a mob, villager or NPC to change its behaviour (new bribe interaction)"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_7_deeper",
+    "tier": "deeper",
+    "name": "Briber - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Bribe an enemy's ally so it leaves the Fight\nHow: Bribe a hostile mob (shift + right-click it holding an emerald, gold or food) - while fighting more than one enemy",
+    "realization": "A Briber does not just do it. A Briber does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:bribe",
+       "tag:enemy_ally"
+      ],
+      "base": 1.0,
+      "text": "Bribe an enemy's ally so it leaves the Fight"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_7_core",
+    "tier": "core",
+    "name": "Briber - Core",
+    "hint": "What does it really mean to be a Briber? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Bribe your way past a guard or boss that would have killed you: Bribe a hostile mob (shift + right-click it holding an emerald, gold or food) - that is attacking you, while below 50% health\nReversed - Refuse a bribe offered to you (new prompt): Refuse an offered bribe",
+    "realization": "Now I understand what the name means. I am a Briber.",
+    "readings": [
+     {
+      "name": "Upright: Bribe your way past a guard or boss that would have killed you",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:bribe",
+         "tag:targeting_me",
+         "tag:low_health"
+        ],
+        "base": 1.0,
+        "text": "Bribe your way past a guard or boss that would have killed you"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Refuse a bribe offered to you (new prompt)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:bribe_refused"
+        ],
+        "base": 1.0,
+        "text": "Refuse a bribe offered to you (new prompt)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "black_emperor_6_surface",
+    "tier": "surface",
+    "name": "Baron of Corruption - Surface",
+    "hint": "Do what the name Baron of Corruption says, plainly. It has to do with your powers.",
+    "rule": "Corrupt a mob or item\nHow: Use Corrosion, Distortion or Seal",
+    "realization": "So that is what a Baron of Corruption does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:corrosion|distortion|seal"
+      ],
+      "base": 1.0,
+      "text": "Corrupt a mob or item"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_6_deeper",
+    "tier": "deeper",
+    "name": "Baron of Corruption - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Corrupt an enemy's gear or allies before a Fight\nHow: Win a fight - using corrosion or distortion in the fight",
+    "realization": "A Baron of Corruption does not just do it. A Baron of Corruption does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_used:corrosion|distortion"
+      ],
+      "base": 1.0,
+      "text": "Corrupt an enemy's gear or allies before a Fight"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_6_core",
+    "tier": "core",
+    "name": "Baron of Corruption - Core",
+    "hint": "What does it really mean to be a Baron of Corruption? Look past the name. It has to do with everyday deeds or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Corrupt a whole Settlement's trades for 3 days: Trade with a villager - at a discount, in a settlement, on 3 days in a row (then every further day)\nReversed - Expose corruption: cure a corrupted Settlement: Use Seal or Corrosion - in a settlement, the target is corrupted",
+    "realization": "Now I understand what the name means. I am a Baron of Corruption.",
+    "readings": [
+     {
+      "name": "Upright: Corrupt a whole Settlement's trades for 3 days",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:trade",
+         "tag:discount",
+         "in_settlement",
+         "streak:be_corrupt:3"
+        ],
+        "base": 1.0,
+        "text": "Corrupt a whole Settlement's trades for 3 days"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Expose corruption: cure a corrupted Settlement",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:seal|corrosion",
+         "in_settlement",
+         "target_corrupted"
+        ],
+        "base": 1.0,
+        "text": "Expose corruption: cure a corrupted Settlement"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "black_emperor_5_surface",
+    "tier": "surface",
+    "name": "Mentor of Disorder - Surface",
+    "hint": "Do what the name Mentor of Disorder says, plainly. It has to do with your powers.",
+    "rule": "Spread disorder\nHow: Use Disorder or Majesty",
+    "realization": "So that is what a Mentor of Disorder does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:disorder|majesty"
+      ],
+      "base": 1.0,
+      "text": "Spread disorder"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_5_deeper",
+    "tier": "deeper",
+    "name": "Mentor of Disorder - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with walking away from fights.",
+    "rule": "Break an enemy formation (3+ enemies lose their targets at once)\nHow: Escape a fight (they give up on you) without dealing any damage - against at least 3 enemies, using disorder in the fight",
+    "realization": "A Mentor of Disorder does not just do it. A Mentor of Disorder does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "escape",
+      "when": [
+       "fight_enemies:3",
+       "fight_used:disorder"
+      ],
+      "base": 1.0,
+      "text": "Break an enemy formation (3+ enemies lose their targets at once)"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_5_core",
+    "tier": "core",
+    "name": "Mentor of Disorder - Core",
+    "hint": "What does it really mean to be a Mentor of Disorder? Look past the name. It has to do with how you win fights or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - An Ally wins using a rule-bending ability you gave them: Win a fight - with an ally within 16 blocks, within 2 min after you used disorder, majesty or mentor edict\nReversed - Restore order in a Settlement in chaos: Use Majesty - in a settlement",
+    "realization": "Now I understand what the name means. I am a Mentor of Disorder.",
+    "readings": [
+     {
+      "name": "Upright: An Ally wins using a rule-bending ability you gave them",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_allies_near",
+         "within:ability_disorder_ability|ability_majesty_ability|ability_mentor_edict_ability:2400"
+        ],
+        "base": 1.0,
+        "text": "An Ally wins using a rule-bending ability you gave them"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Restore order in a Settlement in chaos",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:majesty",
+         "in_settlement"
+        ],
+        "base": 1.0,
+        "text": "Restore order in a Settlement in chaos"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "black_emperor_4_surface",
+    "tier": "surface",
+    "name": "Earl of the Fallen - Surface",
+    "hint": "Do what the name Earl of the Fallen says, plainly. It has to do with your powers.",
+    "rule": "Command the fallen or corrupt\nHow: Use Exploit, Bestowment or Magnify",
+    "realization": "So that is what a Earl of the Fallen does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:exploit|bestowment|magnify"
+      ],
+      "base": 1.0,
+      "text": "Command the fallen or corrupt"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_4_deeper",
+    "tier": "deeper",
+    "name": "Earl of the Fallen - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Fallen followers win a battle\nHow: Win a fight - with your allies, summons or marionettes dealing at least 50% of the damage",
+    "realization": "A Earl of the Fallen does not just do it. A Earl of the Fallen does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_owned_share:0.5"
+      ],
+      "base": 1.0,
+      "text": "Fallen followers win a battle"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_4_core",
+    "tier": "core",
+    "name": "Earl of the Fallen - Core",
+    "hint": "What does it really mean to be a Earl of the Fallen? Look past the name. It has to do with how you kill or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Raise a fallen Ally or enemy to serve you: Kill a Beyonder - within 10 s after you used exploit\nReversed - Let a fallen follower go: Set your own creature free (shift + right-click it with an empty hand) - that you created or control",
+    "realization": "Now I understand what the name means. I am a Earl of the Fallen.",
+    "readings": [
+     {
+      "name": "Upright: Raise a fallen Ally or enemy to serve you",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target:beyonder",
+         "within:ability_exploit_ability:200"
+        ],
+        "base": 1.0,
+        "text": "Raise a fallen Ally or enemy to serve you"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Let a fallen follower go",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:release_owned",
+         "tag:owned"
+        ],
+        "base": 1.0,
+        "text": "Let a fallen follower go"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "black_emperor_3_surface",
+    "tier": "surface",
+    "name": "Frenzied Mage - Surface",
+    "hint": "Do what the name Frenzied Mage says, plainly. It has to do with your powers.",
+    "rule": "Unleash frenzied magic\nHow: Use Commanding Presence or Gigantification",
+    "realization": "So that is what a Frenzied Mage does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:commanding_presence|gigantification"
+      ],
+      "base": 1.0,
+      "text": "Unleash frenzied magic"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_3_deeper",
+    "tier": "deeper",
+    "name": "Frenzied Mage - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight through chaotic magic (3+ random effects)\nHow: Win a fight - using at least 3 different abilities",
+    "realization": "A Frenzied Mage does not just do it. A Frenzied Mage does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_abilities:3"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight through chaotic magic (3+ random effects)"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_3_core",
+    "tier": "core",
+    "name": "Frenzied Mage - Core",
+    "hint": "What does it really mean to be a Frenzied Mage? Look past the name. It has to do with how you live a whole day or where you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - Keep sanity above 50% through your own frenzy: Get through a whole in-game day - having at least 1 fights today, with sanity above 50%\nReversed - Let the frenzy pick your next 3 casts: Spend a minute - within 10 s after you used any ability, (every third time)",
+    "realization": "Now I understand what the name means. I am a Frenzied Mage.",
+    "readings": [
+     {
+      "name": "Upright: Keep sanity above 50% through your own frenzy",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_at_least:fights:1",
+         "sanity_above:50"
+        ],
+        "base": 1.0,
+        "text": "Keep sanity above 50% through your own frenzy"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Let the frenzy pick your next 3 casts",
+      "deeds": [
+       {
+        "trigger": "minute",
+        "when": [
+         "within:ability_any:200",
+         "count:be_frenzy_casts:3"
+        ],
+        "base": 1.0,
+        "text": "Let the frenzy pick your next 3 casts"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "black_emperor_2_surface",
+    "tier": "surface",
+    "name": "Duke of Entropy - Surface",
+    "hint": "Do what the name Duke of Entropy says, plainly. It has to do with your powers.",
+    "rule": "Speed up decay\nHow: Use Corrosion",
+    "realization": "So that is what a Duke of Entropy does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:corrosion"
+      ],
+      "base": 1.0,
+      "text": "Speed up decay"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_2_deeper",
+    "tier": "deeper",
+    "name": "Duke of Entropy - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Wear down a strong defence over time (break a boss's armour or shield phase)\nHow: Kill a boss - lasting at least 60 s",
+    "realization": "A Duke of Entropy does not just do it. A Duke of Entropy does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target:boss",
+       "fight_duration:1200"
+      ],
+      "base": 1.0,
+      "text": "Wear down a strong defence over time (break a boss's armour or shield phase)"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_2_core",
+    "tier": "core",
+    "name": "Duke of Entropy - Core",
+    "hint": "What does it really mean to be a Duke of Entropy? Look past the name. It has to do with everyday deeds or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - End something that should have ended (a corrupted structure or a lingering curse): Break a mob spawner - in a dangerous place (dangerous structure, the Abyss or Forsaken Land)\nReversed - Preserve one thing from entropy for a week: Get through a whole in-game day - having no abilities used on villagers today, having no blocks placed today, on 7 days in a row (then every further day)",
+    "realization": "Now I understand what the name means. I am a Duke of Entropy.",
+    "readings": [
+     {
+      "name": "Upright: End something that should have ended (a corrupted structure or a lingering curse)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:spawner_destroyed",
+         "in_dangerous"
+        ],
+        "base": 1.0,
+        "text": "End something that should have ended (a corrupted structure or a lingering curse)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Preserve one thing from entropy for a week",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_below:abilities_on_subjects:1",
+         "day_num_below:placed_blocks:1",
+         "streak:be_preserve:7"
+        ],
+        "base": 1.0,
+        "text": "Preserve one thing from entropy for a week"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "black_emperor_1_surface",
+    "tier": "surface",
+    "name": "Prince of Abolition - Surface",
+    "hint": "Do what the name Prince of Abolition says, plainly. It has to do with your powers.",
+    "rule": "Abolish a rule or power\nHow: Use Distortion Authority or Definition Authority",
+    "realization": "So that is what a Prince of Abolition does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:distortion_authority|definition_authority"
+      ],
+      "base": 1.0,
+      "text": "Abolish a rule or power"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_1_deeper",
+    "tier": "deeper",
+    "name": "Prince of Abolition - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Cancel a Stronger foe's ability mid-Fight\nHow: Win a fight - against someone stronger than you, within 60 s after you used distortion authority or definition authority",
+    "realization": "A Prince of Abolition does not just do it. A Prince of Abolition does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_stronger",
+       "within:ability_distortion_authority_ability|ability_definition_authority_ability:1200"
+      ],
+      "base": 1.0,
+      "text": "Cancel a Stronger foe's ability mid-Fight"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_1_hold",
+    "tier": "hold",
+    "name": "Prince of Abolition - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Prince of Abolition from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "follow a rule you could abolish for a day\nHow: Get through a whole in-game day - having no authority abilities used today, having at least 1 trades today",
+    "realization": "I hold the Prince of Abolition. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:cat_authority:1",
+       "day_num_at_least:trades:1"
+      ],
+      "base": 1.0,
+      "text": "follow a rule you could abolish for a day"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "black_emperor_0_surface",
+    "tier": "surface",
+    "name": "Black Emperor - Surface",
+    "hint": "Do what the name Black Emperor says, plainly. It has to do with your powers.",
+    "rule": "Rule through disorder\nHow: Use Distortion Authority or Definition Authority - in a settlement",
+    "realization": "So that is what a Black Emperor does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:distortion_authority|definition_authority",
+       "in_settlement"
+      ],
+      "base": 1.0,
+      "text": "Rule through disorder"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_0_deeper",
+    "tier": "deeper",
+    "name": "Black Emperor - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Bend a world rule (game rule or law effect) in a region\nHow: Use Definition Authority - at least 5 villagers or NPCs around",
+    "realization": "A Black Emperor does not just do it. A Black Emperor does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:definition_authority",
+       "num_at_least:affected:5"
+      ],
+      "base": 1.0,
+      "text": "Bend a world rule (game rule or law effect) in a region"
+     }
+    ]
+   },
+   {
+    "id": "black_emperor_0_hold",
+    "tier": "hold",
+    "name": "Black Emperor - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Black Emperor from becoming only the role? It has to do with vows (/acting vow).",
+    "rule": "make a law (vow) and keep it yourself for 3 days\nHow: Keep a vow (/acting vow <rule> [days]) through another day - at least 3 days",
+    "realization": "I hold the Black Emperor. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "vow_kept",
+      "when": [
+       "num_at_least:days:3"
+      ],
+      "base": 1.0,
+      "text": "make a law (vow) and keep it yourself for 3 days"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "event",
+   "when": [
+    "event:trade",
+    "tag:exact"
+   ],
+   "base": 1.0,
+   "text": "complete a trade or deal with an Ally or Subject at its exact listed terms (no discount, no ability)."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "Everyone has a price. Find it.",
+   "Rules are written by people. People can be bought.",
+   "That clause has a hole in it.",
+   "Order is a story the strong tell the weak.",
+   "Why play fair when you can play well?"
+  ],
+  "effect": "bribe_deal"
+ }
+}

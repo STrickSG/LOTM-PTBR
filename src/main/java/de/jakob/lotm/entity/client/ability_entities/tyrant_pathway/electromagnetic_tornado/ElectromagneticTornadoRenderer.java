@@ -24,7 +24,7 @@ public class ElectromagneticTornadoRenderer extends EntityRenderer<Electromagnet
     private static final int SEG = 40;
     private static final float[] STONE = {0.42f, 0.42f, 0.42f};
 
-    private final Vector3f[] path = new Vector3f[13];
+    private static final Vector3f[] path = new Vector3f[13];
 
     public ElectromagneticTornadoRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -50,6 +50,14 @@ public class ElectromagneticTornadoRenderer extends EntityRenderer<Electromagnet
     @Override
     public void render(ElectromagneticTornadoEntity entity, float entityYaw, float partialTick,
                        PoseStack poseStack, MultiBufferSource buffers, int packedLight) {
+        super.render(entity, entityYaw, partialTick, poseStack, buffers, packedLight);
+    }
+
+    public static boolean isVisible(ElectromagneticTornadoEntity entity, Frustum frustum) {
+        return frustum == null || frustum.isVisible(entity.getBoundingBox().inflate(TOP_R + 3, 1, TOP_R + 3).expandTowards(0, H + 2, 0));
+    }
+
+    public static void draw(ElectromagneticTornadoEntity entity, float partialTick, PoseStack poseStack, MultiBufferSource buffers) {
         boolean petrified = entity.getTags().contains("petrified");
         float t = petrified ? 40f : entity.tickCount + partialTick;
         float appear = petrified ? 1f : StormFx.smooth(0f, 14f, entity.tickCount + partialTick);
@@ -73,7 +81,6 @@ public class ElectromagneticTornadoRenderer extends EntityRenderer<Electromagnet
             }
         });
         poseStack.popPose();
-        super.render(entity, entityYaw, partialTick, poseStack, buffers, packedLight);
     }
 
     private static float flash(float t) {
@@ -82,7 +89,7 @@ public class ElectromagneticTornadoRenderer extends EntityRenderer<Electromagnet
         return StormFx.hash(bucket * 1.37f) < 0.45f ? Math.max(0f, 1f - local / 3f) : 0f;
     }
 
-    private void funnel(VertexConsumer c, Matrix4f m, float t, float appear, float flash, boolean petrified) {
+    private static void funnel(VertexConsumer c, Matrix4f m, float t, float appear, float flash, boolean petrified) {
         for (int shell = 0; shell < 3; shell++) {
             float rScale = 1f - shell * 0.18f;
             float speed = 0.16f + shell * 0.07f;
@@ -124,7 +131,7 @@ public class ElectromagneticTornadoRenderer extends EntityRenderer<Electromagnet
                 StormFx.CLOUD[2] * shade + 0.08f * streak + lift, a);
     }
 
-    private void dustSkirt(VertexConsumer c, Matrix4f m, float t, float appear, boolean petrified) {
+    private static void dustSkirt(VertexConsumer c, Matrix4f m, float t, float appear, boolean petrified) {
         int seg = 36;
         float inner = BASE_R * 0.8f, outer = BASE_R + 5.5f;
         for (int i = 0; i < seg; i++) {
@@ -141,7 +148,7 @@ public class ElectromagneticTornadoRenderer extends EntityRenderer<Electromagnet
         }
     }
 
-    private void debris(VertexConsumer c, Matrix4f m, float t, float appear, boolean petrified) {
+    private static void debris(VertexConsumer c, Matrix4f m, float t, float appear, boolean petrified) {
         for (int k = 0; k < 18; k++) {
             float seed = k * 7.13f;
             float f = (StormFx.hash(seed) + t * (0.004f + StormFx.hash(seed + 1) * 0.004f)) % 1f;
@@ -159,7 +166,7 @@ public class ElectromagneticTornadoRenderer extends EntityRenderer<Electromagnet
         }
     }
 
-    private void fieldLines(VertexConsumer add, Matrix4f m, Vector3f cam, float t, float appear) {
+    private static void fieldLines(VertexConsumer add, Matrix4f m, Vector3f cam, float t, float appear) {
         int lines = 7, steps = 30;
         Vector3f[] p = new Vector3f[steps + 1];
         float[] w = new float[steps + 1];
@@ -186,7 +193,7 @@ public class ElectromagneticTornadoRenderer extends EntityRenderer<Electromagnet
         }
     }
 
-    private void arcs(VertexConsumer add, Matrix4f m, Vector3f cam, float t, float appear) {
+    private static void arcs(VertexConsumer add, Matrix4f m, Vector3f cam, float t, float appear) {
         float bucket = Mth.floor(t / 3f);
         float life = 1f - (t - bucket * 3f) / 3f;
         for (int k = 0; k < 4; k++) {

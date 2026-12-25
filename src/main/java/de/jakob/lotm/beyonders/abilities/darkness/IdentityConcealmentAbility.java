@@ -23,6 +23,7 @@ public class IdentityConcealmentAbility extends SelectableAbility {
         canBeReplicated = false;
         canBeUsedInArtifact = false;
         autoClear = false;
+        canBeImitated = false;
         cannotBeStolen = true;
         canBeShared = false;
 

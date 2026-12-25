@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.error.handler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -69,7 +70,7 @@ public class LoopholeHandler {
         user.hurt(ModDamageTypes.source(level, ModDamageTypes.BEYONDER_GENERIC, exploiter instanceof LivingEntity living ? living : null), exploit.damage);
         level.sendParticles(ParticleTypes.CRIT, user.getX(), user.getY() + user.getBbHeight() / 2, user.getZ(), 25, 0.4, 0.6, 0.4, 0.2);
         if (user instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.loophole.exploited_backfire").withStyle(ChatFormatting.DARK_RED), true);
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.loophole.exploited_backfire").withStyle(ChatFormatting.DARK_RED));
         }
     }
 

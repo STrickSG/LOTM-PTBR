@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.Shapeshifter;
 
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.shapeShifting.ShapeShiftingUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -71,7 +72,7 @@ public class SkinMaskItem extends Item {
         serverPlayer.getPersistentData().putBoolean(BloodlineSkinshifterAbility.MASK_FORM_TAG, true);
         serverPlayer.getPersistentData().putBoolean(BloodlineSkinshifterAbility.MASK_UPGRADED_TAG, isUpgraded(stack));
         serverPlayer.getPersistentData().putFloat(BloodlineSkinshifterAbility.MASK_DAMAGE_TAG, 0f);
-        serverPlayer.displayClientMessage(Component.literal("You put on the skin mask."), true);
+        AbilityUtil.sendActionBar(serverPlayer, Component.literal("You put on the skin mask."));
         // One-time use
         if (!serverPlayer.getAbilities().instabuild) {
             stack.shrink(1);

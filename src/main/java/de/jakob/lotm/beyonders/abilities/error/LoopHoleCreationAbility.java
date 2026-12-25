@@ -55,7 +55,7 @@ public class LoopHoleCreationAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(7, 13, 16));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(24000f, 10000f, 6700f));
+        dynamicSpirituality = new LinkedList<>(List.of(16000f, 8500f, 5500f));
     }
 
     @Override
@@ -107,7 +107,7 @@ public class LoopHoleCreationAbility extends SelectableAbility {
 
     @Nullable
     private LivingEntity getLoopholeTarget(LivingEntity entity) {
-        return AbilityUtil.getTargetEntity(entity, Math.max(40, baseDistance), 2, false, false, true, false);
+        return AbilityUtil.getTargetEntity(entity, Math.max(40, baseDistance), 2, false, false, false, false);
     }
 
     private void findLoophole(ServerLevel level, LivingEntity entity) {
@@ -128,7 +128,7 @@ public class LoopHoleCreationAbility extends SelectableAbility {
             }
             main.addEffect(new MobEffectInstance(MobEffects.GLOWING, 20 * 15, 0, false, false, false));
             if (entity instanceof ServerPlayer player) {
-                player.sendSystemMessage(Component.translatable("ability.lotmcraft.loophole.true_body_found", main.getName(),
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.loophole.true_body_found", main.getName(),
                         main.blockPosition().getX(), main.blockPosition().getY(), main.blockPosition().getZ(),
                         main.level().dimension().location().getPath()).withColor(ErrorUtil.FATE_COLOR));
             }

@@ -19,7 +19,7 @@ public class ShadowCurseAbility extends Ability {
         super(id, 40f, "curse");
         canBeUsedByNPC = false;
         autoClear = false;
-        baseDamage = 3.5f;
+        baseDamage = 7.3f;
     }
 
     @Override

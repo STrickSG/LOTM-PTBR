@@ -219,7 +219,7 @@ public class AnimalTransformationAbility extends ToggleAbility {
             AttributeInstance scale = entity.getAttribute(Attributes.SCALE);
             if (scale != null) {
                 scale.removeModifier(BEAST);
-                scale.addTransientModifier(new AttributeModifier(BEAST, MythicalCreatureFormAbility.formScale(pathway), AttributeModifier.Operation.ADD_VALUE));
+                scale.addTransientModifier(new AttributeModifier(BEAST, MythicalCreatureFormAbility.formScale(pathway, entity), AttributeModifier.Operation.ADD_VALUE));
             }
             MythicalCreatureFormAbility.addMobility(entity, pathway);
             boost(entity, FORM, MYTHIC);

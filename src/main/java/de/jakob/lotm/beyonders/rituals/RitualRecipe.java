@@ -7,6 +7,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public record  RitualRecipe(
@@ -103,8 +104,8 @@ public record  RitualRecipe(
         }
 
         if (!honorificLines.stream()
-                .map(s -> s.toLowerCase().strip().replace(",", "").replace(".", "")).toList()
-                .equals(this.honorific.lines().stream().map(s -> s.toLowerCase().strip().replace(",", "").replace(".", "")).toList())) {
+                .map(s -> s.toLowerCase(Locale.ROOT).strip().replace(",", "").replace(".", "")).toList()
+                .equals(this.honorific.lines().stream().map(s -> s.toLowerCase(Locale.ROOT).strip().replace(",", "").replace(".", "")).toList())) {
             return false;
         }
         return true;

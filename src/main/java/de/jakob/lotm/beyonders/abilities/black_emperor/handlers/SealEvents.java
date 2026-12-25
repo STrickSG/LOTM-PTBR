@@ -2,12 +2,12 @@ package de.jakob.lotm.beyonders.abilities.black_emperor.handlers;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.black_emperor.BlackEmperorEloquenceAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.FrenziedSwordAbility;
 import de.jakob.lotm.network.packets.toClient.SyncSealPayload;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -24,6 +24,7 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import org.joml.Quaternionf;
 
 import java.util.List;
 
@@ -80,13 +81,9 @@ public class SealEvents {
         LivingEntity attacked = event.getEntity();
         Entity attacker = event.getSource().getEntity();
         SealedRegion attackedRegion = SealRegistry.getRegionContaining(level, attacked.position());
-        SealedRegion attackerRegion = SealRegistry.getRegionContaining(level, attacked.position());
-        if(attackedRegion != null) {
-            if(attackerRegion == null) event.setCanceled(true);
-        }
-        if(attackerRegion != null) {
-            if(attackedRegion == null) event.setCanceled(true);
-        }
+        SealedRegion attackerRegion = attacker == null ? null : SealRegistry.getRegionContaining(level, attacker.position());
+        if(attacker instanceof LivingEntity blade && FrenziedSwordAbility.pierces(blade)) return;
+        if((attackedRegion == null) != (attackerRegion == null)) event.setCanceled(true);
     }
 
     @SubscribeEvent
@@ -112,46 +109,48 @@ public class SealEvents {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         lastRegionSent.remove(event.getEntity().getUUID());
     }
-    private static final int BUCKETS = 5;
-    private static final double FACE_OFFSET = 0.55;
-    private static final ParticleOptions PARTICLE = ParticleTypes.END_ROD;
+    private static final int WARD_INTERVAL = 20;
+    private static final int WARDS = 8;
+    private static final int WARD_TRIES = 64;
+    private static final double WARD_RANGE = 64.0;
+    private static final double FACE_OFFSET = 0.54;
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        int bucket = event.getServer().getTickCount() % BUCKETS;
+        if (event.getServer().getTickCount() % WARD_INTERVAL != 0) return;
 
         for (ServerLevel level : event.getServer().getAllLevels()) {
             for (SealedRegion region : SealRegistry.getAllInDimension(level.dimension())) {
-                emitBoundaryParticles(level, region, bucket);
+                Vec3 center = region.interiorBounds.getCenter();
+                if (!level.hasNearbyAlivePlayer(center.x, center.y, center.z, WARD_RANGE)) continue;
+                showWards(level, region);
             }
         }
     }
 
-    private static void emitBoundaryParticles(ServerLevel level, SealedRegion region, int bucket) {
-        for (BlockPos pos : region.boundary) {
-            if (Math.floorMod(pos.hashCode(), BUCKETS) != bucket) continue;
+    private static void showWards(ServerLevel level, SealedRegion region) {
+        List<BlockPos> walls = List.copyOf(region.boundary);
+        if (walls.isEmpty()) return;
 
-            for (Direction dir : Direction.values()) {
-                BlockPos neighbor = pos.relative(dir);
+        int shown = 0;
+        for (int i = 0; i < WARD_TRIES && shown < WARDS; i++) {
+            BlockPos pos = walls.get(level.random.nextInt(walls.size()));
+            Direction dir = Direction.getRandom(level.random);
+            BlockPos neighbor = pos.relative(dir);
 
-                if (region.boundary.contains(neighbor)) continue;
-                if (region.interior.contains(neighbor)) continue;
-                if (!RoomDetector.isPassable(level, neighbor)) continue;
+            if (region.boundary.contains(neighbor)) continue;
+            if (region.interior.contains(neighbor)) continue;
+            if (!RoomDetector.isPassable(level, neighbor)) continue;
 
-                Vec3 face = Vec3.atCenterOf(pos).add(
-                        dir.getStepX() * FACE_OFFSET,
-                        dir.getStepY() * FACE_OFFSET,
-                        dir.getStepZ() * FACE_OFFSET
-                );
-
-                level.sendParticles(
-                        PARTICLE,
-                        face.x, face.y, face.z,
-                        1,
-                        0.05, 0.05, 0.05,
-                        0.005
-                );
-            }
+            Vec3 out = Vec3.atLowerCornerOf(dir.getNormal());
+            FxHandler.play(
+                    level,
+                    "seal_ward",
+                    Vec3.atCenterOf(pos).add(out.scale(FACE_OFFSET)),
+                    1.0,
+                    new Quaternionf().rotationTo(0, 0, 1, (float) out.x, (float) out.y, (float) out.z)
+            );
+            shown++;
         }
     }
 

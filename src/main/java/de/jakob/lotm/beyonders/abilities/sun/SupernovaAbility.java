@@ -5,6 +5,7 @@ import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -42,6 +43,7 @@ public class SupernovaAbility extends ToggleAbility {
         hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated = false;
+        canBeImitated = false;
         cannotBeStolen = true;
         canBeUsedByNPC = false;
         tickRate = 10;
@@ -123,7 +125,7 @@ public class SupernovaAbility extends ToggleAbility {
         if (t >= WARN_AT && t % 20 < tickRate) {
             int left = (int) Math.max(1, (CHARGE_TICKS - t) / 20);
             for (ServerPlayer p : serverLevel.players()) {
-                p.sendSystemMessage(Component.translatable("ability.lotmcraft.supernova.warning", left).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
+                AbilityUtil.sendActionBar(p, Component.translatable("ability.lotmcraft.supernova.warning", left).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
             }
         }
     }

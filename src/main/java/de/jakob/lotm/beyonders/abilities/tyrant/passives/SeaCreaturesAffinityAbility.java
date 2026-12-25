@@ -27,6 +27,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -51,7 +52,7 @@ public class SeaCreaturesAffinityAbility extends PassiveAbility {
     private static final Map<UUID, Set<WrappedGoal>> originalTargetGoals = new HashMap<>();
     private static long tickCounter = 0;
 
-    public SeaCreaturesAffinityAbility(String id) {super(id);}
+    public SeaCreaturesAffinityAbility(String id) {super(id); canBeImitated = false;}
     @Override
     public Map<String, Integer> getRequirements() {return new HashMap<>(Map.of("tyrant", 3));}
     @Override
@@ -79,7 +80,7 @@ public class SeaCreaturesAffinityAbility extends PassiveAbility {
             }
         }
     }
-    private static String enhancementId(EnhancementType type) {return ENHANCEMENT_ID_PREFIX + type.name().toLowerCase();}
+    private static String enhancementId(EnhancementType type) {return ENHANCEMENT_ID_PREFIX + type.name().toLowerCase(Locale.ROOT);}
     private static void applyEnhancements(LivingEntity mob) {
         for (PhysicalEnhancement enhancement : MOB_ENHANCEMENTS) {PhysicalEnhancementsAbility.addTemporaryEnhancement(mob, enhancement, enhancementId(enhancement.getType()));}
         mob.addEffect(new MobEffectInstance(MobEffects.REGENERATION, BUFF_DURATION_TICKS, 1, false, false));

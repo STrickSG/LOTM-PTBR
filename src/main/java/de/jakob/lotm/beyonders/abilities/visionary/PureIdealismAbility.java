@@ -41,6 +41,7 @@ public class PureIdealismAbility extends SelectableAbility {
         canBeUsedInArtifact = false;
         canBeShared = false;
         canAlwaysBeUsed = true;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 4, 5));
@@ -126,7 +127,7 @@ public class PureIdealismAbility extends SelectableAbility {
 
         preMeditation.put(entity.getUUID(), Pair.of(path, seq));
 
-        player.sendSystemMessage(
+        AbilityUtil.sendActionBar(player,
                 Component.literal(
                         "Gathered role: sequence " + seq + " of " + path + " pathway" +
                                 "\nMeditation will take: " + getMeditationDuration(BeyonderData.getSequence(entity), seq) + " sec")

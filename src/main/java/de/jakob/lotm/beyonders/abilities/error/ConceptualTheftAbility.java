@@ -34,6 +34,7 @@ public class ConceptualTheftAbility extends SelectableAbility {
         canBeUsedByNPC = false;
         canBeShared = false;
 
+        canBeImitated = false;
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(5, 8));
 

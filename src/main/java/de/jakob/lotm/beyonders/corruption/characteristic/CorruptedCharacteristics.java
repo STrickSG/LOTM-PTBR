@@ -151,7 +151,7 @@ public final class CorruptedCharacteristics {
         CorruptionComponent component = CorruptionManager.get(player);
         CorruptionTier current = component.getTier(corruption.pathway());
         if (!corruption.tier().isAbove(current)) return;
-        player.sendSystemMessage(Component.literal("The characteristic's corruption seeps into you."));
+        AbilityUtil.sendActionBar(player, Component.literal("The characteristic's corruption seeps into you."));
         CorruptionManager.setPermanentTier(player, corruption.pathway(), corruption.tier());
     }
     // Divination

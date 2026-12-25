@@ -17,6 +17,7 @@ public class ShadowRulerAbility extends PassiveAbility {
 
     public ShadowRulerAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

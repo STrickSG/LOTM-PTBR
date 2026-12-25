@@ -26,6 +26,7 @@ public class LearningAuthorityAbility extends Ability {
         super(id, 10f);
         canBeCopied = false;
         canBeShared = false;
+        canBeImitated = false;
     }
 
     @Override

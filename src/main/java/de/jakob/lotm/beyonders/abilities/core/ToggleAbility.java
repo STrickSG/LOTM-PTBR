@@ -3,6 +3,8 @@ package de.jakob.lotm.beyonders.abilities.core;
 import de.jakob.lotm.beyonders.abilities.darkness.RequiemAbility;
 import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazedSoul;
 import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazingHandler;
+import de.jakob.lotm.beyonders.abilities.moon.MoonUtil;
+import de.jakob.lotm.beyonders.abilities.moon.field.MoonFieldEffects;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncToggleAbilityPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -27,6 +29,7 @@ public abstract class ToggleAbility extends Ability {
 
 
     public int tickRate = 5;
+    public boolean clientTicks = true;
 
     protected ToggleAbility(String id, String... interactionFlags) {
         super(id, 0, interactionFlags);
@@ -82,8 +85,9 @@ public abstract class ToggleAbility extends Ability {
             }
         }
         else if(!level.isClientSide && shouldConsumeSpirituality(entity)) {
-            float cost = getSpiritualityCost() * RequiemAbility.consumption(entity);
-            if(BeyonderData.getSpirituality(entity) <= cost  * BeyonderData.getSpiritualityCostMultiplier()) {
+            float cost = getSpiritualityCost() * RequiemAbility.consumption(entity) * MoonFieldEffects.costMultiplier(entity);
+            if(BeyonderData.getSpirituality(entity) <= cost  * BeyonderData.getSpiritualityCostMultiplier()
+                    || moonSealable && MoonUtil.moonPowersSealed(entity)) {
                 cancel((ServerLevel) level, entity);
                 return;
             }
@@ -96,7 +100,7 @@ public abstract class ToggleAbility extends Ability {
             return;
         }
 
-        tick(level, entity);
+        withScaledDamage(entity, () -> tick(level, entity));
         if(level instanceof ServerLevel serverLevel) NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, entity.position(), entity, this, interactionFlags, interactionRadius, interactionCacheTicks));
     }
 

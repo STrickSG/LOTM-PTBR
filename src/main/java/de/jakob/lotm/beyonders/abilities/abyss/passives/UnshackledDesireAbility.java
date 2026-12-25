@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.abyss.passives;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import de.jakob.lotm.util.helper.SanityCapHelper;
 import net.minecraft.core.component.DataComponents;
@@ -175,7 +176,7 @@ public class UnshackledDesireAbility extends PassiveAbility {
                 result[0] = new Desire(Type.EAT, food, null, deadline, 0).messages(
                         "You finally taste the " + foodName + ", but it turns to ash on your tongue and the craving is gone.",
                         "You never ate the " + foodName + ". It was only food, but the thought gnaws at your mind.");
-                player.sendSystemMessage(Component.literal("The thought of " + foodName + " will not leave you. You have to eat it. You have " + minutes + " minutes to satisfy this desire."));
+                AbilityUtil.sendActionBar(player, Component.literal("The thought of " + foodName + " will not leave you. You have to eat it. You have " + minutes + " minutes to satisfy this desire."));
             });
         }
         for (Player other : others) {
@@ -188,7 +189,7 @@ public class UnshackledDesireAbility extends PassiveAbility {
                         result[0] = new Desire(Type.STEAL, s.getItem(), other.getUUID(), deadline, holdTicks).messages(
                                 "You have gotten " + otherName + "'s " + itemName + ", but you have grown bored and no longer care about it.",
                                 "You don't have " + otherName + "'s " + itemName + ". It was just a worthless trinket, but the thought of not getting it hurts your mind.");
-                        player.sendSystemMessage(Component.literal("You have seen " + otherName + " with " + itemName + " before. Now you want it one way or the other. Obtain it within " + minutes + " minutes and keep it for " + holdMinutes + " minutes."));
+                        AbilityUtil.sendActionBar(player, Component.literal("You have seen " + otherName + " with " + itemName + " before. Now you want it one way or the other. Obtain it within " + minutes + " minutes and keep it for " + holdMinutes + " minutes."));
                     });
                 }
             }
@@ -198,7 +199,7 @@ public class UnshackledDesireAbility extends PassiveAbility {
                     result[0] = new Desire(Type.KILL, null, other.getUUID(), deadline, 0).messages(
                             otherName + " is dead, and you feel nothing at all. The urge is gone.",
                             otherName + " still draws breath. The rage festers in your mind.");
-                    player.sendSystemMessage(Component.literal(otherName + " brushed against you, and something inside you snapped. You have an urge to kill them. You have "
+                    AbilityUtil.sendActionBar(player, Component.literal(otherName + " brushed against you, and something inside you snapped. You have an urge to kill them. You have "
                             + minutes + " minutes to satisfy this desire."));
                 });
             }
@@ -210,7 +211,7 @@ public class UnshackledDesireAbility extends PassiveAbility {
                 result[0] = new Desire(Type.PRIDE, null, null, deadline, 0).messages(
                         "Your name has been spoken aloud, and the thrill of it already fades.",
                         "No one spoke your name. The slight festers in your mind.");
-                player.sendSystemMessage(Component.literal("Your pride demands to be recognized. Make a nearby player say your full name, " + myName + ", in chat. You have " + minutes + " minutes to satisfy this desire."));
+                AbilityUtil.sendActionBar(player, Component.literal("Your pride demands to be recognized. Make a nearby player say your full name, " + myName + ", in chat. You have " + minutes + " minutes to satisfy this desire."));
             });
         }
         // Sloth
@@ -221,7 +222,7 @@ public class UnshackledDesireAbility extends PassiveAbility {
                     "You could not find rest. The restlessness frays your mind.");
             d.stillTicks = stillSeconds * 20L;
             result[0] = d;
-            player.sendSystemMessage(Component.literal("A heavy laziness settles over you. Stand completely still for " + stillSeconds + " seconds. You have " + minutes + " minutes to satisfy this desire."));
+            AbilityUtil.sendActionBar(player, Component.literal("A heavy laziness settles over you. Stand completely still for " + stillSeconds + " seconds. You have " + minutes + " minutes to satisfy this desire."));
         });
         options.get(player.getRandom().nextInt(options.size())).run();
         return result[0];
@@ -246,12 +247,12 @@ public class UnshackledDesireAbility extends PassiveAbility {
     private static void complete(ServerPlayer player) {
         Desire d = current.remove(player.getUUID());
         SanityCapHelper.remove(player);
-        player.sendSystemMessage(Component.literal(d != null ? d.successMsg : "Your desire has been satisfied."));
+        AbilityUtil.sendActionBar(player, Component.literal(d != null ? d.successMsg : "Your desire has been satisfied."));
     }
     private static void fail(ServerPlayer player, int seq) {
         Desire d = current.remove(player.getUUID());
         SanityCapHelper.add(player, PENALTY.get(seq));
-        player.sendSystemMessage(Component.literal(d != null ? d.failMsg : "You failed to satisfy your desire. Your mind frays."));
+        AbilityUtil.sendActionBar(player, Component.literal(d != null ? d.failMsg : "You failed to satisfy your desire. Your mind frays."));
     }
     //Events
     @SubscribeEvent

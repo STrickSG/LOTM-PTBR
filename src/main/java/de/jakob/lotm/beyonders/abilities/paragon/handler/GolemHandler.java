@@ -14,6 +14,7 @@ import de.jakob.lotm.entity.goals.AbilityUseGoal;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -231,6 +232,7 @@ public final class GolemHandler {
         UUID owner = owner(golem);
         if (owner == null || target == null) return false;
         return owner.equals(target.getUUID()) || AllyUtil.areAllies(golem, target)
+                || SubordinateUtils.isSubordinateOf(target, owner)
                 || (target instanceof IronGolem other && owner.equals(owner(other)));
     }
 

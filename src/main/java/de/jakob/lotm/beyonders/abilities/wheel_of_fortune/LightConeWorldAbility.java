@@ -46,8 +46,10 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.Random;
 import java.util.HashSet;
@@ -88,6 +90,7 @@ public class LightConeWorldAbility extends Ability {
     private static final float MEDIUM_MISFIRE = 0.4f;
     private static final float MISFIRE_DAMAGE = 0.1f;
     private static final int ECHO_DELAY = 4;
+    private static final int EVENTS_PER_TICK = 2;
     private static boolean echoing;
     private static boolean applying;
 
@@ -97,6 +100,7 @@ public class LightConeWorldAbility extends Ability {
         canBeReplicated = false;
         cannotBeStolen = true;
         canBeUsedByNPC = false;
+        canBeImitated = false;
         canBeUsedInArtifact = false;
         canBeShared = false;
     }
@@ -220,6 +224,7 @@ public class LightConeWorldAbility extends Ability {
 
     private static void tick(ServerLevel level, ServerPlayer owner, Kingdom kingdom) {
         kingdom.age++;
+        runEvents(kingdom);
         if (kingdom.age % 20 == 0) showWorld(level, kingdom);
         Settings settings = settings(owner);
 
@@ -299,8 +304,9 @@ public class LightConeWorldAbility extends Ability {
                 switch (face) {
                     case 1 -> harshest(level, kingdom, target, random);
                     case 2 -> {
-                        for (int i = 0; i < 2 && target.isAlive(); i++) {
-                            LuckHandler.forceMisfortune(level, target, LIGHT_EVENTS[random.nextInt(LIGHT_EVENTS.length)]);
+                        for (int i = 0; i < 2; i++) {
+                            String id = LIGHT_EVENTS[random.nextInt(LIGHT_EVENTS.length)];
+                            queue(level, kingdom, target, () -> LuckHandler.forceMisfortune(level, target, id));
                         }
                         AbilityUtil.addTargetLuck(owner, target, -500);
                     }
@@ -308,8 +314,10 @@ public class LightConeWorldAbility extends Ability {
                         AbilityUtil.setTargetLuck(owner, target, LuckComponent.HARD_MIN);
                         boolean grief = BeyonderData.isGriefingEnabled(owner);
                         for (int i = 0; i < 3; i++) {
-                            Vec3 at = target.position().add(random.nextGaussian() * 4, 0, random.nextGaussian() * 4);
-                            CalamityAttractionAbility.spawnAt(level, at, 0, grief, owner);
+                            queue(level, kingdom, target, () -> {
+                                Vec3 at = target.position().add(random.nextGaussian() * 4, 0, random.nextGaussian() * 4);
+                                CalamityAttractionAbility.spawnAt(level, at, 0, grief, owner);
+                            });
                         }
                     }
                     case 4 -> LuckHandler.forceMisfortune(level, target, "debuff");
@@ -326,6 +334,25 @@ public class LightConeWorldAbility extends Ability {
         }
     }
 
+    private static void queue(ServerLevel level, Kingdom kingdom, LivingEntity target, Runnable event) {
+        kingdom.events.add(() -> {
+            if (target.isAlive() && target.level() == level) event.run();
+        });
+    }
+
+    private static void runEvents(Kingdom kingdom) {
+        if (kingdom.events.isEmpty()) return;
+        int count = Math.max(EVENTS_PER_TICK, kingdom.events.size() / 60);
+        applying = true;
+        try {
+            for (int i = 0; i < count && !kingdom.events.isEmpty(); i++) {
+                kingdom.events.poll().run();
+            }
+        } finally {
+            applying = false;
+        }
+    }
+
     private static void harshest(ServerLevel level, Kingdom kingdom, LivingEntity target, RandomSource random) {
         applyEvents(level, kingdom, target, random, BIG_EVENT_SHARE);
     }
@@ -334,16 +361,18 @@ public class LightConeWorldAbility extends Ability {
         List<String> events = new ArrayList<>(List.of(MisfortuneGiftingAbility.LUCK_EVENTS));
         Collections.shuffle(events, new Random(random.nextLong()));
         int count = Math.max(1, Math.round(events.size() * share));
-        Boolean heavy = null;
-        for (int i = 0; i < count && target.isAlive(); i++) {
+        Boolean[] heavy = {null};
+        for (int i = 0; i < count; i++) {
             String id = events.get(i);
-            boolean needsHeavy = HEAVY.contains(id);
-            if (needsHeavy && heavy == null) heavy = heavyReady(level, kingdom, target);
-            if (canOccur(level, target, id, !needsHeavy || heavy)) {
-                LuckHandler.forceMisfortune(level, target, id);
-            } else {
-                target.hurt(ModDamageTypes.source(level, ModDamageTypes.UNLUCK), target.getMaxHealth() * MISSED_EVENT_DAMAGE);
-            }
+            queue(level, kingdom, target, () -> {
+                boolean needsHeavy = HEAVY.contains(id);
+                if (needsHeavy && heavy[0] == null) heavy[0] = heavyReady(level, kingdom, target);
+                if (canOccur(level, target, id, !needsHeavy || heavy[0])) {
+                    LuckHandler.forceMisfortune(level, target, id);
+                } else {
+                    target.hurt(ModDamageTypes.source(level, ModDamageTypes.UNLUCK), target.getMaxHealth() * MISSED_EVENT_DAMAGE);
+                }
+            });
         }
     }
 
@@ -531,7 +560,9 @@ public class LightConeWorldAbility extends Ability {
         private final Set<UUID> shown = new HashSet<>();
         private final Map<UUID, Integer> small = new HashMap<>();
         private final Map<UUID, Long> heavy = new HashMap<>();
+        private final Deque<Runnable> events = new ArrayDeque<>();
         private int age;
+
         private int bigFace;
         private int bigAt;
         private int smallAt;

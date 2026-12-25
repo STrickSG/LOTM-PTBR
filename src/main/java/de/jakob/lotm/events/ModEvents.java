@@ -41,7 +41,6 @@ import de.jakob.lotm.entity.client.projectiles.frost_spear.FrostSpearProjectileM
 import de.jakob.lotm.entity.client.ability_entities.door_pathway.apprentice_door.ApprenticeDoorModel;
 import de.jakob.lotm.entity.client.ability_entities.door_pathway.book.ApprenticeBookModel;
 import de.jakob.lotm.entity.client.ability_entities.wheel_of_fortune_pathway.misfortune_words.MisfortuneWordsModel;
-import de.jakob.lotm.entity.client.beyonder_npc.QuestMarkerModel;
 import de.jakob.lotm.entity.client.fire_raven.FireRavenModel;
 import de.jakob.lotm.entity.client.spirits.abscessed_hand.AbscessedHandModel;
 import de.jakob.lotm.entity.client.spirits.asmann.AsmannModel;
@@ -61,6 +60,9 @@ import de.jakob.lotm.entity.custom.ability_entities.ControlBodyDouble;
 import de.jakob.lotm.entity.custom.ability_entities.darkness_pathway.NightmareBodyEntity;
 import de.jakob.lotm.entity.custom.ability_entities.twilight_giant.SilverRapierEntity;
 import de.jakob.lotm.entity.custom.ability_entities.door_pathway.BlinkAfterimageEntity;
+import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.SubconsciousProjectionEntity;
+import de.jakob.lotm.entity.custom.boss.AdamEntity;
+import de.jakob.lotm.entity.custom.boss.SasrirEntity;
 import de.jakob.lotm.entity.custom.npc.ForsWallEntity;
 import de.jakob.lotm.entity.custom.spirits.*;
 import de.jakob.lotm.entity.custom.forsaken_land.*;
@@ -71,6 +73,7 @@ import de.jakob.lotm.item.models.HolyArmour;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.network.packets.toClient.SyncSharedAbilitiesDataPacket;
+import de.jakob.lotm.rendering.black_emperor.EmperorCrownLayer;
 import de.jakob.lotm.rendering.models.door.DoorHighMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.justiciar.JusticiarMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.mother.MotherMythicalCreatureModel;
@@ -153,7 +156,6 @@ public class ModEvents {
         event.registerLayerDefinition(MisfortuneWordsModel.LAYER_LOCATION, MisfortuneWordsModel::createBodyLayer);
         event.registerLayerDefinition(BloomingAreaModel.LAYER_LOCATION, BloomingAreaModel::createBodyLayer);
         event.registerLayerDefinition(DesolateAreaModel.LAYER_LOCATION, DesolateAreaModel::createBodyLayer);
-        event.registerLayerDefinition(QuestMarkerModel.LAYER_LOCATION, QuestMarkerModel::createBodyLayer);
         event.registerLayerDefinition(TradeIndicatorModel.LAYER_LOCATION, TradeIndicatorModel::createBodyLayer);
         event.registerLayerDefinition(CycleOfFateModel.LAYER_LOCATION, CycleOfFateModel::createBodyLayer);
         event.registerLayerDefinition(UnderworldGateModel.LAYER_LOCATION, UnderworldGateModel::createBodyLayer);
@@ -199,6 +201,7 @@ public class ModEvents {
         event.registerLayerDefinition(JusticiarMythicalCreatureModel.LAYER_LOCATION, JusticiarMythicalCreatureModel::createBodyLayer);
 
         event.registerLayerDefinition(HolyArmour.LAYER_LOCATION, HolyArmour::createBodyLayer);
+        event.registerLayerDefinition(EmperorCrownLayer.LAYER, EmperorCrownLayer::createLayer);
     }
 
     @SubscribeEvent
@@ -229,13 +232,18 @@ public class ModEvents {
         event.put(ModEntities.FIRE_RAVEN.get(), FireRavenEntity.createAttributes().build());
         event.put(ModEntities.SILVER_RAPIER.get(), SilverRapierEntity.createAttributes().build());
         event.put(ModEntities.BEYONDER_NPC.get(), BeyonderNPCEntity.createAttributes().build());
+        event.put(ModEntities.FACTION_NPC.get(), BeyonderNPCEntity.createAttributes().build());
+        event.put(ModEntities.TRADER_NPC.get(), BeyonderNPCEntity.createAttributes().build());
         event.put(ModEntities.FORS_WALL.get(), ForsWallEntity.createAttributes().build());
+        event.put(ModEntities.SASRIR.get(), SasrirEntity.createAttributes().build());
+        event.put(ModEntities.ADAM.get(), AdamEntity.createAttributes().build());
         event.put(ModEntities.AVATAR.get(), AvatarEntity.createAttributes().build());
         event.put(ModEntities.PARASITE_AVATAR.get(), de.jakob.lotm.entity.custom.ParasiteAvatarEntity.createAttributes().build());
         event.put(ModEntities.BLINK_AFTERIMAGE.get(), BlinkAfterimageEntity.createAttributes().build());
         event.put(ModEntities.DAMAGE_TRACKER.get(), DamageTrackerEntity.createAttributes().build());
         event.put(ModEntities.CONTROL_BODY_DOUBLE.get(), ControlBodyDouble.createAttributes().build());
         event.put(ModEntities.NIGHTMARE_BODY.get(), NightmareBodyEntity.createAttributes().build());
+        event.put(ModEntities.SUBCONSCIOUS_PROJECTION.get(), SubconsciousProjectionEntity.createAttributes().build());
         event.put(ModEntities.DEMONESS_SNAKE.get(), DemonessSnakeEntity.createAttributes().build());
         event.put(ModEntities.MURLOC.get(), MurlocEntity.createAttributes().build());
         event.put(ModEntities.RABBIT_OF_KNOWLEDGE.get(), RabbitOfKnowledgeEntity.createAttributes().build());
@@ -532,7 +540,7 @@ public class ModEvents {
                 ModEntities.ASMANN.get(),
                 SpawnPlacementTypes.NO_RESTRICTIONS,
                 Heightmap.Types.OCEAN_FLOOR,
-                Mob::checkMobSpawnRules,
+                AsmannEntity::checkAsmannSpawnRules,
                 RegisterSpawnPlacementsEvent.Operation.REPLACE
         );
         event.register(
@@ -599,8 +607,10 @@ public class ModEvents {
         LuckCheckCommand.register(event.getDispatcher());
         EnablePlayerAbilitiesCommand.register(event.getDispatcher());
         SanityCommand.register(event.getDispatcher());
+        KnowledgeCommand.register(event.getDispatcher());
         AgeCommand.register(event.getDispatcher());
         DigestionCommand.register(event.getDispatcher());
+        ActingCommand.register(event.getDispatcher());
         de.jakob.lotm.command.AscensionPreviewCommand.register(event.getDispatcher());
         de.jakob.lotm.command.ApotheosisPreviewCommand.register(event.getDispatcher());
         SpawnBeyonderCommand.register(event.getDispatcher());
@@ -613,6 +623,7 @@ public class ModEvents {
         TeamCommand.register(event.getDispatcher());
         TeamInviteResponseCommand.register(event.getDispatcher());
         KillCountCommand.register(event.getDispatcher());
+        FactionCommand.register(event.getDispatcher());
         UniquenessCommand.register(event.getDispatcher());
         SefirotCommand.register(event.getDispatcher());
         ResetCapCommand.register(event.getDispatcher());
@@ -622,11 +633,14 @@ public class ModEvents {
         AllyCommand.register(event.getDispatcher());
         OpenPathwaySelectionCommand.register(event.getDispatcher());
         CopiedAbilitiesCommand.register(event.getDispatcher());
+        KnowledgeWhiteTowerCommand.register(event.getDispatcher());
         ArtifactCommand.register(event.getDispatcher(), event.getBuildContext());
         BodyModificationConsent.register(event.getDispatcher());
         WoundCommand.register(event.getDispatcher());
         ProxyAbility.registerCommands(event.getDispatcher());
         ServantsAbility.registerCommands(event.getDispatcher());
+        VfxCommand.register(event.getDispatcher());
+        CutsceneCommand.register(event.getDispatcher());
         ResetPlayerShapeCommand.register(event.getDispatcher());
         event.getDispatcher().register(
                 Commands.literal("accept_sefirot_invite")
@@ -651,6 +665,7 @@ public class ModEvents {
         ControllingUtils.handleRejoin(player);
 
         de.jakob.lotm.beyonders.abilities.red_priest.ChainOfCommandAbility.onLogin(player);
+        TeamUtils.pruneContributions(player);
         TeamComponent team = TeamUtils.get(player);
         String self = player.getStringUUID();
 

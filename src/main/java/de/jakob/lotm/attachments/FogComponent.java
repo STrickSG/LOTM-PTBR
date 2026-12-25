@@ -43,6 +43,13 @@ public class FogComponent {
         sync(entity);
     }
 
+    public void showFor(FOG_TYPE type, Vec3f color, long durationMs, LivingEntity entity) {
+        this.fogIndex = type.getIndex();
+        this.color = color;
+        this.stopTime = System.currentTimeMillis() + Math.max(0L, durationMs);
+        sync(entity);
+    }
+
     public void clearFog(LivingEntity entity) {
         this.stopTime = 0;
         sync(entity);
@@ -56,7 +63,7 @@ public class FogComponent {
 
     private void sync(LivingEntity entity) {
         long duration = Math.max(0L, stopTime - System.currentTimeMillis());
-        PacketHandler.sendToAllPlayers(new SyncFogPacket(entity.getId(), isActive(), fogIndex, color.x(), color.y(), color.z(), duration));
+        PacketHandler.sendToTrackingAndSelf(entity, new SyncFogPacket(entity.getId(), isActive(), fogIndex, color.x(), color.y(), color.z(), duration));
     }
 
     public int getFogIndex() {
@@ -139,7 +146,8 @@ public class FogComponent {
         FOG_OF_HISTORY(2, 7f, 12.0f),
         ADVANCING(3, 9f, 18.0f),
         SEALING(4, 9f, 18.0f),
-        CONCEALMENT(5, 1f, 4f);
+        CONCEALMENT(5, 1f, 4f),
+        DOWNPOUR(6, 4f, 10f);
 
         private final int index;
         private final float nearPlaneDistance;

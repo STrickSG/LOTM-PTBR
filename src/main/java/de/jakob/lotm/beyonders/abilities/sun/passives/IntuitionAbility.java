@@ -5,6 +5,7 @@ import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.sun.SunPurity;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -48,7 +49,7 @@ public class IntuitionAbility extends PassiveAbility {
         Map<String, Long> map = COOLDOWNS.computeIfAbsent(holder.getUUID(), k -> new HashMap<>());
         if (map.getOrDefault(key, 0L) > now) return;
         map.put(key, now + REPEAT_TICKS);
-        holder.displayClientMessage(Component.literal("☀ ").append(message).withColor(COLOR), true);
+        AbilityUtil.sendActionBar(holder, Component.literal("☀ ").append(message).withColor(COLOR));
         holder.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, .7f, 1.8f);
     }
 

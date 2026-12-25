@@ -30,7 +30,6 @@ public class StarRefinementAbility extends ToggleAbility {
         super(id);
         tickRate = 5;
         canBeCopied = false;
-        canBeReplicated = false;
         canBeUsedInCharm = false;
         canBeUsedInArtifact = false;
         canBeShared = false;

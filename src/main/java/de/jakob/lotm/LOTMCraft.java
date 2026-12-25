@@ -15,7 +15,9 @@ import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBlo
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
 import de.jakob.lotm.beyonders.abilities.core.AbilityHandler;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.handlers.KnowledgeRecipe;
-import de.jakob.lotm.beyonders.acting.ActingTaskRegistry;
+import de.jakob.lotm.entity.client.ability_entities.hermit_pathway.HermitFieldRenderer;
+import de.jakob.lotm.entity.client.ability_entities.meteor.MeteorRenderer;
+import de.jakob.lotm.entity.client.ability_entities.moon.MoonBoltRenderer;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.boss.BossRegistry;
 import de.jakob.lotm.beyonders.potions.PotionRecipes;
@@ -68,6 +70,7 @@ import de.jakob.lotm.entity.client.ability_entities.sun_pathway.sun_kingdom.SunK
 import de.jakob.lotm.entity.client.ability_entities.sun_pathway.sun.SunRenderer;
 import de.jakob.lotm.entity.client.ability_entities.time_change.TimeChangeRenderer;
 import de.jakob.lotm.entity.client.ability_entities.tornado.TornadoRenderer;
+import de.jakob.lotm.entity.client.ability_entities.tyrant_pathway.subconscious_projection.SubconsciousProjectionRenderer;
 import de.jakob.lotm.entity.client.ability_entities.tyrant_pathway.tsunami.TsunamiRenderer;
 import de.jakob.lotm.entity.client.ability_entities.volcano.VolcanoRenderer;
 import de.jakob.lotm.entity.client.ability_entities.wheel_of_fortune_pathway.cycle_of_fate.CycleOfFateRenderer;
@@ -100,6 +103,7 @@ import de.jakob.lotm.entity.client.ability_entities.wheel_of_fortune_pathway.for
 import de.jakob.lotm.entity.client.ability_entities.wheel_of_fortune_pathway.misfortune_words.MisfortuneWordsRenderer;
 import de.jakob.lotm.entity.client.avatar.ErrorAvatarRenderer;
 import de.jakob.lotm.entity.client.beyonder_npc.BeyonderNPCRenderer;
+import de.jakob.lotm.entity.client.beyonder_npc.SasrirRenderer;
 import de.jakob.lotm.entity.client.damage_tracker.DamageTrackerRenderer;
 import de.jakob.lotm.entity.client.ability_entities.door_pathway.book.ApprenticeBookRenderer;
 import de.jakob.lotm.entity.client.fire_raven.FireRavenRenderer;
@@ -118,6 +122,7 @@ import de.jakob.lotm.entity.client.spirits.translucent_wizard.SpiritTranslucentW
 import de.jakob.lotm.entity.client.stone_golem.StoneGolemRenderer;
 import de.jakob.lotm.gamerule.ModGameRules;
 import de.jakob.lotm.entity.spawning.ModBiomeModifiers;
+import de.jakob.lotm.faction.FactionManager;
 import de.jakob.lotm.gui.ModMenuTypes;
 import de.jakob.lotm.gui.custom.ability_wheel.AbilityWheelScreen;
 import de.jakob.lotm.gui.custom.artifact_wheel.ArtifactWheelScreen;
@@ -156,6 +161,7 @@ import de.jakob.lotm.beyonders.potions.PotionItemHandler;
 import de.jakob.lotm.beyonders.potions.PotionRecipeItemHandler;
 import de.jakob.lotm.beyonders.quest.QuestRegistry;
 import de.jakob.lotm.beyonders.rituals.RitualManager;
+import de.jakob.lotm.rendering.moon.MoonLabScreen;
 import de.jakob.lotm.sound.ModSounds;
 import de.jakob.lotm.structure.ModStructures;
 import de.jakob.lotm.util.BeyonderData;
@@ -212,6 +218,10 @@ public class LOTMCraft
     public static final String NON_BEYONDER_PATHWAY = "none";
 
     public static KeyMapping pathwayInfosKey;
+    public static KeyMapping factionHelpKey;
+    public static KeyMapping parryKey;
+    public static KeyMapping dodgeKey;
+    public static KeyMapping blockKey;
     public static KeyMapping toggleGriefingKey;
     public static KeyMapping nextAbilityKey;
     public static KeyMapping previousAbilityKey;
@@ -230,8 +240,10 @@ public class LOTMCraft
     public static KeyMapping openSubordinateMenuKey;
     public static KeyMapping nextMarionetteKey;
     public static KeyMapping toggleAbilityHotbarKey;
+    public static KeyMapping[] castSlotKeys;
+    public static KeyMapping nextBarSetKey;
+    public static KeyMapping previousBarSetKey;
     public static KeyMapping toggleTickFreezeKey;
-    public static KeyMapping[] useAbilityBarKeys;
 
     public static AbilityHandler abilityHandler;
     public static PassiveAbilityHandler passiveAbilityHandler;
@@ -291,8 +303,6 @@ public class LOTMCraft
 
         QuestRegistry.init();
 
-        ActingTaskRegistry.init();
-
         abilityHandler = new AbilityHandler();
         passiveAbilityHandler = new PassiveAbilityHandler();
 
@@ -323,6 +333,7 @@ public class LOTMCraft
     @SubscribeEvent
     public void onAddReloadListeners(AddReloadListenerEvent event) {
         event.addListener(new RitualManager());
+        event.addListener(new FactionManager());
     }
 
     @SubscribeEvent
@@ -361,12 +372,16 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.STARLIGHT_AMBER.get(), de.jakob.lotm.entity.client.ability_entities.hermit_pathway.StarlightAmberRenderer::new);
             EntityRenderers.register(ModEntities.STAR_DOME.get(), de.jakob.lotm.entity.client.ability_entities.hermit_pathway.StarDomeRenderer::new);
             EntityRenderers.register(ModEntities.SPIRIT_BARRIER.get(), de.jakob.lotm.entity.client.ability_entities.hermit_pathway.SpiritBarrierRenderer::new);
+            EntityRenderers.register(ModEntities.HERMIT_FIELD.get(), HermitFieldRenderer::new);
             EntityRenderers.register(ModEntities.LIGHTNING.get(), LightningRenderer::new);
             EntityRenderers.register(ModEntities.TENDRIL.get(), TendrilRenderer::new);
+            EntityRenderers.register(ModEntities.MOON_BOLT.get(), MoonBoltRenderer::new);
             EntityRenderers.register(ModEntities.STRONG_LIGHTNING.get(), StrongLightningRenderer::new);
             EntityRenderers.register(ModEntities.TRAVELERS_DOOR.get(), TravelersDoorRenderer::new);
             EntityRenderers.register(ModEntities.APPRENTICE_BOOK.get(), ApprenticeBookRenderer::new);
             EntityRenderers.register(ModEntities.BEYONDER_NPC.get(), BeyonderNPCRenderer::new);
+            EntityRenderers.register(ModEntities.FACTION_NPC.get(), BeyonderNPCRenderer::new);
+            EntityRenderers.register(ModEntities.TRADER_NPC.get(), BeyonderNPCRenderer::new);
             EntityRenderers.register(ModEntities.TSUNAMI.get(), TsunamiRenderer::new);
             EntityRenderers.register(ModEntities.TORNADO.get(), TornadoRenderer::new);
             EntityRenderers.register(ModEntities.LIGHTNING_BRANCH.get(), LightningBranchRenderer::new);
@@ -424,9 +439,12 @@ public class LOTMCraft
             EntityRenderers.register(ModEntities.MIRROR_KINGDOM.get(), de.jakob.lotm.rendering.demoness.MirrorKingdomRenderer::new);
             EntityRenderers.register(ModEntities.CONTROL_BODY_DOUBLE.get(), ControlBodyDoubleRenderer::new);
             EntityRenderers.register(ModEntities.NIGHTMARE_BODY.get(), NightmareBodyRenderer::new);
+            EntityRenderers.register(ModEntities.SUBCONSCIOUS_PROJECTION.get(), SubconsciousProjectionRenderer::new);
             EntityRenderers.register(ModEntities.DEMONESS_SNAKE.get(), DemonessSnakeRenderer::new);
             EntityRenderers.register(ModEntities.RABBIT_OF_KNOWLEDGE.get(), RabbitOfKnowledgeRenderer::new);
             EntityRenderers.register(ModEntities.FORS_WALL.get(), BeyonderNPCRenderer::new);
+            EntityRenderers.register(ModEntities.SASRIR.get(), SasrirRenderer::new);
+            EntityRenderers.register(ModEntities.ADAM.get(), BeyonderNPCRenderer::new);
             EntityRenderers.register(ModEntities.ABYSS_GATE.get(), AbyssDoorRenderer::new);
             EntityRenderers.register(ModEntities.BLOOD_SPIKE.get(), BloodSpikeRenderer::new);
             EntityRenderers.register(ModEntities.BLOOD_DOMAIN.get(), BloodDomainRenderer::new);
@@ -543,9 +561,14 @@ public class LOTMCraft
             event.registerSpriteSet(ModParticles.BLOOD_MIST.get(), BloodMistParticle.Provider::new);
         }
 
+        private static void registerMoonLab(RegisterMenuScreensEvent event) {
+            event.register(ModMenuTypes.MOON_LAB_MENU.get(), MoonLabScreen::new);
+        }
+
         @SubscribeEvent
         public static void registerScreens(RegisterMenuScreensEvent event) {
             event.register(ModMenuTypes.INTROSPECT_MENU.get(), IntrospectScreen::new);
+            registerMoonLab(event);
             event.register(ModMenuTypes.BEYONDER_TRADE_MENU.get(), BeyonderTradeScreen::new);
             event.register(ModMenuTypes.HONORIFIC_NAMES_MENU.get(), HonorificNamesScreen::new);
             event.register(ModMenuTypes.RECIPE_MENU.get(), RecipeScreen::new);

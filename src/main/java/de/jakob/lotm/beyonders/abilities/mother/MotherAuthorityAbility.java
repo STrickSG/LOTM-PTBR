@@ -32,10 +32,10 @@ public class MotherAuthorityAbility extends Ability {
         hasOptimalDistance = false;
         canBeUsedByNPC = false;
         canBeCopied = false;
-        canBeReplicated = false;
         canBeShared = false;
         cannotBeStolen = true;
         canBeUsedInArtifact = false;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(6000f));
@@ -55,7 +55,7 @@ public class MotherAuthorityAbility extends Ability {
     public void onAbilityUse(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel)) return;
         ItemStack held = entity.getMainHandItem();
-        boolean creative = entity instanceof Player player && player.getAbilities().instabuild;
+        boolean creative = entity instanceof Player player && player.isCreative();
         Vec3 at = spawnPoint(entity);
 
         String pathway = null;

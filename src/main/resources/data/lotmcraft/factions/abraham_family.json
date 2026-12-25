@@ -1,0 +1,21 @@
+{
+  "type": "ancient_family",
+  "pathways": [
+    "door"
+  ],
+  "structures": [
+    "lotmcraft:abraham_manor"
+  ],
+  "enemies": [
+    "hermits_of_fate",
+    "eternal_blazing_sun_church"
+  ],
+  "allies": [],
+  "head_trial": {
+    "target": "hermits_of_fate",
+    "pathway": "error",
+    "strongest": 3,
+    "weakest": 4,
+    "count": 2
+  }
+}

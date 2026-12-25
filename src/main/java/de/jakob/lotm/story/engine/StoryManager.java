@@ -14,6 +14,7 @@ import de.jakob.lotm.story.network.StoryNetwork;
 import de.jakob.lotm.story.network.StoryView;
 import de.jakob.lotm.story.objective.StoryEvent;
 import de.jakob.lotm.story.objective.StoryObjective;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
@@ -507,7 +508,7 @@ public final class StoryManager {
         List<ServerPlayer> members = ctx.members();
         if (members.size() > 1) {
             Component msg = Component.translatable("story.lotmcraft.choice_made", player.getDisplayName(), option.text().resolve(octx, player));
-            for (ServerPlayer m : members) if (m != player) m.sendSystemMessage(msg);
+            for (ServerPlayer m : members) if (m != player) AbilityUtil.sendActionBar(m, msg);
         }
         StoryLog.choice(octx, choice, option, player);
         StoryAction.runAll(option.actions(), octx);

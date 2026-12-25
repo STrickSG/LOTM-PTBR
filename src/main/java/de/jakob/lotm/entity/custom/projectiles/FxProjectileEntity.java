@@ -5,6 +5,7 @@ import com.lowdragmc.photon.client.fx.FX;
 import com.lowdragmc.photon.client.fx.FXHelper;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.entity.ModEntities;
+import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -31,6 +32,9 @@ public class FxProjectileEntity extends Projectile {
     private static final EntityDataAccessor<String> FX_ID = SynchedEntityData.defineId(FxProjectileEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Float> FX_SCALE = SynchedEntityData.defineId(FxProjectileEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Vector3f> DIRECTION = SynchedEntityData.defineId(FxProjectileEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Integer> FX_COLOR = SynchedEntityData.defineId(FxProjectileEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> VFX_ID = SynchedEntityData.defineId(FxProjectileEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> VFX_POWER = SynchedEntityData.defineId(FxProjectileEntity.class, EntityDataSerializers.FLOAT);
 
     private String impactFx;
     private double impactScale = 1;
@@ -38,6 +42,7 @@ public class FxProjectileEntity extends Projectile {
     private Predicate<Vec3> entityHit = pos -> false;
     private Consumer<BlockHitResult> blockHit = hit -> {};
     private EntityEffectExecutor executor;
+    private boolean vfxStarted;
 
     public FxProjectileEntity(EntityType<? extends FxProjectileEntity> type, Level level) {
         super(type, level);
@@ -54,6 +59,29 @@ public class FxProjectileEntity extends Projectile {
         this.entityData.set(FX_ID, fx);
         this.entityData.set(FX_SCALE, scale);
         this.entityData.set(DIRECTION, new Vector3f((float) dir.x, (float) dir.y, (float) dir.z));
+        face(dir);
+    }
+
+    public void redirect(Vec3 velocity) {
+        setDeltaMovement(velocity);
+        Vec3 dir = velocity.normalize();
+        this.entityData.set(DIRECTION, new Vector3f((float) dir.x, (float) dir.y, (float) dir.z));
+        face(dir);
+    }
+
+    public FxProjectileEntity vfx(int effectId, float power) {
+        this.entityData.set(VFX_ID, effectId);
+        this.entityData.set(VFX_POWER, power);
+        return this;
+    }
+
+    private void face(Vec3 dir) {
+        float yaw = (float) Math.toDegrees(Math.atan2(-dir.x, dir.z));
+        float pitch = (float) Math.toDegrees(Math.asin(Math.max(-1.0, Math.min(1.0, -dir.y))));
+        setYRot(yaw);
+        setXRot(pitch);
+        yRotO = yaw;
+        xRotO = pitch;
     }
 
     public FxProjectileEntity impact(String fx, double scale) {
@@ -64,6 +92,11 @@ public class FxProjectileEntity extends Projectile {
 
     public FxProjectileEntity maxAge(int ticks) {
         this.maxAge = ticks;
+        return this;
+    }
+
+    public FxProjectileEntity color(int color) {
+        this.entityData.set(FX_COLOR, color);
         return this;
     }
 
@@ -82,6 +115,18 @@ public class FxProjectileEntity extends Projectile {
         builder.define(FX_ID, "");
         builder.define(FX_SCALE, 1f);
         builder.define(DIRECTION, new Vector3f(0, 1, 0));
+        builder.define(FX_COLOR, -1);
+        builder.define(VFX_ID, -1);
+        builder.define(VFX_POWER, 0f);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DIRECTION.equals(key) && executor != null && executor.getRuntime() != null) {
+            Vector3f dir = entityData.get(DIRECTION);
+            executor.getRuntime().getRoot().updateRotation(FxHandler.pointing(new Vec3(dir.x, dir.y, dir.z)));
+        }
     }
 
     private void startEffect() {
@@ -89,6 +134,8 @@ public class FxProjectileEntity extends Projectile {
         if (id.isEmpty()) return;
         FX fx = FXHelper.getFX(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, id));
         if (fx == null) return;
+        int color = entityData.get(FX_COLOR);
+        if (color >= 0) fx = ClientHandler.tintedPhotonEffect(fx, color);
         Vector3f dir = entityData.get(DIRECTION);
         executor = new EntityEffectExecutor(fx, level(), this, EntityEffectExecutor.AutoRotate.NONE);
         executor.setForcedDeath(true);
@@ -110,6 +157,12 @@ public class FxProjectileEntity extends Projectile {
         Vec3 next = pos.add(velocity);
 
         if (level().isClientSide) {
+            Vector3f dir = entityData.get(DIRECTION);
+            face(new Vec3(dir.x, dir.y, dir.z));
+            if (!vfxStarted && entityData.get(VFX_ID) >= 0) {
+                vfxStarted = true;
+                ClientHandler.followEffect(entityData.get(VFX_ID), this, entityData.get(FX_SCALE), entityData.get(VFX_POWER));
+            }
             if (executor == null) startEffect();
             setPos(next);
             return;

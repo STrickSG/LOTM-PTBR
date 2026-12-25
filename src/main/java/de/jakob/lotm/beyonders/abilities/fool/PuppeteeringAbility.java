@@ -4,13 +4,16 @@ import com.google.common.util.concurrent.AtomicDouble;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.*;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.BloodlineFilthFlameSpiritAbility;
+import de.jakob.lotm.beyonders.abilities.common.ImmaterialForm;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.MirrorSubstituteAbility;
 import de.jakob.lotm.beyonders.abilities.door.DoorSubstitutionAbility;
 import de.jakob.lotm.beyonders.abilities.error.StealConnectionAbility;
+import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.MarionetteUtils;
+import de.jakob.lotm.beyonders.abilities.moon.symbolism.MoonSymbolism;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.effect.ModEffects;
@@ -19,6 +22,7 @@ import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.events.LuckHandler;
 import de.jakob.lotm.gui.custom.mass_puppeteering.MassPuppeteeringMenuProvider;
 import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.toClient.PuppetTimerPacket;
 import de.jakob.lotm.network.packets.toServer.AbilitySelectionPacket;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
@@ -28,7 +32,6 @@ import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.VectorUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -46,6 +49,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 public class PuppeteeringAbility extends SelectableAbility {
 
+    public static final String CONVERTING = "lotm_marionette_converting";
+    private static final float[] CONTROL_THREAD_COLOR = {0.78f, 0.36f, 1.0f};
     private final HashMap<UUID, LivingEntity> entitiesBeingManipulated = new HashMap<>();
     private final Map<UUID, Set<UUID>> massEntitiesBeingManipulated = new HashMap<>();
 
@@ -96,7 +101,7 @@ public class PuppeteeringAbility extends SelectableAbility {
         if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player) || !BeyonderData.isBeyonder(entity)) return;
 
         Map<LivingEntity, Integer> validTargets = new HashMap<>();
-        int sequence = AbilityUtil.getSeqWithArt(entity, this);
+        int sequence = casterSequence(entity);
 
         for (Entity e : serverLevel.getAllEntities()) {
             if (e instanceof LivingEntity target && target != player && target.isAlive() && !(target instanceof Phantom) && (AbilityUtil.mayTarget(player, target))) {
@@ -110,6 +115,11 @@ public class PuppeteeringAbility extends SelectableAbility {
                     }
                 }
             }
+        }
+
+        if (validTargets.isEmpty()) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.puppeteering.no_entity_found").withColor(getColorForPathway("fool")));
+            return;
         }
 
         player.openMenu(
@@ -152,13 +162,11 @@ public class PuppeteeringAbility extends SelectableAbility {
 
         if (!(level instanceof ServerLevel serverLevel) || !BeyonderData.isBeyonder(entity)) return;
 
-        int sequence = AbilityUtil.getSeqWithArt(entity, this);
+        int sequence = casterSequence(entity);
         LivingEntity target = AbilityUtil.getTargetEntity(entity, getManipulationDistance(sequence), 3);
 
-        if (target == null || target == entity || target instanceof Phantom) {
-            if (entity instanceof ServerPlayer player) {
-                player.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("ability.lotmcraft.puppeteering.no_entity_found").withColor(0xFFff124d)));
-            }
+        if (target == null || target == entity || target instanceof Phantom || ImmaterialForm.inForm(target)) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.puppeteering.no_entity_found").withColor(getColorForPathway("fool")));
             return;
         }
 
@@ -175,12 +183,13 @@ public class PuppeteeringAbility extends SelectableAbility {
     private int calculatePuppetTime(LivingEntity caster, LivingEntity target, int multiplier) {
         if (StealConnectionAbility.isThreadImmune(target)) return -1;
 
-        int sequence = AbilityUtil.getSeqWithArt(caster, this);
+        int sequence = casterSequence(caster);
         int targetSequence = BeyonderData.getSequence(target);
         int time = getManipulationTimeBySequenceAndSequenceDifference(sequence, targetSequence) * multiplier;
 
         if (time < 0) return time;
 
+        time = (int) (time * MoonSymbolism.crimsonSpeedup(caster));
         SanityComponent sanity = target.getData(ModAttachments.SANITY_COMPONENT);
         if (sanity.getSanity() < 0.8f) {
             time = (int) (time * (0.15f + sanity.getSanity()));
@@ -189,7 +198,7 @@ public class PuppeteeringAbility extends SelectableAbility {
     }
 
     private void startPuppetProcess(ServerLevel level, LivingEntity entity, LivingEntity target, int time, boolean isMass) {
-        int sequence = AbilityUtil.getSeqWithArt(entity, this);
+        int sequence = casterSequence(entity);
         int targetSequence = BeyonderData.getSequence(target);
         if (slips(target, sequence, targetSequence)) {
             if (isMass) removeMassTarget(entity.getUUID(), target.getUUID());
@@ -205,10 +214,10 @@ public class PuppeteeringAbility extends SelectableAbility {
             AbilityUtil.sendActionBar(entity, Component.literal("Their spirit burns your threads away!").withColor(0xB5651D));
             return;
         }
-        if (LOTMCraft.abilityHandler.getById("divination_ability").hasAbility(target, false) || targetSequence < BeyonderData.getSequence(entity)) {
+        if (LOTMCraft.abilityHandler.getById("divination_ability").hasAbility(target, false) || targetSequence < casterSequence(entity)) {
             if (target instanceof Mob mob) mob.setTarget(entity);
             if (target instanceof ServerPlayer targetPlayer) {
-                targetPlayer.sendSystemMessage(Component.translatable("ability.lotmcraft.puppeteering.entity_warning").withColor(0xa26fc9));
+                AbilityUtil.sendActionBar(targetPlayer, Component.translatable("ability.lotmcraft.puppeteering.entity_warning").withColor(0xa26fc9));
             }
         }
 
@@ -216,6 +225,7 @@ public class PuppeteeringAbility extends SelectableAbility {
         AtomicDouble targetHealth = new AtomicDouble(target.getHealth());
         AtomicDouble casterHealth = new AtomicDouble(entity.getHealth());
         AtomicDouble elapsedTicks = new AtomicDouble(0.0);
+        sendPuppetTimer(entity, target, time, time);
 
         ServerScheduler.scheduleForDuration(0, 1, time, () -> {
             if (stopped.get()) return;
@@ -224,17 +234,22 @@ public class PuppeteeringAbility extends SelectableAbility {
                 Set<UUID> targets = massEntitiesBeingManipulated.get(entity.getUUID());
                 if (targets == null || !targets.contains(target.getUUID())) {
                     stopped.set(true);
+                    sendPuppetTimer(entity, target, time, 0);
                     return;
                 }
             } else {
                 if (!entitiesBeingManipulated.containsKey(entity.getUUID())) {
                     stopped.set(true);
+                    sendPuppetTimer(entity, target, time, 0);
                     return;
                 }
             }
 
             double currentTick = elapsedTicks.addAndGet(1.0);
             float progress = (float) currentTick / time;
+            if (currentTick % 20 == 0) {
+                sendPuppetTimer(entity, target, time, time - (int) currentTick);
+            }
 
             var sanity = entity.getData(ModAttachments.SANITY_COMPONENT.get()).getSanity();
 
@@ -275,6 +290,7 @@ public class PuppeteeringAbility extends SelectableAbility {
                     entitiesBeingManipulated.remove(entity.getUUID());
                 }
                 stopped.set(true);
+                sendPuppetTimer(entity, target, time, 0);
                 return;
             }
 
@@ -282,13 +298,13 @@ public class PuppeteeringAbility extends SelectableAbility {
             Vec3 end = target.getEyePosition();
 
             if (entity instanceof ServerPlayer serverPlayer) {
-                EffectManager.playEffect(EffectIds.MARIONETTE_THREADS, start.x(), start.y(), start.z(), serverPlayer, EffectParams.directionWithParams(2, start.x(), start.y(), start.z(), end.x(), end.y(), end.z(), 0.5f, 0.1f, 0.7f));
+                EffectManager.playEffect(EffectIds.MARIONETTE_THREADS, start.x(), start.y(), start.z(), serverPlayer, EffectParams.directionWithParams(2, start.x(), start.y(), start.z(), end.x(), end.y(), end.z(), CONTROL_THREAD_COLOR));
             }
             if (target instanceof ServerPlayer serverTarget && BeyonderData.getPathway(target).equals("fool")) {
-                EffectManager.playEffect(EffectIds.MARIONETTE_THREADS, start.x(), start.y(), start.z(), serverTarget, EffectParams.directionWithParams(2, start.x(), start.y(), start.z(), end.x(), end.y(), end.z(), 1.0f, 0.0f, 0.0f));
+                EffectManager.playEffect(EffectIds.MARIONETTE_THREADS, start.x(), start.y(), start.z(), serverTarget, EffectParams.directionWithParams(2, start.x(), start.y(), start.z(), end.x(), end.y(), end.z(), 1.0f, 0.3f, 0.35f));
             }
 
-            if (LOTMCraft.abilityHandler.getById("divination_ability").hasAbility(target, false) || targetSequence < BeyonderData.getSequence(entity) || (progress >= 0.5f && targetSequence == BeyonderData.getSequence(entity))) {
+            if (LOTMCraft.abilityHandler.getById("divination_ability").hasAbility(target, false) || targetSequence < casterSequence(entity) || (progress >= 0.5f && targetSequence == casterSequence(entity))) {
                 if (target instanceof Mob mob) mob.setTarget(entity);
             }
 
@@ -308,6 +324,7 @@ public class PuppeteeringAbility extends SelectableAbility {
         }, () -> {
             if (stopped.get()) return;
 
+            sendPuppetTimer(entity, target, time, 0);
             if (isMass) {
                 removeMassTarget(entity.getUUID(), target.getUUID());
             } else {
@@ -329,6 +346,12 @@ public class PuppeteeringAbility extends SelectableAbility {
                 target.hurt(target.damageSources().generic(), Float.MAX_VALUE);
             }
         }, level);
+    }
+
+    private static void sendPuppetTimer(LivingEntity caster, LivingEntity target, int total, int remaining) {
+        if (caster instanceof ServerPlayer player) {
+            PacketHandler.sendToPlayer(player, new PuppetTimerPacket(target.getId(), total, remaining));
+        }
     }
 
     private void turnIntoMarionette(LivingEntity target, Player player) {
@@ -353,6 +376,7 @@ public class PuppeteeringAbility extends SelectableAbility {
             if(BeyonderData.isBeyonder(target)) {
                 int sequence = BeyonderData.getSequence(target);
                 String pathway = BeyonderData.getPathway(target);
+                target.getPersistentData().putBoolean(CONVERTING, true);
                 target.hurt(target.damageSources().generic(), Float.MAX_VALUE);
                 if (target.isAlive()) {
                     target.hurt(target.damageSources().generic(), Float.MAX_VALUE);
@@ -360,7 +384,10 @@ public class PuppeteeringAbility extends SelectableAbility {
                         target.hurt(target.damageSources().generic(), Float.MAX_VALUE);
                     }
                 }
-                target = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), target.level(), false, pathway, sequence);
+                target.getPersistentData().remove(CONVERTING);
+                BeyonderNPCEntity copy = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), target.level(), false, pathway, sequence);
+                copy.setTargetPlayerUUID(target.getUUID());
+                target = copy;
             }
             else {
                 target.hurt(target.damageSources().generic(), Float.MAX_VALUE);
@@ -370,7 +397,12 @@ public class PuppeteeringAbility extends SelectableAbility {
                         target.hurt(target.damageSources().generic(), Float.MAX_VALUE);
                     }
                 }
-                target = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), target.level(), false, "none", 10);
+                BeyonderNPCEntity copy = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), target.level(), false, "none", 10);
+                copy.setTargetPlayerUUID(target.getUUID());
+                copy.setShouldDrop(false);
+                copy.getPersistentData().putBoolean("PuppetSummoned", true);
+                copy.clearPathway();
+                target = copy;
             }
 
             if(pureIdealism)
@@ -385,14 +417,18 @@ public class PuppeteeringAbility extends SelectableAbility {
             mob.getNavigation().stop();
         }
         if (MarionetteUtils.turnEntityIntoMarionette(target, player)) {
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.puppeteering.entity_turned").withColor(0xa26fc9));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.puppeteering.entity_turned").withColor(0xa26fc9));
         } else {
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.puppeteering.entity_turned_failed").withColor(0xa26fc9));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.puppeteering.entity_turned_failed").withColor(0xa26fc9));
         }
     }
 
     public void cancelMassPuppeteering(LivingEntity entity) {
         massEntitiesBeingManipulated.remove(entity.getUUID());
+    }
+
+    private int casterSequence(LivingEntity entity) {
+        return ControllingUtils.borrowedSequence(entity, this, AbilityUtil.getSeqWithArt(entity, this));
     }
 
     private static boolean slips(LivingEntity target, int sequence, int targetSequence) {
@@ -410,14 +446,19 @@ public class PuppeteeringAbility extends SelectableAbility {
     public void onHold(Level level, LivingEntity entity) {
         if(!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer serverPlayer)) return;
         if(entitiesBeingManipulated.containsKey(entity.getUUID())) return;
-        int sequence = AbilityUtil.getSeqWithArt(entity, this);
+        int sequence = casterSequence(entity);
 
         for(LivingEntity target : AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), 35)) {
             if(VisionaryHandler.shouldStayInvisible(sequence, target)) continue;
 
             Vec3 start = VectorUtil.getRelativePosition(entity.getEyePosition(), new Vec3(entity.getLookAngle().x, 0, entity.getLookAngle().z), .1, .35, -.5);
             Vec3 end = target.getEyePosition();
-            EffectManager.playDirectionalEffect(EffectIds.MARIONETTE_THREADS, start.x(), start.y(), start.z(), end.x(), end.y(), end.z(), 2, serverPlayer);
+            MarionetteComponent marionette = target.getData(ModAttachments.MARIONETTE_COMPONENT.get());
+            if (marionette.isMarionette() && entity.getStringUUID().equals(marionette.getControllerUUID())) {
+                EffectManager.playEffect(EffectIds.MARIONETTE_THREADS, start.x(), start.y(), start.z(), serverPlayer, EffectParams.directionWithParams(2, start.x(), start.y(), start.z(), end.x(), end.y(), end.z(), CONTROL_THREAD_COLOR));
+            } else {
+                EffectManager.playDirectionalEffect(EffectIds.MARIONETTE_THREADS, start.x(), start.y(), start.z(), end.x(), end.y(), end.z(), 2, serverPlayer);
+            }
         }
     }
 

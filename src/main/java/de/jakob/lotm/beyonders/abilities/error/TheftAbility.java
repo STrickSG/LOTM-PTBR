@@ -39,7 +39,7 @@ public class TheftAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 1, 2, 2, 3, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(3000f, 1400f, 1000f, 580f, 550f, 422f, 300f, 220f, 130f));
+        dynamicSpirituality = new LinkedList<>(List.of(3000f, 1400f, 1000f, 550f, 450f, 350f, 250f, 180f, 90f));
 
         canBeUsedByNPC = false;
         onHoldTickInverval = 4;
@@ -73,7 +73,7 @@ public class TheftAbility extends SelectableAbility {
 
     @Override
     public String getSelectedAbility(LivingEntity entity) {
-        String[] names = getSequenceDependantAbilityNames(BeyonderData.getSequence(entity));
+        String[] names = getSequenceDependantAbilityNames(listSequence(entity));
         if (names.length == 0) return "";
         int index = Math.min(getSelectedAbilityIndex(entity.getUUID()), names.length - 1);
         return names[Math.max(0, index)];

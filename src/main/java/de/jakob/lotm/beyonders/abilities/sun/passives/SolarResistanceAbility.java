@@ -23,6 +23,7 @@ public class SolarResistanceAbility extends PassiveAbility {
     public SolarResistanceAbility(String id) {
         super(id);
         instance = this;
+        canBeImitated = false;
     }
 
     @Override

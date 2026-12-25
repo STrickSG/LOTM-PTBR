@@ -14,6 +14,7 @@ import de.jakob.lotm.network.packets.toClient.SyncSacrificeDurationPacket;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AbilityWheelHelper;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
@@ -49,6 +50,7 @@ public class SacrificeAbility extends Ability {
         cannotBeStolen = true;
         canBeUsedByNPC = false;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(24000f, 10000f, 5000f, 3000f));
@@ -203,6 +205,7 @@ public class SacrificeAbility extends Ability {
         KillCountComponent killCount = player.getData(ModAttachments.KILL_COUNT_COMPONENT);
         int kills = killCount.getKillCount();
 
-        player.displayClientMessage(Component.translatable("lotm.kills").append(": " + kills).withStyle(ChatFormatting.RED), true);
+        AbilityUtil.sendActionBar(player, Component.translatable("lotm.kills").append(": " + kills).withStyle(ChatFormatting.RED));
+
     }
 }

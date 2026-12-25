@@ -1,0 +1,772 @@
+{
+ "pathway": "chained",
+ "thread": "restraint: being bound, enduring the chains, and the monster that waits if they break",
+ "sequences": {
+  "9": [
+   {
+    "id": "chained_9_surface",
+    "tier": "surface",
+    "name": "Prisoner - Surface",
+    "hint": "Do what the name Prisoner says, plainly. It has to do with where and how you spend your time.",
+    "rule": "Stay inside an enclosed space of 5×5 or less for 5 minutes\nHow: Stay in a small enclosed space for 5 min",
+    "realization": "So that is what a Prisoner does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:enclosed:6000"
+      ],
+      "base": 1.0,
+      "text": "Stay inside an enclosed space of 5×5 or less for 5 minutes"
+     }
+    ]
+   },
+   {
+    "id": "chained_9_deeper",
+    "tier": "deeper",
+    "name": "Prisoner - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Escape a trap or prison (story cell, cave-in, trial chamber lockdown)\nHow: Enter or walk through a place - inside a structure like trial, prison, cell or cave",
+    "realization": "A Prisoner does not just do it. A Prisoner does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:visit",
+       "in_structure:trial|prison|cell|cave"
+      ],
+      "base": 1.0,
+      "text": "Escape a trap or prison (story cell, cave-in, trial chamber lockdown)"
+     }
+    ]
+   },
+   {
+    "id": "chained_9_core",
+    "tier": "core",
+    "name": "Prisoner - Core",
+    "hint": "What does it really mean to be a Prisoner? Look past the name. It has to do with vows (/acting vow).",
+    "rule": "Either reading counts until you realize it.\nUpright - Keep a self-imposed rule for a full day (new vow prompt: no sprinting, no armour, or stay in one area): Keep a vow (/acting vow <rule> [days]) through another day - for its full length\nReversed - Break out of a vow when it would have killed you: Break a vow you swore - while below 50% health",
+    "realization": "Now I understand what the name means. I am a Prisoner.",
+    "readings": [
+     {
+      "name": "Upright: Keep a self-imposed rule for a full day (new vow prompt: no sprinting, no armour, or stay in one area)",
+      "deeds": [
+       {
+        "trigger": "vow_kept",
+        "when": [
+         "tag:complete"
+        ],
+        "base": 1.0,
+        "text": "Keep a self-imposed rule for a full day (new vow prompt: no sprinting, no armour, or stay in one area)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Break out of a vow when it would have killed you",
+      "deeds": [
+       {
+        "trigger": "vow_broken",
+        "when": [
+         "tag:low_health"
+        ],
+        "base": 1.0,
+        "text": "Break out of a vow when it would have killed you"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "chained_8_surface",
+    "tier": "surface",
+    "name": "Lunatic - Surface",
+    "hint": "Do what the name Lunatic says, plainly. It has to do with how you win fights.",
+    "rule": "Fight while frenzied\nHow: Win a fight - with sanity below 50%",
+    "realization": "So that is what a Lunatic does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "sanity_below:50"
+      ],
+      "base": 1.0,
+      "text": "Fight while frenzied"
+     }
+    ]
+   },
+   {
+    "id": "chained_8_deeper",
+    "tier": "deeper",
+    "name": "Lunatic - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight while above 50% frenzy\nHow: Win a fight - with sanity below 50%, dropping below 99% health",
+    "realization": "A Lunatic does not just do it. A Lunatic does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "sanity_below:50",
+       "fight_min_health:0.99"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight while above 50% frenzy"
+     }
+    ]
+   },
+   {
+    "id": "chained_8_core",
+    "tier": "core",
+    "name": "Lunatic - Core",
+    "hint": "What does it really mean to be a Lunatic? Look past the name. It has to do with how you live a whole day or how you kill.",
+    "rule": "Either reading counts until you realize it.\nUpright - Keep sanity above 25% through a full frenzy episode: Get through a whole in-game day - having at least 1 fights today, with sanity above 25%\nReversed - Let the frenzy act once (new: a frenzied attack you choose to release): Kill something - with sanity below 30%",
+    "realization": "Now I understand what the name means. I am a Lunatic.",
+    "readings": [
+     {
+      "name": "Upright: Keep sanity above 25% through a full frenzy episode",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_at_least:fights:1",
+         "sanity_above:25"
+        ],
+        "base": 1.0,
+        "text": "Keep sanity above 25% through a full frenzy episode"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Let the frenzy act once (new: a frenzied attack you choose to release)",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "sanity_below:30",
+         "count:chained_frenzy:1"
+        ],
+        "base": 1.0,
+        "text": "Let the frenzy act once (new: a frenzied attack you choose to release)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "chained_7_surface",
+    "tier": "surface",
+    "name": "Werewolf - Surface",
+    "hint": "Do what the name Werewolf says, plainly. It has to do with how you kill or where and how you spend your time.",
+    "rule": "Transform at night; fight as a beast\nHow: Kill something - while transformed, at night  OR  Stay transformed for 60 s - at night",
+    "realization": "So that is what a Werewolf does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "transformed",
+       "night"
+      ],
+      "base": 1.0,
+      "text": "Transform at night; fight as a beast"
+     },
+     {
+      "trigger": "state",
+      "when": [
+       "held:transformed:1200",
+       "night"
+      ],
+      "base": 1.0,
+      "text": "Transform at night; fight as a beast"
+     }
+    ]
+   },
+   {
+    "id": "chained_7_deeper",
+    "tier": "deeper",
+    "name": "Werewolf - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you live a whole day.",
+    "rule": "Hunt as a wolf through a full night (5+ kills in beast form)\nHow: Get through a whole in-game day - having at least 5 kills while transformed today",
+    "realization": "A Werewolf does not just do it. A Werewolf does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_at_least:kills_transformed:5"
+      ],
+      "base": 1.0,
+      "text": "Hunt as a wolf through a full night (5+ kills in beast form)"
+     }
+    ]
+   },
+   {
+    "id": "chained_7_core",
+    "tier": "core",
+    "name": "Werewolf - Core",
+    "hint": "What does it really mean to be a Werewolf? Look past the name. It has to do with where and how you spend your time or how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Stay transformed near Allies or Subjects for 5 minutes, harming none: Stay transformed near people without hurting any of them for 5 min\nReversed - Unleash the beast on a group of 5+ enemies: Win a fight - while transformed, against at least 5 enemies",
+    "realization": "Now I understand what the name means. I am a Werewolf.",
+    "readings": [
+     {
+      "name": "Upright: Stay transformed near Allies or Subjects for 5 minutes, harming none",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:transformed_company:6000"
+        ],
+        "base": 1.0,
+        "text": "Stay transformed near Allies or Subjects for 5 minutes, harming none"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Unleash the beast on a group of 5+ enemies",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "transformed",
+         "fight_enemies:5"
+        ],
+        "base": 1.0,
+        "text": "Unleash the beast on a group of 5+ enemies"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "chained_6_surface",
+    "tier": "surface",
+    "name": "Zombie - Surface",
+    "hint": "Do what the name Zombie says, plainly. It has to do with how you win fights.",
+    "rule": "Endure damage; keep fighting while hurt\nHow: Win a fight - taking at least 1x your max health in damage",
+    "realization": "So that is what a Zombie does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_taken_at_least:1"
+      ],
+      "base": 1.0,
+      "text": "Endure damage; keep fighting while hurt"
+     }
+    ]
+   },
+   {
+    "id": "chained_6_deeper",
+    "tier": "deeper",
+    "name": "Zombie - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight after taking 3× your max health in total damage\nHow: Win a fight - taking at least 3x your max health in damage",
+    "realization": "A Zombie does not just do it. A Zombie does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_taken_at_least:3"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight after taking 3× your max health in total damage"
+     }
+    ]
+   },
+   {
+    "id": "chained_6_core",
+    "tier": "core",
+    "name": "Zombie - Core",
+    "hint": "What does it really mean to be a Zombie? Look past the name. It has to do with how you live a whole day or where you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - Protect a Subject by taking 50+ damage for it: Get through a whole in-game day - having at least 50 damage taken for others today\nReversed - Walk 1,000 blocks with no destination while below 25% health: Spend a minute - below 25% health, (every 10th time)",
+    "realization": "Now I understand what the name means. I am a Zombie.",
+    "readings": [
+     {
+      "name": "Upright: Protect a Subject by taking 50+ damage for it",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_at_least:took_for_others:50"
+        ],
+        "base": 1.0,
+        "text": "Protect a Subject by taking 50+ damage for it"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Walk 1,000 blocks with no destination while below 25% health",
+      "deeds": [
+       {
+        "trigger": "minute",
+        "when": [
+         "low_health:0.25",
+         "count:chained_wander:10:repeat"
+        ],
+        "base": 1.0,
+        "text": "Walk 1,000 blocks with no destination while below 25% health"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "chained_5_surface",
+    "tier": "surface",
+    "name": "Wraith - Surface",
+    "hint": "Do what the name Wraith says, plainly. It has to do with where and how you spend your time.",
+    "rule": "Become incorporeal; haunt a place\nHow: Stay hidden inside a host for 60 s",
+    "realization": "So that is what a Wraith does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:in_host:1200"
+      ],
+      "base": 1.0,
+      "text": "Become incorporeal; haunt a place"
+     }
+    ]
+   },
+   {
+    "id": "chained_5_deeper",
+    "tier": "deeper",
+    "name": "Wraith - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Haunt a hostile camp until its mobs leave or die\nHow: Win a fight - inside a structure like outpost, camp or fort",
+    "realization": "A Wraith does not just do it. A Wraith does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "in_structure:outpost|camp|fort"
+      ],
+      "base": 1.0,
+      "text": "Haunt a hostile camp until its mobs leave or die"
+     }
+    ]
+   },
+   {
+    "id": "chained_5_core",
+    "tier": "core",
+    "name": "Wraith - Core",
+    "hint": "What does it really mean to be a Wraith? Look past the name. It has to do with everyday deeds or where and how you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - Pass through a seal or barrier that bound you (story deed or sealed structure): Break free of a harmful effect someone put on you\nReversed - Stay bound to one place for a full day: Stay in a small enclosed space for 20 min",
+    "realization": "Now I understand what the name means. I am a Wraith.",
+    "readings": [
+     {
+      "name": "Upright: Pass through a seal or barrier that bound you (story deed or sealed structure)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:broke_free"
+        ],
+        "base": 1.0,
+        "text": "Pass through a seal or barrier that bound you (story deed or sealed structure)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Stay bound to one place for a full day",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:enclosed:24000"
+        ],
+        "base": 1.0,
+        "text": "Stay bound to one place for a full day"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "chained_4_surface",
+    "tier": "surface",
+    "name": "Puppet - Surface",
+    "hint": "Do what the name Puppet says, plainly. It has to do with everyday deeds.",
+    "rule": "Be controlled by an outside force (charm, possession, puppeteering)\nHow: Be hit by a harmful effect from someone",
+    "realization": "So that is what a Puppet does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:controlled"
+      ],
+      "base": 1.0,
+      "text": "Be controlled by an outside force (charm, possession, puppeteering)"
+     }
+    ]
+   },
+   {
+    "id": "chained_4_deeper",
+    "tier": "deeper",
+    "name": "Puppet - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Survive being controlled and break free within 10 s\nHow: Break free of a harmful effect someone put on you",
+    "realization": "A Puppet does not just do it. A Puppet does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:broke_free"
+      ],
+      "base": 1.0,
+      "text": "Survive being controlled and break free within 10 s"
+     }
+    ]
+   },
+   {
+    "id": "chained_4_core",
+    "tier": "core",
+    "name": "Puppet - Core",
+    "hint": "What does it really mean to be a Puppet? Look past the name. It has to do with how you kill or how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Turn a puppeteer's control back on it (break free and land the kill within 10 s): Kill something - within 10 s after you broke free\nReversed - Accept an Ally's control for a whole Fight: Win a fight - within 2 min after you were hit by a harmful effect",
+    "realization": "Now I understand what the name means. I am a Puppet.",
+    "readings": [
+     {
+      "name": "Upright: Turn a puppeteer's control back on it (break free and land the kill within 10 s)",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "within:broke_free:200"
+        ],
+        "base": 1.0,
+        "text": "Turn a puppeteer's control back on it (break free and land the kill within 10 s)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Accept an Ally's control for a whole Fight",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "within:controlled:2400"
+        ],
+        "base": 1.0,
+        "text": "Accept an Ally's control for a whole Fight"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "chained_3_surface",
+    "tier": "surface",
+    "name": "Disciple of Silence - Surface",
+    "hint": "Do what the name Disciple of Silence says, plainly. It has to do with where and how you spend your time.",
+    "rule": "Stay Silent for 20 minutes\nHow: Stay silent in chat for 20 min",
+    "realization": "So that is what a Disciple of Silence does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:silent:24000"
+      ],
+      "base": 1.0,
+      "text": "Stay Silent for 20 minutes"
+     }
+    ]
+   },
+   {
+    "id": "chained_3_deeper",
+    "tier": "deeper",
+    "name": "Disciple of Silence - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight while Silent and using no sound-making ability\nHow: Win a fight - without chatting",
+    "realization": "A Disciple of Silence does not just do it. A Disciple of Silence does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_silent"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight while Silent and using no sound-making ability"
+     }
+    ]
+   },
+   {
+    "id": "chained_3_core",
+    "tier": "core",
+    "name": "Disciple of Silence - Core",
+    "hint": "What does it really mean to be a Disciple of Silence? Look past the name. It has to do with where and how you spend your time or how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Stay Silent for a full in-game day through provocation (hostile Beyonder NPC taunts): Stay silent in chat for 20 min\nReversed - Break silence once with a single command ability that turns a Fight: Win a fight - within 10 s after you broke a long silence",
+    "realization": "Now I understand what the name means. I am a Disciple of Silence.",
+    "readings": [
+     {
+      "name": "Upright: Stay Silent for a full in-game day through provocation (hostile Beyonder NPC taunts)",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:silent:24000"
+        ],
+        "base": 1.0,
+        "text": "Stay Silent for a full in-game day through provocation (hostile Beyonder NPC taunts)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Break silence once with a single command ability that turns a Fight",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "within:silence_broken:200"
+        ],
+        "base": 1.0,
+        "text": "Break silence once with a single command ability that turns a Fight"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "chained_2_surface",
+    "tier": "surface",
+    "name": "Ancient Bane - Surface",
+    "hint": "Do what the name Ancient Bane says, plainly. It has to do with where and how you spend your time.",
+    "rule": "Become an ancient curse\nHow: Stay transformed for 2 min - at night",
+    "realization": "So that is what a Ancient Bane does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:transformed:2400",
+       "night"
+      ],
+      "base": 1.0,
+      "text": "Become an ancient curse"
+     }
+    ]
+   },
+   {
+    "id": "chained_2_deeper",
+    "tier": "deeper",
+    "name": "Ancient Bane - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you live a whole day.",
+    "rule": "Keep an enemy cursed for a full day\nHow: Get through a whole in-game day - having at least 10 min of time spent transformed today",
+    "realization": "A Ancient Bane does not just do it. A Ancient Bane does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_at_least:transformed:12000"
+      ],
+      "base": 1.0,
+      "text": "Keep an enemy cursed for a full day"
+     }
+    ]
+   },
+   {
+    "id": "chained_2_core",
+    "tier": "core",
+    "name": "Ancient Bane - Core",
+    "hint": "What does it really mean to be a Ancient Bane? Look past the name. It has to do with everyday deeds or how you kill.",
+    "rule": "Either reading counts until you realize it.\nUpright - Bear a curse that protects an Ally: Take a hit from a mob that was attacking someone else - the target is an ally (teammate, tamed or summoned creature), while transformed\nReversed - Pass your curse to an enemy: Kill something - while transformed, the target is stronger than you",
+    "realization": "Now I understand what the name means. I am a Ancient Bane.",
+    "readings": [
+     {
+      "name": "Upright: Bear a curse that protects an Ally",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:took_hit_for",
+         "target:ally",
+         "transformed"
+        ],
+        "base": 1.0,
+        "text": "Bear a curse that protects an Ally"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Pass your curse to an enemy",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "transformed",
+         "target_stronger"
+        ],
+        "base": 1.0,
+        "text": "Pass your curse to an enemy"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "chained_1_surface",
+    "tier": "surface",
+    "name": "Abomination - Surface",
+    "hint": "Do what the name Abomination says, plainly. It has to do with where and how you spend your time.",
+    "rule": "Take monster form\nHow: Stay transformed for 60 s",
+    "realization": "So that is what a Abomination does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:transformed:1200"
+      ],
+      "base": 1.0,
+      "text": "Take monster form"
+     }
+    ]
+   },
+   {
+    "id": "chained_1_deeper",
+    "tier": "deeper",
+    "name": "Abomination - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Fight in monster form and stay in control\nHow: Win a fight - while transformed, with sanity above 50%",
+    "realization": "A Abomination does not just do it. A Abomination does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "transformed",
+       "sanity_above:50"
+      ],
+      "base": 1.0,
+      "text": "Fight in monster form and stay in control"
+     }
+    ]
+   },
+   {
+    "id": "chained_1_hold",
+    "tier": "hold",
+    "name": "Abomination - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Abomination from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "stay in human form for a full in-game day\nHow: Get through a whole in-game day - having less than 1 s of time spent transformed today",
+    "realization": "I hold the Abomination. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:transformed:20"
+      ],
+      "base": 1.0,
+      "text": "stay in human form for a full in-game day"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "chained_0_surface",
+    "tier": "surface",
+    "name": "Chained - Surface",
+    "hint": "Do what the name Chained says, plainly. It has to do with how you kill or everyday deeds.",
+    "rule": "Become the chains\nHow: Kill a boss - while transformed  OR  Tame a special creature",
+    "realization": "So that is what a Chained does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target:boss",
+       "transformed"
+      ],
+      "base": 1.0,
+      "text": "Become the chains"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:tame_special"
+      ],
+      "base": 1.0,
+      "text": "Become the chains"
+     }
+    ]
+   },
+   {
+    "id": "chained_0_deeper",
+    "tier": "deeper",
+    "name": "Chained - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill or everyday deeds.",
+    "rule": "Bind a great power (a boss or sealed artifact)\nHow: Kill a boss - while transformed, without eating or drinking during the fight  OR  Tame a special creature - on someone stronger than you",
+    "realization": "A Chained does not just do it. A Chained does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target:boss",
+       "transformed",
+       "fight_no_heal"
+      ],
+      "base": 1.0,
+      "text": "Bind a great power (a boss or sealed artifact)"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:tame_special",
+       "stronger_than_me"
+      ],
+      "base": 1.0,
+      "text": "Bind a great power (a boss or sealed artifact)"
+     }
+    ]
+   },
+   {
+    "id": "chained_0_hold",
+    "tier": "hold",
+    "name": "Chained - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Chained from becoming only the role? It has to do with everyday deeds.",
+    "rule": "loosen one chain (release a bound being) without it breaking free\nHow: Set your own creature free (shift + right-click it with an empty hand) - that is stronger than you",
+    "realization": "I hold the Chained. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:release_owned",
+       "tag:strong"
+      ],
+      "base": 1.0,
+      "text": "loosen one chain (release a bound being) without it breaking free"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "day_end",
+   "when": [
+    "day_num_at_least:routine_match_company:2"
+   ],
+   "base": 1.0,
+   "text": "keep a routine with an Ally or a Subject: be at the same place at the same time 2 days in a row."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "The chains are loose today.",
+   "Something in me wants out.",
+   "Hold. Hold still.",
+   "If I let go, just once...",
+   "These walls are comforting."
+  ],
+  "effect": "night_transform"
+ }
+}

@@ -7,6 +7,7 @@ import de.jakob.lotm.beyonders.abilities.demoness.common.Affliction;
 import de.jakob.lotm.beyonders.abilities.demoness.common.CustomPlague;
 import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,10 +34,11 @@ public class PlagueToggleAbility extends ToggleAbility {
         }
     }
 
-    private static final Map<UUID, Choice> CHOICES = new ConcurrentHashMap<>();
+    private static final Map<UUID, Choice> CHOICES = EntityCleanup.track(new ConcurrentHashMap<>());
 
     public PlagueToggleAbility(String id) {
         super(id, "plague", "disease");
+        clientTicks = false;
         tickRate = 20;
         shouldBeHidden = true;
         canBeCopied = false;
@@ -92,7 +95,7 @@ public class PlagueToggleAbility extends ToggleAbility {
         double speed = choice.custom != null ? 1.5 + choice.custom.get(CustomPlague.Stat.VIRULENCE) : sequence <= 3 ? 30.0 : 3.0;
         Affliction.stopCloud(entity, SLOT);
         Affliction.startCloud(SLOT, new Affliction.Cloud(entity, choice.type, choice.custom, sequence, power, radius, speed, true, 0));
-        Component name = choice.custom != null ? Component.literal(choice.custom.name()) : Component.translatable("ability.lotmcraft.plague." + choice.type.name().toLowerCase());
+        Component name = choice.custom != null ? Component.literal(choice.custom.name()) : Component.translatable("ability.lotmcraft.plague." + choice.type.name().toLowerCase(Locale.ROOT));
         DemonessUtil.msg(entity, DemonessUtil.PLAGUE_COLOR, "ability.lotmcraft.plague.spreading", name);
     }
 

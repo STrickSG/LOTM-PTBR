@@ -30,6 +30,7 @@ public class ShadowWorldStepAbility extends Ability {
     public ShadowWorldStepAbility(String id) {
         super(id, 4f, "shadow");
         optimalDistance = 20.0f;
+        canBeImitated = false;
     }
 
     @Override

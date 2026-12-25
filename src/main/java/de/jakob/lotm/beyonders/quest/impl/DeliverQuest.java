@@ -5,6 +5,7 @@ import de.jakob.lotm.attachments.QuestComponent;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.beyonders.quest.Quest;
 import de.jakob.lotm.beyonders.quest.QuestManager;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -32,7 +33,7 @@ public class DeliverQuest extends Quest {
         BlockPos chestPos = createDeliveryChest(player.serverLevel(), player.blockPosition());
         if (chestPos == null) {
             QuestManager.discardQuest(player, id);
-            player.sendSystemMessage(Component.literal("Could not find delivery location for chest."));
+            AbilityUtil.sendActionBar(player, Component.literal("Could not find delivery location for chest."));
             return;
         }
 

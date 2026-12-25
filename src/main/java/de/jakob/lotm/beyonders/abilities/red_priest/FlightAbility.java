@@ -15,6 +15,7 @@ public class FlightAbility extends ToggleAbility {
     public FlightAbility(String id) {
         super(id);
         canBeShared = false;
+        canBeImitated = false;
     }
 
     @Override

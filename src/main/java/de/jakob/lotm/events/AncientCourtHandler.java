@@ -4,6 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.entity.custom.ability_entities.justiciar_pathway.AncientCourtEntity;
 import de.jakob.lotm.entity.custom.ability_entities.justiciar_pathway.AncientCourtEntity.CourtProhibitionType;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,7 +39,7 @@ public class AncientCourtHandler {
 
     private static void sendMessage(LivingEntity entity, String prohibition) {
         if (entity instanceof ServerPlayer sp) {
-            sp.sendSystemMessage(Component.translatable("lotmcraft.ancient_court.prohibited", prohibition)
+            AbilityUtil.sendChat(sp, Component.translatable("lotmcraft.ancient_court.prohibited", prohibition)
                     .withStyle(ChatFormatting.GOLD));
         }
     }

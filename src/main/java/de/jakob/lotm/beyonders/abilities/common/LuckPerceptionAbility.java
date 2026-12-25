@@ -25,6 +25,7 @@ public class LuckPerceptionAbility extends ToggleAbility {
 
     public LuckPerceptionAbility(String id){
         super(id);
+        clientTicks = false;
 
         canBeUsedByNPC = false;
         autoClear = false;

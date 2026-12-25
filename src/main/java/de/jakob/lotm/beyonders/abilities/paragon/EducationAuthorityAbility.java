@@ -37,6 +37,7 @@ public class EducationAuthorityAbility extends SelectableAbility {
         super(id, 2f);
         canBeCopied = false;
         canBeShared = false;
+        canBeImitated = false;
     }
 
     @Override

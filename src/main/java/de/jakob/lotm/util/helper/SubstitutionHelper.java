@@ -12,6 +12,7 @@ import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
@@ -47,6 +48,31 @@ public final class SubstitutionHelper {
 
     public static float npcPreparePriority(int stock) {
         return stock == 0 ? 3f : 1.2f;
+    }
+
+    private static final Set<UUID> BYPASSING = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final Map<UUID, Long> SEALED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void bypass(LivingEntity target, Runnable hit) {
+        BYPASSING.add(target.getUUID());
+        try {
+            hit.run();
+        } finally {
+            BYPASSING.remove(target.getUUID());
+        }
+    }
+
+    public static void seal(LivingEntity entity, int ticks) {
+        SEALED.merge(entity.getUUID(), entity.level().getGameTime() + ticks, Math::max);
+    }
+
+    public static boolean bypassed(LivingEntity entity) {
+        if (BYPASSING.contains(entity.getUUID())) return true;
+        Long until = SEALED.get(entity.getUUID());
+        if (until == null) return false;
+        if (until > entity.level().getGameTime()) return true;
+        SEALED.remove(entity.getUUID());
+        return false;
     }
 
     private static final Map<UUID, Long> LAST_SUBSTITUTION = new java.util.concurrent.ConcurrentHashMap<>();

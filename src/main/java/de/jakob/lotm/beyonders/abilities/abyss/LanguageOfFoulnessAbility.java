@@ -12,6 +12,7 @@ import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -56,7 +57,7 @@ public class LanguageOfFoulnessAbility extends SelectableAbility {
     private static final int SLOTH_DELAY_TICKS = 20;
     private static final int BLASPHEMY_INTERVAL = 25;
     // Sloth state
-    private static final Map<UUID, Long> slothedUntil = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> slothedUntil = EntityCleanup.track(new ConcurrentHashMap<>());
     private static final Set<UUID> slothPending = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> slothReplaying = ConcurrentHashMap.newKeySet();
     private static final Style FOUL_STYLE = Style.EMPTY.withColor(0xFFa3070c).withFont(ResourceLocation.withDefaultNamespace("alt")); // enchanting-table font
@@ -84,7 +85,7 @@ public class LanguageOfFoulnessAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(2, 3, 3, 4, 4, 5, 6));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(710f, 410f, 290f, 200f, 180f, 130f, 100f));
+        dynamicSpirituality = new LinkedList<>(List.of(710f, 410f, 290f, 200f, 180f, 130f, 80f));
 
         baseDamage = 14f;
     }
@@ -94,7 +95,7 @@ public class LanguageOfFoulnessAbility extends SelectableAbility {
     }
     @Override
     protected float getSpiritualityCost() {
-        return 100;
+        return 80;
     }
     @Override
     protected String[] getAllAbilityNames() {
@@ -122,7 +123,7 @@ public class LanguageOfFoulnessAbility extends SelectableAbility {
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
         if (!(level instanceof ServerLevel serverLevel)) return;
-        if (abilityIndex < 0 || abilityIndex >= getSequenceDependantAbilityNames(AbilityUtil.getSeqWithArt(entity, this)).length) return;
+        if (abilityIndex < 0 || abilityIndex >= getSequenceDependantAbilityNames(listSequence(entity)).length) return;
 
         // Death remains single-target.
         if (abilityIndex == 2) {
@@ -161,7 +162,7 @@ public class LanguageOfFoulnessAbility extends SelectableAbility {
         String[] lines = SPOKEN[index];
         String line = lines[random.nextInt(lines.length)];
         Component msg = Component.literal("<").append(caster.getDisplayName()).append("> ").append(Component.literal(line).withStyle(FOUL_STYLE));
-        for (ServerPlayer p : level.players()) {if (p == caster || p.distanceTo(caster) <= CHAT_RANGE) p.sendSystemMessage(msg);}
+        for (ServerPlayer p : level.players()) {if (p == caster || p.distanceTo(caster) <= CHAT_RANGE) AbilityUtil.sendChat(p, msg);}
     }
     private void castSlow(ServerLevel serverLevel, LivingEntity entity, LivingEntity target) {
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);

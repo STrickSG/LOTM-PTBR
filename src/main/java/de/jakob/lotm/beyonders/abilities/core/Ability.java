@@ -10,7 +10,23 @@ import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazedSoul;
 import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazingHandler;
 import de.jakob.lotm.attachments.*;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
-import de.jakob.lotm.beyonders.acting.ActingTaskRegistry;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.Definitions;
+import de.jakob.lotm.beyonders.abilities.moon.MoonState;
+import de.jakob.lotm.beyonders.abilities.moon.MoonUtil;
+import de.jakob.lotm.beyonders.abilities.moon.actives.BatScatterAbility;
+import de.jakob.lotm.beyonders.abilities.moon.actives.SpiritualityAuthorityAbility;
+import de.jakob.lotm.beyonders.abilities.moon.field.MoonFieldEffects;
+import de.jakob.lotm.beyonders.abilities.moon.field.MoonFields;
+import de.jakob.lotm.beyonders.abilities.sun.SunCombat;
+import de.jakob.lotm.beyonders.abilities.tyrant.AuraOfTyrannyAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.handler.ThunderGod;
+import de.jakob.lotm.beyonders.abilities.tyrant.handler.WrathGrant;
+import de.jakob.lotm.beyonders.abilities.white_tower.AstralWorldMentorAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.arts.ArtZones;
+import de.jakob.lotm.beyonders.abilities.white_tower.handlers.ImitationHandler;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.AstralWorldLadderAbility;
+import de.jakob.lotm.beyonders.acting.method.ActingEngine;
+import de.jakob.lotm.beyonders.acting.method.PrincipleRegistry;
 import de.jakob.lotm.attachments.AbilityCooldownComponent;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -56,6 +72,7 @@ public abstract class Ability {
     // Permissions
     public boolean canBeUsedByNPC = true;
     public boolean canBeCopied = true;
+    public boolean canBeImitated = true;
     public boolean cannotBeStolen = false;
     public boolean canBeUsedInArtifact = true;
     public boolean canBeUsedInCharm = true;
@@ -65,6 +82,7 @@ public abstract class Ability {
     public boolean canBeUsedWhileControlling = true;
 
     public boolean canAlwaysBeUsed = false;
+    public boolean moonSealable = false;
 
     // Misc
     public boolean doesNotIncreaseDigestion = false;
@@ -94,8 +112,12 @@ public abstract class Ability {
 
     public float baseDamage = 0f;
 
+    private static final float[] SEQUENCE_HEALTH = {560f, 404f, 320f, 224f, 212f, 128f, 104f, 92f, 80f, 20f};
+    private static final double DAMAGE_SCALE_EXPONENT = 0.75;
+
     protected boolean hasManualDistance = false;
     public int baseDistance = 0;
+    private Boolean overridesOnHold;
     public boolean meetsBloodlineRequirement(LivingEntity entity) {return true;}
     public Ability(String id, float cooldown, String... interactionFlags) {
         this.id = id;
@@ -125,6 +147,14 @@ public abstract class Ability {
         }
 
         if(!canUse(entity, hasToHaveAbility, consumeSpirituality, isCopied) && hasToMeetRequirements) {
+            return;
+        }
+
+        if(isCopied && ImitationHandler.intercept(serverLevel, entity, this)) {
+            return;
+        }
+
+        if(ArtZones.dazed(serverLevel, entity, this)) {
             return;
         }
 
@@ -162,7 +192,11 @@ public abstract class Ability {
 
         // Consume spirituality
         if(shouldConsumeSpirituality(newUser) && consumeSpirituality) {
-            float cost = getInflatedSpiritualityCost(newUser, serverLevel, seq) * RequiemAbility.consumption(newUser);
+            float cost = WrathGrant.cost(newUser, this, getInflatedSpiritualityCost(newUser, serverLevel, seq))
+                    * RequiemAbility.consumption(newUser)
+                    * ActingEngine.controlFactor(newUser)
+                    * MoonFieldEffects.costMultiplier(newUser)
+                    * Definitions.mindCostFactor(newUser);
             cost -= SpiritualityGemItem.consumeFor(newUser, cost);
             float current = BeyonderData.getSpirituality(newUser);
 
@@ -171,7 +205,7 @@ public abstract class Ability {
             if(cost > 0 && current < cost && newUser instanceof Player) {
                 float deficitScale = Math.min(0.3f, (cost - current) / cost) / 0.3f;
                 float costScale = (float) Math.log10(Math.max(10f, cost));
-                float sanityCost = Math.min(0.1f, deficitScale * costScale * 0.025f);
+                float sanityCost = Math.min(0.1f, deficitScale * costScale * 0.025f) * ActingEngine.controlFactor(newUser);
                 SanityComponent sanityComp = newUser.getData(ModAttachments.SANITY_COMPONENT);
                 sanityComp.setSanityAndSync(sanityComp.getSanity() - sanityCost, newUser);
             }
@@ -181,7 +215,7 @@ public abstract class Ability {
 
         // Digest potion
         if(!doesNotIncreaseDigestion && newUser instanceof Player player) {
-            if(ActingTaskRegistry.getTasksFor(BeyonderData.getPathway(player, true), BeyonderData.getSequence(player, false, true)).isEmpty())
+            if(!PrincipleRegistry.hasPrinciples(BeyonderData.getPathway(player, true), BeyonderData.getSequence(player, false, true)))
                 BeyonderData.digest(player, getDigestionProgressForUse(newUser), true);
         }
 
@@ -194,13 +228,14 @@ public abstract class Ability {
         // Handle Cooldown
         AbilityCooldownComponent component = newUser.getData(ModAttachments.COOLDOWN_COMPONENT);
 
-        int inflatedCooldown = Math.round(getCooldown(seq) * de.jakob.lotm.beyonders.abilities.sun.justice.JusticeManager.cooldownFactor(newUser));
+        int inflatedCooldown = Math.round(getCooldown(seq) * de.jakob.lotm.beyonders.abilities.sun.justice.JusticeManager.cooldownFactor(newUser) * Definitions.mindCooldownFactor(newUser));
+        inflatedCooldown += AuraOfTyrannyAbility.extraCooldown(newUser);
         component.setCooldown(id, inflatedCooldown);
         AbilityCooldownComponent.syncToClient(newUser);
 
         // Use ability client and server sided
         final float damageBackup = baseDamage;
-        baseDamage *= multiplier(newUser) * (grazedSoul != null ? GrazingHandler.potency(newUser, grazedSoul) : 1f);
+        baseDamage *= multiplier(newUser) * ThunderGod.boost(newUser, this) * (grazedSoul != null ? GrazingHandler.potency(newUser, grazedSoul) : 1f) * damageScale(newUser);
 
         if(!hasManualDistance)
             baseDistance = (int) (Math.clamp(1L << (9 - seq), 10, 200) * multiplier(newUser));
@@ -257,11 +292,43 @@ public abstract class Ability {
     }
 
     public float multiplier(LivingEntity entity) {
-        return entity != null ? (float) AbilityUtil.getMultiplierWithArt(entity, this) : 1f;
+        return entity != null ? (float) AbilityUtil.getMultiplierWithArt(entity, this)
+                * ImitationHandler.potency(entity, this)
+                * AstralWorldMentorAbility.factor(entity, this)
+                * AstralWorldLadderAbility.factor(entity, this)
+                * MoonFields.abilityBoost(entity, id) : 1f;
+    }
+
+    public float damageScale(LivingEntity entity) {
+        if (entity == null) return 1f;
+        float buffs = getRequirements().containsKey("sun") && "sun".equals(BeyonderData.getPathway(entity, true))
+                ? SunCombat.maxBuff(AbilityUtil.getSeqWithArt(entity, this)) : 1f;
+        return sequenceGrowth(entity) / buffs;
+    }
+
+    private float sequenceGrowth(LivingEntity entity) {
+        Integer required = getRequirements().get(BeyonderData.getPathway(entity, true));
+        int unlock = required != null ? required : lowestSequenceUsable();
+        if (unlock <= 2) return 1f;
+        int seq = Math.max(AbilityUtil.getSeqWithArt(entity, this), 2);
+        if (seq >= unlock) return 1f;
+        float ratio = SEQUENCE_HEALTH[seq] / SEQUENCE_HEALTH[Math.min(unlock, 9)];
+        return (float) Math.pow(ratio, DAMAGE_SCALE_EXPONENT);
     }
 
     public void onHold(Level level, LivingEntity entity) {
 
+    }
+
+    public boolean hasOnHold() {
+        if (overridesOnHold == null) {
+            try {
+                overridesOnHold = getClass().getMethod("onHold", Level.class, LivingEntity.class).getDeclaringClass() != Ability.class;
+            } catch (NoSuchMethodException ignored) {
+                overridesOnHold = false;
+            }
+        }
+        return overridesOnHold;
     }
 
     /*
@@ -305,6 +372,16 @@ public abstract class Ability {
         return !hiddenHoldBars.contains(-1);
     }
 
+    public void withScaledDamage(LivingEntity entity, Runnable action) {
+        float damageBackup = baseDamage;
+        baseDamage *= damageScale(entity);
+        try {
+            action.run();
+        } finally {
+            baseDamage = damageBackup;
+        }
+    }
+
     // Event to play effects while on hold, idk put animations in there
     public void onHolding(ServerLevel level, LivingEntity entity, int subIndex, int ticks, int holdTime) {
 
@@ -327,7 +404,8 @@ public abstract class Ability {
         Boolean shifted = PathwayAuthority.shiftedAccess(entity, this);
         if (shifted != null) return shifted || InstalledArtifacts.grants(entity, getId()) || GrazingHandler.grants(entity, this);
         return hasNativeAbility(entity, ignoreCreativeMode) || GrazingHandler.grants(entity, this)
-                || de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteAbilityAccess.grants(entity, this);
+                || de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteAbilityAccess.grants(entity, this)
+                || MoonState.grants(entity, this);
     }
 
     public boolean hasNativeAbility(LivingEntity entity, boolean ignoreCreativeMode) {
@@ -343,6 +421,7 @@ public abstract class Ability {
         if(!BeyonderData.isBeyonder(entity)) return false;
 
         if (InstalledArtifacts.grants(entity, getId())) return true;
+        if (WrathGrant.grants(entity, getId())) return true;
 
         if (!meetsBloodlineRequirement(entity)) {return false;}
 
@@ -421,7 +500,15 @@ public abstract class Ability {
         AbilityCooldownComponent component = entity.getData(ModAttachments.COOLDOWN_COMPONENT);
         if(component.isOnCooldown(id)) return false;
 
-        if((BeyonderData.getSpirituality(entity) + SpiritualityGemItem.offhandValue(entity) < getSpiritualityCost() * BeyonderData.getSpiritualityCostMultiplier()) && doesConsumeSpirituality) return false;
+        if(!entity.level().isClientSide && SpiritualityAuthorityAbility.blocksSense(entity, this)) return false;
+        if(!entity.level().isClientSide && !(this instanceof BatScatterAbility) && BatScatterAbility.blocksAbilities(entity)) return false;
+        if(moonSealable && !entity.level().isClientSide && MoonUtil.moonPowersSealed(entity)) {
+            MoonUtil.msg(entity, 0xFFD8E4FF, "lotm.moon.silver_sealed");
+            return false;
+        }
+
+        if((BeyonderData.getSpirituality(entity) + SpiritualityGemItem.offhandValue(entity) < spiritualityCost(AbilityUtil.getSeqWithArt(entity, this)) * BeyonderData.getSpiritualityCostMultiplier()) && doesConsumeSpirituality) return false;
+        if(doesConsumeSpirituality && entity instanceof Player && !WrathGrant.affordable(entity, this)) return false;
 
         if(!(entity instanceof Player) && !canBeUsedByNPC) return false;
 
@@ -438,8 +525,13 @@ public abstract class Ability {
         return true;
     }
 
+    public boolean usageSealed(LivingEntity entity) {
+        DisabledAbilitiesComponent disabledComponent = entity.getData(ModAttachments.DISABLED_ABILITIES_COMPONENT);
+        return !canAlwaysBeUsed && (disabledComponent.isAbilityUsageDisabled() || disabledComponent.isSpecificAbilityDisabled(id));
+    }
+
     protected boolean shouldConsumeSpirituality(LivingEntity entity) {
-        return !entity.hasInfiniteMaterials() && entity instanceof Player;
+        return !entity.hasInfiniteMaterials() && (entity instanceof Player || BeyonderData.isBeyonder(entity));
     }
 
     public int lowestSequenceUsable() {

@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.potions;
 
+import de.jakob.lotm.addons.beyonderLawOfConvergence.CharacteristicTracker;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.beyonders.corruption.characteristic.PathwayConflicts;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
@@ -70,6 +71,7 @@ public class BeyonderCharacteristicItem extends Item {
             BeyonderData.setCharStack(player, (stacks[seq] + 1), seq, true);
             BeyonderData.setDigestionProgress(player, 0);
             CorruptedCharacteristics.absorb(serverPlayer, stack);
+            CharacteristicTracker.forget(serverPlayer.server, stack);
             player.setItemInHand(hand, ItemStack.EMPTY);
             return InteractionResultHolder.success(ItemStack.EMPTY);
         }
@@ -78,6 +80,7 @@ public class BeyonderCharacteristicItem extends Item {
             PathwayConflicts.onOwnCharacteristic(serverPlayer, path, seq);
             BeyonderData.setDigestionProgress(player, 0);
             CorruptedCharacteristics.absorb(serverPlayer, stack);
+            CharacteristicTracker.forget(serverPlayer.server, stack);
             player.setItemInHand(hand, ItemStack.EMPTY);
             return InteractionResultHolder.success(ItemStack.EMPTY);
         }
@@ -85,6 +88,7 @@ public class BeyonderCharacteristicItem extends Item {
         ItemStack consumedCharacteristic = stack.copyWithCount(1);
         player.setItemInHand(hand, ItemStack.EMPTY);
         if (ForeignCharacteristics.tryEat(serverPlayer, consumedCharacteristic, path, seq) == ForeignCharacteristics.Result.EATEN) {
+            CharacteristicTracker.forget(serverPlayer.server, stack);
             return InteractionResultHolder.success(ItemStack.EMPTY);
         }
         if (player.isAlive()) player.setItemInHand(hand, stack);

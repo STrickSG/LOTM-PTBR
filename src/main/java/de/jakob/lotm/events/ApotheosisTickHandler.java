@@ -9,6 +9,7 @@ import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.AscensionVisualPacket;
 import de.jakob.lotm.network.packets.toClient.ChangePlayerPerspectivePacket;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -136,7 +137,7 @@ public class ApotheosisTickHandler {
         // translated on each client: a dedicated server has no language files
         Component message = Component.translatable("lotm.apotheosis.complete", player.getName(),
                 Component.translatable("lotm.sequence." + BeyonderData.pathwayInfos.get(pathway).getRawSequenceName(0))).withColor(color);
-        level.players().forEach(p -> p.displayClientMessage(message, false));
+        level.players().forEach(p -> AbilityUtil.sendActionBar(p, message));
     }
 
     private static void strikeCrown(ServerLevel level, Vec3 anchor) {

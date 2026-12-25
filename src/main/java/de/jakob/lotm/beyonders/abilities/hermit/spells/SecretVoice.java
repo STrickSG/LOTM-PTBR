@@ -4,6 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.hermit.HermitUtil;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.hermit.HermitSightPacket;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.ChatFormatting;
@@ -56,7 +57,7 @@ public final class SecretVoice {
             FxHandler.playOnBody(level, "hermit_secret_voice", member);
             level.playSound(null, member.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 1f, 1.6f);
             PacketHandler.sendToPlayer(member, new HermitSightPacket(HermitSightPacket.VOICE, 0, 0, 0, 0, DURATION, ids));
-            member.sendSystemMessage(Component.translatable("lotm.hermit.secret_voice_linked", allies.size() - 1)
+            AbilityUtil.sendActionBar(member, Component.translatable("lotm.hermit.secret_voice_linked", allies.size() - 1)
                     .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
         }
         return true;
@@ -78,7 +79,8 @@ public final class SecretVoice {
                 .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC);
         for (UUID id : channel.members) {
             ServerPlayer member = sender.server.getPlayerList().getPlayer(id);
-            if (member != null) member.sendSystemMessage(line);
+            if (member != null) AbilityUtil.sendActionBar(member, line);
+
         }
     }
 

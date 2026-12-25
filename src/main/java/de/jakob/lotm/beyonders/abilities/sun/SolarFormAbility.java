@@ -40,6 +40,7 @@ public abstract class SolarFormAbility extends ToggleAbility {
         canBeShared = false;
         cannotBeStolen = true;
         interactionRadius = 50;
+        canBeImitated = false;
     }
 
     protected abstract SolarRadiance.Tier tier();

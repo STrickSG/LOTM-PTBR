@@ -30,6 +30,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.BiFunction;
 
 public final class StoryCommand {
@@ -160,7 +161,7 @@ public final class StoryCommand {
                 .append(Component.literal("== ").withStyle(ChatFormatting.DARK_GRAY))
                 .append(story.title().resolve().copy().withStyle(ChatFormatting.GOLD))
                 .append(Component.literal(" ==").withStyle(ChatFormatting.DARK_GRAY))
-                .append("\nGroup: " + p.groupKey() + " (" + story.scope().name().toLowerCase() + ")")
+                .append("\nGroup: " + p.groupKey() + " (" + story.scope().name().toLowerCase(Locale.ROOT) + ")")
                 .append("\nChapter: " + (p.chapter() == null ? "-" : p.chapter()))
                 .append(p.finished() ? "\nFinished (ending: " + p.ending() + ")" : "");
         out.append(Component.literal("\nActive:").withStyle(ChatFormatting.YELLOW));

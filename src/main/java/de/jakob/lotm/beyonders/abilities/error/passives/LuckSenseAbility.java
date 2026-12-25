@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.error.passives;
 
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
+import de.jakob.lotm.beyonders.abilities.moon.MoonState;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.network.packets.toClient.LuckPerceptionPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -25,6 +26,7 @@ public class LuckSenseAbility extends PassiveAbility {
 
     public LuckSenseAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override
@@ -35,6 +37,7 @@ public class LuckSenseAbility extends PassiveAbility {
     @Override
     public void tick(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel) || !(entity instanceof ServerPlayer player) || player.tickCount % 10 != 0) return;
+        if (MoonState.premonitionDestabilised(entity)) return;
 
         int seq = BeyonderData.getSequence(player);
         List<LuckPerceptionPacket.Entry> entries = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(SCAN_RADIUS),

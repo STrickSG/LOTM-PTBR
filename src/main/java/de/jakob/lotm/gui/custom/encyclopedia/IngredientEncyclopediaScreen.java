@@ -9,6 +9,7 @@ import de.jakob.lotm.item.PotionIngredient;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.MenuAccess;
 import net.minecraft.client.resources.language.I18n;
@@ -63,6 +64,7 @@ public class IngredientEncyclopediaScreen extends Screen implements MenuAccess<I
     private static final int DIVIDER_W = 120, DIVIDER_H = 9;
     private static final int EMBLEM_SIZE = 36;
     private static final int RIBBON_W = 9, RIBBON_H = 51;
+    private static final int SEARCH_W = 150, SEARCH_H = 14, SEARCH_GAP = 4;
 
     private static final int INK = 0xFF3B2A14, INK_SOFT = 0xFF74603E, INK_TEXT = 0xFF4A3A22;
     private static final int LEATHER_DARK = 0xFF2A180B;
@@ -109,6 +111,11 @@ public class IngredientEncyclopediaScreen extends Screen implements MenuAccess<I
     @Nullable private final Item focus;
     private int spread = 0;
     private int totalIngredients = 0;
+    private int matchCount = 0;
+    private String query = "";
+    private String searchText = "";
+    private boolean missingKeysLogged = false;
+    private EditBox search;
 
     public IngredientEncyclopediaScreen(IngredientEncyclopediaMenu menu, Inventory inventory, Component title) {
         super(title);
@@ -141,11 +148,48 @@ public class IngredientEncyclopediaScreen extends Screen implements MenuAccess<I
             buildPages();
             if (focus != null && itemPage.containsKey(focus)) spread = itemPage.get(focus) / 2;
         }
+
+        int searchY = bookY() - SEARCH_H - SEARCH_GAP;
+        search = new EditBox(font, (width - SEARCH_W) / 2 + 14, searchY + 3, 92, 10, Component.translatable(UI + "search"));
+        search.setBordered(false);
+        search.setMaxLength(64);
+        search.setTextColor(0xFFF3E3C0);
+        search.setHint(Component.translatable(UI + "search").withStyle(ChatFormatting.ITALIC, ChatFormatting.DARK_GRAY));
+        search.setValue(searchText);
+        search.setResponder(this::onSearch);
+        addRenderableWidget(search);
+    }
+
+    private int bookY() {
+        return (height - BOOK_H + SEARCH_H + SEARCH_GAP) / 2;
+    }
+
+    private void onSearch(String value) {
+        searchText = value;
+        String normalized = value.strip().toLowerCase(Locale.ROOT);
+        if (normalized.equals(query)) return;
+        query = normalized;
+        buildPages();
+        spread = !query.isEmpty() && !chapterOrder.isEmpty() ? chapterStart.get(chapterOrder.getFirst()) / 2 : 0;
+    }
+
+    private boolean matches(PotionIngredient ingredient) {
+        if (query.isEmpty()) return true;
+        return ingredient.getDescription().getString().toLowerCase(Locale.ROOT).contains(query)
+                || BuiltInRegistries.ITEM.getKey(ingredient).getPath().replace('_', ' ').contains(query);
     }
 
     private void buildPages() {
+        pages.clear();
+        chapterOrder.clear();
+        chapterStart.clear();
+        chapterCount.clear();
+        itemPage.clear();
+        missingKeys.clear();
         List<PotionIngredient> all = new ArrayList<>(ModIngredients.getAll());
         totalIngredients = all.size();
+        all.removeIf(i -> !matches(i));
+        matchCount = all.size();
 
         Comparator<PotionIngredient> cmp = Comparator.comparingInt(PotionIngredient::getSequence);
         if (EASIEST_FIRST) cmp = cmp.reversed();
@@ -180,7 +224,8 @@ public class IngredientEncyclopediaScreen extends Screen implements MenuAccess<I
             }
         }
 
-        if (!missingKeys.isEmpty()) {
+        if (!missingKeys.isEmpty() && !missingKeysLogged) {
+            missingKeysLogged = true;
             LOGGER.warn("Ingredient encyclopedia: {} ingredient(s) have no hint translation. Add these keys to your lang file:\n{}",
                     missingKeys.size(), String.join("\n", missingKeys));
         }
@@ -219,7 +264,7 @@ public class IngredientEncyclopediaScreen extends Screen implements MenuAccess<I
         hovers.clear();
         clicks.clear();
 
-        int bx = (width - BOOK_W) / 2, by = (height - BOOK_H) / 2;
+        int bx = (width - BOOK_W) / 2, by = bookY();
         int lx = bx + COVER, rx = lx + PAGE_W + GUTTER, py = by + COVER;
 
         drawBook(g, bx, by);
@@ -228,10 +273,35 @@ public class IngredientEncyclopediaScreen extends Screen implements MenuAccess<I
         drawRibbon(g, rx, by);
         drawTabs(g, bx, by, mx, my);
         drawArrows(g, lx, rx, py, mx, my);
+        drawSearchCount(g, by);
 
         for (Hover h : hovers) {
             if (inside(h.x, h.y, h.w, h.h, mx, my)) { g.renderTooltip(font, h.stack, mx, my); break; }
         }
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics g, int mx, int my, float partialTick) {
+        super.renderBackground(g, mx, my, partialTick);
+        int x = (width - SEARCH_W) / 2;
+        int y = bookY() - SEARCH_H - SEARCH_GAP;
+        boolean active = search != null && search.isFocused();
+        g.fill(x - 1, y - 1, x + SEARCH_W + 1, y + SEARCH_H + 1, active ? 0xFFB5841A : GOLD_DARK);
+        g.fill(x, y, x + SEARCH_W, y + SEARCH_H, LEATHER_DARK);
+        int c = active ? 0xFFE0C27A : 0xFFA08550;
+        g.fill(x + 4, y + 3, x + 9, y + 4, c);
+        g.fill(x + 4, y + 8, x + 9, y + 9, c);
+        g.fill(x + 3, y + 4, x + 4, y + 8, c);
+        g.fill(x + 9, y + 4, x + 10, y + 8, c);
+        g.fill(x + 9, y + 9, x + 10, y + 10, c);
+        g.fill(x + 10, y + 10, x + 11, y + 11, c);
+    }
+
+    private void drawSearchCount(GuiGraphics g, int by) {
+        if (query.isEmpty()) return;
+        String count = String.valueOf(matchCount);
+        int x = (width + SEARCH_W) / 2 - 4 - font.width(count);
+        g.drawString(font, count, x, by - SEARCH_H - SEARCH_GAP + 3, matchCount == 0 ? 0xFFD05A4A : 0xFFE0C27A, false);
     }
 
     @Nullable
@@ -312,25 +382,32 @@ public class IngredientEncyclopediaScreen extends Screen implements MenuAccess<I
         drawDivider(g, x + CONTENT_W / 2, y + 14);
 
         int ry = y + 26;
-        for (int seq : chapterOrder) {
-            int start = chapterStart.get(seq);
-            boolean hov = inside(x - 2, ry - 3, CONTENT_W + 4, 14, mx, my);
-            if (hov) g.fill(x - 2, ry - 3, x + CONTENT_W + 2, ry + 11, 0x22A06020);
+        if (chapterOrder.isEmpty()) {
+            for (FormattedCharSequence line : font.split(Component.translatable(UI + "no_results", query).withStyle(ChatFormatting.ITALIC), CONTENT_W)) {
+                drawCenteredScaled(g, line, x + CONTENT_W / 2f, ry, 1f, INK_SOFT);
+                ry += 10;
+            }
+        } else {
+            for (int seq : chapterOrder) {
+                int start = chapterStart.get(seq);
+                boolean hov = inside(x - 2, ry - 3, CONTENT_W + 4, 14, mx, my);
+                if (hov) g.fill(x - 2, ry - 3, x + CONTENT_W + 2, ry + 11, 0x22A06020);
 
-            String label = Component.translatable(UI + "chapter", seq).getString();
-            int labelEnd = x + 2 + font.width(label);
-            g.drawString(font, label, x + 2, ry, hov ? GOLD_DARK : INK, false);
-            String count = "(" + chapterCount.get(seq) + ")";
-            drawScaled(g, lit(count), labelEnd + 4, ry + 1.5f, 0.7f, INK_SOFT);
-            labelEnd += 4 + (int) (font.width(count) * 0.7f);
+                String label = Component.translatable(UI + "chapter", seq).getString();
+                int labelEnd = x + 2 + font.width(label);
+                g.drawString(font, label, x + 2, ry, hov ? GOLD_DARK : INK, false);
+                String count = "(" + chapterCount.get(seq) + ")";
+                drawScaled(g, lit(count), labelEnd + 4, ry + 1.5f, 0.7f, INK_SOFT);
+                labelEnd += 4 + (int) (font.width(count) * 0.7f);
 
-            String num = String.valueOf(start + 1);
-            int numX = x + CONTENT_W - font.width(num);
-            g.drawString(font, num, numX, ry, INK, false);
-            for (int dx = labelEnd + 5; dx < numX - 4; dx += 3) g.fill(dx, ry + 8, dx + 1, ry + 9, 0x66805030);
+                String num = String.valueOf(start + 1);
+                int numX = x + CONTENT_W - font.width(num);
+                g.drawString(font, num, numX, ry, INK, false);
+                for (int dx = labelEnd + 5; dx < numX - 4; dx += 3) g.fill(dx, ry + 8, dx + 1, ry + 9, 0x66805030);
 
-            clicks.add(new Click(x - 2, ry - 3, CONTENT_W + 4, 14, () -> goToPage(start)));
-            ry += 15;
+                clicks.add(new Click(x - 2, ry - 3, CONTENT_W + 4, 14, () -> goToPage(start)));
+                ry += 15;
+            }
         }
     }
 
@@ -467,6 +544,7 @@ public class IngredientEncyclopediaScreen extends Screen implements MenuAccess<I
 
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
+        if (search != null && !search.isMouseOver(mx, my) && search.isFocused()) setFocused(null);
         if (button == 0) {
             for (Click c : clicks) {
                 if (inside(c.x, c.y, c.w, c.h, mx, my)) { c.action.run(); return true; }
@@ -484,6 +562,15 @@ public class IngredientEncyclopediaScreen extends Screen implements MenuAccess<I
 
     @Override
     public boolean keyPressed(int key, int scancode, int mods) {
+        if (search != null && search.isFocused() && key != GLFW.GLFW_KEY_ESCAPE) {
+            if (key != GLFW.GLFW_KEY_ENTER && key != GLFW.GLFW_KEY_KP_ENTER) return search.keyPressed(key, scancode, mods) || search.canConsumeInput();
+            setFocused(null);
+            return true;
+        }
+        if (search != null && key == GLFW.GLFW_KEY_F && hasControlDown()) {
+            setFocused(search);
+            return true;
+        }
         switch (key) {
             case GLFW.GLFW_KEY_RIGHT, GLFW.GLFW_KEY_D, GLFW.GLFW_KEY_PAGE_DOWN -> { flip(1); return true; }
             case GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_A, GLFW.GLFW_KEY_PAGE_UP -> { flip(-1); return true; }

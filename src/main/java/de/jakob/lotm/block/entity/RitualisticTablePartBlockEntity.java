@@ -1,6 +1,7 @@
 package de.jakob.lotm.block.entity;
 
 import de.jakob.lotm.block.ModBlockEntities;
+import de.jakob.lotm.block.custom.RitualisticTableBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -22,6 +23,9 @@ public class RitualisticTablePartBlockEntity extends BlockEntity {
 
     @Nullable
     public BlockPos getMainPos() {
+        if (mainPos == null && level != null) {
+            mainPos = RitualisticTableBlock.findMain(level, worldPosition);
+        }
         return mainPos;
     }
 

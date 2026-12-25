@@ -7,6 +7,7 @@ import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.error.handler.DeceitHandler;
 import de.jakob.lotm.beyonders.abilities.error.handler.ErrorUtil;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
+import de.jakob.lotm.beyonders.abilities.moon.symbolism.MoonSymbolism;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
 import de.jakob.lotm.entity.ModEntities;
@@ -19,6 +20,7 @@ import de.jakob.lotm.entity.goals.parasite.AvatarGuardGoal;
 import de.jakob.lotm.entity.goals.parasite.AvatarMovementGoal;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityBarHelper;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import de.jakob.lotm.util.shapeShifting.ShapeShiftingUtil;
 import net.minecraft.core.BlockPos;
@@ -126,12 +128,11 @@ public final class AvatarManager {
         level.addFreshEntity(drop);
     }
 
-    public static boolean splitWorm(ServerPlayer player, LivingEntity target) {
-        if (!ParasiteRules.avatarsUnlocked(player)) {
+    public static boolean splitWorm(ServerPlayer player, LivingEntity target, int seq) {
+        if (!BeyonderData.isBeyonder(player) || !ParasiteRules.avatarsUnlocked(player, seq)) {
             tell(player, "ability.lotmcraft.parasitism.not_digested", WARN);
             return false;
         }
-        int seq = BeyonderData.getSequence(player);
         if (registry(player.server).count(player.getUUID()) >= ParasiteRules.maxAvatars(seq)) {
             tell(player, "ability.lotmcraft.parasitism.avatar_limit", WARN, ParasiteRules.maxAvatars(seq));
             return false;
@@ -283,7 +284,7 @@ public final class AvatarManager {
                 if (record.pendingDeepen) startTakeover(host, data, record, owner);
             }
             case TRANSFORMING -> {
-                data.transformTicks -= 20;
+                data.transformTicks = data.transformTicks - (owner != null && MoonSymbolism.crimsonAt(owner) ? 25 : 20);
                 record.progress = 1f - Math.max(0, data.transformTicks) / (float) ParasiteRules.TRANSFORM_TICKS;
                 int result = ParasiteManager.takeoverSecond(host, data.parasiteSeq, data.transformTicks);
                 if (result == 1 || result == 3) {
@@ -592,7 +593,7 @@ public final class AvatarManager {
         if (record == null) return;
         Component where = Component.translatable("ability.lotmcraft.parasitism.locate", record.name, record.dim,
                 (int) Math.floor(record.x), (int) Math.floor(record.y), (int) Math.floor(record.z));
-        owner.sendSystemMessage(where.copy().withColor(COLOR));
+        AbilityUtil.sendActionBar(owner, where.copy().withColor(COLOR));
     }
 
     public static void spectate(ServerPlayer player, UUID id) {
@@ -789,6 +790,7 @@ public final class AvatarManager {
         state.ctrlHostSeq = data.hostSeq;
         if (!ControllingUtils.startControlling(player, body, true, true)) {
             state.clearControl();
+            ParasiteAbilityAccess.refresh(player);
             tell(player, "ability.lotmcraft.parasitism.control_failed", WARN);
             ParasiteManager.sync(player);
             return;

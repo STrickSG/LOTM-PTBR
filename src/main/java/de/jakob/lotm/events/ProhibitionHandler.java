@@ -7,6 +7,7 @@ import de.jakob.lotm.beyonders.abilities.justiciar.ExileOfBalanceAbility;
 import de.jakob.lotm.beyonders.abilities.justiciar.IndividualBalanceAbility;
 import de.jakob.lotm.beyonders.abilities.justiciar.ProhibitionAbility;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -38,7 +39,7 @@ public class ProhibitionHandler {
                 return;
             }
             if (entity instanceof ServerPlayer sp) {
-                sp.sendSystemMessage(Component.translatable("lotmcraft.prohibition.beyonder_abilities")
+                AbilityUtil.sendChat(sp, Component.translatable("lotmcraft.prohibition.beyonder_abilities")
                         .withStyle(ChatFormatting.RED));
             }
             return;
@@ -55,7 +56,7 @@ public class ProhibitionHandler {
                 event.setCanceled(true);
                 WorldJudgmentHandler.escalate(entity);
                 if (entity instanceof ServerPlayer sp) {
-                    sp.sendSystemMessage(Component.translatable("lotmcraft.prohibition.outside_world_abilities")
+                    AbilityUtil.sendChat(sp, Component.translatable("lotmcraft.prohibition.outside_world_abilities")
                             .withStyle(ChatFormatting.RED));
                 }
                 break;
@@ -72,7 +73,7 @@ public class ProhibitionHandler {
             event.setNewDamage(0);
             WorldJudgmentHandler.escalate(attacker);
             if (attacker instanceof ServerPlayer sp) {
-                sp.sendSystemMessage(Component.translatable("lotmcraft.prohibition.combat")
+                AbilityUtil.sendChat(sp, Component.translatable("lotmcraft.prohibition.combat")
                         .withStyle(ChatFormatting.RED));
             }
         }
@@ -93,7 +94,7 @@ public class ProhibitionHandler {
                 player.getAbilities().flying = false;
                 player.getAbilities().mayfly = false;
                 player.onUpdateAbilities();
-                player.sendSystemMessage(Component.translatable("lotmcraft.prohibition.flying")
+                AbilityUtil.sendChat(player, Component.translatable("lotmcraft.prohibition.flying")
                         .withStyle(ChatFormatting.RED));
             }
         }
@@ -114,7 +115,7 @@ public class ProhibitionHandler {
                 }
                 player.setDeltaMovement(direction.scale(1.5));
                 player.hurtMarked = true;
-                player.sendSystemMessage(Component.translatable("lotmcraft.prohibition.players")
+                AbilityUtil.sendChat(player, Component.translatable("lotmcraft.prohibition.players")
                         .withStyle(ChatFormatting.RED));
             }
         }
@@ -132,7 +133,7 @@ public class ProhibitionHandler {
                 if (direction.lengthSqr() < 0.001) direction = new Vec3(1, 0, 0);
                 player.setDeltaMovement(direction.scale(1.5));
                 player.hurtMarked = true;
-                player.sendSystemMessage(Component.translatable("lotmcraft.prohibition.outside_world")
+                AbilityUtil.sendChat(player, Component.translatable("lotmcraft.prohibition.outside_world")
                         .withStyle(ChatFormatting.RED));
             }
         }
@@ -146,7 +147,7 @@ public class ProhibitionHandler {
         if (isInZone(player.position(), serverLevel, ProhibitionAbility.ProhibitionType.ITEM_USE, BeyonderData.getSequence(player))) {
             event.setCanceled(true);
             WorldJudgmentHandler.escalate(player);
-            player.sendSystemMessage(Component.translatable("lotmcraft.prohibition.item_use")
+            AbilityUtil.sendChat(player, Component.translatable("lotmcraft.prohibition.item_use")
                     .withStyle(ChatFormatting.RED));
         }
     }
@@ -181,7 +182,7 @@ public class ProhibitionHandler {
         if (expiry != null && sl.getGameTime() < expiry) {
             event.setCanceled(true);
             if (entity instanceof ServerPlayer sp) {
-                sp.sendSystemMessage(Component.translatable("lotmcraft.prohibition.exile_participating")
+                AbilityUtil.sendChat(sp, Component.translatable("lotmcraft.prohibition.exile_participating")
                         .withStyle(ChatFormatting.RED));
             }
         }
@@ -216,7 +217,7 @@ public class ProhibitionHandler {
         if (reqSeq != null && reqSeq <= 1) {
             event.setCanceled(true);
             if (entity instanceof ServerPlayer sp) {
-                sp.sendSystemMessage(Component.translatable("lotmcraft.prohibition.individual_balance_sealed")
+                AbilityUtil.sendChat(sp, Component.translatable("lotmcraft.prohibition.individual_balance_sealed")
                         .withStyle(ChatFormatting.RED));
             }
         }

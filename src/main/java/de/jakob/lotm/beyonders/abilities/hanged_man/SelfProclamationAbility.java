@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.hanged_man;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.playerMap.HonorificName;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
@@ -40,6 +41,7 @@ public class SelfProclamationAbility extends Ability {
     public SelfProclamationAbility(String id) {
         super(id, 70f, "words");
         hasOptimalDistance = false;
+        canBeImitated = false;
     }
 
     @Override
@@ -89,7 +91,7 @@ public class SelfProclamationAbility extends Ability {
             if (!entity.isAlive() || entity.getHealth() < health[0] - 0.01f) {
                 ServerScheduler.cancel(task.get());
                 if (entity instanceof ServerPlayer player) {
-                    player.displayClientMessage(Component.translatable("ability.lotmcraft.self_proclamation.interrupted").withColor(0x8A1A2A), true);
+                    AbilityUtil.sendChat(player, Component.translatable("ability.lotmcraft.self_proclamation.interrupted").withColor(0x8A1A2A));
                 }
                 finish.run();
                 return;
@@ -99,7 +101,7 @@ public class SelfProclamationAbility extends Ability {
             if (index >= count) return;
             Component word = Component.literal(words.get(index)).withStyle(ChatFormatting.ITALIC).withColor(index == count - 1 ? 0xFF3A4A : 0xC8243A);
             for (ServerPlayer listener : serverLevel.players()) {
-                if (listener.distanceToSqr(entity) < 64 * 64) listener.displayClientMessage(word, false);
+                if (listener.distanceToSqr(entity) < 64 * 64) AbilityUtil.sendChat(listener, word);
             }
             FxHandler.play(serverLevel, "profane_proclaim", entity.position(), FxHandler.bodyScale(entity) * (1 + index * 0.15));
             serverLevel.playSound(null, entity.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 0.6f + index * 0.1f, 0.5f - index * 0.04f);

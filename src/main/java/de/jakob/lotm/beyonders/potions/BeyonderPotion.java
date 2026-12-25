@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.potions;
 
+import de.jakob.lotm.addons.beyonderLawOfConvergence.CharacteristicTracker;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AdvancementUtil;
@@ -35,6 +36,7 @@ public class BeyonderPotion extends Item {
         if (!level.isClientSide && (!(entity instanceof Player player) || !ControllingUtils.isControlling(player))) {
             if (entity instanceof net.minecraft.server.level.ServerPlayer sp && de.jakob.lotm.story.engine.StoryItems.isStoryItem(stack))
                 de.jakob.lotm.story.engine.StoryItems.rememberDrink(sp, stack);
+            CharacteristicTracker.forget(level.getServer(), stack);
             AdvancementUtil.advance(entity, pathway, sequence, stack);
         }
         return new ItemStack(PotionItemHandler.EMPTY_BOTTLE.get());

@@ -73,7 +73,7 @@ public class CopiedAbilityWheelScreen extends BaseAbilityWheelScreen<CopiedAbili
         if (pages() <= 1) return;
         String label = (page + 1) + "/" + pages();
         var font = net.minecraft.client.Minecraft.getInstance().font;
-        guiGraphics.drawString(font, label, leftPos + imageWidth / 2 - font.width(label) / 2, topPos + imageHeight + 24, 0xFFFFFF, true);
+        guiGraphics.drawString(font, label, leftPos + imageWidth / 2 - font.width(label) / 2, wheelBottom(), 0xFFFFFF, true);
     }
 
     @Override

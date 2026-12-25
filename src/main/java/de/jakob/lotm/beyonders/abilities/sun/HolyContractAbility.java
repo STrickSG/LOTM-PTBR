@@ -15,6 +15,7 @@ public class HolyContractAbility extends Ability {
         canBeReplicated = false;
         cannotBeStolen = true;
         canBeUsedByNPC = false;
+        canBeImitated = false;
     }
 
     @Override

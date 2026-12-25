@@ -9,6 +9,7 @@ import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -63,11 +64,11 @@ public final class Decrees {
     private static final Map<UUID, Empower> EMPOWERED = new HashMap<>();
     private static final Map<UUID, Nullify> NULLIFIED = new HashMap<>();
     private static final Map<UUID, Window> WINDOWS = new HashMap<>();
-    private static final Map<UUID, Long> SILENCED = new HashMap<>();
-    private static final Map<UUID, Long> MIND_WARD = new HashMap<>();
-    private static final Map<UUID, Long> NO_HEALING = new HashMap<>();
-    private static final Map<UUID, Long> DOUBLE_HEALING = new HashMap<>();
-    private static final Map<UUID, Long> NO_SUBSTITUTES = new HashMap<>();
+    private static final Map<UUID, Long> SILENCED = EntityCleanup.track(new HashMap<>());
+    private static final Map<UUID, Long> MIND_WARD = EntityCleanup.track(new HashMap<>());
+    private static final Map<UUID, Long> NO_HEALING = EntityCleanup.track(new HashMap<>());
+    private static final Map<UUID, Long> DOUBLE_HEALING = EntityCleanup.track(new HashMap<>());
+    private static final Map<UUID, Long> NO_SUBSTITUTES = EntityCleanup.track(new HashMap<>());
 
     public static float empowerMultiplier(int casterSeq, int targetSeq, boolean demigod) {
         int diff = targetSeq - casterSeq;
@@ -228,7 +229,7 @@ public final class Decrees {
     public static void onChat(ServerChatEvent event) {
         if (isSilenced(event.getPlayer())) {
             event.setCanceled(true);
-            event.getPlayer().displayClientMessage(Component.translatable("ability.lotmcraft.god_says.silenced").withColor(0xffd04f), true);
+            AbilityUtil.sendActionBar(event.getPlayer(), Component.translatable("ability.lotmcraft.god_says.silenced").withColor(0xffd04f));
         }
     }
 

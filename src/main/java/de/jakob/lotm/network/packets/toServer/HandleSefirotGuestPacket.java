@@ -3,6 +3,8 @@ package de.jakob.lotm.network.packets.toServer;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.sefirah.SefirahHandler;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.AllyUtil;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -38,13 +40,16 @@ public record HandleSefirotGuestPacket(UUID allyId, int action) implements Custo
             ServerPlayer target = player.getServer().getPlayerList().getPlayer(packet.allyId());
 
             if(target == null) {
-                player.sendSystemMessage(Component.translatable("lotm.sefirot.cannot_reach_player").withStyle(ChatFormatting.RED));
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.sefirot.cannot_reach_player").withStyle(ChatFormatting.RED));
                 return;
             }
 
             player.closeContainer();
             switch (packet.action()) {
                 case 0 -> {
+                    if(SefirahHandler.getSefirot(player).isEmpty() || !AllyUtil.isAlly(player, target.getUUID())) {
+                        return;
+                    }
                     if(BeyonderData.getSequence(player) < BeyonderData.getSequence(target)) {
                         SefirahHandler.teleportToSefirot(target, SefirahHandler.getSefirot(player), true);
                         return;

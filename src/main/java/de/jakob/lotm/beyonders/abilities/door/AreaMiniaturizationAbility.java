@@ -51,6 +51,7 @@ public class AreaMiniaturizationAbility extends SelectableAbility {
         canBeUsedByNPC = false;
         canBeCopied = false;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(18000f, 8500f, 6000f));

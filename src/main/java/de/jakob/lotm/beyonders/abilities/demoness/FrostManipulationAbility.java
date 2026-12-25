@@ -45,10 +45,11 @@ public class FrostManipulationAbility extends SelectableAbility {
         super(id, 1.5f, "freezing");
         optimalDistance = 12f;
         hasDynamicCooldown = true;
+        canBeImitated = false;
         dynamicCooldown = new LinkedList<>(List.of(4, 5, 6, 7, 8, 9, 10, 12));
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(550f, 275f, 175f, 95f, 70f, 50f, 35f, 22.5f));
-        baseDamage = 7f;
+        baseDamage = 14.6f;
     }
 
     @Override

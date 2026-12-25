@@ -1,5 +1,9 @@
 package de.jakob.lotm.rendering.error;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -70,9 +74,31 @@ public final class ErrorClientState {
     public static ItemStack[] fakeInventory = null;
     public static long fakeInventoryUntil = 0;
 
+    public record FakeOutfit(String entityType, UUID skin, long until) {}
+
+    public static final Map<UUID, FakeOutfit> fakeOutfits = new HashMap<>();
+
     public record FakeAlly(UUID uuid, String name, long until, boolean wasReal) {}
 
     public static final List<FakeAlly> fakeAllies = new ArrayList<>();
+
+    public static FakeOutfit fakeOutfit(UUID uuid, long now) {
+        FakeOutfit outfit = fakeOutfits.get(uuid);
+        if (outfit == null) return null;
+        if (outfit.until() <= now) {
+            fakeOutfits.remove(uuid);
+            return null;
+        }
+        return outfit;
+    }
+
+    public static PlayerSkin fakeOutfitSkin(UUID uuid, long now) {
+        FakeOutfit outfit = fakeOutfit(uuid, now);
+        if (outfit == null || outfit.skin() == null) return null;
+        ClientPacketListener connection = Minecraft.getInstance().getConnection();
+        PlayerInfo info = connection == null ? null : connection.getPlayerInfo(outfit.skin());
+        return info != null ? info.getSkin() : null;
+    }
 
     public static boolean isActive(long until, long now) {
         return until > now;
@@ -98,5 +124,6 @@ public final class ErrorClientState {
         fakeInventory = null;
         fakeInventoryUntil = 0;
         fakeAllies.clear();
+        fakeOutfits.clear();
     }
 }

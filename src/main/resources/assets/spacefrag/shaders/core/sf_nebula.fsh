@@ -18,8 +18,11 @@ float vn(vec2 p) {
 }
 float fbm(vec2 p) {
     float s = 0.0, a = 0.5;
-    for (int i = 0; i < 5; i++) { s += a * vn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + vec2(3.1, 7.7); a *= 0.5; }
-    return s;
+    for (int i = 0; i < 3; i++) { s += a * vn(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + vec2(3.1, 7.7); a *= 0.5; }
+    return s * 1.1071;
+}
+float fbm2(vec2 p) {
+    return (0.5 * vn(p) + 0.25 * vn(mat2(1.6, 1.2, -1.2, 1.6) * p + vec2(3.1, 7.7))) * 1.2917;
 }
 
 vec4 safe(vec4 c) {
@@ -33,12 +36,16 @@ void main() {
     vec2 p = texCoord0 * 2.0 - 1.0;
     float r = length(p);
     float fall = smoothstep(1.0, 0.15, r);
+    if (fall <= 0.0 || vertexColor.r * vertexColor.a <= 0.0) discard;
     vec2 q = p * 2.2 + vec2(seed * 1.7, seed * 0.9);
-    vec2 w = vec2(fbm(q + tick * 0.0008), fbm(q + 5.2 - tick * 0.0006));
+    vec2 w = vec2(fbm2(q + tick * 0.0008), fbm2(q + 5.2 - tick * 0.0006));
     float body = fbm(q + w * 1.8);
-    float knots = pow(fbm(q * 2.3 + w * 2.5 + 11.0), 3.0) * 2.2;
     float d = smoothstep(0.35, 0.85, body) * fall;
-    vec3 col = ColorA.rgb * d + ColorB.rgb * knots * d;
+    vec3 col = vec3(0.0);
+    if (d > 0.0) {
+        float knots = pow(fbm(q * 2.3 + w * 2.5 + 11.0), 3.0) * 2.2;
+        col = ColorA.rgb * d + ColorB.rgb * knots * d;
+    }
     vec2 sc = floor(texCoord0 * 90.0);
     float sh = h21(sc + seed);
     vec2 sf = fract(texCoord0 * 90.0) - 0.5;

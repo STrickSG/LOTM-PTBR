@@ -57,7 +57,9 @@ public class MindWorldAuthorityAbility extends SelectableAbility {
         cannotBeStolen = true;
         canBeUsedByNPC = false;
         canBeUsedInArtifact = false;
+        canBeImitated = false;
         doesNotIncreaseDigestion = true;
+
         canBeShared = false;
 
         envisioningToggle = null;
@@ -108,12 +110,12 @@ public class MindWorldAuthorityAbility extends SelectableAbility {
         }
 
         if(!structures.containsKey(entity.getUUID())){
-            entity.sendSystemMessage(Component.literal("You don't have any saved structure!").withColor(0xf5c56c));
+            AbilityUtil.sendActionBar(entity, Component.literal("You don't have any saved structure!").withColor(0xf5c56c));
             return;
         }
 
         if(!envisioning.contains(entity.getUUID())){
-            entity.sendSystemMessage(Component.literal("You must be in state of envisioning!").withColor(0xf5c56c));
+            AbilityUtil.sendActionBar(entity, Component.literal("You must be in state of envisioning!").withColor(0xf5c56c));
             return;
         }
 
@@ -140,7 +142,7 @@ public class MindWorldAuthorityAbility extends SelectableAbility {
         posBuffer.remove(entity.getUUID());
         structures.remove(entity.getUUID());
 
-        entity.sendSystemMessage(Component.literal("Cleaned structures and locations").withColor(0xf5c56c));
+        AbilityUtil.sendActionBar(entity, Component.literal("Cleaned structures and locations").withColor(0xf5c56c));
     }
 
     private void copy(Level level, LivingEntity entity){
@@ -156,7 +158,7 @@ public class MindWorldAuthorityAbility extends SelectableAbility {
             if(loc1.equals(loc)){
                 posBuffer.remove(entity.getUUID());
 
-                entity.sendSystemMessage(Component.literal("Cleaned saved location").withColor(0xf5c56c));
+                AbilityUtil.sendActionBar(entity, Component.literal("Cleaned saved location").withColor(0xf5c56c));
 
                 return;
             }
@@ -190,13 +192,13 @@ public class MindWorldAuthorityAbility extends SelectableAbility {
 
             structures.put(entity.getUUID(), template);
 
-            entity.sendSystemMessage(Component.literal("Saved structure").withColor(0xf5c56c));
+            AbilityUtil.sendActionBar(entity, Component.literal("Saved structure").withColor(0xf5c56c));
 
             return;
         }
 
         posBuffer.put(entity.getUUID(), loc);
-        entity.sendSystemMessage(Component.literal("Saved block pos: x = " + loc.getX()
+        AbilityUtil.sendActionBar(entity, Component.literal("Saved block pos: x = " + loc.getX()
          + ", y = " + loc.getY() + ", z = " + loc.getZ() + "\n").withColor(0xf5c56c));
     }
 
@@ -214,7 +216,7 @@ public class MindWorldAuthorityAbility extends SelectableAbility {
             }
             var result = resultBuilder.toString();
 
-            entity.sendSystemMessage(Component.literal("\n\n" + result + "\nAmount of granted avatars: "
+            AbilityUtil.sendActionBar(entity, Component.literal("\n\n" + result + "\nAmount of granted avatars: "
                             + component.avatars.size())
                     .withColor(0xf5c56c));
 

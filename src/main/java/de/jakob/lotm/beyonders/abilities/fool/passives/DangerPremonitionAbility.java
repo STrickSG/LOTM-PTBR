@@ -7,6 +7,8 @@ import de.jakob.lotm.attachments.*;
 import de.jakob.lotm.beyonders.abilities.core.*;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAbility;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
+import de.jakob.lotm.beyonders.abilities.moon.MoonState;
+import de.jakob.lotm.beyonders.abilities.moon.field.MoonFieldEffects;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.events.custom.AbilityWheelOpenEvent;
 import de.jakob.lotm.item.ModItems;
@@ -118,6 +120,9 @@ public class DangerPremonitionAbility extends PassiveAbility {
         if(de.jakob.lotm.beyonders.abilities.red_priest.FogOfWarAbility.isInsideFog(entity))
             return;
 
+        if(MoonFieldEffects.premonitionDisabled(entity) || MoonState.premonitionDestabilised(entity))
+            return;
+
         Entity damager = event.getSource().getEntity();
         if (damager instanceof LivingEntity attacker && ConcealmentAbility.peaceful(attacker)) return;
         if (damager instanceof LivingEntity attacker && InvisibilityAbility.evadesSenses(attacker)) return;
@@ -131,7 +136,8 @@ public class DangerPremonitionAbility extends PassiveAbility {
 
         int sequence = BeyonderData.getSequence(entity);
         if(sequence < 0 || sequence > 9) return;
-        if(entity.level().random.nextFloat() <= dodgeChanceForSequence[sequence]) {
+        if(entity.level().random.nextFloat() <= dodgeChanceForSequence[sequence] + MoonFieldEffects.premonitionBonus(entity)) {
+
             boolean hasActiveGrafting = false;
             if (damager instanceof LivingEntity source) {
                 for (Ability var : ToggleAbility.getActiveAbilitiesForEntity(source)){

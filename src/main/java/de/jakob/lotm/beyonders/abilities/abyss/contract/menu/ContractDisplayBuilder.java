@@ -4,13 +4,15 @@ import de.jakob.lotm.beyonders.abilities.abyss.contract.ContractData;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
+import java.util.Locale;
+
 public final class ContractDisplayBuilder {
 
     private ContractDisplayBuilder() {
     }
 
     public static ContractDisplay build(ContractData data) {
-        String kind = data.contractKind().isEmpty() ? "STANDARD" : data.contractKind().toUpperCase();
+        String kind = data.contractKind().isEmpty() ? "STANDARD" : data.contractKind().toUpperCase(Locale.ROOT);
         String status = getStatus(data);
         return switch (kind) {
             case "KILL" -> buildKill(data, status);

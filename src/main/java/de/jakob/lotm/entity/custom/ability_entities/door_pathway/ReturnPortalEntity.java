@@ -67,6 +67,10 @@ public class ReturnPortalEntity extends Entity {
         }
     }
     
+    public void sendHome(ServerPlayer player) {
+        teleportPlayerBack(player);
+    }
+
     private void teleportPlayerBack(ServerPlayer player) {
         ServerLevel targetLevel = player.server.getLevel(returnDimension);
         if (targetLevel != null) {

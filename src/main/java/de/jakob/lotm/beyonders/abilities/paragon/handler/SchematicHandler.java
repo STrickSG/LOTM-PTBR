@@ -336,11 +336,11 @@ public final class SchematicHandler {
             AbilityUtil.sendActionBar(player, Component.translatable("item.lotmcraft.paragon_schematic.cancelled", build.placed).withStyle(ChatFormatting.GRAY));
             return;
         }
-        player.sendSystemMessage(Component.translatable("item.lotmcraft.paragon_schematic.finished", build.placed).withStyle(ChatFormatting.GREEN));
+        AbilityUtil.sendActionBar(player, Component.translatable("item.lotmcraft.paragon_schematic.finished", build.placed).withStyle(ChatFormatting.GREEN));
         if (!build.missing.isEmpty()) {
-            player.sendSystemMessage(Component.translatable("item.lotmcraft.paragon_schematic.missing").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(player, Component.translatable("item.lotmcraft.paragon_schematic.missing").withStyle(ChatFormatting.RED));
             for (Map.Entry<String, Integer> entry : build.missing.entrySet()) {
-                player.sendSystemMessage(Component.literal(" - ").append(Component.translatable(entry.getKey())).append(" x" + entry.getValue()).withStyle(ChatFormatting.GRAY));
+                AbilityUtil.sendActionBar(player, Component.literal(" - ").append(Component.translatable(entry.getKey())).append(" x" + entry.getValue()).withStyle(ChatFormatting.GRAY));
             }
         }
     }

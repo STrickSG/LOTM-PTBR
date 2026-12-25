@@ -1,0 +1,317 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2,
+        "max": 4
+      },
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:paper",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:writable_book",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:ink_sac",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:feather",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:candle",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:glow_ink_sac",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:enchant_randomly"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:map",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:experience_bottle",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:spyglass",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:amethyst_shard",
+          "weight": 4,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 4
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:map",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:compass",
+          "weight": 3
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:goat_beard_hydrosol",
+          "weight": 56
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ancient_well_water",
+          "weight": 56
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:flower_grown_from_a_corpse",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spirit_world_contaminated_soil",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:illusion_crystal",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:apprentice",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:hornbeam_essential_oils",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:string_grass_powder",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spirit_eater_stomach_pouch",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:trickmaster",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:clematis_powder",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:withered_grapevine",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:octopus_eyeballs",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:strong_liquor",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:meteorite_crystal",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:astrologer",
+          "weight": 8
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.2
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:door_of_embers"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:doors_sealed_ward"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:starlit_sanctum"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:travelers_key"
+              }
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.05
+        }
+      ]
+    }
+  ],
+  "random_sequence": "lotmcraft:chests/abraham_manor/observatory"
+}

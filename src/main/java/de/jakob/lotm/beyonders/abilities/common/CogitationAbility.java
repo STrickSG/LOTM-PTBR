@@ -4,6 +4,7 @@ import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -60,7 +61,7 @@ public class CogitationAbility extends ToggleAbility {
 
             // Send message to client from server
             Component message = Component.translatable("lotm.ability.cogitation.tick");
-            player.displayClientMessage(message, true);
+            AbilityUtil.sendActionBar(player, message);
         }
     }
 

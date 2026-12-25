@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.hanged_man;
 
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.ability_entities.hanged_man_pathway.ShadowChrysalisEntity;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -53,12 +54,12 @@ public class ShadowChrysalisAbility extends Ability {
             return;
         }
         int duration = 80 + Math.max(0, 7 - HangedManUtil.seq(entity)) * 20;
-        ServerScheduler.scheduleDelayed(16, () -> {
+        TargetLock.drop(entity, target, ServerScheduler.scheduleDelayed(16, () -> {
             if (!target.isAlive()) return;
-            ShadowChrysalisEntity chrysalis = new ShadowChrysalisEntity(ModEntities.SHADOW_CHRYSALIS.get(), serverLevel, target, duration);
+            ShadowChrysalisEntity chrysalis = new ShadowChrysalisEntity(ModEntities.SHADOW_CHRYSALIS.get(), serverLevel, entity, target, duration);
             serverLevel.addFreshEntity(chrysalis);
             serverLevel.playSound(null, target.blockPosition(), SoundEvents.WARDEN_EMERGE, SoundSource.HOSTILE, 0.6f, 1.5f);
-        }, serverLevel);
+        }, serverLevel));
     }
 
     @Override

@@ -1,7 +1,6 @@
 package de.jakob.lotm.rendering;
 
 import de.jakob.lotm.LOTMCraft;
-import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.events.KeyInputHandler;
 import de.jakob.lotm.util.BeyonderData;
@@ -19,6 +18,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 
@@ -97,28 +97,51 @@ public class AbilityBarRenderer {
         g.drawCenteredString(mc.font, label, x + width / 2, y + height + 3, fill);
     }
 
-    private static void renderPlaque(GuiGraphics g, Minecraft mc, int color, int hotbarRight, int screenH, float time) {
+    private static SelectableAbility plaqueAbility(Minecraft mc) {
+        if (mc.player == null || mc.options.hideGui || !ClientBeyonderCache.isBeyonder(mc.player.getUUID())) return null;
+        if (!BeyonderData.pathwayInfos.containsKey(ClientBeyonderCache.getPathway(mc.player.getUUID()))) return null;
+
         int selectedIndex = AbilityWheelClientData.getSelectedAbility();
-        var abilities = AbilityWheelClientData.getAbilityWheelAbilities();
-        if (selectedIndex < 0 || selectedIndex >= abilities.size()) return;
+        List<String> abilities = AbilityWheelClientData.getAbilityWheelAbilities();
+        if (selectedIndex < 0 || selectedIndex >= abilities.size()) return null;
 
         String abilityId = abilities.get(selectedIndex);
-        String baseId = abilityId.split(":")[0];
-        if (getIndex(abilityId) >= 0) return;
+        if (getIndex(abilityId) >= 0) return null;
 
-        Ability selected = LOTMCraft.abilityHandler.getById(baseId);
-        if (!(selected instanceof SelectableAbility ability)) return;
+        return LOTMCraft.abilityHandler.getById(abilityId.split(":")[0]) instanceof SelectableAbility ability ? ability : null;
+    }
 
-        Component label = Component.translatable("lotm.selected");
-        Component name = Component.translatable(ability.getSelectedAbility(mc.player));
-
+    private static int[] plaqueRect(Minecraft mc, SelectableAbility ability, Component label, Component name) {
         int labelW = (int) Math.ceil(mc.font.width(label) * LABEL_SCALE);
         int textW = Math.max(labelW, mc.font.width(name));
 
         int w = PLAQUE_PAD + ICON_SIZE + 6 + textW + PLAQUE_PAD;
         int h = PLAQUE_H;
+        int hotbarRight = (mc.getWindow().getGuiScaledWidth() + HOTBAR_WIDTH) / 2;
         int x = hotbarRight + PLAQUE_GAP + AbilityHotBarRenderer.getSideOffset();
-        int y = screenH - h - 1;
+        int y = mc.getWindow().getGuiScaledHeight() - h - 1;
+        return new int[]{x, y, w, h};
+    }
+
+    public static int[] selectedPlaqueBounds() {
+        Minecraft mc = Minecraft.getInstance();
+        SelectableAbility ability = plaqueAbility(mc);
+        return ability == null ? null : plaqueRect(mc, ability, Component.translatable("lotm.selected"),
+                Component.translatable(ability.getSelectedAbility(mc.player)));
+    }
+
+    private static void renderPlaque(GuiGraphics g, Minecraft mc, int color, int hotbarRight, int screenH, float time) {
+        SelectableAbility ability = plaqueAbility(mc);
+        if (ability == null) return;
+
+        Component label = Component.translatable("lotm.selected");
+        Component name = Component.translatable(ability.getSelectedAbility(mc.player));
+
+        int[] rect = plaqueRect(mc, ability, label, name);
+        int x = rect[0];
+        int y = rect[1];
+        int w = rect[2];
+        int h = rect[3];
 
         
         int[] s = HudTheme.size(HudTheme.PLAQUE);

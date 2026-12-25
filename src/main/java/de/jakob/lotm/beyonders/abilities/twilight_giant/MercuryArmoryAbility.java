@@ -49,7 +49,7 @@ public class MercuryArmoryAbility extends SelectableAbility {
     private static final int BASE_STRUGGLE = 8;
     private static final int STRUGGLE_PER_SEQUENCE = 4;
     private static final int DAMAGE_INTERVAL = 20;
-    private static final int DAMAGE = 16;
+    private static final int DAMAGE = 31;
     private static final int PARTICLE_POINTS = 4;
     private static final Set<String> SPEECH_ABILITIES = Set.of(
             "SirenSongAbility", "HolySongAbility", "LanguageOfFoulnessAbility",
@@ -142,6 +142,9 @@ public class MercuryArmoryAbility extends SelectableAbility {
         if (casterId == null) return;
         Coat coat = coats.get(casterId);
         if (coat == null) return;
+        long now = player.serverLevel().getGameTime();
+        if (now - coat.lastStruggle < 4) return;
+        coat.lastStruggle = now;
         coat.struggleLeft--;
         player.serverLevel().sendParticles(MERCURY_DUST, player.getX(), player.getY(1.0), player.getZ(), 8, 0.4, 0.4, 0.4, 0.05);
         if (coat.struggleLeft > 0) return;
@@ -261,6 +264,7 @@ public class MercuryArmoryAbility extends SelectableAbility {
         private final boolean suffocating;
         private final boolean severe;
         private int struggleLeft;
+        private long lastStruggle = Long.MIN_VALUE / 2;
 
         private Coat(LivingEntity target, boolean suffocating, boolean severe, int struggleLeft) {
             this.target = target;

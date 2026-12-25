@@ -44,7 +44,7 @@ public final class ParasiteAbilityAccess {
         if (entity instanceof Player player) {
             ParasiteState state = player.getData(ModAttachments.PARASITE_STATE);
             Integer best = null;
-            if (state.vessel && matches(ability, state.vesselPathway, state.vesselSeq)) best = state.vesselSeq;
+            if (state.vessel && state.controlling == null && matches(ability, state.vesselPathway, state.vesselSeq)) best = state.vesselSeq;
             if (state.controlling != null) {
                 if (matches(ability, state.ctrlCharPathway, state.ctrlCharSeq)) best = min(best, state.ctrlCharSeq);
                 if (matches(ability, state.ctrlHostPathway, state.ctrlHostSeq)) best = min(best, state.ctrlHostSeq);

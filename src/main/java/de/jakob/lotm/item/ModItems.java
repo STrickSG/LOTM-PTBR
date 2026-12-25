@@ -11,8 +11,10 @@ import de.jakob.lotm.beyonders.artifacts.SealedArtifactItem;
 import de.jakob.lotm.block.ModBlocks;
 import de.jakob.lotm.data.ModTags;
 import de.jakob.lotm.item.custom.*;
+import de.jakob.lotm.item.custom.moon.FruitOfLifeItem;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.bus.api.IEventBus;
@@ -62,6 +64,7 @@ public class ModItems {
     public static final DeferredItem<Item> MOD_ICON = ITEMS.registerItem("lotm_icon", Item::new, new Item.Properties());
     public static final DeferredItem<Item> PAPER_FIGURINE_SUBSTITUTE = ITEMS.registerItem("paper_figurine_substitute", Item::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> MIRROR = ITEMS.registerItem("mirror", Item::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> SPELL_PARCHMENT = ITEMS.registerItem("spell_parchment", SpellParchmentItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> BLOOD = ITEMS.registerItem("blood", BeyonderBloodItem::new, new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> SHADOW_BLADE = ITEMS.registerItem("shadow_blade", p -> new de.jakob.lotm.item.custom.ConjuredWeaponItem(de.jakob.lotm.item.custom.ConjuredWeaponItem.Kind.SHADOW, p), new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> BONE_BLADE = ITEMS.registerItem("bone_blade", p -> new de.jakob.lotm.item.custom.ConjuredWeaponItem(de.jakob.lotm.item.custom.ConjuredWeaponItem.Kind.BONE, p), new Item.Properties().stacksTo(1));
@@ -70,6 +73,7 @@ public class ModItems {
     public static final DeferredItem<Item> CONTRACT_ITEM = ITEMS.registerItem("contract", ContractItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> SKIN_MASK = ITEMS.registerItem("skin_mask", SkinMaskItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> LAVA_SWORD = ITEMS.register("lava_sword", () -> new LavaSwordItem(new Item.Properties()));
+    public static final DeferredItem<Item> FRENZIED_SWORD = ITEMS.register("frenzied_sword", () -> new FrenziedSwordItem(new Item.Properties()));
 
     public static final DeferredItem<StructureMapItem> CITY_MAP =
             ITEMS.register("city_map", () -> new StructureMapItem(
@@ -132,9 +136,9 @@ public class ModItems {
     public static final DeferredItem<Item> SILVER_LEGGINGS = ITEMS.registerItem("silver_leggings", props -> new DawnArmorItem(EquipmentSlot.LEGS, props), new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> SILVER_BOOTS = ITEMS.registerItem("silver_boots", props -> new DawnArmorItem(EquipmentSlot.FEET, props), new Item.Properties().stacksTo(1));
 
-    public static final DeferredItem<Item> CONJURED_SWORD = ITEMS.registerItem("conjured_sword", props -> new SwordItem(CONJURED_TOOL_TIER, props.attributes(SwordItem.createAttributes(CONJURED_TOOL_TIER, 8, -2.4f))), new Item.Properties());
+    public static final DeferredItem<Item> CONJURED_SWORD = ITEMS.registerItem("conjured_sword", props -> new ConjuredSwordItem(CONJURED_TOOL_TIER, props.attributes(SwordItem.createAttributes(CONJURED_TOOL_TIER, 8, -2.4f))), new Item.Properties());
     public static final DeferredItem<Item> METALLIC_FIGURINE = ITEMS.registerItem("metallic_figurine", de.jakob.lotm.item.custom.MetallicFigurineItem::new, new Item.Properties().stacksTo(16));
-    public static final DeferredItem<Item> CONJURED_WHIP = ITEMS.registerItem("conjured_whip", props -> new SwordItem(CONJURED_TOOL_TIER, props.attributes(SwordItem.createAttributes(CONJURED_TOOL_TIER, 6, -1.6f))), new Item.Properties());
+    public static final DeferredItem<Item> CONJURED_WHIP = ITEMS.registerItem("conjured_whip", props -> new ConjuredSwordItem(CONJURED_TOOL_TIER, props.attributes(SwordItem.createAttributes(CONJURED_TOOL_TIER, 6, -1.6f))), new Item.Properties());
 
     public static final DeferredItem<Item> NOTARY_SEAL = ITEMS.register("notary_seal",
             () -> new NotarySealItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
@@ -168,6 +172,11 @@ public class ModItems {
                     .stacksTo(1)
             )
     );
+    public static final DeferredItem<Item> SANGUINE_LEGACY = ITEMS.registerItem("sanguine_legacy", SanguineLegacyItem::new,
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+    public static final DeferredItem<Item> FRUIT_OF_LIFE = ITEMS.registerItem("fruit_of_life", FruitOfLifeItem::new,
+            new Item.Properties().stacksTo(16).rarity(Rarity.EPIC)
+                    .food(new FoodProperties.Builder().nutrition(6).saturationModifier(1.2f).alwaysEdible().build()));
 
     public static final Supplier<Item> GUIDING_BOOK = ITEMS.register("guiding_book",
             () -> new GuidingBookItem(new Item.Properties()
@@ -376,8 +385,16 @@ public class ModItems {
             spawnEgg("deep_sea_naga", de.jakob.lotm.entity.ModEntities.DEEP_SEA_NAGA, 0x1B3A4A, 0x5AA0A8);
     public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> BEYONDER_NPC_SPAWN_EGG =
             spawnEgg("beyonder_npc", de.jakob.lotm.entity.ModEntities.BEYONDER_NPC, 0x2A2A2E, 0xB89A5A);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> FACTION_NPC_SPAWN_EGG =
+            spawnEgg("faction_npc", de.jakob.lotm.entity.ModEntities.FACTION_NPC, 0x1E2233, 0xD9A94F);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> TRADER_NPC_SPAWN_EGG =
+            spawnEgg("trader_npc", de.jakob.lotm.entity.ModEntities.TRADER_NPC, 0x3A2E22, 0x8FD694);
     public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> FORS_WALL_SPAWN_EGG =
             spawnEgg("fors_wall", de.jakob.lotm.entity.ModEntities.FORS_WALL, 0x3A2E4A, 0xD8C8A8);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SASRIR_SPAWN_EGG =
+            spawnEgg("sasrir", de.jakob.lotm.entity.ModEntities.SASRIR, 0x0E0B12, 0xB8B8C8);
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> ADAM_SPAWN_EGG =
+            spawnEgg("adam", de.jakob.lotm.entity.ModEntities.ADAM, 0xEDE6D6, 0xE0B84A);
     public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> FIRE_RAVEN_SPAWN_EGG =
             spawnEgg("fire_raven", de.jakob.lotm.entity.ModEntities.FIRE_RAVEN, 0x2A1A14, 0xF07020);
     public static final net.neoforged.neoforge.registries.DeferredItem<net.neoforged.neoforge.common.DeferredSpawnEggItem> SHADOW_HOUND_SPAWN_EGG =

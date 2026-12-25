@@ -1,6 +1,7 @@
 package de.jakob.lotm.rendering;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.RequestActiveStatusOfAbilityPacket;
@@ -9,6 +10,7 @@ import de.jakob.lotm.util.ClientBeyonderCache;
 import de.jakob.lotm.util.data.AbilityWheelClientData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -22,6 +24,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 public class AbilityIconRenderer {
 
     public static boolean isDeactivated = false;
+    public static boolean isSealed = false;
 
     @SubscribeEvent
     public static void onRegisterGuiLayers(RegisterGuiLayersEvent event) {
@@ -97,7 +100,25 @@ public class AbilityIconRenderer {
         }
 
         guiGraphics.blit(foregroundTexture, x, y, 0, 0, WIDTH, HEIGHT, WIDTH, HEIGHT);
+        renderCooldown(guiGraphics, mc, selectedAbility, x, y);
         RageBarRenderer.render(guiGraphics, x + WIDTH + RageBarRenderer.GAP, y, HEIGHT);
+    }
+
+    private static void renderCooldown(GuiGraphics guiGraphics, Minecraft mc, Ability ability, int x, int y) {
+        int ty = y - mc.font.lineHeight - 1;
+        if (isSealed) {
+            Component sealed = Component.translatable("ability.lotmcraft.sealed");
+            guiGraphics.drawString(mc.font, sealed, x + (WIDTH - mc.font.width(sealed)) / 2, ty, 0xFFFF5555, true);
+            return;
+        }
+
+        int remainingTicks = mc.player.getData(ModAttachments.COOLDOWN_COMPONENT).getRemainingCooldown(ability.getId());
+        if (remainingTicks <= 0) return;
+
+        int seconds = (remainingTicks + 19) / 20;
+        String text = seconds >= 60 ? (seconds / 60) + "m " + (seconds % 60) + "s" : seconds + "s";
+        int tx = x + (WIDTH - mc.font.width(text)) / 2;
+        guiGraphics.drawString(mc.font, text, tx, ty, 0xFFFFFFFF, true);
     }
 
     private static int getSubIndex(String s) {

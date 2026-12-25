@@ -5,6 +5,7 @@ import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.PlayPhotonEntityEffectPacket;
 import de.jakob.lotm.util.data.Location;
@@ -88,7 +89,7 @@ public class SteelMasteryAbility extends SelectableAbility {
         FxHandler.playOnBody(level, "steel_chains_cast", target);
         PacketHandler.sendToNearbyPlayers(new PlayPhotonEntityEffectPacket("steel_chains", target.getId(), 0, -1.25, 0, 1.5, null, false, true, UUID.randomUUID(), true), level, entity.position(), 128);
 
-        UUID taskId = ServerScheduler.scheduleForDuration(0, 5, (int) (20 * 8), () -> {
+        UUID taskId = TargetLock.hold(entity, target, ServerScheduler.scheduleForDuration(0, 5, (int) (20 * 8), () -> {
             if(entity.isDeadOrDying())
                 return;
 
@@ -106,8 +107,9 @@ public class SteelMasteryAbility extends SelectableAbility {
 
             loc.setLevel(target.level());
             loc.setPosition(target.position());
-        }, null, level, () -> AbilityUtil.getTimeInArea(entity, new Location(target.position(), level)));
+        }, null, level, () -> AbilityUtil.getTimeInArea(entity, new Location(target.position(), level))));
         taskIdRef.set(taskId);
+
     }
 
     private static void sendActionBar(ServerPlayer player, Component message) {

@@ -4,6 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.contract.builder.BuilderToken;
 import de.jakob.lotm.beyonders.abilities.abyss.contract.builder.ContractBuilderConverter;
 import de.jakob.lotm.beyonders.abilities.abyss.contract.builder.ContractTermKind;
+import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -34,6 +35,8 @@ public record SubmitContractBuilderPacket(List<TokenDTO> tokens, int signMode) i
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer caster)) return;
             if (packet.signMode() < 0 || packet.signMode() > 2) return;
+            if (packet.tokens().size() > 256) return;
+            if (!PendingSelectionRequests.consume(caster, "contract_builder")) return;
             List<BuilderToken> tokens = new ArrayList<>();
             ContractTermKind[] kinds = ContractTermKind.values();
             for (TokenDTO dto : packet.tokens()) {

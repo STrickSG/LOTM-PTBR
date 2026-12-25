@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.sun;
 
 import de.jakob.lotm.entity.goals.NPCAI;
+import de.jakob.lotm.attachments.BlockExpiryData;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.corruption.ability.CorruptionHealing;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionStatus;
@@ -10,6 +11,7 @@ import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -38,10 +41,10 @@ public class UnshadowedDomainAbility extends Ability {
         interactionCacheTicks = 20 * 30;
 
         hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(15, 20, 25, 30, 45));
+        dynamicCooldown = new LinkedList<>(List.of(32, 35, 38, 40, 45));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(6000f, 2400f, 1500f, 1000f, 1100f));
+        dynamicSpirituality = new LinkedList<>(List.of(6000f, 2400f, 1500f, 890f, 690f));
 
         baseDamage = 3f;
     }
@@ -68,21 +71,10 @@ public class UnshadowedDomainAbility extends Ability {
         // destroys a Photon block effect)
         BlockPos anchor = BlockPos.containing(startPos);
 
-        List<BlockPos> blocks = AbilityUtil.getBlocksInSphereRadius((ServerLevel) level, startPos, 40, true, false, false).stream().filter(
-                b -> {
-                    if (b.equals(anchor)) return false;
-                    BlockState state = level.getBlockState(b);
-                    return state.isAir() &&
-                            (!level.getBlockState(b.below()).isAir() ||
-                                    !level.getBlockState(b.above()).isAir() ||
-                                    !level.getBlockState(b.north()).isAir() ||
-                                    !level.getBlockState(b.south()).isAir() ||
-                                    !level.getBlockState(b.east()).isAir() ||
-                                    !level.getBlockState(b.west()).isAir());
-                }
-        ).toList();
-
-        blocks.forEach(b -> level.setBlockAndUpdate(b, Blocks.LIGHT.defaultBlockState()));
+        ServerLevel serverLevel = (ServerLevel) level;
+        List<List<BlockPos>> lit = new ArrayList<>();
+        int[] step = {0};
+        ServerScheduler.scheduleRepeating(0, 1, 41, () -> lit.add(lightSlice(serverLevel, startPos, anchor, step[0]++)), serverLevel, () -> true);
 
         TrueSunEntity sun = TrueSunEntity.create(ModEntities.TRUE_SUN.get(), level, entity, TrueSunEntity.DOMAIN);
         sun.setLife(DURATION);
@@ -105,17 +97,56 @@ public class UnshadowedDomainAbility extends Ability {
                     e.hurt(ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, entity), damage);
                 }
             }
-        }, () -> blocks.forEach(b -> {
-            BlockState state = level.getBlockState(b);
-            if(state.is(Blocks.LIGHT))
-                level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
-        }), (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new de.jakob.lotm.util.data.Location(entity.position(), level)));
+        }, () -> ServerScheduler.scheduleRepeating(0, 1, -1, () -> darken(serverLevel, lit.removeFirst()), serverLevel, () -> !lit.isEmpty()), (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new de.jakob.lotm.util.data.Location(entity.position(), level)));
     }
 
     public static final double RADIUS = 40;
     private static final int DURATION = 20 * 30;
     private record Domain(java.util.UUID owner, net.minecraft.resources.ResourceKey<Level> dimension, Vec3 center, int sequence, long until) {}
     private static final List<Domain> DOMAINS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    private static List<BlockPos> lightSlice(ServerLevel level, Vec3 center, BlockPos anchor, int step) {
+        List<BlockPos> blocks = new ArrayList<>();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int reach = 40;
+        for (int side = step == 0 ? 1 : -1; side <= 1; side += 2) {
+            int x = anchor.getX() + side * step;
+            for (int y = anchor.getY() - reach; y <= anchor.getY() + reach; y++) {
+                for (int z = anchor.getZ() - reach; z <= anchor.getZ() + reach; z++) {
+                    pos.set(x, y, z);
+                    if (pos.distToCenterSqr(center) > RADIUS * RADIUS || pos.equals(anchor)) continue;
+                    if (!level.isLoaded(pos) || !level.getBlockState(pos).isAir() || !touchesSurface(level, pos)) continue;
+                    blocks.add(pos.immutable());
+                }
+            }
+        }
+        blocks.forEach(b -> level.setBlockAndUpdate(b, Blocks.LIGHT.defaultBlockState()));
+        BlockExpiryData.get(level).scheduleAll(level, blocks, DURATION);
+        return blocks;
+    }
+
+    private static boolean touchesSurface(ServerLevel level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            BlockState state = level.getBlockState(pos.relative(direction));
+            if (!state.isAir() && !state.is(Blocks.LIGHT)) return true;
+        }
+        return false;
+    }
+
+    private static void darken(ServerLevel level, List<BlockPos> blocks) {
+        for (BlockPos b : blocks) {
+            if (level.isLoaded(b) && level.getBlockState(b).is(Blocks.LIGHT))
+                level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+        }
+    }
+
+    public static boolean isInDomain(Level level, Vec3 pos) {
+        long now = level.getGameTime();
+        for (Domain d : DOMAINS) {
+            if (d.until >= now && d.dimension == level.dimension() && pos.distanceTo(d.center) <= RADIUS) return true;
+        }
+        return false;
+    }
 
     @net.neoforged.bus.api.SubscribeEvent
     public static void onDamage(net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) {

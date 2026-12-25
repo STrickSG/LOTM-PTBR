@@ -20,6 +20,7 @@ public class SealingAuthorityPassiveAbility extends PassiveAbility {
     public SealingAuthorityPassiveAbility(String id) {
         super(id);
         instance = this;
+        canBeImitated = false;
     }
 
     @Override

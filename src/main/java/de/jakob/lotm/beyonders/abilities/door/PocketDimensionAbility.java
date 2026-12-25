@@ -23,6 +23,7 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public class PocketDimensionAbility extends Ability {
     public PocketDimensionAbility(String id) {
@@ -32,6 +33,7 @@ public class PocketDimensionAbility extends Ability {
         canBeUsedByNPC = false;
         canBeReplicated = false;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(100000f, 45000f, 25000f));
@@ -62,13 +64,18 @@ public class PocketDimensionAbility extends Ability {
 
         // Get Space Level
         ResourceKey<Level> spaceDimension = ResourceKey.create(Registries.DIMENSION,
-                ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "space"));
+                ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "deep_space"));
         ServerLevel spaceLevel = serverLevel.getServer().getLevel(spaceDimension);
         if (spaceLevel == null) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.pocket_dimension.missing").withColor(0xFF7c4dff));
             return;
         }
 
         if(spaceLevel == level) {
+            spaceLevel.getEntitiesOfClass(ReturnPortalEntity.class, player.getBoundingBox().inflate(48))
+                    .stream()
+                    .findFirst()
+                    .ifPresent(portal -> portal.sendHome(player));
             return;
         }
 
@@ -79,56 +86,77 @@ public class PocketDimensionAbility extends Ability {
         }
 
         // Generate the hollow sphere
-        generateHollowSphere(spaceLevel, pocketCenter, 22, data.isFirstVisit(player.getUUID()));
+        int radius = 22;
+        generateHollowSphere(spaceLevel, pocketCenter, radius, data.isFirstVisit(player.getUUID()));
 
         if (data.isFirstVisit(player.getUUID())) {
             data.markVisited(player.getUUID());
         }
 
+        double feet = standY(pocketCenter, radius);
+
         // Teleport player to center of pocket dimension
         player.teleportTo(spaceLevel,
                 pocketCenter.getX() + 0.5,
-                120,
+                feet,
                 pocketCenter.getZ() + 0.5,
+                Set.of(),
                 player.getYRot(),
                 player.getXRot());
 
-        for (ReturnPortalEntity old : spaceLevel.getEntitiesOfClass(ReturnPortalEntity.class, new AABB(pocketCenter).inflate(22))) old.discard();
+        for (ReturnPortalEntity old : spaceLevel.getEntitiesOfClass(ReturnPortalEntity.class, new AABB(pocketCenter).inflate(radius))) old.discard();
 
         // Spawn return portal entity at center
         ReturnPortalEntity portalEntity = new ReturnPortalEntity(spaceLevel,
-                new Vec3(pocketCenter.getX() + .5, 120, pocketCenter.getZ() + .5),
+                new Vec3(pocketCenter.getX() + .5, feet, pocketCenter.getZ() + .5),
                 returnPos,
                 returnDimension);
         spaceLevel.addFreshEntity(portalEntity);
     }
 
+    private static double standY(BlockPos center, int radius) {
+        return center.getY() - radius + 14;
+    }
+
     private void generateHollowSphere(ServerLevel level, BlockPos center, int radius, boolean isFirstVisit) {
-        List<BlockPos> sphereBlocks = AbilityUtil.getBlocksInSphereRadius(level,
-                Vec3.atCenterOf(center), radius, true);
-
-        for (BlockPos pos : sphereBlocks) {
-            if(!isFirstVisit && !level.getBlockState(pos).isAir())
-                continue;
-            level.setBlockAndUpdate(pos, ModBlocks.SOLID_VOID.get().defaultBlockState());
+        int minChunkX = (center.getX() - radius) >> 4;
+        int maxChunkX = (center.getX() + radius) >> 4;
+        int minChunkZ = (center.getZ() - radius) >> 4;
+        int maxChunkZ = (center.getZ() + radius) >> 4;
+        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
+                level.getChunk(chunkX, chunkZ);
+            }
         }
 
-        List<BlockPos> lightBlocks = AbilityUtil.getBlocksInSphereRadius(level,
-                Vec3.atCenterOf(center), radius - 2, true);
+        int outer = radius * radius;
+        int shell = (radius - 2) * (radius - 2);
+        int hollow = (radius - 4) * (radius - 4);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
 
-        for (BlockPos pos : lightBlocks) {
-            if(!isFirstVisit && !level.getBlockState(pos).is(ModBlocks.SOLID_VOID))
-                continue;
-            level.setBlockAndUpdate(pos, Blocks.LIGHT.defaultBlockState());
-        }
+        for (int x = -radius; x <= radius; x++) {
+            for (int y = -radius; y <= radius; y++) {
+                for (int z = -radius; z <= radius; z++) {
+                    int dist = x * x + y * y + z * z;
+                    if (dist > outer) continue;
+                    pos.set(center.getX() + x, center.getY() + y, center.getZ() + z);
 
-        List<BlockPos> airBlocks = AbilityUtil.getBlocksInSphereRadius(level,
-                Vec3.atCenterOf(center), radius - 4, true);
-
-        for (BlockPos pos : airBlocks) {
-            if(!isFirstVisit && !level.getBlockState(pos).is(Blocks.LIGHT))
-                continue;
-            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
+                    if (dist >= shell) {
+                        if(!isFirstVisit && !level.getBlockState(pos).isAir())
+                            continue;
+                        level.setBlock(pos, ModBlocks.SOLID_VOID.get().defaultBlockState(), 2);
+                    } else if (dist >= hollow) {
+                        if(!isFirstVisit && !level.getBlockState(pos).is(ModBlocks.SOLID_VOID))
+                            continue;
+                        boolean lamp = x % 6 == 0 && y % 6 == 0 && z % 6 == 0;
+                        level.setBlock(pos, (lamp ? Blocks.LIGHT : Blocks.AIR).defaultBlockState(), 2);
+                    } else {
+                        if(!isFirstVisit && !level.getBlockState(pos).is(Blocks.LIGHT))
+                            continue;
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+            }
         }
 
         if(!isFirstVisit) {
@@ -148,9 +176,9 @@ public class PocketDimensionAbility extends Ability {
                             continue;
                         }
                         if (y == sphereBottom + floorHeight - 1) {
-                            level.setBlockAndUpdate(floorPos, Blocks.GRASS_BLOCK.defaultBlockState());
+                            level.setBlock(floorPos, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
                         } else {
-                            level.setBlockAndUpdate(floorPos, Blocks.DIRT.defaultBlockState());
+                            level.setBlock(floorPos, Blocks.DIRT.defaultBlockState(), 2);
                         }
                     }
                 }

@@ -307,7 +307,7 @@ public class DeceitHandler {
         if (!hasDeceit(host, DeceitType.PARASITE)) return;
         freeze(host, 20 * 8);
         if (host instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.deceit.parasite_linger").withStyle(ChatFormatting.DARK_PURPLE), true);
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.deceit.parasite_linger").withStyle(ChatFormatting.DARK_PURPLE));
         }
     }
 
@@ -330,7 +330,7 @@ public class DeceitHandler {
                 int dx = config.fakeX - diviner.blockPosition().getX();
                 int dz = config.fakeZ - diviner.blockPosition().getZ();
                 int distance = (int) Math.sqrt(dx * dx + dz * dz);
-                diviner.sendSystemMessage(Component.literal(String.format(
+                AbilityUtil.sendActionBar(diviner, Component.literal(String.format(
                         "§5You sense §d%s§5 at cords §d%d, %d, %d§5, about §d%d blocks §5away... their spirit feels like §dSequence %d§5.",
                         targetName, config.fakeX, config.fakeY, config.fakeZ, distance, config.fakeSequence)));
             }
@@ -340,12 +340,12 @@ public class DeceitHandler {
                 BlockPos pos = shown.blockPosition();
                 int dx = pos.getX() - diviner.blockPosition().getX();
                 int dz = pos.getZ() - diviner.blockPosition().getZ();
-                diviner.sendSystemMessage(Component.literal(String.format(
+                AbilityUtil.sendActionBar(diviner, Component.literal(String.format(
                         "§5You sense §d%s§5 at cords §d%d, %d, %d§5, about §d%d blocks §5away...",
                         targetName, pos.getX(), pos.getY(), pos.getZ(), (int) Math.sqrt(dx * dx + dz * dz))));
             }
             default -> {
-                diviner.sendSystemMessage(Component.translatable("ability.lotmcraft.deceit.divination_higher").withStyle(ChatFormatting.DARK_RED));
+                AbilityUtil.sendActionBar(diviner, Component.translatable("ability.lotmcraft.deceit.divination_higher").withStyle(ChatFormatting.DARK_RED));
                 diviner.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityAndSync(0.12f, diviner);
                 diviner.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 20 * 6, 0));
                 diviner.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 20 * 10, 0));
@@ -421,7 +421,7 @@ public class DeceitHandler {
         user.setYHeadRot(user.getYRot());
 
         if (user instanceof ServerPlayer player && RANDOM.nextFloat() < 0.4f) {
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.deceit.ability_feeble").withStyle(ChatFormatting.GRAY), true);
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.deceit.ability_feeble").withStyle(ChatFormatting.GRAY));
         }
     }
 

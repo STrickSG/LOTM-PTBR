@@ -58,6 +58,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.*;
 import de.jakob.lotm.beyonders.abilities.hanged_man.passives.LordOfShadowsAbility;
+import de.jakob.lotm.beyonders.abilities.hermit.high.HermitHigh;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class DimensionSightAbility extends SelectableAbility {
@@ -426,6 +427,7 @@ public class DimensionSightAbility extends SelectableAbility {
         UUID uuid = target.getUUID();
         return ConcealmentAbility.veiled(viewer, target)
                 || ConcealmentAuthorityAbility.undivinable(target)
+                || HermitHigh.hiddenFromSight(viewer, target)
                 || LordOfShadowsAbility.concealed(target)
                 || SpaceConcealmentAbility.isInsideConcealedSpace(target.position())
                 || VisionaryHandler.shouldStayInvisible(seq, target)

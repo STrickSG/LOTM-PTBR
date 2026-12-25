@@ -1,0 +1,22 @@
+{
+  "type": "evil_sect",
+  "pathways": [
+    "hanged_man"
+  ],
+  "structures": [
+    "lotmcraft:true_creator_temple",
+    "lotmcraft:true_creator_temple_forsaken"
+  ],
+  "enemies": [
+    "#orthodox_church",
+    "psychology_alchemists"
+  ],
+  "allies": [],
+  "head_trial": {
+    "target": "eternal_blazing_sun_church",
+    "pathway": "sun",
+    "strongest": 3,
+    "weakest": 4,
+    "count": 2
+  }
+}

@@ -49,11 +49,12 @@ public class TimeManipulationAbility extends SelectableAbility {
         super(id, 17);
         optimalDistance = 10.0f;
 
+        canBeImitated = false;
         hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(10, 15));
+        dynamicCooldown = new LinkedList<>(List.of(15, 18));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(20000f, 10000f));
+        dynamicSpirituality = new LinkedList<>(List.of(16000f, 9000f));
 
         canBeShared = false;
     }

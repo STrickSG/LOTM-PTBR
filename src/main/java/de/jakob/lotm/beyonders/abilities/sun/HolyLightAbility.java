@@ -36,7 +36,7 @@ public class HolyLightAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 1, 2, 2, 2, 2));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(2000f, 1000f, 670f, 380f, 325f, 237f, 170f, 150f, 50f));
+        dynamicSpirituality = new LinkedList<>(List.of(2000f, 1000f, 670f, 380f, 325f, 237f, 170f, 145f, 40f));
 
         baseDamage = 3;
     }
@@ -77,7 +77,7 @@ public class HolyLightAbility extends Ability {
                 level.playSound(null, ground.x, ground.y, ground.z, SoundEvents.AMETHYST_BLOCK_RESONATE, entity.getSoundSource(), 2.0f, 0.8f);
             }, (ServerLevel) level);
 
-            ServerScheduler.scheduleForDuration(0, 1, 18, () -> {
+            ServerScheduler.scheduleForDuration(0, 1, 18, () -> withScaledDamage(entity, () -> {
                 Vec3 pos = currentPos.get();
 
                 BlockPos blockPos = BlockPos.containing(pos);
@@ -96,7 +96,7 @@ public class HolyLightAbility extends Ability {
                 }
 
                 currentPos.set(pos.subtract(0, 2.5, 0));
-            }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
+            }), null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
 
             ServerScheduler.scheduleDelayed(18, () -> {
                 NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, initialPos.subtract(0, 14, 0), entity, this, interactionFlags, interactionRadius, interactionCacheTicks));

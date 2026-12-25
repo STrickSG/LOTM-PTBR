@@ -101,7 +101,10 @@ public final class StoryAnchors {
         if (!"chernobyl".equals(spec.anchor)) return;
         ChernobylSites.Site site = SITES.get(spec.id);
         ChernobylLayout layout = ChernobylLayout.get();
-        if (site == null || layout == null) return;
+        if (site == null || layout == null) {
+            for (String m : new String[]{".entrance", ".center", ".deep"}) out.put(spec.id + m, base);
+            return;
+        }
         int ex = (int) Math.floor(layout.entranceX), ez = (int) Math.floor(layout.entranceZ);
         out.put(spec.id + ".entrance", world(site, ex, layout.entranceY, ez));
         out.put(spec.id + ".center", new BlockPos(site.centerX(), site.baseY() + 1, site.centerZ()));

@@ -12,6 +12,7 @@ import de.jakob.lotm.beyonders.potions.PotionItemHandler;
 import de.jakob.lotm.beyonders.quest.Quest;
 import de.jakob.lotm.beyonders.quest.QuestManager;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -54,7 +55,7 @@ public class HelpBeyonderQuest extends Quest {
     @Override
     public void startQuest(ServerPlayer player) {
         spawnEnemies(player);
-        player.sendSystemMessage(net.minecraft.network.chat.Component.literal("Help fend off the enemy wave!"));
+        AbilityUtil.sendActionBar(player, net.minecraft.network.chat.Component.literal("Help fend off the enemy wave!"));
     }
 
     @Override

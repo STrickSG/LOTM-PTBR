@@ -49,8 +49,8 @@ public class SpiritWorldEntityEffects {
         }
 
         Holder<Biome> biome = entity.level().getBiome(entity.blockPosition());
-        if(biome.is(ModDimensions.SPIRIT_BIOME_UNDERWORLD_PATCH) && entity.level().getBlockState(entity.blockPosition()).is(Blocks.WATER)) {
-            travelThroughGate((ServerLevel) entity.level(), (ServerPlayer) entity);
+        if(entity instanceof ServerPlayer player && biome.is(ModDimensions.SPIRIT_BIOME_UNDERWORLD_PATCH) && entity.level().getBlockState(entity.blockPosition()).is(Blocks.WATER)) {
+            travelThroughGate((ServerLevel) entity.level(), player);
         }
 
 

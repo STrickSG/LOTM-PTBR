@@ -255,9 +255,27 @@ public class StoryNpcEntity extends PathfinderMob {
             settled = true;
             if (isPlayerForm() && "stand".equals(getStoryPose()) && walkTarget == null && followOffset == null && !retreating) setPos(getX(), groundY(getX(), getY(), getZ()), getZ());
         }
+        if (!level().isClientSide && tickCount % 40 == 13 && walkTarget == null && followOffset == null && !retreating && !gliding) unstrand();
         if (!level().isClientSide && followOffset != null && walkTarget == null) followTick();
         else if (!level().isClientSide && walkTarget != null) walkTick();
         else if (!level().isClientSide && keepDistance > 0 && tickCount % 2 == 0) keepDistanceTick();
+    }
+
+    private void unstrand() {
+        if (!isPlayerForm() || !"stand".equals(getStoryPose())) return;
+        setDeltaMovement(Vec3.ZERO);
+        Level level = level();
+        net.minecraft.core.BlockPos.MutableBlockPos pos = net.minecraft.core.BlockPos.containing(getX(), getY() - 0.01, getZ()).mutable();
+        int air = 0;
+        while (air < 400 && pos.getY() > level.getMinBuildHeight() && level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()
+                && level.getFluidState(pos).isEmpty()) {
+            pos.move(0, -1, 0);
+            air++;
+        }
+        if (air < 3 || pos.getY() <= level.getMinBuildHeight()) return;
+        var shape = level.getBlockState(pos).getCollisionShape(level, pos);
+        double y = shape.isEmpty() ? pos.getY() + 1 : pos.getY() + shape.max(net.minecraft.core.Direction.Axis.Y);
+        setPos(getX(), y, getZ());
     }
 
     private void keepDistanceTick() {
@@ -423,6 +441,7 @@ public class StoryNpcEntity extends PathfinderMob {
     @Override public boolean fireImmune() { return true; }
     @Override public boolean canBeAffected(net.minecraft.world.effect.MobEffectInstance effect) { return false; }
     @Override public void knockback(double strength, double x, double z) {}
+    @Override public void push(double x, double y, double z) {}
     @Override public boolean canBeSeenAsEnemy() { return false; }
     @Override public boolean causeFallDamage(float distance, float multiplier, net.minecraft.world.damagesource.DamageSource source) { return false; }
     @Override public boolean canFreeze() { return false; }

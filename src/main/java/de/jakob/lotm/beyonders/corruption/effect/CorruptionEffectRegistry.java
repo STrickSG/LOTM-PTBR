@@ -29,6 +29,9 @@ import de.jakob.lotm.beyonders.corruption.effect.hanged_man.HangedManNormalEffec
 import de.jakob.lotm.beyonders.corruption.effect.justiciar.JusticiarMajorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.justiciar.JusticiarMinorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.justiciar.JusticiarNormalEffects;
+import de.jakob.lotm.beyonders.corruption.effect.moon.MoonMajorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.moon.MoonMinorEffects;
+import de.jakob.lotm.beyonders.corruption.effect.moon.MoonNormalEffects;
 import de.jakob.lotm.beyonders.corruption.effect.mother.MotherMajorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.mother.MotherMinorEffects;
 import de.jakob.lotm.beyonders.corruption.effect.mother.MotherNormalEffects;
@@ -109,6 +112,9 @@ public final class CorruptionEffectRegistry {
         register(new HangedManMinorEffects());
         register(new HangedManNormalEffects());
         register(new HangedManMajorEffects());
+        register(new MoonMinorEffects());
+        register(new MoonNormalEffects());
+        register(new MoonMajorEffects());
     }
 
     private CorruptionEffectRegistry() {

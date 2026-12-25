@@ -14,6 +14,25 @@
           "waypoint": "village.figure"
         }
       ],
+      "rewards": [
+        {
+          "type": "dialogue",
+          "target": "self",
+          "speaker": "The Figure",
+          "lines": [
+            {
+              "text": "He sets a worn book on a stone between you, then leans back again.",
+              "italic": true,
+              "color": "gray"
+            }
+          ]
+        },
+        {
+          "type": "give",
+          "item": "lotmcraft:guiding_book",
+          "keep": false
+        }
+      ],
       "next": "three_roads"
     }
   },

@@ -58,9 +58,15 @@ public class BasicTwilightAuthorityAbility extends SelectableAbility {
     private static final Set<UUID> gratefulDead = new HashSet<>();
     private static final Set<UUID> imbuers = new HashSet<>();
 
+    public static void clearServerState() {
+        gratefulDead.clear();
+        imbuers.clear();
+    }
+
     public BasicTwilightAuthorityAbility(String id) {
         super(id, 60);
         canBeUsedByNPC = false;
+        canBeImitated = false;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(12000f, 8000f, 5000f));
         hasDynamicCooldown = true;

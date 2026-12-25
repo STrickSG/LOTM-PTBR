@@ -26,14 +26,15 @@ public class ThunderclapAbility extends Ability {
     public ThunderclapAbility(String id) {
         super(id, 4);
         optimalDistance = 20.0f;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(9500f, 4500f, 2800f, 2500f));
+        dynamicSpirituality = new LinkedList<>(List.of(4000f, 1350f, 840f, 620f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 2, 3, 4));
 
-        baseDamage = 20f;
+        baseDamage = 37.4f;
     }
 
     @Override
@@ -43,7 +44,7 @@ public class ThunderclapAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 700;
+        return 330;
     }
 
     @Override

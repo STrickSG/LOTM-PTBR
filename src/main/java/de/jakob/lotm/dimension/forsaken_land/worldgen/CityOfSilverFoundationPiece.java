@@ -3,6 +3,7 @@ package de.jakob.lotm.dimension.forsaken_land.worldgen;
 import de.jakob.lotm.dimension.forsaken_land.ForsakenLandRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -58,13 +59,16 @@ public class CityOfSilverFoundationPiece extends StructurePiece {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int templateBottom = street - STREET_LAYER;
         int minY = level.getMinBuildHeight();
+        boolean worldgen = level instanceof WorldGenRegion;
+        Heightmap.Types floorType = worldgen ? Heightmap.Types.OCEAN_FLOOR_WG : Heightmap.Types.OCEAN_FLOOR;
+        Heightmap.Types surfaceType = worldgen ? Heightmap.Types.WORLD_SURFACE_WG : Heightmap.Types.WORLD_SURFACE;
 
         for (int x = Math.max(chunkBox.minX(), boundingBox.minX()); x <= Math.min(chunkBox.maxX(), boundingBox.maxX()); x++) {
             for (int z = Math.max(chunkBox.minZ(), boundingBox.minZ()); z <= Math.min(chunkBox.maxZ(), boundingBox.maxZ()); z++) {
                 int lx = x - origin.getX(), lz = z - origin.getZ();
                 int outside = Math.max(Math.max(-lx, lx - (SIZE - 1)), Math.max(-lz, lz - (SIZE - 1)));
-                int top = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1;
-                int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z) - 1;
+                int top = level.getHeight(floorType, x, z) - 1;
+                int surface = level.getHeight(surfaceType, x, z) - 1;
 
                 if (outside <= 0) {
                     // under the city: solid rock up to the template, nothing natural above the streets

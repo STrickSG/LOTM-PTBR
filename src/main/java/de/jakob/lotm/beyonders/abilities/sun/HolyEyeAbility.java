@@ -23,10 +23,10 @@ public class HolyEyeAbility extends ToggleAbility {
         postsUsedAbilityEventManually = true;
         tickRate = 1;
 
-        baseDamage = 6f;
+        baseDamage = 10.1f;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(100f, 75f, 50f, 35f, 30f));
+        dynamicSpirituality = new LinkedList<>(List.of(8f, 8f, 8f, 8f, 8f));
     }
 
     @Override

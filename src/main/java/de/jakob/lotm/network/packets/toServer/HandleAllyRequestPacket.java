@@ -2,6 +2,7 @@ package de.jakob.lotm.network.packets.toServer;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
@@ -38,10 +39,10 @@ public record HandleAllyRequestPacket(UUID allyUUID, String allyName, boolean ac
             ServerPlayer player = (ServerPlayer) context.player();
 
             if(!packet.accepted()) {
-                player.sendSystemMessage(Component.translatable("lotm.ally.request.declined", packet.allyName()).withStyle(style -> style.withColor(0xF44336)));
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.ally.request.declined", packet.allyName()).withStyle(style -> style.withColor(0xF44336)));
                 Player target = player.getServer().getPlayerList().getPlayer(packet.allyUUID());
                 if(target != null) {
-                    target.sendSystemMessage(Component.translatable("lotm.ally.request.declined_by", player.getName()).withStyle(style -> style.withColor(0xF44336)));
+                    AbilityUtil.sendActionBar(target, Component.translatable("lotm.ally.request.declined_by", player.getName()).withStyle(style -> style.withColor(0xF44336)));
                 }
                 AllyUtil.declineAllyRequest(player, packet.allyUUID());
                 return;
@@ -49,7 +50,11 @@ public record HandleAllyRequestPacket(UUID allyUUID, String allyName, boolean ac
             else {
                 Player target = player.getServer().getPlayerList().getPlayer(packet.allyUUID());
                 if(target == null) {
-                    player.sendSystemMessage(Component.translatable("lotm.ally.request.not_found", packet.allyName()).withStyle(style -> style.withColor(0xF44336)));
+                    AbilityUtil.sendActionBar(player, Component.translatable("lotm.ally.request.not_found", packet.allyName()).withStyle(style -> style.withColor(0xF44336)));
+                    return;
+                }
+
+                if(player.getData(ModAttachments.ALLY_COMPONENT.get()).requests().stream().noneMatch(request -> request.uuid().equals(packet.allyUUID()))) {
                     return;
                 }
 

@@ -40,6 +40,7 @@ public class InextinguishableLightAbility extends PassiveAbility {
 
     public InextinguishableLightAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

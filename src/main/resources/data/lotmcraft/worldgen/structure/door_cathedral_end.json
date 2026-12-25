@@ -1,0 +1,63 @@
+{
+  "type": "lotmcraft:tiled_template",
+  "biomes": "#lotmcraft:has_structure/door_cathedral_end_biomes",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "lotmcraft:contest/door_cathedral",
+  "size": [
+    95,
+    84,
+    59
+  ],
+  "placement": "platform",
+  "ground_level": 1,
+  "platform": {
+    "top": [
+      {
+        "Name": "minecraft:end_stone_bricks"
+      },
+      {
+        "Name": "minecraft:end_stone_bricks"
+      },
+      {
+        "Name": "minecraft:end_stone_bricks"
+      },
+      {
+        "Name": "minecraft:end_stone"
+      },
+      {
+        "Name": "minecraft:end_stone"
+      },
+      {
+        "Name": "minecraft:polished_blackstone_bricks"
+      }
+    ],
+    "fill": [
+      {
+        "Name": "minecraft:end_stone"
+      },
+      {
+        "Name": "minecraft:end_stone"
+      },
+      {
+        "Name": "minecraft:end_stone"
+      },
+      {
+        "Name": "minecraft:end_stone"
+      },
+      {
+        "Name": "minecraft:end_stone"
+      },
+      {
+        "Name": "minecraft:end_stone"
+      },
+      {
+        "Name": "minecraft:obsidian"
+      }
+    ],
+    "depth": 40,
+    "min_y": 50,
+    "max_y": 90
+  }
+}

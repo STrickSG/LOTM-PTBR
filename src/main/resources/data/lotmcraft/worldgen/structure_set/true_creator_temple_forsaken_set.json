@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "lotmcraft:true_creator_temple_forsaken",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 158207733,
+    "spacing": 40,
+    "separation": 14,
+    "exclusion_zone": {
+      "other_set": "lotmcraft:corpse_cathedral_set",
+      "chunk_count": 8
+    }
+  }
+}

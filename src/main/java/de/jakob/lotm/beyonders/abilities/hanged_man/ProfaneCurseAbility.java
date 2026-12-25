@@ -19,7 +19,8 @@ public class ProfaneCurseAbility extends Ability {
         super(id, 45f, "curse");
         optimalDistance = 12.0f;
         autoClear = false;
-        baseDamage = 6f;
+        baseDamage = 16f;
+        canBeImitated = false;
     }
 
     @Override

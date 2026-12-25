@@ -21,6 +21,7 @@ public class DivineKingdomAbility extends Ability {
         cannotBeStolen = true;
         canBeUsedByNPC = false;
         canBeUsedInArtifact = false;
+        canBeImitated = false;
         canBeShared = false;
     }
 

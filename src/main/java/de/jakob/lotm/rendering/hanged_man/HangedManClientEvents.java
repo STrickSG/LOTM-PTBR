@@ -13,7 +13,6 @@ import de.jakob.lotm.entity.client.ability_entities.hanged_man_pathway.*;
 import de.jakob.lotm.rendering.HudTheme;
 import de.jakob.lotm.rendering.AbilityHotBarRenderer;
 import de.jakob.lotm.rendering.HudWidgets;
-import de.jakob.lotm.util.ClientBeyonderCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -127,11 +126,11 @@ public final class HangedManClientEvents {
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (player == null || mc.options.hideGui) return;
-        if (!"hanged_man".equals(ClientBeyonderCache.getPathway(player.getUUID())) || ClientBeyonderCache.getSequence(player.getUUID()) > 6) {
+        if (!HangedManUtil.isHangedMan(player, 6)) {
             shownReserve = -1;
             return;
         }
-        float reserve = Mth.clamp(player.getData(ModAttachments.HANGED_MAN_COMPONENT).getFleshReserve() / HangedManUtil.maxReserve(ClientBeyonderCache.getSequence(player.getUUID())), 0f, 1f);
+        float reserve = Mth.clamp(player.getData(ModAttachments.HANGED_MAN_COMPONENT).getFleshReserve() / HangedManUtil.maxReserve(player), 0f, 1f);
         shownReserve = shownReserve < 0 ? reserve : Mth.lerp(0.15f, shownReserve, reserve);
         int w = 82;
         int h = 10;
@@ -174,8 +173,7 @@ public final class HangedManClientEvents {
     public static void onRenderPlayer(RenderPlayerEvent.Pre event) {
         Player player = event.getEntity();
         HangedManComponent data = player.getData(ModAttachments.HANGED_MAN_COMPONENT);
-        applyShadow(event.getRenderer(), data.getShadowCharges() <= 0 && HangedManUtil.PATHWAY.equals(ClientBeyonderCache.getPathway(player.getUUID()))
-                && ClientBeyonderCache.getSequence(player.getUUID()) <= 3);
+        applyShadow(event.getRenderer(), data.getShadowCharges() <= 0 && HangedManUtil.isHangedMan(player, 3));
         if (data.getForm() == HangedManComponent.FORM_NORMAL) return;
         event.setCanceled(true);
         if (data.isPuddle() || data.getForm() == HangedManComponent.FORM_REBUILDING) {

@@ -85,6 +85,13 @@ public class SefirotData extends SavedData {
         setDirty();
     }
 
+    public UUID getOwner(String sefirot) {
+        for (Map.Entry<UUID, String> entry : claimedSefirah.entrySet()) {
+            if (entry.getValue().equals(sefirot)) return entry.getKey();
+        }
+        return null;
+    }
+
     public String getClaimedSefirot(UUID uuid) {
         return claimedSefirah.getOrDefault(uuid, "");
     }

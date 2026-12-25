@@ -19,14 +19,15 @@ public class ElectromagneticTornadoAbility extends Ability {
         super(id, 20f, "explosion");
         optimalDistance = 15.0f;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(5, 10));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(10000f, 5000f));
+        dynamicSpirituality = new LinkedList<>(List.of(4000f, 1500f));
 
-        baseDamage = 15f;
+        baseDamage = 22.4f;
     }
 
     @Override

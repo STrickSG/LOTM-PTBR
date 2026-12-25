@@ -4,13 +4,9 @@ import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.util.BeyonderData;
-import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
-import de.jakob.lotm.util.scheduling.ServerScheduler;
+import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.core.Holder;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -25,7 +21,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
-import org.joml.Vector3f;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -47,8 +42,6 @@ public class AuthorityAbility extends SelectableAbility {
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(1500f, 800f, 600f, 600f, 550f, 310f, 240f));
     }
-
-    private static final DustParticleOptions GOLD_DUST = new DustParticleOptions(new Vector3f(1.0f, 0.78f, 0.0f), 1.4f);
 
     @Override
     public Map<String, Integer> getRequirements() {
@@ -90,24 +83,14 @@ public class AuthorityAbility extends SelectableAbility {
 
         Vec3 center = entity.position();
 
-        spawnAuthorityPulse(serverLevel, center, 10);
+        FxHandler.play(serverLevel, "authority_pulse", center, 1);
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.PLAYERS, 0.9f, 0.6f);
 
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 2, 1));
         target.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 20 * 2, 0));
         applyStunIfEnhanced(entity, target);
 
-        Location targetLoc = new Location(target.position().add(0, 0.1, 0), serverLevel);
-        ParticleUtil.createParticleSpirals(
-                GOLD_DUST, targetLoc,
-                0.3, 0.9, 2.2, 1.0, 1.2,
-                35, 2, 3
-        );
-        ParticleUtil.createParticleSpirals(
-                ParticleTypes.END_ROD, targetLoc,
-                0.15, 0.9, 2.2, 1.0, 1.4,
-                20, 2, 3
-        );
+        FxHandler.playAtFeet(serverLevel, "authority_slow", target);
 
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, center, entity, this, interactionFlags, 30, 20 * 2));
     }
@@ -126,7 +109,7 @@ public class AuthorityAbility extends SelectableAbility {
 
         Vec3 center = entity.position();
 
-        spawnAuthorityPulse(serverLevel, center, 10);
+        FxHandler.play(serverLevel, "authority_pulse", center, 1);
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.0f, 0.5f);
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(), SoundSource.PLAYERS, 1.5f, 0.4f);
 
@@ -146,12 +129,7 @@ public class AuthorityAbility extends SelectableAbility {
                 target.spawnAtLocation(stripped);
             }
 
-            Vec3 targetPos = target.position().add(0, 1, 0);
-            ServerScheduler.scheduleForDuration(0, 2, 15, () -> {
-                ParticleUtil.spawnCircleParticles(serverLevel, GOLD_DUST, targetPos, 0.7, 16);
-                ParticleUtil.spawnCircleParticles(serverLevel, ParticleTypes.END_ROD, targetPos, 0.4, 8);
-                ParticleUtil.spawnSphereParticles(serverLevel, GOLD_DUST, targetPos, 0.3, 5);
-            }, serverLevel);
+            FxHandler.playOnBody(serverLevel, "authority_disarm", target);
         }
 
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, center, entity, this, interactionFlags, 30, 20 * 2));
@@ -163,23 +141,6 @@ public class AuthorityAbility extends SelectableAbility {
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 2, 127, false, false));
             target.setDeltaMovement(Vec3.ZERO);
         }
-    }
-
-    private void spawnAuthorityPulse(ServerLevel level, Vec3 center, int radius) {
-        Location loc = new Location(center, level);
-
-        ParticleUtil.createParticleSpirals(
-                ParticleTypes.END_ROD, loc,
-                0.5, radius, 3.0, 1.8, 1.5,
-                30, 3, 4
-        );
-
-        ServerScheduler.scheduleForDuration(0, 2, 25, () -> {
-            ParticleUtil.spawnCircleParticles(level, ParticleTypes.END_ROD,   center, radius,        64);
-            ParticleUtil.spawnCircleParticles(level, GOLD_DUST, center, radius * 0.65, 40);
-            ParticleUtil.spawnSphereParticles(level, GOLD_DUST, center, radius * 0.25, 12);
-            ParticleUtil.spawnSphereParticles(level, ParticleTypes.END_ROD,   center, radius * 0.1,   6);
-        }, level);
     }
 
     @Override

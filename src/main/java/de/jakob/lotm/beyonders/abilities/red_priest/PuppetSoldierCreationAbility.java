@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.red_priest;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.abilities.paragon.handler.GolemHandler;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.entity.goals.NPCAI;
@@ -16,12 +17,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -32,6 +35,7 @@ import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 public class PuppetSoldierCreationAbility extends SelectableAbility {
 
@@ -42,6 +46,7 @@ public class PuppetSoldierCreationAbility extends SelectableAbility {
         super(id, 60);
         hasOptimalDistance = false;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(40, 60));
@@ -124,12 +129,21 @@ public class PuppetSoldierCreationAbility extends SelectableAbility {
         level.playSound(null, caster.blockPosition(), SoundEvents.CROP_PLANTED, SoundSource.PLAYERS, 1.2f, 0.8f);
     }
 
+    private static LivingEntity leader(ServerLevel level, LivingEntity caster) {
+        if (caster instanceof IronGolem golem) {
+            UUID owner = GolemHandler.owner(golem);
+            ServerPlayer player = owner == null ? null : level.getServer().getPlayerList().getPlayer(owner);
+            if (player != null) return player;
+        }
+        return caster;
+    }
+
     private BeyonderNPCEntity soldier(ServerLevel level, LivingEntity caster, String skin, String pathway, int sequence, int lifetime, float power) {
         BeyonderNPCEntity soldier = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), level, false, skin, pathway, sequence, false, false);
         soldier.setPuppetWarrior(true);
         soldier.setMaxLifetimeIfPuppet(lifetime);
         soldier.getPersistentData().putBoolean("PuppetSummoned", true);
-        soldier.getPersistentData().putUUID("PuppetSummonOwner", caster.getUUID());
+        soldier.getPersistentData().putUUID("PuppetSummonOwner", leader(level, caster).getUUID());
         SubordinateComponent component = soldier.getData(ModAttachments.SUBORDINATE_COMPONENT.get());
         component.setShouldAttack(true);
         BeyonderData.addModifier(soldier, "puppet_soldier", power);
@@ -150,7 +164,8 @@ public class PuppetSoldierCreationAbility extends SelectableAbility {
         soldier.setPos(spot.x, spot.y, spot.z);
         soldier.setYRot(caster.getYRot());
         level.addFreshEntity(soldier);
-        SubordinateUtils.turnEntityIntoSubordinate(soldier, caster);
+        SubordinateUtils.turnEntityIntoSubordinate(soldier, leader(level, caster));
+
 
         Vec3 toward = target != null ? target.position().subtract(spot) : dir.scale(6);
         Vec3 leap = new Vec3(toward.x, 0, toward.z);

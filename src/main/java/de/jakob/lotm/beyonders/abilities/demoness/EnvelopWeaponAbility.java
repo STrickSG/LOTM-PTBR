@@ -50,10 +50,11 @@ public class EnvelopWeaponAbility extends SelectableAbility {
         hasOptimalDistance = false;
         postsUsedAbilityEventManually = true;
         hasDynamicCooldown = true;
+        canBeImitated = false;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3, 4, 5));
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(2500f, 1000f, 750f, 360f, 280f, 200f, 150f, 100f));
-        baseDamage = 6f;
+        dynamicSpirituality = new LinkedList<>(List.of(2500f, 1000f, 670f, 330f, 260f, 130f, 80f, 52f));
+        baseDamage = 12.5f;
     }
 
     @Override
@@ -63,7 +64,7 @@ public class EnvelopWeaponAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 70;
+        return 52;
     }
 
     @Override

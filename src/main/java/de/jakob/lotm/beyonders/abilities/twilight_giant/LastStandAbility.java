@@ -43,12 +43,17 @@ public class LastStandAbility extends SelectableAbility {
 
     private static final Map<UUID, Stand> stands = new HashMap<>();
 
+    public static void clearServerState() {
+        stands.clear();
+    }
+
     public LastStandAbility(String id) {
         super(id, 150);
         canBeCopied = false;
         canBeUsedByNPC = false;
         cannotBeStolen = true;
         canBeReplicated = false;
+        canBeImitated = false;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(28000f, 14000f));
         hasDynamicCooldown = true;
@@ -154,7 +159,7 @@ public class LastStandAbility extends SelectableAbility {
     private static boolean endures(LivingEntity living) {
         if (!BeyonderData.isBeyonder(living) || BeyonderData.getSequence(living) != 0) return false;
         String pathway = BeyonderData.getPathway(living);
-        return "mother".equals(pathway) || "darkness".equals(pathway) || "error".equals(pathway);
+        return "mother".equals(pathway) || "moon".equals(pathway) || "darkness".equals(pathway);
     }
 
     private static boolean onlyLastFight(LivingEntity entity) {

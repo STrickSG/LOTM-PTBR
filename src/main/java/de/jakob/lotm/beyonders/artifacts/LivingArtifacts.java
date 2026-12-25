@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.artifacts;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.tyrant.handler.HorrorBonds;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -157,7 +158,7 @@ public final class LivingArtifacts {
     }
 
     public static boolean blocksNegatives(ItemStack stack) {
-        return moodLevel(stack) == Mood.HIGH;
+        return moodLevel(stack) == Mood.HIGH || HorrorBonds.calmed(stack);
     }
 
     public static boolean freeCast(ItemStack stack) {
@@ -244,7 +245,7 @@ public final class LivingArtifacts {
                 ItemStack artifact = stack.copy();
                 inventory.setItem(slot, ItemStack.EMPTY);
                 spawnCarrier(level, player.position(), artifact, player.getUUID());
-                player.sendSystemMessage(Component.translatable("lotm.living_artifact.left").withStyle(ChatFormatting.DARK_RED));
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.living_artifact.left").withStyle(ChatFormatting.DARK_RED));
             }
         }
     }
@@ -382,6 +383,6 @@ public final class LivingArtifacts {
         }
         player.setData(ModAttachments.RETURNING_ARTIFACTS, List.of());
         player.level().playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 1.2f);
-        player.sendSystemMessage(Component.translatable("lotm.living_artifact.returned").withStyle(ChatFormatting.GOLD));
+        AbilityUtil.sendActionBar(player, Component.translatable("lotm.living_artifact.returned").withStyle(ChatFormatting.GOLD));
     }
 }

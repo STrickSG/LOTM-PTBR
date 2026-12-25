@@ -104,6 +104,13 @@ public class LuckHandler {
     private static final int NON_WHEEL_CAP = 3000;
     private static final int LUCK_COLOR = 0xFFc0f6fc;
     private static final int UNLUCK_COLOR = 0xFFA17234;
+    private static final Set<String> TOO_VAST_TO_STRAY = Set.of(
+            "unshadowed_domain_ability",
+            "space_time_storm_ability",
+            "space_fragmentation_ability",
+            "weather_manipulation_ability",
+            "calamity_creation_ability"
+    );
     private static final long DAY = 24000L;
     private static final long HALF_HOUR = 36000L;
     private static final long HOUR = 72000L;
@@ -142,6 +149,10 @@ public class LuckHandler {
     public static void onTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof LivingEntity entity)) return;
         if (!(entity.level() instanceof ServerLevel level)) return;
+        if (!(entity instanceof Player)
+                && !entity.hasData(ModAttachments.LUCK_COMPONENT)
+                && !BeyonderData.isBeyonder(entity)
+                && !GlobalLuckAbility.worldDrift(level)) return;
         long now = level.getGameTime();
         tickTimers(entity, now);
 
@@ -1048,6 +1059,7 @@ public class LuckHandler {
         List<Ability> pool = new ArrayList<>();
         for (Ability ability : LOTMCraft.abilityHandler.getAbilities()) {
             if (!ability.canBeUsedByNPC || ability instanceof ToggleAbility) continue;
+            if (TOO_VAST_TO_STRAY.contains(ability.getId())) continue;
             if (ability.getRequirements().containsValue(moveSeq)) pool.add(ability);
         }
         if (pool.isEmpty()) return null;

@@ -45,6 +45,7 @@ public class MercuryRebootAbility extends ToggleAbility {
         cannotBeStolen = true;
         canBeReplicated = false;
         canBeCopied = false;
+        canBeImitated = false;
         tickRate = 20;
     }
 

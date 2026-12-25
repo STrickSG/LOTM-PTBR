@@ -38,12 +38,13 @@ public class WrathOfNatureAbility extends SelectableAbility {
         optimalDistance = 12.0f;
         postsUsedAbilityEventManually = true;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(3, 5));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(10000f, 4500f));
+        dynamicSpirituality = new LinkedList<>(List.of(4000f, 1350f));
 
         baseDamage = 1; //needed to hook into multiplier only
     }

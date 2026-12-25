@@ -11,6 +11,7 @@ import java.util.Map;
 public class RiptideAbility extends PassiveAbility {
     public RiptideAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

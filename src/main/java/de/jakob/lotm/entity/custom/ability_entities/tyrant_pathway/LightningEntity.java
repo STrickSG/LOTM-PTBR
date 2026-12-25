@@ -144,6 +144,11 @@ public class LightningEntity extends Entity {
     public void tick() {
         super.tick();
 
+        if (tickCount > 100) {
+            discard();
+            return;
+        }
+
         // Initialize from synced data on client side
         if (level().isClientSide && (startPos == null || direction == null)) {
             startPos = new Vec3(entityData.get(START_X), entityData.get(START_Y), entityData.get(START_Z));
@@ -171,7 +176,9 @@ public class LightningEntity extends Entity {
         // Check for entity hits
         List<Entity> entities = level().getEntities(this, new AABB(startPos, currentEnd));
         for (Entity entity : entities) {
-            if (!(entity instanceof LightningEntity) && !entity.isSpectator()) {
+            if (!entity.getBoundingBox().contains(startPos)
+                    && !entity.getBoundingBox().inflate(0.3).clip(startPos, currentEnd).isEmpty()
+                    && !(entity instanceof LightningEntity) && !entity.isSpectator()) {
                 onHitEntity(entity, currentEnd);
                 return;
             }
@@ -276,8 +283,9 @@ public class LightningEntity extends Entity {
             float waterMultiplier = inWater ? 1.5f : 1.0f;
 
             entity.hurt(ModDamageTypes.source(entity.level(), ModDamageTypes.LIGHTNING, source), (float) damage * waterMultiplier);
+        }
 
-
+        if (!level().isClientSide) {
             ServerScheduler.scheduleDelayed(12, this::discardEntityAndBranches);
         }
     }

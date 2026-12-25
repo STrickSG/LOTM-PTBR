@@ -28,7 +28,8 @@ public class DisorderFateAbility extends Ability {
         optimalDistance = 12.0f;
         canBeShared = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(15000f, 8000f, 5600f, 1800f));
+        canBeImitated = false;
+        dynamicSpirituality = new LinkedList<>(List.of(12000f, 6500f, 3600f, 1800f));
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(8, 10, 12, 14));
     }

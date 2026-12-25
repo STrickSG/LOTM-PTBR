@@ -30,6 +30,7 @@ public class FuseToggleAbility extends ToggleAbility {
         tickRate = 20;
         shouldBeHidden = true;
         canBeCopied = false;
+        canBeImitated = false;
         canBeReplicated = false;
         canBeShared = false;
         canBeUsedInArtifact = false;

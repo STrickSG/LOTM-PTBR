@@ -11,6 +11,7 @@ import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.ForesightAbil
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassiveLuckAbility;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -28,20 +29,20 @@ import java.util.UUID;
 
 public class CalamityAttractionAbility extends SelectableAbility {
     private static final Calamity[] CALAMITIES = {new Tornado(), new Earthquake(), new Meteor()};
-    private static final Map<UUID, Long> dodgeUntil = new HashMap<>();
-    private static final Map<UUID, Boolean> attractionDisabled = new HashMap<>();
+    private static final Map<UUID, Long> dodgeUntil = EntityCleanup.track(new HashMap<>());
+    private static final Map<UUID, Boolean> attractionDisabled = EntityCleanup.track(new HashMap<>());
 
     public CalamityAttractionAbility(String id) {
         super(id, 10);
         optimalDistance = 10.0f;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(8000f, 5000f, 5000f, 3000f, 3000f, 2000f, 2000f));
+        dynamicSpirituality = new LinkedList<>(List.of(4800f, 1950f, 1500f, 1050f, 840f, 540f, 360f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(4, 5, 6, 7, 8, 9, 10));
 
-        baseDamage = 3.5f;
+        baseDamage = 5.2f;
     }
 
     private static final float METEOR_DAMAGE = 25f;
@@ -102,7 +103,8 @@ public class CalamityAttractionAbility extends SelectableAbility {
 
     @Override
     public float getSpiritualityCost() {
-        return 190;
+        return 96;
+
     }
 
     @Override

@@ -6,6 +6,8 @@ import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffects;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -70,7 +72,7 @@ public final class VisionaryHallucinations {
     private static final Map<UUID, List<Hallucination>> active = new ConcurrentHashMap<>();
     private static final Map<UUID, Map<UUID, List<String>>> heard = new ConcurrentHashMap<>();   // listener -> speaker -> lines
     private static final Map<UUID, Set<UUID>> interacted = new ConcurrentHashMap<>();             // listener -> people met
-    private static final Map<UUID, String> names = new ConcurrentHashMap<>();
+    private static final Map<UUID, String> names = EntityCleanup.track(new ConcurrentHashMap<>());
     private VisionaryHallucinations() {}
     private static boolean afflicted(ServerPlayer player) {
         return CorruptionEffects.hasAtLeast(player, "visionary", CorruptionTier.MAJOR);
@@ -222,7 +224,7 @@ public final class VisionaryHallucinations {
         List<String> lines = byPerson == null ? null : byPerson.get(h.imitates);
         if (lines == null || lines.isEmpty()) return;
         String line = lines.get(player.getRandom().nextInt(lines.size()));
-        player.sendSystemMessage(Component.translatable("chat.type.text", Component.literal(h.name), Component.literal(line)));
+        AbilityUtil.sendActionBar(player, Component.translatable("chat.type.text", Component.literal(h.name), Component.literal(line)));
     }
     private static void makeReal(ServerLevel level, ServerPlayer player, Hallucination h) {
         BeyonderNPCEntity real = createNpc(level, player, h.imitates, true);

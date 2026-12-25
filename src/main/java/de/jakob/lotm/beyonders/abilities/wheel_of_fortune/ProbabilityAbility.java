@@ -20,6 +20,7 @@ public class ProbabilityAbility extends SelectableAbility {
         super(id, 6);
         canBeShared = false;
         canBeUsedByNPC = false;
+        canBeImitated = false;
     }
 
     @Override

@@ -178,7 +178,7 @@ public final class CivilizationHandler {
         if (level == null || !level.isLoaded(pos)) return;
         if (!level.getBlockState(pos).is(Blocks.LODESTONE)) {
             player.setData(ModAttachments.CIVILIZATION_ANCHOR, new CompoundTag());
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.civilization_authority.anchor_lost").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.civilization_authority.anchor_lost").withStyle(ChatFormatting.RED));
             return;
         }
         anchor.putInt("villagers", villagersAround(level, pos));
@@ -216,6 +216,6 @@ public final class CivilizationHandler {
         player.teleportTo(level,pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5, player.getYRot(), player.getXRot());
         level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5, 60, 0.6, 1, 0.6, 0.2);
         level.playSound(null, pos, SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 2f, 1f);
-        player.sendSystemMessage(Component.translatable("ability.lotmcraft.civilization_authority.reborn").withStyle(ChatFormatting.GOLD));
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.civilization_authority.reborn").withStyle(ChatFormatting.GOLD));
     }
 }

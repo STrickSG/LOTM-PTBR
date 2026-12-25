@@ -4,6 +4,8 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.common.PathwayAuthority;
 import de.jakob.lotm.beyonders.abilities.common.PathwayAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
+import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.PathwayAuthorityActionPacket;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,8 +24,8 @@ public class PathwayAuthorityScreen extends Screen {
     private static final int HEIGHT = 230;
     private static final int ROW = 20;
     private final String pathway;
-    private final List<Ability> abilities = new ArrayList<>();
-    private final List<Ability> shown = new ArrayList<>();
+    private final List<Entry> abilities = new ArrayList<>();
+    private final List<Entry> shown = new ArrayList<>();
     private EditBox search;
     private int scroll;
 
@@ -32,9 +34,14 @@ public class PathwayAuthorityScreen extends Screen {
         this.pathway = pathway;
         for (Ability ability : LOTMCraft.abilityHandler.getAbilities()) {
             if (ability instanceof PathwayAuthorityAbility || !ability.getRequirements().containsKey(pathway)) continue;
-            abilities.add(ability);
+            abilities.add(new Entry(ability.getId(), ability.getRequirements().get(pathway), Component.translatable("lotmcraft." + ability.getId())));
         }
-        abilities.sort(Comparator.comparingInt((Ability ability) -> -ability.getRequirements().get(pathway)).thenComparing(Ability::getId));
+        for (PassiveAbility passive : PassiveAbilityHandler.passiveAbilities) {
+            if (!passive.getRequirements().containsKey(pathway)) continue;
+            abilities.add(new Entry(passive.getId(), passive.getRequirements().get(pathway),
+                    Component.translatable("ability.lotmcraft." + passive.getId()).append(" ").append(Component.translatable("gui.lotmcraft.pathway_authority.passive"))));
+        }
+        abilities.sort(Comparator.comparingInt((Entry entry) -> -entry.base()).thenComparing(Entry::id));
         shown.addAll(abilities);
     }
 
@@ -60,14 +67,10 @@ public class PathwayAuthorityScreen extends Screen {
     private void filter() {
         String query = search.getValue().toLowerCase(Locale.ROOT);
         shown.clear();
-        for (Ability ability : abilities) {
-            if (query.isEmpty() || name(ability).getString().toLowerCase(Locale.ROOT).contains(query)) shown.add(ability);
+        for (Entry entry : abilities) {
+            if (query.isEmpty() || entry.name().getString().toLowerCase(Locale.ROOT).contains(query)) shown.add(entry);
         }
         scroll = 0;
-    }
-
-    private static Component name(Ability ability) {
-        return Component.translatable("lotmcraft." + ability.getId());
     }
 
     private int toggleX() {
@@ -86,20 +89,20 @@ public class PathwayAuthorityScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int rowY = top() + 42;
         for (int i = scroll; i < shown.size() && i < scroll + visibleRows(); i++) {
-            Ability ability = shown.get(i);
+            Entry entry = shown.get(i);
             if (mouseY >= rowY && mouseY < rowY + ROW - 2) {
-                if (mouseX >= toggleX() && mouseX < toggleX() + 56) return !PathwayAuthority.canDisable(ability.getId()) || send(ability, PathwayAuthority.TOGGLE);
-                if (!PathwayAuthority.canDisable(ability.getId())) return true;
-                if (mouseX >= minusX() && mouseX < minusX() + 16) return send(ability, -1);
-                if (mouseX >= plusX() && mouseX < plusX() + 16) return send(ability, 1);
+                if (mouseX >= toggleX() && mouseX < toggleX() + 56) return !PathwayAuthority.canDisable(entry.id()) || send(entry, PathwayAuthority.TOGGLE);
+                if (!PathwayAuthority.canDisable(entry.id())) return true;
+                if (mouseX >= minusX() && mouseX < minusX() + 16) return send(entry, -1);
+                if (mouseX >= plusX() && mouseX < plusX() + 16) return send(entry, 1);
             }
             rowY += ROW;
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
-    private boolean send(Ability ability, int action) {
-        PacketHandler.sendToServer(new PathwayAuthorityActionPacket(ability.getId(), action));
+    private boolean send(Entry entry, int action) {
+        PacketHandler.sendToServer(new PathwayAuthorityActionPacket(entry.id(), action));
         return true;
     }
 
@@ -123,14 +126,14 @@ public class PathwayAuthorityScreen extends Screen {
         graphics.drawString(font, title.copy().append(" - ").append(Component.translatable("lotm.pathway." + pathway)), x + 8, y + 8, 0xE0C070);
         int rowY = y + 42;
         for (int i = scroll; i < shown.size() && i < scroll + visibleRows(); i++) {
-            Ability ability = shown.get(i);
-            int base = ability.getRequirements().get(pathway);
-            int shift = PathwayAuthority.canDisable(ability.getId()) ? PathwayAuthority.shift(pathway, ability.getId()) : 0;
+            Entry entry = shown.get(i);
+            int base = entry.base();
+            int shift = PathwayAuthority.canDisable(entry.id()) ? PathwayAuthority.shift(pathway, entry.id()) : 0;
             int effective = PathwayAuthority.effectiveSequence(base, shift);
-            boolean locked = !PathwayAuthority.canDisable(ability.getId());
-            boolean disabled = !locked && PathwayAuthority.isDisabled(pathway, ability.getId());
+            boolean locked = !PathwayAuthority.canDisable(entry.id());
+            boolean disabled = !locked && PathwayAuthority.isDisabled(pathway, entry.id());
             boolean hoveredRow = mouseY >= rowY && mouseY < rowY + ROW - 2;
-            String label = font.plainSubstrByWidth(name(ability).getString(), WIDTH - 170);
+            String label = font.plainSubstrByWidth(entry.name().getString(), WIDTH - 170);
             graphics.drawString(font, label, x + 8, rowY + 5, disabled ? 0x777777 : 0xDDDDDD);
             String state = locked ? "gui.lotmcraft.pathway_authority.locked" : disabled ? "gui.lotmcraft.pathway_authority.off" : "gui.lotmcraft.pathway_authority.on";
             button(graphics, toggleX(), rowY, 56, Component.translatable(state).getString(),
@@ -150,4 +153,6 @@ public class PathwayAuthorityScreen extends Screen {
     public boolean isPauseScreen() {
         return false;
     }
+
+    private record Entry(String id, int base, Component name) {}
 }

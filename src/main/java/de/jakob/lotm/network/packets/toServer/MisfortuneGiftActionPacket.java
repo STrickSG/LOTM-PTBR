@@ -4,6 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.MisfortuneGiftingAbility;
 import de.jakob.lotm.util.BeyonderData;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -35,6 +36,7 @@ public record MisfortuneGiftActionPacket(int action, int bits, boolean together,
                 int choice = buf.readVarInt();
                 int line = buf.readVarInt();
                 int count = buf.readVarInt();
+                if (count < 0 || count > 64) throw new DecoderException("Too many misfortune lines: " + count);
                 int[] lines = new int[count];
                 for (int i = 0; i < count; i++) lines[i] = buf.readVarInt();
                 return new MisfortuneGiftActionPacket(action, bits, together, choice, line, lines);

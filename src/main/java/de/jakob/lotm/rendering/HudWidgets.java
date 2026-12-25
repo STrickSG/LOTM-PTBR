@@ -100,7 +100,9 @@ public final class HudWidgets {
         g.setColor(1f, 1f, 1f, 0.35f);
         RenderSystem.enableBlend();
 
-        g.blit(HudTheme.GLYPH_TILE, ix, iy, iw, ih, 0f, 0f, iw, ih, t[0], t[1]);
+        float u = Math.floorMod((t[0] - iw) / 2, t[0]);
+        float v = Math.floorMod((t[1] - ih) / 2, t[1]);
+        g.blit(HudTheme.GLYPH_TILE, ix, iy, iw, ih, u, v, iw, ih, t[0], t[1]);
         resetTint(g);
     }
 
@@ -119,6 +121,22 @@ public final class HudWidgets {
         }
     }
 
+
+    public static void drawSplitTube(GuiGraphics g, int x, int y, int w, int h, float fill, int color,
+                                     float extra, int extraColor, float time, boolean flicker) {
+        if (extra <= 0f) {
+            drawTube(g, x, y, w, h, fill, color, time, flicker);
+            return;
+        }
+        int inset = HudTheme.TUBE_INSET_X;
+        int split = x + inset + Math.round((w - 2 * inset) * HudTheme.clamp01(fill));
+        g.enableScissor(x, y, split, y + h);
+        drawTube(g, x, y, w, h, fill, color, time, flicker);
+        g.disableScissor();
+        g.enableScissor(split, y, x + w, y + h);
+        drawTube(g, x, y, w, h, fill + extra, extraColor, time, false);
+        g.disableScissor();
+    }
 
     public static void drawTube(GuiGraphics g, int x, int y, int w, int h, float fill, int color,
                                 float time, boolean flicker) {

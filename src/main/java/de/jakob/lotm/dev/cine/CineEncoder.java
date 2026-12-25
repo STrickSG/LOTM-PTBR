@@ -17,12 +17,12 @@ final class CineEncoder {
     private final int frameBytes;
     private volatile IOException error;
 
-    CineEncoder(String ffmpeg, int width, int height, int fps, int crf, File out, File log) throws IOException {
+    CineEncoder(String ffmpeg, int width, int height, int fps, int crf, String preset, File out, File log) throws IOException {
         this.frameBytes = width * height * 4;
         out.getParentFile().mkdirs();
         ProcessBuilder builder = new ProcessBuilder(List.of(
                 ffmpeg, "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", width + "x" + height, "-r", String.valueOf(fps),
-                "-i", "-", "-vf", "vflip", "-an", "-c:v", "libx264", "-preset", "medium", "-crf", String.valueOf(crf),
+                "-i", "-", "-vf", "vflip", "-an", "-c:v", "libx264", "-preset", preset, "-crf", String.valueOf(crf),
                 "-pix_fmt", "yuv420p", "-movflags", "+faststart", out.getAbsolutePath()));
         builder.redirectErrorStream(true);
         builder.redirectOutput(log);

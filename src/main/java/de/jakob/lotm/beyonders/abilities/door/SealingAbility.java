@@ -4,6 +4,7 @@ import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.abyss.TheCorroderAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.SealUtil;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -16,6 +17,7 @@ import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
@@ -38,7 +40,7 @@ import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class SealingAbility extends Ability {
-    private static HashMap<UUID, Integer> durationMap = new HashMap<>();
+    private static HashMap<UUID, Integer> durationMap = EntityCleanup.track(new HashMap<>());
 
     public SealingAbility(String id) {
         super(id, 25, "sealing");
@@ -48,6 +50,7 @@ public class SealingAbility extends Ability {
         interactionCacheTicks = 20 * 14;
         postsUsedAbilityEventManually = true;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(10, 15, 25));
@@ -99,6 +102,7 @@ public class SealingAbility extends Ability {
 
             BeyonderData.addModifierWithTimeLimit(e, "sealed", .6, duration);
             AbilityUtil.sealAllTargetAbilities(entity, e, "sealed", duration);
+            SealUtil.record(entity, e, "sealed", duration);
 
             durationMap.put(e.getUUID(), duration);
 
@@ -156,6 +160,16 @@ public class SealingAbility extends Ability {
             sealedEntities.forEach(e -> {
                 if (TheCorroderAbility.isCorroding(e.getUUID())) return;
                 if(!durationMap.containsKey(e.getUUID())) return;
+
+                if (SealUtil.sealOn(e.getUUID()) == null) {
+                    DisabledAbilitiesComponent abolished = e.getData(ModAttachments.DISABLED_ABILITIES_COMPONENT);
+                    abolished.enableAbilityUsage("sealed");
+                    e.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+                    if (!(e instanceof Player) && !BeyonderData.isBeyonder(e) && e instanceof Mob mob) {
+                        mob.setNoAi(false);
+                    }
+                    return;
+                }
 
                 int duration = durationMap.get(e.getUUID());
 

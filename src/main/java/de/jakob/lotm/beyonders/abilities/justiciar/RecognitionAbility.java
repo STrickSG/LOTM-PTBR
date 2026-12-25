@@ -22,6 +22,7 @@ public class RecognitionAbility extends ToggleAbility {
 
     public RecognitionAbility(String id) {
         super(id);
+        clientTicks = false;
         canBeUsedByNPC = false;
         doesNotIncreaseDigestion = true;
         canBeUsedInArtifact = false;

@@ -115,10 +115,11 @@ public class AuthorityResistanceManager {
         resistances.put("error", error);
 
         Map<ResourceKey<DamageType>, List<Float>> door = new HashMap<>();
-        error.put(ModDamageTypes.SPIRITUAL, List.of(0.5f, 0.6f, 0.7f, 0.8f, 0.9f));
-        error.put(ModDamageTypes.PHYSICAL_BASED, List.of(1.25f, 1.25f, 1.25f, 1.25f, 1.25f, 1.25f, 1.25f));
-        error.put(ModDamageTypes.MIND_BASED, List.of(0.8f, 0.85f, 0.85f, 0.9f, 0.9f));
-        error.put(ModDamageTypes.SOUL_BASED, List.of(0.85f, 0.88f, 0.9f, 0.95f, 0.95f));
+        door.put(ModDamageTypes.SPIRITUAL, List.of(0.5f, 0.6f, 0.7f, 0.8f, 0.9f));
+        door.put(ModDamageTypes.PHYSICAL_BASED, List.of(1.25f, 1.25f, 1.25f, 1.25f, 1.25f, 1.25f, 1.25f));
+        door.put(ModDamageTypes.MIND_BASED, List.of(0.8f, 0.85f, 0.85f, 0.9f, 0.9f));
+        door.put(ModDamageTypes.SOUL_BASED, List.of(0.85f, 0.88f, 0.9f, 0.95f, 0.95f));
+        door.put(ModDamageTypes.SPACE_DESTRUCTION, List.of(0f, 0.4f, 0.6f, 0.8f, 0.9f));
         resistances.put("door", door);
 
         Map<ResourceKey<DamageType>, List<Float>> demoness = new HashMap<>();
@@ -175,6 +176,56 @@ public class AuthorityResistanceManager {
         abyss.put(ModDamageTypes.DEGENERATION, List.of(0.5f, 0.7f, 0.9f));//Shared with Hanged man
         abyss.put(ModDamageTypes.CORRUPTION, List.of(0.1f,0.25f, 0.5f, 1.0f, 1.25f, 1.5f,2.0f,1.8f,1.5f,1.0f));//Shared with Hanged man stronger then sun and darkness resistance to corruption
         resistances.put("abyss", abyss);
+
+        Map<ResourceKey<DamageType>, List<Float>> hangedMan = new HashMap<>();
+        hangedMan.put(ModDamageTypes.DEGENERATION, List.of(0f, 0.5f, 0.7f, 0.9f));
+        hangedMan.put(ModDamageTypes.CORRUPTION, List.of(0.1f, 0.25f, 0.5f, 0.75f, 0.9f));
+        hangedMan.put(ModDamageTypes.FILTH, List.of(0.5f, 0.7f, 0.9f));
+        hangedMan.put(ModDamageTypes.FORSAKEN_DARKNESS, List.of(0.3f, 0.5f, 0.7f, 0.9f));
+        hangedMan.put(ModDamageTypes.LOOSING_CONTROL, List.of(0.5f, 0.6f, 0.7f, 0.8f, 0.9f));
+        hangedMan.put(ModDamageTypes.HOLY_BASED, List.of(1.25f, 1.25f, 1.2f, 1.15f, 1.1f, 1.1f));
+        resistances.put("hanged_man", hangedMan);
+
+        Map<ResourceKey<DamageType>, List<Float>> hermit = new HashMap<>();
+        hermit.put(ModDamageTypes.INFORMATION_DESTRUCTION, List.of(0f, 0.4f, 0.6f, 0.8f, 0.9f));
+        hermit.put(ModDamageTypes.SPIRITUAL, List.of(0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f));
+        hermit.put(ModDamageTypes.LOOSING_CONTROL, List.of(1.25f, 1.2f, 1.15f, 1.1f));
+        hermit.put(ModDamageTypes.PHYSICAL_BASED, List.of(1.15f, 1.15f, 1.15f, 1.15f, 1.15f, 1.15f, 1.15f));
+        resistances.put("hermit", hermit);
+
+        Map<ResourceKey<DamageType>, List<Float>> paragon = new HashMap<>();
+        paragon.put(ModDamageTypes.INFORMATION_DESTRUCTION, List.of(0.3f, 0.5f, 0.7f, 0.9f));
+        paragon.put(ModDamageTypes.AWE, List.of(0.5f, 0.6f, 0.7f, 0.8f));
+        paragon.put(ModDamageTypes.FAITH, List.of(0.5f, 0.6f, 0.7f, 0.8f));
+        paragon.put(ModDamageTypes.DEGENERATION, List.of(0.5f, 0.6f, 0.7f, 0.8f));
+        paragon.put(ModDamageTypes.MIND_BASED, List.of(0.85f, 0.9f));
+        resistances.put("paragon", paragon);
+
+        Map<ResourceKey<DamageType>, List<Float>> moon = new HashMap<>();
+        moon.put(ModDamageTypes.LIFE_DEPRIVATION, List.of(0f, 0.3f, 0.5f, 0.8f, 0.9f));
+        moon.put(ModDamageTypes.PLAGUE, List.of(0.3f, 0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f));
+        moon.put(ModDamageTypes.DARKNESS, List.of(0.5f, 0.6f, 0.7f, 0.8f));
+        moon.put(ModDamageTypes.NATURE_BASED, List.of(0.5f, 0.7f));
+        moon.put(ModDamageTypes.PURIFICATION, List.of(1.2f, 1.3f, 1.4f, 1.5f, 1.6f, 1.75f, 1.75f, 2f));
+        moon.put(ModDamageTypes.LIGHT, List.of(1.1f, 1.2f, 1.3f, 1.4f, 1.5f, 1.5f, 1.5f, 1.5f));
+        resistances.put("moon", moon);
+
+        Map<ResourceKey<DamageType>, List<Float>> whiteTower = new HashMap<>();
+        whiteTower.put(ModDamageTypes.MIND_BASED, List.of(0.5f, 0.6f, 0.7f, 0.8f, 0.85f, 0.9f));
+        whiteTower.put(ModDamageTypes.LOOSING_CONTROL, List.of(0.4f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f));
+        whiteTower.put(ModDamageTypes.IMAGINATION, List.of(0.5f, 0.6f, 0.7f, 0.8f));
+        whiteTower.put(ModDamageTypes.INFORMATION_DESTRUCTION, List.of(0.5f, 0.7f, 0.9f));
+        whiteTower.put(ModDamageTypes.UNLUCK, List.of(0.6f, 0.7f, 0.8f, 0.9f));
+        whiteTower.put(ModDamageTypes.PHYSICAL_BASED, List.of(1.1f, 1.1f, 1.1f, 1.1f, 1.1f, 1.1f, 1.1f));
+        resistances.put("white_tower", whiteTower);
+
+        Map<ResourceKey<DamageType>, List<Float>> blackEmperor = new HashMap<>();
+        blackEmperor.put(ModDamageTypes.ORDER, List.of(0.2f, 0.4f, 0.6f, 0.8f, 0.9f));
+        blackEmperor.put(ModDamageTypes.CHAOS, List.of(0.5f, 0.6f, 0.7f, 0.8f));
+        blackEmperor.put(ModDamageTypes.CORRUPTION, List.of(0.3f, 0.5f, 0.6f, 0.7f, 0.8f, 0.9f));
+        blackEmperor.put(ModDamageTypes.DEGENERATION, List.of(0.4f, 0.5f, 0.6f, 0.9f));
+        blackEmperor.put(ModDamageTypes.PHYSICAL_BASED, List.of(0.7f, 0.75f, 0.8f, 0.85f, 0.9f));
+        resistances.put("black_emperor", blackEmperor);
     }
 
     public static Set<ResourceKey<DamageType>> resistanceTypes(String path) {
@@ -183,9 +234,18 @@ public class AuthorityResistanceManager {
         return Set.copyOf(pathRes.keySet());
     }
 
+    private static float weakestResistance(Map<ResourceKey<DamageType>, List<Float>> pathRes, int seq) {
+        float weakest = 1f;
+        for (List<Float> list : pathRes.values()) {
+            if (list != null && seq >= 0 && seq < list.size()) weakest = Math.max(weakest, list.get(seq));
+        }
+        return weakest;
+    }
+
     public static float tableResistance(String path, ResourceKey<DamageType> type, int seq) {
         Map<ResourceKey<DamageType>, List<Float>> pathRes = resistances.get(path);
         if (pathRes == null || type == null) return 1f;
+        if (type == ModDamageTypes.DESTRUCTION) return weakestResistance(pathRes, seq);
         List<Float> list = pathRes.get(type);
         if (list == null || seq < 0 || seq >= list.size()) return 1f;
         return list.get(seq);
@@ -212,6 +272,10 @@ public class AuthorityResistanceManager {
         var pathRes = resistances.get(path);
         if(pathRes == null){
             return 1f;
+        }
+
+        if (source.is(ModDamageTypes.DESTRUCTION)) {
+            return weakestResistance(pathRes, seq);
         }
 
         var listRes = pathRes.get(source.typeHolder().unwrapKey().orElseThrow());

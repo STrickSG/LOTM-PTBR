@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public final class StoryDefinition {
@@ -95,7 +96,7 @@ public final class StoryDefinition {
     void readHeader(JsonObject json) {
         title = json.has("title") ? StoryText.parse(json.get("title")) : StoryText.of(id.toString());
         description = StoryText.parse(json.get("description"));
-        scope = Scope.valueOf(StoryJson.getString(json, "scope", "team").toUpperCase());
+        scope = Scope.valueOf(StoryJson.getString(json, "scope", "team").toUpperCase(Locale.ROOT));
         sortOrder = StoryJson.getInt(json, "sort_order", 0);
         for (String s : StoryJson.stringList(json, "start")) {
             StoryParseContext.refQuest(s);
@@ -396,7 +397,7 @@ public final class StoryDefinition {
                 case CHOICE -> choices.containsKey(ref.id());
                 case LOCATION -> locations.containsKey(ref.id());
             };
-            if (!ok) warnings.add("Unknown " + ref.kind().name().toLowerCase() + " '" + ref.id() + "' referenced at " + ref.location());
+            if (!ok) warnings.add("Unknown " + ref.kind().name().toLowerCase(Locale.ROOT) + " '" + ref.id() + "' referenced at " + ref.location());
         }
         for (StoryPathSpec p : paths.values()) {
             if (p.styleRef != null && !pathStyles.containsKey(p.styleRef)) warnings.add("Path '" + p.id + "' uses unknown style '" + p.styleRef + "'");

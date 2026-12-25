@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.hanged_man;
 
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.ability_entities.hanged_man_pathway.ShadowCageEntity;
@@ -95,14 +96,14 @@ public class ControllingShadowsAbility extends SelectableAbility {
         level.playSound(null, target.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.HOSTILE, 0.5f, 0.4f);
         HangedManUtil.shadowHit(level, entity, target, damage * 0.4f);
         HangedManCurses.markShadowGrabbed(target, level.getGameTime() + 20 * 30);
-        ServerScheduler.scheduleForDuration(0, 1, 60, () -> {
+        TargetLock.hold(entity, target, ServerScheduler.scheduleForDuration(0, 1, 60, () -> {
             if (!target.isAlive()) return;
             if (target.position().distanceToSqr(anchor) > 0.04) target.teleportTo(anchor.x, Math.min(target.getY(), anchor.y + 0.1), anchor.z);
             target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
             target.hurtMarked = true;
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 3, 6, false, false));
             target.addEffect(new MobEffectInstance(MobEffects.JUMP, 3, 128, false, false));
-        }, level);
+        }, level));
     }
 
     private void crush(ServerLevel level, LivingEntity entity, float damage) {

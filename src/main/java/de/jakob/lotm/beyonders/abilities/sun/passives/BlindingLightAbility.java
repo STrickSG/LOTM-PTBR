@@ -8,6 +8,7 @@ import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.sun.SpearOfLightAbility;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,13 +24,14 @@ public class BlindingLightAbility extends PassiveAbility {
 
     private static final double RADIUS = 100;
     private static final int GLARE_TICKS = 20 * 60;
-    private static final Map<UUID, Long> GLARING = new HashMap<>();
+    private static final Map<UUID, Long> GLARING = EntityCleanup.track(new HashMap<>());
     private static final ThreadLocal<Boolean> REDIRECTING = ThreadLocal.withInitial(() -> false);
     private static BlindingLightAbility instance;
 
     public BlindingLightAbility(String id) {
         super(id);
         instance = this;
+        canBeImitated = false;
     }
 
     @Override

@@ -5,6 +5,7 @@ import de.jakob.lotm.beyonders.abilities.visionary.prophecy.actions.ActionsEnum;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.actions.context.ActionContextBase;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.actions.context.ActionContextEnum;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.actions.context.implementations.ActionStringContext;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -40,7 +41,8 @@ public class WhispersAction extends ActionBase {
         String msg = string.string;
         if(msg.isEmpty()) return;
 
-        player.sendSystemMessage(Component.literal(msg).withStyle(ChatFormatting.GREEN));
+        AbilityUtil.sendActionBar(player, Component.literal(msg).withStyle(ChatFormatting.GREEN));
+
     }
 
     public static WhispersAction load(CompoundTag tag, HolderLookup.Provider provider) {

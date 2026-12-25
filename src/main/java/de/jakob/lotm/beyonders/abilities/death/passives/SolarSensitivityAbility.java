@@ -12,13 +12,14 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class SolarSensitivityAbility extends PassiveAbility {
 
-    public static final HashSet<LivingEntity> affectedEntities = new HashSet<>();
+    public static final Set<LivingEntity> affectedEntities = ConcurrentHashMap.newKeySet();
 
     public SolarSensitivityAbility(String id) {
         super(id);
@@ -31,7 +32,9 @@ public class SolarSensitivityAbility extends PassiveAbility {
 
     @Override
     public void tick(Level level, LivingEntity entity) {
-        affectedEntities.removeIf(e -> !this.shouldApplyTo(e));
+        if (entity.tickCount % 20 == 0) {
+            affectedEntities.removeIf(e -> e.isRemoved() || !this.shouldApplyTo(e));
+        }
         affectedEntities.add(entity);
 
         if (level.isDay()) {

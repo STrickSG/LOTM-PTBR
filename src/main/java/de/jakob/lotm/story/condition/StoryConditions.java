@@ -6,6 +6,9 @@ import com.google.gson.JsonParseException;
 import de.jakob.lotm.story.data.StoryJson;
 import de.jakob.lotm.story.data.StoryMatchers;
 import de.jakob.lotm.story.data.StoryParseContext;
+import de.jakob.lotm.story.data.StoryQuest;
+import de.jakob.lotm.story.engine.QuestState;
+import de.jakob.lotm.story.objective.StoryObjective;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -126,6 +129,20 @@ public final class StoryConditions {
             String quest = StoryJson.requireString(json, "quest");
             StoryParseContext.refQuest(quest);
             return ctx -> ctx.progress().isActive(quest);
+        });
+        register("objective_done", json -> {
+            String quest = StoryJson.requireString(json, "quest");
+            StoryParseContext.refQuest(quest);
+            int objective = StoryJson.getInt(json, "objective", 0);
+            return ctx -> {
+                QuestState state = ctx.progress().active().get(quest);
+                if (state == null) return false;
+                if (state.hasFired(objective)) return true;
+                StoryQuest def = ctx.story().quest(quest);
+                if (def == null || objective >= def.objectives().size()) return false;
+                StoryObjective target = def.objectives().get(objective);
+                return target.onComplete.isEmpty() && state.get(objective) >= target.count();
+            };
         });
         register("quest_failed", json -> {
             String quest = StoryJson.requireString(json, "quest");

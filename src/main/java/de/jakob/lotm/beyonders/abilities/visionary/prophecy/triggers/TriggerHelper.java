@@ -44,7 +44,8 @@ public class TriggerHelper {
         };
     }
 
-    private static TriggerContextEnum getContextType(TriggerEnum value){
+    public static TriggerContextEnum getContextType(TriggerEnum value){
+
         return switch (value){
             case POSITION -> TriggerContextEnum.POSITION;
             case PICK_UP -> TriggerContextEnum.ITEM;

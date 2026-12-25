@@ -8,8 +8,10 @@ import de.jakob.lotm.util.helper.ParticleUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -18,11 +20,12 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class WindBladeEntity extends AbstractArrow {
 
     private final Level level;
-    private final LivingEntity owner;
+    private LivingEntity owner;
     private final double damage;
     private final boolean griefing;
 
@@ -30,6 +33,7 @@ public class WindBladeEntity extends AbstractArrow {
 
     private int ticks = 0;
     private boolean quiet;
+    private boolean arrowMode;
     private int petrifiedTicks = 0;
 
     public WindBladeEntity(EntityType<? extends AbstractArrow> entityType, Level level) {
@@ -55,8 +59,26 @@ public class WindBladeEntity extends AbstractArrow {
         this.quiet = quiet;
     }
 
+    public void setArrowMode(boolean arrowMode) {
+        this.arrowMode = arrowMode;
+        this.setNoGravity(!arrowMode);
+        if (arrowMode) this.pickup = Pickup.DISALLOWED;
+    }
+
+    public boolean isArrowMode() {
+        return arrowMode;
+    }
+
     private void init() {
         this.setNoGravity(true);
+    }
+
+    @Override
+    public void setOwner(@Nullable Entity entity) {
+        super.setOwner(entity);
+        if (entity instanceof LivingEntity living) {
+            this.owner = living;
+        }
     }
 
     @Override
@@ -76,7 +98,8 @@ public class WindBladeEntity extends AbstractArrow {
 
         ticks++;
         if(ticks > 20 * 20) {
-            this.onHitBlock(new BlockHitResult(this.position(), this.getDirection(), BlockPos.containing(this.position()), false));
+            if (arrowMode) this.discard();
+            else this.onHitBlock(new BlockHitResult(this.position(), this.getDirection(), BlockPos.containing(this.position()), false));
             return;
         }
 
@@ -89,6 +112,10 @@ public class WindBladeEntity extends AbstractArrow {
 
     @Override
     protected void onHitEntity(EntityHitResult result) {
+        if (arrowMode) {
+            super.onHitEntity(result);
+            return;
+        }
         this.discard();
         if(!(result.getEntity() instanceof LivingEntity target))
             return;
@@ -101,7 +128,7 @@ public class WindBladeEntity extends AbstractArrow {
     @Override
     protected void onHitBlock(@NotNull BlockHitResult result) {
         this.discard();
-        if (quiet) return;
+        if (quiet || arrowMode) return;
         if(griefing) {
             level.explode(owner, result.getLocation().x, result.getLocation().y, result.getLocation().z, 1.75f, false, Level.ExplosionInteraction.MOB);
         }
@@ -117,6 +144,11 @@ public class WindBladeEntity extends AbstractArrow {
     @Override
     protected @NotNull ItemStack getDefaultPickupItem() {
         return new ItemStack(ModItems.FOOL_Card.get());
+    }
+
+    @Override
+    protected boolean tryPickup(Player player) {
+        return false;
     }
 
     @Override

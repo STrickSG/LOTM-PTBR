@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.core.ActiveStatusHandler;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Earthquake;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.calamities.Meteor;
@@ -11,7 +12,6 @@ import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -55,6 +55,14 @@ public class MisfortuneAuthorityAbility extends SelectableAbility {
         super(id, 5);
         canBeUsedByNPC = false;
         canBeShared = false;
+        canBeImitated = false;
+
+        ActiveStatusHandler.register((player, active) -> {
+            UUID uuid = player.getUUID();
+            if (doom.contains(uuid)) active.add(new ActiveStatusHandler.Entry(getId() + ":0", Component.translatable("ability.lotmcraft.misfortune_authority.nations_doom")));
+            if (nation.contains(uuid)) active.add(new ActiveStatusHandler.Entry(getId() + ":1", Component.translatable("ability.lotmcraft.misfortune_authority.nation_of_misfortune")));
+            if (catastrophe.contains(uuid)) active.add(new ActiveStatusHandler.Entry(getId() + ":2", Component.translatable("ability.lotmcraft.misfortune_authority.aura_of_catastrophe")));
+        });
     }
 
     @Override
@@ -106,35 +114,27 @@ public class MisfortuneAuthorityAbility extends SelectableAbility {
 
     private void nationDoom(LivingEntity entity) {
         if (!(entity instanceof ServerPlayer player)) return;
-        if (doom.remove(player.getUUID())) bar(player, "The nation's doom lifts.");
-        else {
-            doom.add(player.getUUID());
-            bar(player, "The nation's doom settles.");
-        }
+        if (!doom.remove(player.getUUID())) doom.add(player.getUUID());
     }
 
     private void nationOfMisfortune(Level level, LivingEntity entity) {
         if (!(entity instanceof ServerPlayer player) || !(level instanceof ServerLevel serverLevel)) return;
         if (nation.remove(player.getUUID())) {
             nextDisaster.remove(player.getUUID());
-            bar(player, "The nation of misfortune fades.");
             return;
         }
         nation.add(player.getUUID());
         nextDisaster.put(player.getUUID(), serverLevel.getGameTime() + DISASTER_TICKS);
-        bar(player, "A nation of misfortune rises.");
     }
 
     private void aura(Level level, LivingEntity entity) {
         if (!(entity instanceof ServerPlayer player) || !(level instanceof ServerLevel serverLevel)) return;
         if (catastrophe.remove(player.getUUID())) {
             nextCatastrophe.remove(player.getUUID());
-            bar(player, "The aura of catastrophe fades.");
             return;
         }
         catastrophe.add(player.getUUID());
         nextCatastrophe.put(player.getUUID(), serverLevel.getGameTime() + DISASTER_TICKS);
-        bar(player, "An aura of catastrophe settles.");
     }
 
     @SubscribeEvent
@@ -148,17 +148,14 @@ public class MisfortuneAuthorityAbility extends SelectableAbility {
         if (player.tickCount % 100 == 0) {
             if (dooming && !pay(player)) {
                 doom.remove(id);
-                bar(player, "The nation's doom lifts.");
             }
             if (misfortunate && !pay(player)) {
                 nation.remove(id);
                 nextDisaster.remove(id);
-                bar(player, "The nation of misfortune fades.");
             }
             if (catastrophic && !pay(player)) {
                 catastrophe.remove(id);
                 nextCatastrophe.remove(id);
-                bar(player, "The aura of catastrophe fades.");
             }
             dooming = doom.contains(id);
             misfortunate = nation.contains(id);
@@ -212,14 +209,14 @@ public class MisfortuneAuthorityAbility extends SelectableAbility {
         boolean water = nearWater(level, BlockPos.containing(pos));
         int roll = random.nextInt(water ? 5 : 4);
         switch (roll) {
-            case 0 -> METEOR.spawnCalamity(level, pos, 8f, griefing, caster);
-            case 1 -> TORNADO.spawnCalamity(level, pos, 8f, griefing, caster);
-            case 2 -> EARTHQUAKE.spawnCalamity(level, pos, 8f, griefing, caster);
-            case 3 -> level.addFreshEntity(new VolcanoEntity(level, pos, 8f, caster));
+            case 0 -> METEOR.spawnCalamity(level, pos, 20.2f, griefing, caster);
+            case 1 -> TORNADO.spawnCalamity(level, pos, 20.2f, griefing, caster);
+            case 2 -> EARTHQUAKE.spawnCalamity(level, pos, 20.2f, griefing, caster);
+            case 3 -> level.addFreshEntity(new VolcanoEntity(level, pos, 20.2f, caster));
             default -> {
                 double angle = random.nextDouble() * Math.PI * 2;
                 Vec3 direction = new Vec3(Math.cos(angle), 0, Math.sin(angle));
-                level.addFreshEntity(new TsunamiEntity(level, pos, direction, 8f, griefing, caster));
+                level.addFreshEntity(new TsunamiEntity(level, pos, direction, 20.2f, griefing, caster));
             }
         }
     }
@@ -240,9 +237,5 @@ public class MisfortuneAuthorityAbility extends SelectableAbility {
                 caster.getX() - reach, level.getMinBuildHeight(), caster.getZ() - reach,
                 caster.getX() + reach, level.getMaxBuildHeight(), caster.getZ() + reach);
         return level.getEntitiesOfClass(LivingEntity.class, box, living -> living != caster && living.isAlive());
-    }
-
-    private static void bar(ServerPlayer player, String text) {
-        player.connection.send(new ClientboundSetActionBarTextPacket(Component.literal(text).withColor(0xFF3300b5)));
     }
 }

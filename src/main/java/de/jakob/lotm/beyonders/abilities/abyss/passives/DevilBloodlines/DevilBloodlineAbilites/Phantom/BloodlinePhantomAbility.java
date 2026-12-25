@@ -6,6 +6,7 @@ import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBlo
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.entity.custom.AvatarEntity;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -38,6 +39,7 @@ public class BloodlinePhantomAbility extends ToggleAbility {
     private static BloodlinePhantomAbility instance;
     public BloodlinePhantomAbility(String id) {
         super(id);
+        clientTicks = false;
         canBeUsedByNPC = false;
         instance = this;
     }
@@ -66,7 +68,7 @@ public class BloodlinePhantomAbility extends ToggleAbility {
         PhantomFormAttachment.setGhost(entity, true);
         entity.setInvisible(true);
         if (entity instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.wraith_ability.activated").withColor(0xBFA7FF), true);
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.wraith_ability.activated").withColor(0xBFA7FF));
         }
     }
 
@@ -90,7 +92,7 @@ public class BloodlinePhantomAbility extends ToggleAbility {
         endGhostForm(entity);
         applyToggleCooldown(entity);
         entity.removeEffect(MobEffects.BLINDNESS);
-        if (entity instanceof ServerPlayer player) {player.displayClientMessage(Component.translatable("ability.lotmcraft.wraith_ability.deactivated").withColor(0xBFA7FF), true);}
+        if (entity instanceof ServerPlayer player) {AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.wraith_ability.deactivated").withColor(0xBFA7FF));}
     }
     private static void endGhostForm(LivingEntity entity) {
         PhantomFormAttachment.setGhost(entity, false);

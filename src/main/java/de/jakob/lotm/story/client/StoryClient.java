@@ -7,16 +7,20 @@ import de.jakob.lotm.story.network.StoryNetwork;
 import de.jakob.lotm.story.network.StoryView;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
+import net.neoforged.neoforge.client.event.ToastAddEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import org.jetbrains.annotations.Nullable;
@@ -43,6 +47,7 @@ public final class StoryClient {
     private static long syncedAt = 0;
     public static boolean hudVisible = true;
     private static final Deque<Runnable> queued = new ArrayDeque<>();
+    private static final Deque<Toast> heldToasts = new ArrayDeque<>();
     private static int dialoguesReceived;
     private static int dialoguesReported;
 
@@ -189,6 +194,7 @@ public final class StoryClient {
         }
         // Open the loading screen as soon as nothing else is showing (vanilla's terrain loading screen goes first).
         if (prepare != null && mc.screen == null && mc.getOverlay() == null) mc.setScreen(new StoryPreparingScreen());
+        while (!heldToasts.isEmpty() && !preparingCoversGame()) mc.getToasts().addToast(heldToasts.poll());
         if (mc.screen == null && !queued.isEmpty() && mc.getOverlay() == null) {
             queued.poll().run();
         }
@@ -198,6 +204,22 @@ public final class StoryClient {
         }
     }
 
+    private static boolean preparingCoversGame() {
+        return Minecraft.getInstance().screen instanceof StoryPreparingScreen screen && screen.coversGame();
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onRenderGui(RenderGuiEvent.Pre event) {
+        if (preparingCoversGame()) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onToastAdded(ToastAddEvent event) {
+        if (!preparingCoversGame()) return;
+        heldToasts.add(event.getToast());
+        event.setCanceled(true);
+    }
+
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         view = StoryView.DISABLED;
@@ -205,6 +227,7 @@ public final class StoryClient {
         prepare = null;
         historyVersion++;
         queued.clear();
+        heldToasts.clear();
         dialoguesReceived = 0;
         dialoguesReported = 0;
     }

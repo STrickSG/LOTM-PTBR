@@ -1,0 +1,12 @@
+{
+  "type": "lotmcraft:tiled_template",
+  "biomes": "#lotmcraft:has_structure/contest_ship_biomes",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "lotmcraft:contest/the_future",
+  "size": [25, 61, 79],
+  "placement": "sea",
+  "ground_level": 9,
+  "min_water_depth": 7
+}

@@ -176,7 +176,7 @@ public final class ParasiteManager {
 
     static void alertTarget(LivingEntity target, LivingEntity parasite) {
         if (target instanceof ServerPlayer targetPlayer) {
-            targetPlayer.displayClientMessage(Component.translatable("ability.lotmcraft.parasitism.target_alert").withColor(WARN_COLOR), true);
+            AbilityUtil.sendActionBar(targetPlayer, Component.translatable("ability.lotmcraft.parasitism.target_alert").withColor(WARN_COLOR));
             targetPlayer.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 80, 0, false, false, true));
         } else if (target instanceof Mob mob && !AllyUtil.areAllies(parasite, mob) && parasite.level() == mob.level()) {
             mob.setTarget(parasite);
@@ -300,15 +300,15 @@ public final class ParasiteManager {
         host.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 60, 1, false, false, true));
         host.level().playSound(null, host.blockPosition(), SoundEvents.SCULK_CLICKING, SoundSource.HOSTILE, 1f, 0.5f);
         if (host instanceof ServerPlayer hostPlayer) {
-            hostPlayer.displayClientMessage(Component.translatable("ability.lotmcraft.parasitism.host_warning").withStyle(ChatFormatting.DARK_RED), false);
+            AbilityUtil.sendActionBar(hostPlayer, Component.translatable("ability.lotmcraft.parasitism.host_warning").withStyle(ChatFormatting.DARK_RED));
         }
     }
 
     static int takeoverSecond(LivingEntity host, int parasiteSeq, int ticksLeft) {
         host.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, false, false, true));
         if (host instanceof ServerPlayer hostPlayer && (ticksLeft / 20) % 5 == 0) {
-            hostPlayer.displayClientMessage(Component.translatable("ability.lotmcraft.parasitism.host_countdown", ticksLeft / 20)
-                    .withColor(WARN_COLOR), true);
+            AbilityUtil.sendActionBar(hostPlayer, Component.translatable("ability.lotmcraft.parasitism.host_countdown", ticksLeft / 20)
+                    .withColor(WARN_COLOR));
         }
         if (host.level() instanceof ServerLevel level && host.getRandom().nextInt(3) == 0) {
             level.sendParticles(ParticleTypes.SQUID_INK, host.getX(), host.getY() + host.getBbHeight() * 0.6, host.getZ(), 2, 0.15, 0.2, 0.15, 0.0);
@@ -561,10 +561,10 @@ public final class ParasiteManager {
         }
 
         event.setCanceled(true);
-        player.sendSystemMessage(Component.translatable("ability.lotmcraft.parasitism.whisper_self", event.getMessage())
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.parasitism.whisper_self", event.getMessage())
                 .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
         if (listener instanceof ServerPlayer hostPlayer) {
-            hostPlayer.sendSystemMessage(Component.translatable("ability.lotmcraft.parasitism.whisper_host", event.getMessage())
+            AbilityUtil.sendActionBar(hostPlayer, Component.translatable("ability.lotmcraft.parasitism.whisper_host", event.getMessage())
                     .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC));
         }
     }

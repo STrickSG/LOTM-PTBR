@@ -3,6 +3,7 @@ package de.jakob.lotm.gui.custom.ritualistic_table;
 import com.mojang.blaze3d.systems.RenderSystem;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.toServer.RitualPrepareMemorizedPacket;
 import de.jakob.lotm.network.packets.toServer.RitualSaveLinesPacket;
 import de.jakob.lotm.network.packets.toServer.RitualStartPacket;
 import de.jakob.lotm.attachments.ModAttachments;
@@ -227,7 +228,7 @@ public class RitualScreen extends AbstractContainerScreen<RitualMenu> {
         boolean hovered = inRect(mouseX, mouseY, x, y, PANEL_WIDTH, FOOTER_HEIGHT);
         drawFrame(g, x, y, PANEL_WIDTH, FOOTER_HEIGHT, hovered);
         if (hovered) g.fillGradient(x + 1, y + 1, x + PANEL_WIDTH - 1, y + FOOTER_HEIGHT - 1, 0x30F3D489, 0x10F3D489);
-        Component label = Component.literal("✎ ").append(Component.translatable("gui.lotmcraft.ritual.fill_honorifics"));
+        Component label = Component.literal("✎ ").append(Component.translatable("gui.lotmcraft.ritual.prepare"));
         g.drawString(font, label, x + (PANEL_WIDTH - font.width(label)) / 2, y + 6, hovered ? 0xFFFFF4DA : GOLD_LIGHT, false);
     }
 
@@ -425,6 +426,9 @@ public class RitualScreen extends AbstractContainerScreen<RitualMenu> {
                 for (int i = 0; i < fields.length; i++) {
                     fields[i].setValue(i < lines.size() ? lines.get(i) : "");
                 }
+                if (menu.blockEntity != null) {
+                    PacketHandler.sendToServer(new RitualPrepareMemorizedPacket(menu.blockEntity.getBlockPos(), selectedRitual));
+                }
                 playClick();
             }
             return true;
@@ -500,6 +504,9 @@ public class RitualScreen extends AbstractContainerScreen<RitualMenu> {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         renderDropdown(guiGraphics, mouseX, mouseY);
         if (!isOverPanel(mouseX, mouseY)) this.renderTooltip(guiGraphics, mouseX, mouseY);
+        else if (dropdownOpen && selectedRitual != null && inRect(mouseX, mouseY, panelX(), guiTop() + imageHeight - FOOTER_HEIGHT, PANEL_WIDTH, FOOTER_HEIGHT)) {
+            guiGraphics.renderTooltip(font, font.split(Component.translatable("gui.lotmcraft.ritual.prepare.tooltip"), 180), mouseX, mouseY);
+        }
     }
 
     @Override

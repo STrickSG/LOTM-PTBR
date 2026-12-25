@@ -65,6 +65,7 @@ public class NationOfTheDeadAbility extends Ability {
         canBeCopied = false;
         canBeReplicated = false;
         cannotBeStolen = true;
+        canBeImitated = false;
         canBeUsedInArtifact = false;
         canBeShared = false;
     }

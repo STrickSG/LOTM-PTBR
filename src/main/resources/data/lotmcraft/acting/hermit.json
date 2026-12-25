@@ -1,0 +1,802 @@
+{
+ "pathway": "hermit",
+ "thread": "prying into hidden knowledge, whatever it costs, and keeping it to yourself",
+ "sequences": {
+  "9": [
+   {
+    "id": "hermit_9_surface",
+    "tier": "surface",
+    "name": "Mystery Pryer - Surface",
+    "hint": "Do what the name Mystery Pryer says, plainly. It has to do with your powers or everyday deeds.",
+    "rule": "Inspect a ruin, strange block or mystical item\nHow: Use Mystic Rites or Spirit Vision  OR  Brush a suspicious block or read a book",
+    "realization": "So that is what a Mystery Pryer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:mystic_rites|spirit_vision"
+      ],
+      "base": 1.0,
+      "text": "Inspect a ruin, strange block or mystical item"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:brush_suspicious_block|interact_with_book"
+      ],
+      "base": 1.0,
+      "text": "Inspect a ruin, strange block or mystical item"
+     }
+    ]
+   },
+   {
+    "id": "hermit_9_deeper",
+    "tier": "deeper",
+    "name": "Mystery Pryer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Enter a cursed site or open a sealed artifact and survive\nHow: Enter or walk through a place - in a dangerous place (dangerous structure, the Abyss or Forsaken Land), by entering a structure",
+    "realization": "A Mystery Pryer does not just do it. A Mystery Pryer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:visit",
+       "in_dangerous",
+       "tag:entered_structure"
+      ],
+      "base": 1.0,
+      "text": "Enter a cursed site or open a sealed artifact and survive"
+     }
+    ]
+   },
+   {
+    "id": "hermit_9_core",
+    "tier": "core",
+    "name": "Mystery Pryer - Core",
+    "hint": "What does it really mean to be a Mystery Pryer? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Find a story secret before the story points to it (story deed): Read a found document, read a written book or brush a suspicious block - in a dangerous place (dangerous structure, the Abyss or Forsaken Land)\nReversed - Walk away from a sealed artifact after inspecting it: Enter or walk through a place - in a dangerous place (dangerous structure, the Abyss or Forsaken Land), having no ability uses today",
+    "realization": "Now I understand what the name means. I am a Mystery Pryer.",
+    "readings": [
+     {
+      "name": "Upright: Find a story secret before the story points to it (story deed)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:read_document|read_written_book|brush_suspicious_block",
+         "in_dangerous"
+        ],
+        "base": 1.0,
+        "text": "Find a story secret before the story points to it (story deed)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Walk away from a sealed artifact after inspecting it",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:visit",
+         "in_dangerous",
+         "day_num_below:abilities:1"
+        ],
+        "base": 1.0,
+        "text": "Walk away from a sealed artifact after inspecting it"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "hermit_8_surface",
+    "tier": "surface",
+    "name": "Melee Scholar - Surface",
+    "hint": "Do what the name Melee Scholar says, plainly. It has to do with your powers.",
+    "rule": "Analyse a mob's weakness\nHow: Use Martial Arts, Aura Sensing or Spirit Vision - the target is a monster or a hostile mob",
+    "realization": "So that is what a Melee Scholar does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:martial_arts|aura_sensing|spirit_vision",
+       "target:monster|hostile"
+      ],
+      "base": 1.0,
+      "text": "Analyse a mob's weakness"
+     }
+    ]
+   },
+   {
+    "id": "hermit_8_deeper",
+    "tier": "deeper",
+    "name": "Melee Scholar - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight by hitting a weakness you analysed\nHow: Win a fight - within 60 s after you used martial arts",
+    "realization": "A Melee Scholar does not just do it. A Melee Scholar does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "within:ability_martial_arts_ability:1200"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight by hitting a weakness you analysed"
+     }
+    ]
+   },
+   {
+    "id": "hermit_8_core",
+    "tier": "core",
+    "name": "Melee Scholar - Core",
+    "hint": "What does it really mean to be a Melee Scholar? Look past the name. It has to do with how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Analyse a Stronger foe, then beat it: Win a fight - against someone stronger than you, using martial arts or eyes of mystery in the fight\nReversed - Lose a Fight, analyse the same enemy type, and win the next one: Win a fight - within 20 min after you died",
+    "realization": "Now I understand what the name means. I am a Melee Scholar.",
+    "readings": [
+     {
+      "name": "Upright: Analyse a Stronger foe, then beat it",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_stronger",
+         "fight_used:martial_arts|eyes_of_mystery"
+        ],
+        "base": 1.0,
+        "text": "Analyse a Stronger foe, then beat it"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Lose a Fight, analyse the same enemy type, and win the next one",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "within:died:24000"
+        ],
+        "base": 1.0,
+        "text": "Lose a Fight, analyse the same enemy type, and win the next one"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "hermit_7_surface",
+    "tier": "surface",
+    "name": "Warlock - Surface",
+    "hint": "Do what the name Warlock says, plainly. It has to do with your powers.",
+    "rule": "Cast a spell or make a charm\nHow: Use Warlock Spells",
+    "realization": "So that is what a Warlock does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:warlock_spells"
+      ],
+      "base": 1.0,
+      "text": "Cast a spell or make a charm"
+     }
+    ]
+   },
+   {
+    "id": "hermit_7_deeper",
+    "tier": "deeper",
+    "name": "Warlock - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds or your powers.",
+    "rule": "A charm you made saves you (blocks a killing blow or cleanses an effect)\nHow: Survive a big hit at 1 hp or less  OR  Use Warlock Spells - during a fight, on someone stronger than you",
+    "realization": "A Warlock does not just do it. A Warlock does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:survived_killing_blow"
+      ],
+      "base": 1.0,
+      "text": "A charm you made saves you (blocks a killing blow or cleanses an effect)"
+     },
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:warlock_spells",
+       "fight",
+       "stronger_than_me"
+      ],
+      "base": 1.0,
+      "text": "A charm you made saves you (blocks a killing blow or cleanses an effect)"
+     }
+    ]
+   },
+   {
+    "id": "hermit_7_core",
+    "tier": "core",
+    "name": "Warlock - Core",
+    "hint": "What does it really mean to be a Warlock? Look past the name. It has to do with how you kill or how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Chain 3 different spells into one combo that kills: Kill something - using at least 3 different abilities, lasting at least 0 s\nReversed - Win a Fight using a single spell: Win a fight - using at least 1 different abilities, using warlock in the fight",
+    "realization": "Now I understand what the name means. I am a Warlock.",
+    "readings": [
+     {
+      "name": "Upright: Chain 3 different spells into one combo that kills",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "fight_abilities:3",
+         "fight_duration:5"
+        ],
+        "base": 1.0,
+        "text": "Chain 3 different spells into one combo that kills"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Win a Fight using a single spell",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_abilities:1",
+         "fight_used:warlock"
+        ],
+        "base": 1.0,
+        "text": "Win a Fight using a single spell"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "hermit_6_surface",
+    "tier": "surface",
+    "name": "Scrolls Professor - Surface",
+    "hint": "Do what the name Scrolls Professor says, plainly. It has to do with your powers.",
+    "rule": "Make or read a scroll\nHow: Use Scroll Making",
+    "realization": "So that is what a Scrolls Professor does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:scroll_making"
+      ],
+      "base": 1.0,
+      "text": "Make or read a scroll"
+     }
+    ]
+   },
+   {
+    "id": "hermit_6_deeper",
+    "tier": "deeper",
+    "name": "Scrolls Professor - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight using scrolls you made\nHow: Win a fight - using scroll in the fight",
+    "realization": "A Scrolls Professor does not just do it. A Scrolls Professor does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_used:scroll"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight using scrolls you made"
+     }
+    ]
+   },
+   {
+    "id": "hermit_6_core",
+    "tier": "core",
+    "name": "Scrolls Professor - Core",
+    "hint": "What does it really mean to be a Scrolls Professor? Look past the name. It has to do with everyday deeds or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - An Ally uses your scroll to win a Fight: Drop an item next to an ally or villager (a gift) - the target is an ally (teammate, tamed or summoned creature), with scroll\nReversed - Keep one scroll unused for 7 days: Get through a whole in-game day - carrying scroll, on 7 days in a row (then every further day)",
+    "realization": "Now I understand what the name means. I am a Scrolls Professor.",
+    "readings": [
+     {
+      "name": "Upright: An Ally uses your scroll to win a Fight",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:gift",
+         "target:ally",
+         "value_contains:item:scroll"
+        ],
+        "base": 1.0,
+        "text": "An Ally uses your scroll to win a Fight"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Keep one scroll unused for 7 days",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "has_item:scroll",
+         "streak:hermit_scroll:7"
+        ],
+        "base": 1.0,
+        "text": "Keep one scroll unused for 7 days"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "hermit_5_surface",
+    "tier": "surface",
+    "name": "Constellations Master - Surface",
+    "hint": "Do what the name Constellations Master says, plainly. It has to do with your powers.",
+    "rule": "Use a star ability at night\nHow: Use Star - at night",
+    "realization": "So that is what a Constellations Master does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:star",
+       "night"
+      ],
+      "base": 1.0,
+      "text": "Use a star ability at night"
+     }
+    ]
+   },
+   {
+    "id": "hermit_5_deeper",
+    "tier": "deeper",
+    "name": "Constellations Master - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a night Fight using constellation powers\nHow: Win a fight - starting at night, using star in the fight",
+    "realization": "A Constellations Master does not just do it. A Constellations Master does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_at_night",
+       "fight_used:star"
+      ],
+      "base": 1.0,
+      "text": "Win a night Fight using constellation powers"
+     }
+    ]
+   },
+   {
+    "id": "hermit_5_core",
+    "tier": "core",
+    "name": "Constellations Master - Core",
+    "hint": "What does it really mean to be a Constellations Master? Look past the name. It has to do with everyday deeds or your powers or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - Visit every star-related structure or observatory: Enter or walk through a place - inside a structure like observatory, star or tower, (counts once you have done it with 3 different structures, then for each new one)  OR  Use Star - at night, under open sky, above Y 120\nReversed - Spend a night under cover with no star ability: Get through a whole in-game day - having no star abilities used today, having at least 5 min of daytime spent out of the sky's light today",
+    "realization": "Now I understand what the name means. I am a Constellations Master.",
+    "readings": [
+     {
+      "name": "Upright: Visit every star-related structure or observatory",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:visit",
+         "in_structure:observatory|star|tower",
+         "distinct:hermit_stars:3:structure"
+        ],
+        "base": 1.0,
+        "text": "Visit every star-related structure or observatory"
+       },
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:star",
+         "night",
+         "open_sky:3",
+         "high_altitude:120"
+        ],
+        "base": 1.0,
+        "text": "Visit every star-related structure or observatory"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Spend a night under cover with no star ability",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_below:cat_star:1",
+         "day_num_at_least:out_of_skylight:6000"
+        ],
+        "base": 1.0,
+        "text": "Spend a night under cover with no star ability"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "hermit_4_surface",
+    "tier": "surface",
+    "name": "Mysticologist - Surface",
+    "hint": "Do what the name Mysticologist says, plainly. It has to do with your powers.",
+    "rule": "Study a mystical phenomenon\nHow: Use Mystical Reenactment or Eyes Of Mystery",
+    "realization": "So that is what a Mysticologist does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:mystical_reenactment|eyes_of_mystery"
+      ],
+      "base": 1.0,
+      "text": "Study a mystical phenomenon"
+     }
+    ]
+   },
+   {
+    "id": "hermit_4_deeper",
+    "tier": "deeper",
+    "name": "Mysticologist - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Turn a hazard (cursed zone, rift) against an enemy\nHow: Kill something - in a dangerous place (dangerous structure, the Abyss or Forsaken Land), with an ability",
+    "realization": "A Mysticologist does not just do it. A Mysticologist does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "in_dangerous",
+       "tag:ability"
+      ],
+      "base": 1.0,
+      "text": "Turn a hazard (cursed zone, rift) against an enemy"
+     }
+    ]
+   },
+   {
+    "id": "hermit_4_core",
+    "tier": "core",
+    "name": "Mysticologist - Core",
+    "hint": "What does it really mean to be a Mysticologist? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Study a phenomenon to completion (new journal entry): Complete a study (watch a mythical creature, or use abilities in a dangerous place for a while) - of a phenomenon\nReversed - Seal a phenomenon away (destroy its source): Break a mob spawner - in a dangerous place (dangerous structure, the Abyss or Forsaken Land)",
+    "realization": "Now I understand what the name means. I am a Mysticologist.",
+    "readings": [
+     {
+      "name": "Upright: Study a phenomenon to completion (new journal entry)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:study_complete",
+         "value:kind:phenomenon"
+        ],
+        "base": 1.0,
+        "text": "Study a phenomenon to completion (new journal entry)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Seal a phenomenon away (destroy its source)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:spawner_destroyed",
+         "in_dangerous"
+        ],
+        "base": 1.0,
+        "text": "Seal a phenomenon away (destroy its source)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "hermit_3_surface",
+    "tier": "surface",
+    "name": "Clairvoyant - Surface",
+    "hint": "Do what the name Clairvoyant says, plainly. It has to do with your powers.",
+    "rule": "See something far away or hidden\nHow: Use Clairvoyance or Information Sight",
+    "realization": "So that is what a Clairvoyant does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:clairvoyance|information_sight"
+      ],
+      "base": 1.0,
+      "text": "See something far away or hidden"
+     }
+    ]
+   },
+   {
+    "id": "hermit_3_deeper",
+    "tier": "deeper",
+    "name": "Clairvoyant - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with walking away from fights.",
+    "rule": "Spot an enemy's preparation (ambush, trap) and avoid it\nHow: Escape a fight (they give up on you) without dealing any damage - within 30 s after you used clairvoyance, without taking any damage",
+    "realization": "A Clairvoyant does not just do it. A Clairvoyant does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "escape",
+      "when": [
+       "within:ability_clairvoyance_ability:600",
+       "fight_no_damage_taken"
+      ],
+      "base": 1.0,
+      "text": "Spot an enemy's preparation (ambush, trap) and avoid it"
+     }
+    ]
+   },
+   {
+    "id": "hermit_3_core",
+    "tier": "core",
+    "name": "Clairvoyant - Core",
+    "hint": "What does it really mean to be a Clairvoyant? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head) or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - See a story event's result before it happens and change it (story deed): Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, you predicted its outcome by divining it first, it did not end the way you predicted\nReversed - Turn down a vision when it's offered: Refuse the offered vision",
+    "realization": "Now I understand what the name means. I am a Clairvoyant.",
+    "readings": [
+     {
+      "name": "Upright: See a story event's result before it happens and change it (story deed)",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "prediction",
+         "!predicted_true"
+        ],
+        "base": 1.0,
+        "text": "See a story event's result before it happens and change it (story deed)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Turn down a vision when it's offered",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:vision_refused"
+        ],
+        "base": 1.0,
+        "text": "Turn down a vision when it's offered"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "hermit_2_surface",
+    "tier": "surface",
+    "name": "Sage - Surface",
+    "hint": "Do what the name Sage says, plainly. It has to do with how you talk to troubled villagers (shift + right-click them).",
+    "rule": "Answer a Subject's question (new dialogue)\nHow: Shift + right-click a villager and choose \"Answer their question\"",
+    "realization": "So that is what a Sage does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "dialogue",
+      "when": [
+       "value:option:answer"
+      ],
+      "base": 1.0,
+      "text": "Answer a Subject's question (new dialogue)"
+     }
+    ]
+   },
+   {
+    "id": "hermit_2_deeper",
+    "tier": "deeper",
+    "name": "Sage - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "A Subject you advised resolves its Trouble as Success\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, you advised them or planted the idea",
+    "realization": "A Sage does not just do it. A Sage does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "credit",
+       "suggested"
+      ],
+      "base": 1.0,
+      "text": "A Subject you advised resolves its Trouble as Success"
+     }
+    ]
+   },
+   {
+    "id": "hermit_2_core",
+    "tier": "core",
+    "name": "Sage - Core",
+    "hint": "What does it really mean to be a Sage? Look past the name. It has to do with your powers or the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Either reading counts until you realize it.\nUpright - Give wisdom that costs you (spend a knowledge item or point): Use Knowledge Imparting or Information Revision\nReversed - Withhold an Answer and the Subject finds it alone: Have a villager's Trouble (the marker over their head) end - it ends well, nobody helped (it solved itself), you learned what they needed by divination, by entering their dream, by asking the spirits, through prayer or by reading",
+    "realization": "Now I understand what the name means. I am a Sage.",
+    "readings": [
+     {
+      "name": "Upright: Give wisdom that costs you (spend a knowledge item or point)",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:knowledge_imparting|information_revision"
+        ],
+        "base": 1.0,
+        "text": "Give wisdom that costs you (spend a knowledge item or point)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Withhold an Answer and the Subject finds it alone",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "nobody_credit",
+         "answer_by:divine|dream|spirit|prayer|read"
+        ],
+        "base": 1.0,
+        "text": "Withhold an Answer and the Subject finds it alone"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "hermit_1_surface",
+    "tier": "surface",
+    "name": "Knowledge Emperor - Surface",
+    "hint": "Do what the name Knowledge Emperor says, plainly. It has to do with your powers.",
+    "rule": "Command through knowledge\nHow: Use Empowered Knowledge, Information Orb or Shared Informatization",
+    "realization": "So that is what a Knowledge Emperor does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:empowered_knowledge|information_orb|shared_informatization"
+      ],
+      "base": 1.0,
+      "text": "Command through knowledge"
+     }
+    ]
+   },
+   {
+    "id": "hermit_1_deeper",
+    "tier": "deeper",
+    "name": "Knowledge Emperor - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Make 5+ Subjects act on what only you know\nHow: Use Shared Informatization or Information Orb - at least 5 villagers or NPCs around",
+    "realization": "A Knowledge Emperor does not just do it. A Knowledge Emperor does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:shared_informatization|information_orb",
+       "num_at_least:affected:5"
+      ],
+      "base": 1.0,
+      "text": "Make 5+ Subjects act on what only you know"
+     }
+    ]
+   },
+   {
+    "id": "hermit_1_hold",
+    "tier": "hold",
+    "name": "Knowledge Emperor - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Knowledge Emperor from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "forget a known secret on purpose (remove a Known-tab entry for a day)\nHow: Get through a whole in-game day - having no documents read today, having no troubled villagers divined today, having at least 1 ability uses today",
+    "realization": "I hold the Knowledge Emperor. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:documents_read:1",
+       "day_num_below:divined_subjects:1",
+       "day_num_at_least:abilities:1"
+      ],
+      "base": 1.0,
+      "text": "forget a known secret on purpose (remove a Known-tab entry for a day)"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "hermit_0_surface",
+    "tier": "surface",
+    "name": "Hermit - Surface",
+    "hint": "Do what the name Hermit says, plainly. It has to do with your powers.",
+    "rule": "Keep all knowledge hidden\nHow: Use Hiding or Information Authority",
+    "realization": "So that is what a Hermit does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:hiding|information_authority"
+      ],
+      "base": 1.0,
+      "text": "Keep all knowledge hidden"
+     }
+    ]
+   },
+   {
+    "id": "hermit_0_deeper",
+    "tier": "deeper",
+    "name": "Hermit - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you talk to troubled villagers (shift + right-click them).",
+    "rule": "Hide a story truth at a choice point (story deed)\nHow: Shift + right-click a troubled villager (marker over their head) and choose \"Say nothing\"",
+    "realization": "A Hermit does not just do it. A Hermit does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "dialogue",
+      "when": [
+       "value:option:withhold"
+      ],
+      "base": 1.0,
+      "text": "Hide a story truth at a choice point (story deed)"
+     }
+    ]
+   },
+   {
+    "id": "hermit_0_hold",
+    "tier": "hold",
+    "name": "Hermit - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Hermit from becoming only the role? It has to do with how you talk to troubled villagers (shift + right-click them).",
+    "rule": "reveal a truth to an Ally or Subject\nHow: Shift + right-click a troubled villager (marker over their head) and choose \"Advise them\"",
+    "realization": "I hold the Hermit. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "dialogue",
+      "when": [
+       "value:option:advise"
+      ],
+      "base": 1.0,
+      "text": "reveal a truth to an Ally or Subject"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "event",
+   "when": [
+    "event:gift",
+    "tag:signed_book",
+    "target:ally"
+   ],
+   "base": 1.0,
+   "text": "give an Ally a written book you signed, or (singleplayer) place one on a lectern in a Settlement."
+  },
+  {
+   "trigger": "event",
+   "when": [
+    "event:use_lectern",
+    "in_settlement",
+    "has_item:written_book"
+   ],
+   "base": 1.0,
+   "text": "give an Ally a written book you signed, or (singleplayer) place one on a lectern in a Settlement."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "There's more under the surface. There always is.",
+   "Just one more page.",
+   "Knowledge wants to be hoarded.",
+   "If I tell them, it's not mine anymore.",
+   "The stars are writing something. I can almost read it."
+  ],
+  "effect": "pull"
+ }
+}

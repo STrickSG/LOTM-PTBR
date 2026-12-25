@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.error;
 
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.common.ImmaterialForm;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.error.handler.ConceptStorage;
 import de.jakob.lotm.beyonders.abilities.error.handler.TheftHandler;
@@ -40,10 +41,10 @@ public class MundaneConceptualTheft extends SelectableAbility {
         optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3));
+        dynamicCooldown = new LinkedList<>(List.of(6, 6, 6, 6, 7, 8));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(4000f, 1600f, 1000f, 670f, 650f, 430f));
+        dynamicSpirituality = new LinkedList<>(List.of(2400f, 800f, 400f, 200f, 200f, 130f));
 
         baseDamage = 10;
     }
@@ -55,7 +56,7 @@ public class MundaneConceptualTheft extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 500;
+        return 150;
     }
 
     @Override
@@ -150,8 +151,8 @@ public class MundaneConceptualTheft extends SelectableAbility {
     }
 
     private void stealHealth(LivingEntity entity, LivingEntity target) {
-        float healthToSteal = baseDamage;
-        target.hurt(ModDamageTypes.source(target.level(), ModDamageTypes.IMPACT, entity), healthToSteal);
+        float healthToSteal = ImmaterialForm.inForm(target) ? baseDamage * 2f : baseDamage;
+        ImmaterialForm.pierce(() -> target.hurt(ModDamageTypes.source(target.level(), ModDamageTypes.IMPACT, entity), healthToSteal));
         float missing = entity.getMaxHealth() - entity.getHealth();
         entity.setHealth(Math.min(entity.getMaxHealth(), entity.getHealth() + healthToSteal));
         if (healthToSteal > missing) {

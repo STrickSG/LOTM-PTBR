@@ -38,6 +38,7 @@ public class ReshapingEnvironmentAbility extends Ability {
         canBeShared = false;
         canBeCopied = false;
         canBeUsedInArtifact = false;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(220f, 320f));

@@ -73,6 +73,7 @@ public class FateAbility extends SelectableAbility {
         canBeReplicated = false;
         cannotBeStolen = true;
         canBeShared = false;
+        canBeImitated = false;
         canBeUsedInArtifact = false;
         dynamicSpirituality = new LinkedList<>(List.of(40000f, 35000f, 20000f));
     }
@@ -200,7 +201,7 @@ public class FateAbility extends SelectableAbility {
                 return;
             }
             listening.add(player.getUUID());
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.fate.listening").withColor(0xFFc0f6fc));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.fate.listening").withColor(0xFFc0f6fc));
             return;
         }
         LivingEntity target = selectedAbility == 1 && !entity.isShiftKeyDown()
@@ -320,7 +321,8 @@ public class FateAbility extends SelectableAbility {
         }
 
         if (body instanceof ServerPlayer target) {
-            target.sendSystemMessage(Component.translatable("ability.lotmcraft.fate.bound", triggerPhrase(written.body), written.minutes).withColor(0xFFc0f6fc));
+            AbilityUtil.sendActionBar(target, Component.translatable("ability.lotmcraft.fate.bound"
+, triggerPhrase(written.body), written.minutes).withColor(0xFFc0f6fc));
         }
         pending.computeIfAbsent(body.getUUID(), id -> new ArrayList<>())
                 .add(new FateCue(trigger, player.serverLevel().getGameTime() + (long) written.minutes * 20L * 60, player.getUUID()));

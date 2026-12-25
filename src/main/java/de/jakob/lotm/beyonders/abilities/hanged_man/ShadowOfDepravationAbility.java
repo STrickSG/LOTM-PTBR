@@ -36,7 +36,7 @@ public class ShadowOfDepravationAbility extends SelectableAbility {
     public ShadowOfDepravationAbility(String id) {
         super(id, 14f, "shadow");
         optimalDistance = 5.0f;
-        baseDamage = 10f;
+        baseDamage = 12.6f;
     }
 
     @Override

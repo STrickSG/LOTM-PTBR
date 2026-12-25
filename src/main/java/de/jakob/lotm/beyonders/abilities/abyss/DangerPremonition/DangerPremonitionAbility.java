@@ -35,6 +35,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -118,6 +119,7 @@ public class DangerPremonitionAbility extends ToggleAbility {
 
     public DangerPremonitionAbility(String id) {
         super(id, "malice");
+        clientTicks = false;
         hasOptimalDistance = false;
         doesNotIncreaseDigestion = true;
         canBeUsedByNPC = false;
@@ -363,7 +365,7 @@ public class DangerPremonitionAbility extends ToggleAbility {
         ServerPlayer speaker = event.getPlayer();
         if (speaker.getServer() == null) return;
         String text = event.getRawText();
-        String lower = text.toLowerCase();
+        String lower = text.toLowerCase(Locale.ROOT);
         Map<UUID, Profile> own = PROFILES.get(speaker.getUUID());
         if (own != null && ACTIVE.contains(speaker.getUUID())) {
             for (Map.Entry<UUID, Profile> e : own.entrySet()) {
@@ -379,7 +381,7 @@ public class DangerPremonitionAbility extends ToggleAbility {
             if (oid.equals(speaker.getUUID())) continue;
             ServerPlayer observer = speaker.getServer().getPlayerList().getPlayer(oid);
             if (observer == null) continue;
-            if (!lower.contains(observer.getGameProfile().getName().toLowerCase())) continue;
+            if (!lower.contains(observer.getGameProfile().getName().toLowerCase(Locale.ROOT))) continue;
             if (isConcealed(observer, speaker)) continue;
             applyGain(observer, speaker, NAME_GAIN);
         }

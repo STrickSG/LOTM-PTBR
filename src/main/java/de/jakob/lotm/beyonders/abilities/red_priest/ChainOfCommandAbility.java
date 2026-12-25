@@ -40,7 +40,6 @@ public class ChainOfCommandAbility extends SelectableAbility {
     private static final int FOCUS_COST = 20;
     private static final int ALLEVIATION_COST = 20;
     private static final int UPKEEP_INTERVAL = 5;
-    private static final double ALLEVIATION_RANGE = 48.0;
 
     private static final Map<UUID, AtomicBoolean> FOCUS_LOOPS = new ConcurrentHashMap<>();
     private static final Map<UUID, AtomicBoolean> ALLEVIATION_LOOPS = new ConcurrentHashMap<>();
@@ -134,7 +133,7 @@ public class ChainOfCommandAbility extends SelectableAbility {
         if (CohortUtil.isFocus(player)) {
             stopLoop(FOCUS_LOOPS, player.getUUID());
             CohortUtil.setFocus(player, false);
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.chain_of_command.focus_off").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.chain_of_command.focus_off").withStyle(ChatFormatting.RED));
             return;
         }
         if (team.isInTeam()) {
@@ -147,7 +146,7 @@ public class ChainOfCommandAbility extends SelectableAbility {
         }
 
         CohortUtil.setFocus(player, true);
-        player.sendSystemMessage(Component.translatable("ability.lotmcraft.chain_of_command.focus_on").withStyle(ChatFormatting.GREEN));
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.chain_of_command.focus_on").withStyle(ChatFormatting.GREEN));
         startUpkeep(level, player.getUUID(), FOCUS_LOOPS, FOCUS_COST, CohortUtil::isFocus, p -> CohortUtil.setFocus(p, false));
     }
 
@@ -156,7 +155,7 @@ public class ChainOfCommandAbility extends SelectableAbility {
         if (CohortUtil.isAlleviation(player)) {
             stopLoop(ALLEVIATION_LOOPS, player.getUUID());
             CohortUtil.setAlleviation(player, false);
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.chain_of_command.alleviation_off").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.chain_of_command.alleviation_off").withStyle(ChatFormatting.RED));
             return;
         }
         if (team.isInTeam()) {
@@ -169,7 +168,7 @@ public class ChainOfCommandAbility extends SelectableAbility {
         }
 
         CohortUtil.setAlleviation(player, true);
-        player.sendSystemMessage(Component.translatable("ability.lotmcraft.chain_of_command.alleviation_on").withStyle(ChatFormatting.GREEN));
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.chain_of_command.alleviation_on").withStyle(ChatFormatting.GREEN));
         startUpkeep(level, player.getUUID(), ALLEVIATION_LOOPS, ALLEVIATION_COST, CohortUtil::isAlleviation, p -> CohortUtil.setAlleviation(p, false));
     }
 
@@ -192,7 +191,7 @@ public class ChainOfCommandAbility extends SelectableAbility {
             if (!current.isAlive()) return;
             if (BeyonderData.getSpirituality(current) < cost) {
                 deactivate.run(current);
-                current.sendSystemMessage(Component.translatable("ability.lotmcraft.chain_of_command.exhausted").withStyle(ChatFormatting.RED));
+                AbilityUtil.sendActionBar(current, Component.translatable("ability.lotmcraft.chain_of_command.exhausted").withStyle(ChatFormatting.RED));
                 done.set(true);
                 return;
             }
@@ -216,8 +215,18 @@ public class ChainOfCommandAbility extends SelectableAbility {
     }
 
     private void refundWith(ServerPlayer player, Component message) {
-        player.sendSystemMessage(message.copy().withStyle(ChatFormatting.RED));
+        AbilityUtil.sendActionBar(player, message.copy().withStyle(ChatFormatting.RED));
         AbilityUtil.refund(player, this);
+    }
+
+    private static double alleviationRange(int seq) {
+        return switch (seq) {
+            case 0 -> 128.0;
+            case 1 -> 96.0;
+            case 2 -> 80.0;
+            case 3 -> 64.0;
+            default -> 48.0;
+        };
     }
 
     @SubscribeEvent
@@ -228,15 +237,16 @@ public class ChainOfCommandAbility extends SelectableAbility {
         if (event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
         if (event.getAmount() <= 0) return;
 
+        double range = alleviationRange(BeyonderData.getSequence(player));
         List<LivingEntity> sharers = new ArrayList<>();
         for (ServerPlayer member : CohortUtil.getOnlineMembers(player)) {
             if (member.level() == player.level() && member.isAlive() && !member.isCreative() && !member.isSpectator()
-                    && member.distanceTo(player) <= ALLEVIATION_RANGE) {
+                    && member.distanceTo(player) <= range) {
                 sharers.add(member);
             }
         }
         for (LivingEntity sub : SubordinateUtils.getLoadedSubordinates(player)) {
-            if (sub.level() == player.level() && sub.isAlive() && sub.distanceTo(player) <= ALLEVIATION_RANGE) {
+            if (sub.level() == player.level() && sub.isAlive() && sub.distanceTo(player) <= range) {
                 sharers.add(sub);
             }
         }

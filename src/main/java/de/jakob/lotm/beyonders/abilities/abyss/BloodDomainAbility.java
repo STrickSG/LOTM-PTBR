@@ -63,6 +63,7 @@ public class BloodDomainAbility extends Ability {
         canBeCopied = false;
         canBeUsedInArtifact = true;
         canBeShared = true;
+        canBeImitated = false;
         canBeReplicated = true;
         cannotBeStolen = false;
     }

@@ -1,6 +1,10 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.common.ImmaterialForm;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.handler.ThunderGod;
+import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.ability_entities.TornadoEntity;
 import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.StrongLightningEntity;
@@ -9,6 +13,8 @@ import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -17,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
@@ -28,6 +35,11 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class StormHellAbility extends ToggleAbility {
+    private static final int RADIUS = 64;
+    private static final int MIN_WATER = 200;
+    private static final int CATACLYSM_INTERVAL = 20 * 60 * 3;
+    private static final int DAMAGE_INTERVAL = 20;
+    private static final int BORDER_POINTS = 48;
     private static final float SIZE = 6f;
     private static final int RISE_TICKS = 80;
     private static final double SUCTION_RADIUS = 48;
@@ -40,10 +52,11 @@ public class StormHellAbility extends ToggleAbility {
         tickRate = 2;
         canBeShared = false;
         optimalDistance = 20.0f;
-        interactionRadius = SUCTION_RADIUS;
+        interactionRadius = RADIUS;
         interactionCacheTicks = 20;
+        canBeImitated = false;
 
-        baseDamage = 7f;
+        baseDamage = 10f;
     }
 
     @Override
@@ -56,12 +69,33 @@ public class StormHellAbility extends ToggleAbility {
         return 90;
     }
 
+    private static int countWater(ServerLevel level, Vec3 center) {
+        int count = 0;
+        int cx = (int) Math.floor(center.x);
+        int cz = (int) Math.floor(center.z);
+        for (int x = -RADIUS; x <= RADIUS; x++) {
+            for (int z = -RADIUS; z <= RADIUS; z++) {
+                if (x * x + z * z > RADIUS * RADIUS) continue;
+                int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, cx + x, cz + z) - 1;
+                if (!level.getBlockState(new BlockPos(cx + x, y, cz + z)).is(Blocks.WATER)) continue;
+                if (++count >= MIN_WATER) return count;
+            }
+        }
+        return count;
+    }
+
     @Override
     public void start(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel)) return;
 
-        Vec3 pos = AbilityUtil.getTargetLocation(entity, 40, 2);
-        TornadoEntity tornado = new TornadoEntity(ModEntities.TORNADO.get(), level, .12f, baseDamage, entity, null, SIZE);
+        Vec3 pos = AbilityUtil.getTargetLocation(entity, RADIUS, 2);
+        if (countWater(serverLevel, pos) < MIN_WATER) {
+            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.storm_hell.no_water").withColor(0xFF1e78ff));
+            return;
+        }
+
+        float damage = baseDamage * multiplier(entity) * ThunderGod.boost(entity, this);
+        TornadoEntity tornado = new TornadoEntity(ModEntities.TORNADO.get(), level, .12f, damage, entity, null, SIZE);
         tornado.setPos(pos);
         tornado.setRise(RISE_TICKS);
         tornado.setFollowCursor(entity instanceof Player);
@@ -70,9 +104,11 @@ public class StormHellAbility extends ToggleAbility {
         tornado.setMaxLifeTicks(Integer.MAX_VALUE);
         level.addFreshEntity(tornado);
 
-        storms.put(entity.getUUID(), new Storm(tornado.getUUID(), baseDamage, BeyonderData.isGriefingEnabled(entity)));
+        storms.put(entity.getUUID(), new Storm(tornado.getUUID(), serverLevel.dimension().location().toString(), damage, BeyonderData.isGriefingEnabled(entity), serverLevel.getGameTime()));
+        serverLevel.playSound(null, BlockPos.containing(pos), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 8f, 0.4f);
         serverLevel.playSound(null, BlockPos.containing(pos), SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), SoundSource.WEATHER, 6f, 0.3f);
         if (!serverLevel.isThundering()) serverLevel.setWeatherParameters(0, 20 * 60, true, true);
+        unleash(serverLevel, entity, pos);
     }
 
     @Override
@@ -80,7 +116,7 @@ public class StormHellAbility extends ToggleAbility {
         if (!(level instanceof ServerLevel serverLevel)) return;
 
         Storm storm = storms.get(entity.getUUID());
-        if (storm == null || !(serverLevel.getEntity(storm.tornado()) instanceof TornadoEntity tornado) || !tornado.isAlive()) {
+        if (storm == null || !storm.dimension().equals(serverLevel.dimension().location().toString()) || !(serverLevel.getEntity(storm.tornado()) instanceof TornadoEntity tornado) || !tornado.isAlive()) {
             cancel(serverLevel, entity);
             return;
         }
@@ -95,6 +131,43 @@ public class StormHellAbility extends ToggleAbility {
         if (random.nextInt(10) == 0) {
             Vec3 strike = ground(serverLevel, center.add(random.nextDouble(-LIGHTNING_RADIUS, LIGHTNING_RADIUS), 0, random.nextDouble(-LIGHTNING_RADIUS, LIGHTNING_RADIUS)));
             serverLevel.addFreshEntity(new StrongLightningEntity(level, entity, strike, 65, 10, storm.damage(), storm.griefing(), 0, 200, 0x4a23e8));
+        }
+
+        long now = serverLevel.getGameTime();
+        if (now - storm.lastCataclysm() >= CATACLYSM_INTERVAL) {
+            storms.put(entity.getUUID(), new Storm(storm.tornado(), storm.dimension(), storm.damage(), storm.griefing(), now));
+            double angle = random.nextDouble() * Math.PI * 2;
+            double distance = random.nextDouble() * RADIUS * 0.6;
+            unleash(serverLevel, entity, center.add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance));
+        }
+
+        if (!serverLevel.isThundering()) serverLevel.setWeatherParameters(0, 20 * 60, true, true);
+
+        if (now % 10 <= 1) border(serverLevel, center, now);
+
+        if (now % DAMAGE_INTERVAL <= 1) {
+            for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, serverLevel, center, RADIUS)) {
+                if (!ImmaterialForm.informational(target) || AllyUtil.areAllies(entity, target)) continue;
+                ImmaterialForm.pierce(() -> target.hurt(ModDamageTypes.source(serverLevel, ModDamageTypes.INFORMATION_DESTRUCTION, entity), storm.damage()));
+                serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + target.getBbHeight() / 2, target.getZ(), 20, 0.4, 0.6, 0.4, 0.1);
+            }
+        }
+    }
+
+    private void unleash(ServerLevel level, LivingEntity entity, Vec3 at) {
+        if (!(LOTMCraft.abilityHandler.getById("cataclysm_beaconing_ability") instanceof CataclysmBeaconingAbility cataclysm)) return;
+        Vec3 target = ground(level, at);
+        cataclysm.unleash(level, entity, target);
+        LightningAbility.pillar(level, target);
+    }
+
+    private void border(ServerLevel level, Vec3 center, long now) {
+        for (int i = 0; i < BORDER_POINTS; i++) {
+            double angle = Math.PI * 2 * i / BORDER_POINTS + now * 0.01;
+            double x = center.x + Math.cos(angle) * RADIUS;
+            double z = center.z + Math.sin(angle) * RADIUS;
+            int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, (int) Math.floor(x), (int) Math.floor(z));
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, x, y + 1, z, 2, 0.2, 1.5, 0.2, 0.05);
         }
     }
 
@@ -147,7 +220,7 @@ public class StormHellAbility extends ToggleAbility {
         if (storm != null && serverLevel.getEntity(storm.tornado()) instanceof TornadoEntity tornado) tornado.discard();
     }
 
-    private record Storm(UUID tornado, float damage, boolean griefing) {}
+    private record Storm(UUID tornado, String dimension, float damage, boolean griefing, long lastCataclysm) {}
 
     @Override
     public boolean shouldUseAbility(LivingEntity entity) {

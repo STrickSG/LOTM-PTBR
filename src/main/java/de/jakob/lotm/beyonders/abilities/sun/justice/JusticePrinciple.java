@@ -12,6 +12,8 @@ import net.minecraft.world.entity.animal.AbstractFish;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.Locale;
+
 public enum JusticePrinciple {
     JUSTICE,
     PURIFICATION,
@@ -24,7 +26,7 @@ public enum JusticePrinciple {
     BALANCE;
 
     public String id() {
-        return name().toLowerCase();
+        return name().toLowerCase(Locale.ROOT);
     }
 
     public Component title() {

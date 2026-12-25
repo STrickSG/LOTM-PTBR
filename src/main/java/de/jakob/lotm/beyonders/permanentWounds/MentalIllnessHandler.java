@@ -3,6 +3,8 @@ package de.jakob.lotm.beyonders.permanentWounds;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.AllyComponent;
 import de.jakob.lotm.attachments.PendingAllyRemovalComponent;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.MentalEnhancementsTyrantAbility;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -77,7 +79,7 @@ public final class MentalIllnessHandler {
     }
 
     private static void whisper(ServerPlayer player, Component message) {
-        player.sendSystemMessage(message.copy().withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        AbilityUtil.sendActionBar(player, message.copy().withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
     }
 
     @SubscribeEvent
@@ -85,7 +87,7 @@ public final class MentalIllnessHandler {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) return;
         if (!Wounds.enabled(player.level()) || player.isCreative() || player.isSpectator()) return;
         WoundData data = Wounds.get(player);
-        WoundData.MentalInjury dementia = illness(data, MentalInjuryType.DEMENTIA);
+        WoundData.MentalInjury dementia = MentalEnhancementsTyrantAbility.resistsDementia(player) ? null : illness(data, MentalInjuryType.DEMENTIA);
         if (dementia == null && player.tickCount % 100 == 0) remember(player);
         if (data.mentalInjuries().isEmpty()) {
             DESIRES.remove(player.getUUID());
@@ -225,7 +227,7 @@ public final class MentalIllnessHandler {
         if (!(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof BedBlock)) return;
         if (!Wounds.enabled(event.getLevel()) || illness(Wounds.get(event.getEntity()), MentalInjuryType.INSOMNIA) == null) return;
         event.setCanceled(true);
-        if (event.getEntity() instanceof ServerPlayer player) player.displayClientMessage(Component.translatable("lotm.mental.insomnia.bed").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
+        if (event.getEntity() instanceof ServerPlayer player) AbilityUtil.sendActionBar(player, Component.translatable("lotm.mental.insomnia.bed").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
     }
 
     private static void vanish(Entity entity) {
@@ -302,7 +304,7 @@ public final class MentalIllnessHandler {
         if (event.getDuration() > event.getItem().getUseDuration(player) / 2) return;
         REFUSED_MEALS.remove(player.getUUID());
         player.stopUsingItem();
-        player.displayClientMessage(Component.translatable("lotm.mental.depression.no_appetite").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC), true);
+        AbilityUtil.sendActionBar(player, Component.translatable("lotm.mental.depression.no_appetite").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
     }
 
     @SubscribeEvent

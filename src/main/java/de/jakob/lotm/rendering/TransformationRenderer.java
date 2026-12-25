@@ -6,14 +6,18 @@ import com.mojang.math.Axis;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
+import de.jakob.lotm.beyonders.abilities.common.MythicalCreatureFormAbility;
 import de.jakob.lotm.entity.client.ability_entities.door_pathway.return_portal.HighSequenceDoorsModel;
 import de.jakob.lotm.rendering.bbmodel.BBFormRenderer;
+import de.jakob.lotm.rendering.hermit.HermitFormRenderer;
 import de.jakob.lotm.rendering.models.door.DoorHighMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.door.DoorMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.justiciar.JusticiarMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.mother.MotherMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.red_priest.RedPriestMythicalCreatureModel;
 import de.jakob.lotm.rendering.models.tyrant.TyrantMythicalCreatureModel;
+import de.jakob.lotm.rendering.moon.BatScatterClient;
+import de.jakob.lotm.rendering.moon.MoonFormsRenderer;
 import de.jakob.lotm.util.ClientBeyonderCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -102,6 +106,10 @@ public class TransformationRenderer {
             case 4 -> renderAngelicWings(event.getPoseStack(), event.getMultiBufferSource(),
                     event.getPackedLight(), entity, event.getPartialTick());
             case 6 -> renderEnergyMass(event.getPoseStack(), event.getMultiBufferSource(),
+                    event.getPackedLight(), entity, event.getPartialTick());
+            case 12, 13, 14 -> MoonFormsRenderer.render(component.getTransformationIndex(), event.getPoseStack(),
+                    event.getMultiBufferSource(), event.getPackedLight(), entity, event.getPartialTick());
+            case 16 -> BatScatterClient.render(event.getPoseStack(), event.getMultiBufferSource(),
                     event.getPackedLight(), entity, event.getPartialTick());
             case 101 -> {
                 if(!renderMythicalCreature(component.getAdditionalData(), event.getPoseStack(), event.getMultiBufferSource(),
@@ -259,8 +267,7 @@ public class TransformationRenderer {
     }
 
     public static float mythicalFormScale(LivingEntity entity) {
-        int sequence = Mth.clamp(ClientBeyonderCache.getSequence(entity.getUUID()), 0, 4);
-        return Mth.lerp(sequence / 4f, 1f, 0.6f);
+        return MythicalCreatureFormAbility.growth(ClientBeyonderCache.getSequence(entity.getUUID()));
     }
 
     private static boolean renderMythicalForm(String path,
@@ -280,6 +287,8 @@ public class TransformationRenderer {
                     packedLight, entity, partialTick);
             case "justiciar" -> renderJusticiarMythicalCreature(poseStack, multiBufferSource,
                     packedLight, entity, partialTick);
+            case "hermit", "hermit_high", "hermit_composite" -> HermitFormRenderer.render(path, poseStack, multiBufferSource,
+                    entity, partialTick, mythicalFormScale(entity));
             default -> {
                 if (!BBFormRenderer.has(path)) return false;
                 BBFormRenderer.render(path, poseStack, multiBufferSource, packedLight, entity, partialTick);

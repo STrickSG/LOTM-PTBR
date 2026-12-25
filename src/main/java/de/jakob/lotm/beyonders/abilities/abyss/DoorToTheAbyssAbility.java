@@ -44,6 +44,7 @@ public class DoorToTheAbyssAbility extends SelectableAbility {
         super(id, 20);
         canBeUsedByNPC = false;
         canBeCopied = false;
+        canBeImitated = false;
     }
     @Override
     public Map<String, Integer> getRequirements() {
@@ -71,7 +72,7 @@ public class DoorToTheAbyssAbility extends SelectableAbility {
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
         if (!(level instanceof ServerLevel serverLevel)) return;
         int sequence = AbilityUtil.getSeqWithArt(entity, this);
-        if (abilityIndex < 0 || abilityIndex >= getSequenceDependantAbilityNames(sequence).length) return;
+        if (abilityIndex < 0 || abilityIndex >= getSequenceDependantAbilityNames(listSequence(entity)).length) return;
         switch (abilityIndex) {
             case 0 -> startCharging(serverLevel, entity);
             case 1 -> openWarp(entity);

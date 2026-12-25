@@ -126,7 +126,8 @@ public class Earthquake extends Calamity {
         if (damageCaster && caster != null) targets.add(caster);
         for (LivingEntity entity : targets) {
             if (DisorderAuthorityPassiveAbility.skipsAoe(entity)) continue;
-            if (AbilityUtil.distanceToGround(level, entity) > 1.5) continue;
+            if (!AbilityUtil.isGroundWithin(level, entity, 1.5)) continue;
+
             double distance = entity.position().distanceTo(center);
             float strength = intensity * QuakeProfile.falloff(distance, radius);
             if (strength <= 0.02f) continue;

@@ -28,6 +28,7 @@ public class SpiritualityTideAbility extends SelectableAbility {
         super(id, 2);
         canBeUsedByNPC = false;
         canBeShared = false;
+        canBeImitated = false;
     }
 
     @Override

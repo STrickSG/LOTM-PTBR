@@ -35,6 +35,7 @@ public class FlamesOfTheAbyssAbility extends SelectableAbility {
     public FlamesOfTheAbyssAbility(String id) {
         super(id, 10);
         optimalDistance = 15.0f;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(8, 10));

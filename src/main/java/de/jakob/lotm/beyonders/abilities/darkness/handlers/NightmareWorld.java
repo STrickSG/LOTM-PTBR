@@ -2,6 +2,10 @@ package de.jakob.lotm.beyonders.abilities.darkness.handlers;
 
 import de.jakob.lotm.util.helper.AllyUtil;
 import java.util.concurrent.ConcurrentHashMap;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -33,9 +37,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -44,6 +50,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
@@ -52,6 +60,10 @@ public final class NightmareWorld {
     private static final String RETURN = "lotm_nightmare_world_return";
     private static final int TOP = 120;
     private static final Set<UUID> RESPAWN = ConcurrentHashMap.newKeySet();
+    private static final String DRAGGED = "lotm_nightmare_world_puller";
+    private static final int HOLD_RADIUS = 6;
+    private static final Set<NightmareBodyEntity> BODIES = ConcurrentHashMap.newKeySet();
+    private static final Map<UUID, ChunkPos> HELD = new HashMap<>();
 
     private NightmareWorld() {
     }
@@ -186,6 +198,7 @@ public final class NightmareWorld {
         body.yHeadRot = entity.yHeadRot;
         body.setOwner(entity.getUUID());
         body.setSession(puller.getUUID());
+        if (puller != entity) body.getPersistentData().putUUID(DRAGGED, puller.getUUID());
         if (entity instanceof ServerPlayer) body.setSkin(entity.getUUID());
         entity.level().addFreshEntity(body);
         body.holdChunk();
@@ -238,6 +251,12 @@ public final class NightmareWorld {
         ResourceLocation id = ResourceLocation.tryParse(back.getString("dim"));
         ServerLevel level = id == null ? null : entity.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, id));
         return level == null ? entity.getServer().overworld() : level;
+    }
+
+    public static boolean escape(LivingEntity entity) {
+        if (!entity.getPersistentData().contains(RETURN) || !inside(entity)) return false;
+        sendBack(entity);
+        return true;
     }
 
     private static LivingEntity sendBack(LivingEntity entity) {
@@ -346,6 +365,7 @@ public final class NightmareWorld {
             if (send(target, isle, maze, player)) pulled++;
         }
         if (pulled == 0) bar(player, "ability.lotmcraft.nightmare.world_drag_refused");
+        else hold(player.server);
     }
 
     public static void release(ServerPlayer player) {
@@ -357,6 +377,53 @@ public final class NightmareWorld {
             if (entity.getPersistentData().contains(RETURN)) sendBack(entity);
         }
         bar(player, "ability.lotmcraft.nightmare.world_released");
+    }
+
+    @SubscribeEvent
+    public static void onBodyJoin(EntityJoinLevelEvent event) {
+        if (!event.getLevel().isClientSide() && event.getEntity() instanceof NightmareBodyEntity body) BODIES.add(body);
+    }
+
+    @SubscribeEvent
+    public static void onBodyLeave(EntityLeaveLevelEvent event) {
+        if (event.getEntity() instanceof NightmareBodyEntity body) BODIES.remove(body);
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % 20 == 0) hold(event.getServer());
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        BODIES.clear();
+        HELD.clear();
+    }
+
+    private static void hold(MinecraftServer server) {
+        ServerLevel maze = maze(server);
+        if (maze == null) return;
+        Map<UUID, Isle> isles = Data.get(server).isles;
+        Set<UUID> needed = new HashSet<>();
+        for (NightmareBodyEntity body : BODIES) {
+            if (!body.isRemoved() && body.getPersistentData().hasUUID(DRAGGED)) needed.add(body.getPersistentData().getUUID(DRAGGED));
+        }
+        Iterator<Map.Entry<UUID, ChunkPos>> held = HELD.entrySet().iterator();
+        while (held.hasNext()) {
+            Map.Entry<UUID, ChunkPos> entry = held.next();
+            Isle isle = isles.get(entry.getKey());
+            if (!needed.contains(entry.getKey()) || isle == null || !entry.getValue().equals(new ChunkPos(isle.x() >> 4, isle.z() >> 4))) {
+                maze.getChunkSource().removeRegionTicket(TicketType.FORCED, entry.getValue(), HOLD_RADIUS, entry.getValue());
+                held.remove();
+            }
+        }
+        for (UUID owner : needed) {
+            Isle isle = isles.get(owner);
+            if (isle == null || HELD.containsKey(owner)) continue;
+            ChunkPos center = new ChunkPos(isle.x() >> 4, isle.z() >> 4);
+            maze.getChunkSource().addRegionTicket(TicketType.FORCED, center, HOLD_RADIUS, center);
+            HELD.put(owner, center);
+        }
     }
 
     public static boolean levelIsMaze(Level level) {

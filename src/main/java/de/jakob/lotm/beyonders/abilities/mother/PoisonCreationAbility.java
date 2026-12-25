@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.mother;
 
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.ability_entities.TendrilEntity;
 import de.jakob.lotm.entity.goals.NPCAI;
@@ -36,7 +37,7 @@ public class PoisonCreationAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3, 4));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(3500f, 1500f, 1000f, 700f, 500f, 300f, 240f));
+        dynamicSpirituality = new LinkedList<>(List.of(3500f, 1330f, 670f, 330f, 260f, 130f, 80f));
 
         baseDamage = 5f;
     }
@@ -48,7 +49,7 @@ public class PoisonCreationAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 250;
+        return 80;
     }
 
     @Override
@@ -103,12 +104,12 @@ public class PoisonCreationAbility extends SelectableAbility {
         }
 
         if (target == null) return;
-        ServerScheduler.scheduleDelayed(longest, () -> {
+        TargetLock.drop(entity, target, ServerScheduler.scheduleDelayed(longest, () -> {
             if (!target.isAlive()) return;
             afflict(entity, target, seq, 20 * 8);
             FxHandler.playOnBody(level, black ? "poison_threads_hit_black" : "poison_threads_hit", target);
             level.playSound(null, target.blockPosition(), SoundEvents.SLIME_SQUISH, SoundSource.PLAYERS, 1.2f, 0.6f);
-        }, level, () -> AbilityUtil.getTimeInArea(entity, new Location(target.position(), level)));
+        }, level, () -> AbilityUtil.getTimeInArea(entity, new Location(target.position(), level))));
     }
 
     private void createPoisonArea(ServerLevel level, LivingEntity entity) {

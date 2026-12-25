@@ -2,6 +2,7 @@
 package de.jakob.lotm.beyonders.abilities.abyss.evil;
 
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -46,7 +47,7 @@ public class EvilStacks {
         float after = Math.min(MAX_STACKS, before + amount);
         store(player, after, now(player));
         if (before < EVIL_THRESHOLD && after >= EVIL_THRESHOLD) {
-            player.sendSystemMessage(Component.literal("Sin clings to you. You are now considered evil by the order of the world.").withColor(COLOR));
+            AbilityUtil.sendActionBar(player, Component.literal("Sin clings to you. You are now considered evil by the order of the world.").withColor(COLOR));
         }
     }
 

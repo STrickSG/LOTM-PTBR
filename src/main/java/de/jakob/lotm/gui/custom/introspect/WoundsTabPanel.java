@@ -44,14 +44,29 @@ public class WoundsTabPanel {
     private static final ResourceLocation SPR_DRAWER = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "introspect/drawer");
 
     private static int[] part(WoundData.BodyPart part, int cx, int top) {
+        return part(part, cx, top, SCALE);
+    }
+
+    private static int[] part(WoundData.BodyPart part, int cx, int top, int scale) {
         return switch (part) {
-            case HEAD -> new int[]{cx - 4 * SCALE, top, 8 * SCALE, 8 * SCALE};
-            case TORSO -> new int[]{cx - 4 * SCALE, top + 8 * SCALE, 8 * SCALE, 12 * SCALE};
-            case RIGHT_ARM -> new int[]{cx - 8 * SCALE, top + 8 * SCALE, 4 * SCALE, 12 * SCALE};
-            case LEFT_ARM -> new int[]{cx + 4 * SCALE, top + 8 * SCALE, 4 * SCALE, 12 * SCALE};
-            case RIGHT_LEG -> new int[]{cx - 4 * SCALE, top + 20 * SCALE, 4 * SCALE, 12 * SCALE};
-            case LEFT_LEG -> new int[]{cx, top + 20 * SCALE, 4 * SCALE, 12 * SCALE};
+            case HEAD -> new int[]{cx - 4 * scale, top, 8 * scale, 8 * scale};
+            case TORSO -> new int[]{cx - 4 * scale, top + 8 * scale, 8 * scale, 12 * scale};
+            case RIGHT_ARM -> new int[]{cx - 8 * scale, top + 8 * scale, 4 * scale, 12 * scale};
+            case LEFT_ARM -> new int[]{cx + 4 * scale, top + 8 * scale, 4 * scale, 12 * scale};
+            case RIGHT_LEG -> new int[]{cx - 4 * scale, top + 20 * scale, 4 * scale, 12 * scale};
+            case LEFT_LEG -> new int[]{cx, top + 20 * scale, 4 * scale, 12 * scale};
         };
+    }
+
+    public static void renderBody(GuiGraphics g, WoundData data, boolean internal, int cx, int top, int scale) {
+        for (WoundData.BodyPart bodyPart : WoundData.BodyPart.values()) {
+            int[] r = part(bodyPart, cx, top, scale);
+            float health = data.health(bodyPart);
+            WoundData.Severity worst = WoundScreen.worst(WoundScreen.visibleInjuries(data, bodyPart, internal));
+            int fill = data.severed(bodyPart) ? SEVERED : health <= 0f ? DESTROYED : WoundScreen.lerpColor(DESTROYED, HEALTHY, health);
+            g.fill(r[0] - 1, r[1] - 1, r[0] + r[2] + 1, r[1] + r[3] + 1, worst == null ? OUTLINE : worst.color);
+            g.fill(r[0], r[1], r[0] + r[2], r[1] + r[3], fill);
+        }
     }
 
     private static boolean inside(int[] r, int mouseX, int mouseY) {

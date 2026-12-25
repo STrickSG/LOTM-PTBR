@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "lotmcraft:block/bounty_board"},
+    "facing=east": {"model": "lotmcraft:block/bounty_board", "y": 90},
+    "facing=south": {"model": "lotmcraft:block/bounty_board", "y": 180},
+    "facing=west": {"model": "lotmcraft:block/bounty_board", "y": 270}
+  }
+}

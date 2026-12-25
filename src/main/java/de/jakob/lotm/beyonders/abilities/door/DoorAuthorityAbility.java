@@ -29,6 +29,7 @@ public class DoorAuthorityAbility extends SelectableAbility {
 
     public DoorAuthorityAbility(String id) {
         super(id, 10);
+        canBeImitated = false;
     }
 
     @Override

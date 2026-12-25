@@ -10,5 +10,8 @@ public enum PlayerSelectionWorkType {
     FLICKER_POSSESS,
     FLICKER_ANCHOR,
     GOLEM_POSSESS,
-    GOLEM_ANCHOR
+    GOLEM_ANCHOR,
+    PLAYER_TELEPORTATION,
+    OMNISCIENCE,
+    PROPHECY
 }

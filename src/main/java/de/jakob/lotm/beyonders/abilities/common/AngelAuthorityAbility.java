@@ -4,8 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
 import de.jakob.lotm.data.ModDataComponents;
-import de.jakob.lotm.dimension.ModDimensions;
-import de.jakob.lotm.dimension.spirit_world.SpiritWorldHandler;
+import de.jakob.lotm.dimension.spirit_world.SpiritPassage;
 import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
@@ -13,11 +12,6 @@ import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
 import de.jakob.lotm.beyonders.potions.BeyonderPotion;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.ParticleUtil;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -28,8 +22,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.Vec3;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.ChatFormatting;
@@ -156,41 +148,6 @@ public class AngelAuthorityAbility extends SelectableAbility {
 
     public void spiritWorldPassage(ServerPlayer player) {
         if (player.level().isClientSide) return;
-        ServerLevel targetLevel;
-        Vec3 targetPos;
-
-        if (!player.level().dimension().equals(ModDimensions.SPIRIT_WORLD_DIMENSION_KEY)) {
-            ResourceKey spiritWorld = ResourceKey.create((ResourceKey) Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "spirit_world"));
-            targetLevel = player.getServer().getLevel(spiritWorld);
-            targetPos = SpiritWorldHandler.getCoordinatesInSpiritWorld(player.position(), targetLevel);
-            BlockPos pos = BlockPos.containing(targetPos);
-
-            while (!targetLevel.getBlockState(pos).isAir()) {
-                pos = pos.above();
-            }
-            BlockPos below = pos.below();
-            if (targetLevel.getBlockState(below).isAir()) {
-                targetLevel.setBlockAndUpdate(below, Blocks.END_STONE.defaultBlockState());
-            }
-            player.teleportTo(targetLevel, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYRot(), player.getXRot());
-
-        } else {
-            targetLevel = player.server.getLevel(Level.OVERWORLD);
-            if(targetLevel == null) return;
-
-            targetPos = SpiritWorldHandler.getCoordinatesInOverworld(player.position(), targetLevel);
-            BlockPos pos = BlockPos.containing(targetPos);
-
-            while (!targetLevel.getBlockState(pos).isAir()) {
-                pos = pos.above();
-            }
-            BlockPos below = pos.below();
-            if (targetLevel.getBlockState(below).isAir()) {
-                targetLevel.setBlockAndUpdate(below, Blocks.STONE.defaultBlockState());
-            }
-            player.teleportTo(targetLevel, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, player.getYRot(), player.getXRot());
-        }
-        ParticleUtil.spawnParticles((ServerLevel)player.level(), ParticleTypes.END_ROD, player.position(), 200, 2.0, 0.001);
-        targetLevel.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0f, 1.0f);
+        SpiritPassage.crossByAbility(player, true);
     }
 }

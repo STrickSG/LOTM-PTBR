@@ -4,7 +4,9 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import de.jakob.lotm.beyonders.quest.QuestRegistry;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.util.BeyonderData;
@@ -23,6 +25,8 @@ public class SpawnBeyonderCommand {
     
     private static final SuggestionProvider<CommandSourceStack> PATHWAY_SUGGESTIONS =
         (context, builder) -> SharedSuggestionProvider.suggest(BeyonderData.implementedPathways, builder);
+    private static final SuggestionProvider<CommandSourceStack> QUEST_SUGGESTIONS =
+        (context, builder) -> SharedSuggestionProvider.suggest(QuestRegistry.getQuests().keySet(), builder);
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("spawn_beyonder")
@@ -30,79 +34,61 @@ public class SpawnBeyonderCommand {
             .then(Commands.argument("pathway", StringArgumentType.string())
                 .suggests(PATHWAY_SUGGESTIONS)
                 .then(Commands.argument("sequence", IntegerArgumentType.integer(0, 9))
-                    .executes(context -> {
-                        // Execute on the command source (self)
-                        CommandSourceStack source = context.getSource();
-                        if (!(source.getEntity() instanceof LivingEntity livingEntity)) {
-                            source.sendFailure(Component.literal("Only living entities can use this command!"));
-                            return 0;
-                        }
-                        
-                        String pathway = StringArgumentType.getString(context, "pathway");
-                        int sequence = IntegerArgumentType.getInteger(context, "sequence");
-                        boolean hasQuest = false;
-                        boolean hasTrades = false;
-                        
-                        return executeBeyonderCommand(source, livingEntity, pathway, sequence, hasQuest, hasTrades);
-                    })
+                    .executes(context -> run(context, false, false, null))
                     .then(Commands.argument("hasQuest", BoolArgumentType.bool())
-                        .executes(context -> {
-                            // Execute on a target entity
-                            CommandSourceStack source = context.getSource();
-
-                            if (!(source.getEntity() instanceof LivingEntity livingEntity)) {
-                                source.sendFailure(Component.literal("Only living entities can use this command!"));
-                                return 0;
-                            }
-                            
-                            String pathway = StringArgumentType.getString(context, "pathway");
-                            int sequence = IntegerArgumentType.getInteger(context, "sequence");
-                            boolean hasQuest = BoolArgumentType.getBool(context, "hasQuest");
-                            boolean hasTrades = false;
-                            
-                            return executeBeyonderCommand(source, livingEntity, pathway, sequence, hasQuest, hasTrades);
-                        })
+                        .executes(context -> run(context, BoolArgumentType.getBool(context, "hasQuest"), false, null))
                         .then(Commands.argument("hasTrades", BoolArgumentType.bool())
-                            .executes(context -> {
-                                // Execute on a target entity
-                                CommandSourceStack source = context.getSource();
-
-                                if (!(source.getEntity() instanceof LivingEntity livingEntity)) {
-                                    source.sendFailure(Component.literal("Only living entities can use this command!"));
-                                    return 0;
-                                }
-
-                                String pathway = StringArgumentType.getString(context, "pathway");
-                                int sequence = IntegerArgumentType.getInteger(context, "sequence");
-                                boolean hasQuest = BoolArgumentType.getBool(context, "hasQuest");
-                                boolean hasTrades = BoolArgumentType.getBool(context, "hasTrades");
-
-                                if(hasQuest && hasTrades) {
-                                    source.sendFailure(Component.literal("Cannot have both quests and trades!"));
-                                    return 0;
-                                }
-
-                                return executeBeyonderCommand(source, livingEntity, pathway, sequence, hasQuest, hasTrades);
-                             })
+                            .executes(context -> run(context, BoolArgumentType.getBool(context, "hasQuest"),
+                                    BoolArgumentType.getBool(context, "hasTrades"), null))
+                            .then(Commands.argument("quest", StringArgumentType.word())
+                                .suggests(QUEST_SUGGESTIONS)
+                                .executes(context -> run(context, true, BoolArgumentType.getBool(context, "hasTrades"),
+                                        StringArgumentType.getString(context, "quest")))
+                            )
                         )
                     )
                 )
             )
         );
     }
+
+    private static int run(CommandContext<CommandSourceStack> context, boolean hasQuest, boolean hasTrades, String questId) {
+        CommandSourceStack source = context.getSource();
+        if (!(source.getEntity() instanceof LivingEntity livingEntity)) {
+            source.sendFailure(Component.literal("Only living entities can use this command!"));
+            return 0;
+        }
+
+        String pathway = StringArgumentType.getString(context, "pathway");
+        int sequence = IntegerArgumentType.getInteger(context, "sequence");
+
+        return executeBeyonderCommand(source, livingEntity, pathway, sequence, hasQuest, hasTrades, questId);
+    }
     
-    private static int executeBeyonderCommand(CommandSourceStack source, LivingEntity target, String pathway, int sequence, boolean hasQuest, boolean hasTrades) {
+    private static int executeBeyonderCommand(CommandSourceStack source, LivingEntity target, String pathway, int sequence, boolean hasQuest, boolean hasTrades, String questId) {
         try {
             if (!BeyonderData.pathways.contains(pathway)) {
                 source.sendFailure(Component.literal("Invalid pathway: " + pathway));
                 return 0;
             }
+            if (questId != null && QuestRegistry.getQuest(questId) == null) {
+                source.sendFailure(Component.literal("Unknown quest: " + questId));
+                return 0;
+            }
 
             BeyonderNPCEntity beyonder = new BeyonderNPCEntity(ModEntities.BEYONDER_NPC.get(), target.level(), false, BeyonderNPCEntity.RANDOM_SKIN, pathway, sequence, hasQuest, hasTrades);
+            beyonder.setPlacedByCommand(questId);
             beyonder.setPos(target.getX(), target.getY(), target.getZ());
             target.level().addFreshEntity(beyonder);
 
-            source.sendSuccess(() -> Component.literal("Spawned Beyonder with pathway: " + pathway + " and sequence: " + sequence), false);
+            String quest = beyonder.getQuestId();
+            StringBuilder message = new StringBuilder("Spawned Beyonder with pathway: " + pathway + " and sequence: " + sequence);
+            if (!quest.isEmpty()) message.append(", offering quest: ").append(quest);
+            if (beyonder.hasTrades()) message.append(", with trades");
+            source.sendSuccess(() -> Component.literal(message.toString()), false);
+            if (hasQuest && quest.isEmpty()) {
+                source.sendFailure(Component.literal("No quest can be given by a Sequence " + sequence + " " + pathway + " Beyonder; pass a quest id to force one."));
+            }
 
             return 1;
         } catch (Exception e) {

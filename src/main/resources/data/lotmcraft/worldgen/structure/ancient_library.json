@@ -1,0 +1,16 @@
+{
+  "type": "lotmcraft:tiled_template",
+  "biomes": "#lotmcraft:has_structure/library_biomes",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "template": "lotmcraft:contest/ancient_library",
+  "size": [
+    32,
+    10,
+    16
+  ],
+  "placement": "ground",
+  "ground_level": 0,
+  "max_terrain_height_difference": 6
+}

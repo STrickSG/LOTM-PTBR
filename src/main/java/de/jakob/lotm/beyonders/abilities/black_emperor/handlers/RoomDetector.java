@@ -25,6 +25,10 @@ public final class RoomDetector {
     private RoomDetector() {}
 
     public static DetectedRoom detect(ServerLevel level, BlockPos origin) {
+        return detect(level, origin, MAX_RADIUS);
+    }
+
+    public static DetectedRoom detect(ServerLevel level, BlockPos origin, int maxRadius) {
         if (!isPassable(level, origin)) return null;
 
         Set<BlockPos> interior = new HashSet<>();
@@ -35,7 +39,7 @@ public final class RoomDetector {
         queue.add(origin);
         visited.add(origin);
 
-        int r2 = MAX_RADIUS * MAX_RADIUS;
+        int r2 = maxRadius * maxRadius;
 
         while (!queue.isEmpty()) {
             BlockPos pos = queue.poll();

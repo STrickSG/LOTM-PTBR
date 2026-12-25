@@ -12,6 +12,7 @@ public class DepravedDependentsAbility extends PassiveAbility {
 
     public DepravedDependentsAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

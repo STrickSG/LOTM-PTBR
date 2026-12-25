@@ -56,8 +56,9 @@ public class DisorderAuthorityAbility extends SelectableAbility {
         super(id, 10);
         optimalDistance = 12.0f;
         canBeShared = false;
+        canBeImitated = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(40000f, 30000f, 20000f, 10000f));
+        dynamicSpirituality = new LinkedList<>(List.of(35000f, 22000f, 14000f, 8000f));
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(8, 10, 12, 14));
     }
@@ -158,7 +159,8 @@ public class DisorderAuthorityAbility extends SelectableAbility {
         if (!(event.getEntity() instanceof LivingEntity entity) || !(entity.level() instanceof ServerLevel level)) return;
         CompoundTag tag = entity.getPersistentData();
         long now = level.getGameTime();
-        if (disordered(entity) && entity.tickCount % (20 * LOOK_AWAY_SECONDS) == 0) lookAside(entity);
+        if (entity.tickCount % (20 * LOOK_AWAY_SECONDS) == 0 && disordered(entity)) lookAside(entity);
+
         if (entity instanceof ServerPlayer player && tag.contains(COORDINATES) && player.tickCount % 100 == 0) {
             long left = tag.getLong(COORDINATES) - now;
             if (left > 0) PacketHandler.sendToPlayer(player, new HideCoordinatesPacket((int) left));

@@ -7,6 +7,7 @@ import de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway.FirePlate
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.PriestFlameParticle;
 import de.jakob.lotm.util.data.PriestFlameVariants;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -51,6 +52,7 @@ public class FireArmorAbility extends ToggleAbility {
     private static int MAX;
     public FireArmorAbility(String id) {
         super(id, "burning_armor");
+        clientTicks = false;
     }
 
     @Override
@@ -105,7 +107,7 @@ public class FireArmorAbility extends ToggleAbility {
                 entity.level().playSound(null, entity.getX(), entity.getY(), entity.getZ(),
                         SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 1.0F, 0.7F);
                 FLAME_CLOAK_ACTIVE.add(entity.getUUID());
-                entity.sendSystemMessage(Component.literal("You are now shielded with fire, you are immune to the next " + plates.size() + " attacks").withStyle(ChatFormatting.GOLD));
+                AbilityUtil.sendActionBar(entity, Component.literal("You are now shielded with fire, you are immune to the next " + plates.size() + " attacks").withStyle(ChatFormatting.GOLD));
             }
         }
     }
@@ -120,7 +122,7 @@ public class FireArmorAbility extends ToggleAbility {
             if (toughnessAttribute.hasModifier(TOUGHNESS_MODIFIER_ID)) {
                 toughnessAttribute.removeModifier(TOUGHNESS_MODIFIER_ID);
                 ARMOR_SHARDS=0;
-                entity.sendSystemMessage(Component.literal("Your armor has depleted, stay safe").withStyle(ChatFormatting.DARK_RED));
+                AbilityUtil.sendActionBar(entity, Component.literal("Your armor has depleted, stay safe").withStyle(ChatFormatting.DARK_RED));
                 if(plates.isEmpty()) return;
                 for(FirePlateEntity firePlateEntity : plates) {
                     firePlateEntity.discard();
@@ -153,7 +155,8 @@ public class FireArmorAbility extends ToggleAbility {
         ARMOR_SHARDS-=COST;
         IN_IFRAME=true;
         event.getEntity().playSound(SoundEvents.BELL_RESONATE, 1.0F, 1.0F);
-        if (ARMOR_SHARDS > 0) event.getEntity().sendSystemMessage(Component.literal("Your fire armor protected you.").withStyle(ChatFormatting.RED));
+        if (ARMOR_SHARDS > 0) AbilityUtil.sendActionBar(event.getEntity(), Component.literal("Your fire armor protected you.").withStyle(ChatFormatting.RED));
+
         event.setCanceled(true);
         ServerScheduler.scheduleDelayed(20*IFRAME_DELAY, () -> IN_IFRAME=false);
         if(plates.isEmpty()) return;

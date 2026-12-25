@@ -1,0 +1,17 @@
+{
+  "type": "lotmcraft:tiled_template",
+  "biomes": "#lotmcraft:has_structure/unit_8_biomes",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "template": "lotmcraft:contest/unit_8",
+  "size": [171, 42, 115],
+  "placement": "ground",
+  "ground_level": 25,
+  "max_terrain_height_difference": 18,
+  "near": {
+    "structure_set": "lotmcraft:victorian_city_set",
+    "min_gap": 24,
+    "max_distance": 200
+  }
+}

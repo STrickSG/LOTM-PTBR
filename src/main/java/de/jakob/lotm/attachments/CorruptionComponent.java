@@ -73,6 +73,22 @@ public class CorruptionComponent {
         nonAdjMajorPathways.clear();
         nonAdjFloor = 0;
     }
+    public boolean removeNonAdj(int seq) {
+        if (!hasNonAdj() || seq < 0 || seq > 10 || nonAdjStacks[seq] <= 0) return false;
+        nonAdjStacks[seq]--;
+        nonAdjPivot = 10;
+        for (int i = 0; i < nonAdjStacks.length; i++) {
+            if (nonAdjStacks[i] > 0) {
+                nonAdjPivot = i;
+                break;
+            }
+        }
+        return true;
+    }
+    public boolean nonAdjEmpty() {
+        for (int n : nonAdjStacks) if (n > 0) return false;
+        return true;
+    }
     public Map<String, Integer> nonAdjChars() {
         Map<String, Integer> chars = new LinkedHashMap<>(adjChars());
         if (hasNonAdj()) {
@@ -81,6 +97,29 @@ public class CorruptionComponent {
             }
         }
         return chars;
+    }
+    public CharRecord peekLockingRecord() {
+        CharRecord best = null;
+        for (CharRecord r : records) {
+            if (r.pathway().equals("sun") || (r.lock() <= 0 && r.pct() <= 0)) continue;
+            if (best == null || r.charSeq() < best.charSeq()) best = r;
+        }
+        return best;
+    }
+    public boolean hasLockingRecord(String pathway) {
+        for (CharRecord r : records) {
+            if (r.pathway().equals(pathway) && (r.lock() > 0 || r.pct() > 0)) return true;
+        }
+        return false;
+    }
+    public void removeRecord(CharRecord target) {
+        for (int i = 0; i < records.size(); i++) {
+            CharRecord r = records.get(i);
+            if (!r.equals(target)) continue;
+            if (r.count() > 1) records.set(i, new CharRecord(r.pathway(), r.charSeq(), r.count() - 1, r.eatenAt(), r.kind(), r.pct(), r.lock()));
+            else records.remove(i);
+            return;
+        }
     }
     public Map<String, Integer> adjChars() {
         Map<String, Integer> chars = new LinkedHashMap<>();

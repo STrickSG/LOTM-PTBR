@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.error;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.CopiedAbilityComponent;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.IntentDistortion;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.beyonders.abilities.error.handler.ErrorUtil;
@@ -51,11 +52,12 @@ public class StealAuthorityAbility extends Ability {
         optimalDistance = 15.0f;
         cannotBeStolen = true;
 
+        canBeImitated = false;
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(40, 60));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(30000f, 20000f));
+        dynamicSpirituality = new LinkedList<>(List.of(26000f, 16000f));
     }
 
     @Override
@@ -80,6 +82,11 @@ public class StealAuthorityAbility extends Ability {
         }
 
         String pathway = BeyonderData.getPathway(target);
+        boolean wrong = IntentDistortion.distorts(target, entity);
+        if (wrong) {
+            String other = IntentDistortion.wrongPathway(target, random);
+            if (other != null) pathway = other;
+        }
         Map.Entry<String, List<String>> authority = AUTHORITIES.get(pathway);
         if (authority == null) {
             message(entity, "ability.lotmcraft.steal_authority.no_authority");
@@ -109,8 +116,10 @@ public class StealAuthorityAbility extends Ability {
         }
 
         int minutes = Math.min(8, 2 + Math.max(0, targetSeq - casterSeq));
-        for (Ability ability : affected) {
-            AbilityUtil.sealSpecificTargetAbility(entity, target, ability.getId(), "authority_theft_" + entity.getUUID(), minutes * 60 * 20);
+        if (!wrong) {
+            for (Ability ability : affected) {
+                AbilityUtil.sealSpecificTargetAbility(entity, target, ability.getId(), "authority_theft_" + entity.getUUID(), minutes * 60 * 20);
+            }
         }
 
         if (entity instanceof ServerPlayer player) {
@@ -121,13 +130,15 @@ public class StealAuthorityAbility extends Ability {
             }
         }
 
+        if (wrong) IntentDistortion.feedback(target, entity);
+
         FxHandler.playOnEntity(serverLevel, "authority_theft", target, target.getBbHeight() * 0.5, Math.max(1, target.getBbHeight() / 1.5));
         serverLevel.playSound(null, target.blockPosition(), SoundEvents.WITHER_SPAWN, SoundSource.PLAYERS, 0.6f, 1.6f);
         message(entity, "ability.lotmcraft.steal_authority.success",
                 Component.translatable("ability.lotmcraft.steal_authority.authority." + authority.getKey()), target.getName(), minutes);
         if (target instanceof ServerPlayer victim) {
-            victim.displayClientMessage(Component.translatable("ability.lotmcraft.steal_authority.victim",
-                    Component.translatable("ability.lotmcraft.steal_authority.authority." + authority.getKey())).withColor(ErrorUtil.TIME_COLOR), false);
+            AbilityUtil.sendActionBar(victim, Component.translatable("ability.lotmcraft.steal_authority.victim",
+                    Component.translatable("ability.lotmcraft.steal_authority.authority." + authority.getKey())).withColor(ErrorUtil.TIME_COLOR));
         }
     }
 

@@ -44,6 +44,7 @@ public class RebootAbility extends SelectableAbility {
         cannotBeStolen = false;
         canBeReplicated = false;
         canBeShared = false;
+        canBeImitated = false;
         canBeUsedInArtifact = false;
         dynamicSpirituality = new LinkedList<>(List.of(15000f, 10000f));
     }

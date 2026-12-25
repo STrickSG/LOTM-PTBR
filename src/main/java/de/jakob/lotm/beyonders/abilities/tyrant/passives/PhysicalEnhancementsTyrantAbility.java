@@ -29,13 +29,13 @@ public class PhysicalEnhancementsTyrantAbility extends PhysicalEnhancementsAbili
     protected List<PhysicalEnhancement> getEnhancementsForSequence(int sequenceLevel) {
         return switch (sequenceLevel) {
             case 9 -> List.of(
-                   // new PhysicalEnhancement(EnhancementType.STRENGTH, 1),
+                    new PhysicalEnhancement(EnhancementType.STRENGTH, 1),
                     //new PhysicalEnhancement(EnhancementType.RESISTANCE, 1),
-                    new PhysicalEnhancement(EnhancementType.SPEED, 1)
+                    new PhysicalEnhancement(EnhancementType.SPEED, 2)
             );
 
             case 8 -> List.of(
-                    //new PhysicalEnhancement(EnhancementType.STRENGTH, 2),
+                    new PhysicalEnhancement(EnhancementType.STRENGTH, 2),
                     new PhysicalEnhancement(EnhancementType.SPEED, 2),
                     //new PhysicalEnhancement(EnhancementType.RESISTANCE, 2),
                     new PhysicalEnhancement(EnhancementType.HEALTH, 5)
@@ -55,7 +55,7 @@ public class PhysicalEnhancementsTyrantAbility extends PhysicalEnhancementsAbili
                     new PhysicalEnhancement(EnhancementType.SPEED, 2),
                     new PhysicalEnhancement(EnhancementType.HEALTH, 7),
                     new PhysicalEnhancement(EnhancementType.NIGHT_VISION,1),
-                    new PhysicalEnhancement(EnhancementType.OXYGEN_BONUS,3),
+                    new PhysicalEnhancement(EnhancementType.OXYGEN_BONUS,19),
                     new PhysicalEnhancement(EnhancementType.DOLPHINS_GRACE,2)
             );
 

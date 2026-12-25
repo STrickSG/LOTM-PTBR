@@ -84,6 +84,7 @@ public class MaliceSeedAbility extends SelectableAbility {
         cannotBeStolen = true;
         canBeShared = false;
         hasDynamicCooldown = true;
+        canBeImitated = false;
         dynamicCooldown = new LinkedList<>(List.of(60,80,100));
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(2250f,2000f, 1750f));
@@ -449,7 +450,7 @@ public class MaliceSeedAbility extends SelectableAbility {
         String message = event.getRawText();
         ServerPlayer candidate = findRandomPlayerInBand(hostPlayer);
         String speakerName = candidate != null ? candidate.getName().getString() : "";
-        hostPlayer.sendSystemMessage(Component.literal("<" + speakerName + "> " + message));
+        AbilityUtil.sendChat(hostPlayer, Component.literal("<" + speakerName + "> " + message));
         advancePhaseFromChat(hostPlayer, caster, message.length());
     }
     private static void handleSpeakAs(ServerChatEvent event, ServerPlayer caster, UUID hostUUID) {
@@ -468,7 +469,7 @@ public class MaliceSeedAbility extends SelectableAbility {
         Component spoofed = Component.literal("<" + host.getName().getString() + "> " + message);
         for (ServerPlayer online : caster.server.getPlayerList().getPlayers()) {
             if (host instanceof ServerPlayer hostPlayer && online.getUUID().equals(hostPlayer.getUUID())) continue;
-            online.sendSystemMessage(spoofed);
+            AbilityUtil.sendChat(online, spoofed);
         }
         advancePhaseFromChat(host, caster, message.length());
     }

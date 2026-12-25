@@ -15,6 +15,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -49,7 +50,7 @@ public class BloodlineBloodDropAbility extends ToggleAbility {
     public void start(Level level, LivingEntity entity) {
         if (level.isClientSide()) return;
         entity.getPersistentData().putBoolean(ACTIVE_TAG, true);
-        if (entity instanceof ServerPlayer player) {player.displayClientMessage(Component.translatable("ability.lotmcraft.blood_drop.on"),true);}
+        if (entity instanceof ServerPlayer player) {AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.blood_drop.on"));}
     }
     @Override
     public void tick(Level level, LivingEntity entity) {
@@ -59,7 +60,7 @@ public class BloodlineBloodDropAbility extends ToggleAbility {
         if (level.isClientSide()) return;
         entity.getPersistentData().remove(ACTIVE_TAG);
         if (entity instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.blood_drop.off"), true);
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.blood_drop.off"));
         }
     }
     @SubscribeEvent

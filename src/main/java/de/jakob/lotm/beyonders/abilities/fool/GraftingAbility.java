@@ -55,6 +55,7 @@ public class GraftingAbility extends SelectableAbility {
 
         canBeUsedByNPC = false;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(20000f,10000f));

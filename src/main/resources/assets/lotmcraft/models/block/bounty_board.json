@@ -1,0 +1,53 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "board": "lotmcraft:block/bounty_board",
+    "post": "minecraft:block/dark_oak_log",
+    "wood": "minecraft:block/dark_oak_planks",
+    "particle": "minecraft:block/dark_oak_planks"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 7], "to": [3, 13, 9],
+      "faces": {
+        "north": {"uv": [0, 3, 2, 16], "texture": "#post"},
+        "south": {"uv": [0, 3, 2, 16], "texture": "#post"},
+        "east": {"uv": [0, 3, 2, 16], "texture": "#post"},
+        "west": {"uv": [0, 3, 2, 16], "texture": "#post"},
+        "down": {"uv": [0, 0, 2, 2], "texture": "#post", "cullface": "down"}
+      }
+    },
+    {
+      "from": [13, 0, 7], "to": [15, 13, 9],
+      "faces": {
+        "north": {"uv": [0, 3, 2, 16], "texture": "#post"},
+        "south": {"uv": [0, 3, 2, 16], "texture": "#post"},
+        "east": {"uv": [0, 3, 2, 16], "texture": "#post"},
+        "west": {"uv": [0, 3, 2, 16], "texture": "#post"},
+        "down": {"uv": [0, 0, 2, 2], "texture": "#post", "cullface": "down"}
+      }
+    },
+    {
+      "from": [0, 4, 7.5], "to": [16, 16, 8.5],
+      "faces": {
+        "north": {"uv": [0, 2, 16, 14], "texture": "#board"},
+        "south": {"uv": [0, 2, 16, 14], "texture": "#board"},
+        "east": {"uv": [0, 0, 1, 12], "texture": "#wood"},
+        "west": {"uv": [0, 0, 1, 12], "texture": "#wood"},
+        "up": {"uv": [0, 0, 16, 1], "texture": "#wood"},
+        "down": {"uv": [0, 0, 16, 1], "texture": "#wood"}
+      }
+    },
+    {
+      "from": [0, 15, 6.5], "to": [16, 16.5, 9.5],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 1.5], "texture": "#wood"},
+        "south": {"uv": [0, 0, 16, 1.5], "texture": "#wood"},
+        "east": {"uv": [0, 0, 3, 1.5], "texture": "#wood"},
+        "west": {"uv": [0, 0, 3, 1.5], "texture": "#wood"},
+        "up": {"uv": [0, 0, 16, 3], "texture": "#wood"},
+        "down": {"uv": [0, 0, 16, 3], "texture": "#wood"}
+      }
+    }
+  ]
+}

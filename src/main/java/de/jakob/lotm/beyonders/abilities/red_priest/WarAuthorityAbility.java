@@ -56,6 +56,7 @@ public class WarAuthorityAbility extends Ability {
         canBeShared = false;
         optimalDistance = 20f;
         hasDynamicSpirituality = true;
+        canBeImitated = false;
         dynamicSpirituality = new LinkedList<>(List.of(20000f));
     }
 

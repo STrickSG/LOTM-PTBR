@@ -15,6 +15,7 @@ public class BecomeOneWithNatureAbility extends EarthTravelToggle {
 
     public BecomeOneWithNatureAbility(String id) {
         super(id, EarthTravel.Mode.NATURE);
+        canBeImitated = false;
     }
 
     @Override

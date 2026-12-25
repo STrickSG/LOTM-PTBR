@@ -2,21 +2,17 @@ package de.jakob.lotm.beyonders.abilities.justiciar;
 
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.abyss.TheCorroderAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.IntentDistortion;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.AbilitySelectionPacket;
-import de.jakob.lotm.rendering.effectRendering.EffectIds;
-import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
-import de.jakob.lotm.util.scheduling.ServerScheduler;
+import de.jakob.lotm.util.helper.EntityCleanup;
+import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -25,7 +21,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
-import org.joml.Vector3f;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -34,13 +29,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class ProhibitionAbility extends SelectableAbility {
 
     public static final List<ProhibitionZone> ACTIVE_ZONES = new CopyOnWriteArrayList<>();
-    public static final Map<UUID, Integer> FAIL_COUNT_BY_ENTITY = new ConcurrentHashMap<>();
+    public static final Map<UUID, Integer> FAIL_COUNT_BY_ENTITY = EntityCleanup.track(new ConcurrentHashMap<>());
 
     private static final double ZONE_RADIUS = 80.0;
-
-    private static final DustParticleOptions DUST_GOLD = new DustParticleOptions(new Vector3f(1.0f, 0.75f, 0.0f), 1.4f);
-    private static final DustParticleOptions DUST_PALE = new DustParticleOptions(new Vector3f(1.0f, 0.95f, 0.6f), 0.9f);
-    private static final DustParticleOptions DUST_RED  = new DustParticleOptions(new Vector3f(0.9f, 0.15f, 0.05f), 1.1f);
+    private static final Map<UUID, Long> NEXT_BOUNDS = EntityCleanup.track(new ConcurrentHashMap<>());
 
     public ProhibitionAbility(String id) {
         super(id, 15f, "prohibition");
@@ -110,15 +102,21 @@ public class ProhibitionAbility extends SelectableAbility {
 
         if (resistor.isPresent()) {
             FAIL_COUNT_BY_ENTITY.merge(resistor.get().getUUID(), 1, Integer::sum);
-            spawnResistEffect(serverLevel, entity.position());
+            spawnResistEffect(serverLevel, entity);
             if (entity instanceof ServerPlayer sp) {
-                sp.sendSystemMessage(Component.translatable("ability.lotmcraft.prohibition.verdict_failed")
+                AbilityUtil.sendChat(sp, Component.translatable("ability.lotmcraft.prohibition.verdict_failed")
                         .withStyle(ChatFormatting.RED));
             }
             return;
         }
 
-        ProhibitionType type = ProhibitionType.values()[abilityIndex];
+        ProhibitionType chosen = ProhibitionType.values()[abilityIndex];
+        LivingEntity emperor = IntentDistortion.emperorNear(serverLevel, entity.position(), ZONE_RADIUS);
+        if (emperor != null && IntentDistortion.distorts(emperor, entity)) {
+            chosen = IntentDistortion.wrong(List.of(ProhibitionType.values()), chosen, serverLevel.random);
+            IntentDistortion.feedback(emperor, entity);
+        }
+        ProhibitionType type = chosen;
         long expiryTick = serverLevel.getGameTime() + zoneDuration;
 
         List<ProhibitionZone> ownZones = new ArrayList<>(ACTIVE_ZONES.stream()
@@ -138,12 +136,9 @@ public class ProhibitionAbility extends SelectableAbility {
 
         spawnProhibitionCastEffect(serverLevel, entity);
 
-        final double px = entity.getX(), py = entity.getY(), pz = entity.getZ();
-        EffectManager.playEffect(EffectIds.PROHIBITION, px, py, pz, serverLevel);
-        ServerScheduler.scheduleForDuration(140, 140, zoneDuration, () -> {
-            if (!newZone.isActive()) return;
-            EffectManager.playEffect(EffectIds.PROHIBITION, px, py, pz, serverLevel);
-        }, null, serverLevel);
+        FxHandler.playWide(serverLevel, "prohibition_rise", newZone.center, 1.0, ZONE_RADIUS * 2);
+        FxHandler.holdWide(serverLevel, "prohibition_hold", newZone.center, 1.0, ZONE_RADIUS * 2, 60, zoneDuration,
+                () -> newZone.isActive() && ACTIVE_ZONES.contains(newZone));
 
         String typeName = type.displayName;
         Component message = Component.literal("§6⚖ §fProhibition declared: §e" + typeName + " §6⚖")
@@ -151,7 +146,7 @@ public class ProhibitionAbility extends SelectableAbility {
 
         serverLevel.getServer().getPlayerList().getPlayers().forEach(p -> {
             if (p.level().equals(serverLevel) && p.distanceTo(entity) <= ZONE_RADIUS) {
-                p.sendSystemMessage(message);
+                AbilityUtil.sendChat(p, message);
                 p.playNotifySound(SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.7f, 0.45f);
             }
         });
@@ -164,66 +159,30 @@ public class ProhibitionAbility extends SelectableAbility {
         if (level.isClientSide) return;
         if (!(entity instanceof ServerPlayer player)) return;
 
-        Vec3 pos = entity.position();
-        double y = pos.y;
+        long now = level.getGameTime();
+        if (now < NEXT_BOUNDS.getOrDefault(player.getUUID(), 0L)) return;
+        NEXT_BOUNDS.put(player.getUUID(), now + 20);
 
         for (ProhibitionZone zone : ACTIVE_ZONES) {
             if (!zone.ownerId.equals(entity.getUUID())) continue;
             if (!zone.level.equals(level)) continue;
+            if (!zone.isActive()) continue;
 
-            for (int deg = 0; deg < 360; deg += 4) {
-                double rad = Math.toRadians(deg);
-                double x = zone.center.x + ZONE_RADIUS * Math.cos(rad);
-                double z = zone.center.z + ZONE_RADIUS * Math.sin(rad);
-
-                player.connection.send(new ClientboundLevelParticlesPacket(
-                        DUST_GOLD, true, x, y, z, 0, 0.2f, 0, 0, 1
-                ));
-                if (deg % 12 == 0) {
-                    player.connection.send(new ClientboundLevelParticlesPacket(
-                            DUST_PALE, true, x, y + 1.0, z, 0, 0.15f, 0, 0, 1
-                    ));
-                }
-            }
+            FxHandler.playWideFor(player, "prohibition_bounds", new Vec3(zone.center.x, player.getY(), zone.center.z), 1.0);
         }
     }
 
     private void spawnProhibitionCastEffect(ServerLevel level, LivingEntity caster) {
-        Vec3 center = caster.position();
-
         level.playSound(null, caster.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 1.5f, 0.9f);
         level.playSound(null, caster.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 1.0f, 0.4f);
         level.playSound(null, caster.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.7f, 0.5f);
-
-        ServerScheduler.scheduleForDuration(0, 1, 40, () -> {
-            for (int deg = 0; deg < 360; deg += 8) {
-                double rad = Math.toRadians(deg);
-                double fraction = (double) (deg) / 360.0;
-                double r = fraction * 20.0;
-                double x = center.x + r * Math.cos(rad);
-                double z = center.z + r * Math.sin(rad);
-                level.sendParticles(DUST_GOLD, x, center.y, z, 1, 0, 0.2, 0, 0);
-                if (deg % 24 == 0) {
-                    level.sendParticles(DUST_PALE, x, center.y + 0.5, z, 1, 0, 0.3, 0, 0);
-                    level.sendParticles(ParticleTypes.END_ROD, x, center.y, z, 1, 0, 0.4, 0, 0.02);
-                }
-            }
-        }, level);
-
-        ServerScheduler.scheduleForDuration(0, 3, 30, () ->
-                        ParticleUtil.spawnSphereParticles(level, DUST_GOLD, center.add(0, 1, 0), 1.5, 10),
-                level);
     }
 
-    private void spawnResistEffect(ServerLevel level, Vec3 center) {
-        level.playSound(null, (int) center.x, (int) center.y, (int) center.z,
-                SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.2f, 0.6f);
-        level.playSound(null, (int) center.x, (int) center.y, (int) center.z,
-                SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 1.5f);
+    private void spawnResistEffect(ServerLevel level, LivingEntity caster) {
+        level.playSound(null, caster.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.PLAYERS, 1.2f, 0.6f);
+        level.playSound(null, caster.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8f, 1.5f);
 
-        ParticleUtil.spawnSphereParticles(level, DUST_RED, center.add(0, 1, 0), 1.5, 24);
-        ParticleUtil.spawnSphereParticles(level, DUST_RED, center.add(0, 1, 0), 0.8, 12);
-        ParticleUtil.spawnParticles(level, ParticleTypes.SMOKE, center.add(0, 1, 0), 12, 0.6);
+        FxHandler.playOnBody(level, "law_resist", caster);
     }
 
     public enum ProhibitionType {

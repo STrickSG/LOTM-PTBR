@@ -1,0 +1,18 @@
+{
+  "type": "secret_organization",
+  "pathways": [
+    "wheel_of_fortune"
+  ],
+  "structures": [],
+  "enemies": [
+    "hermits_of_fate"
+  ],
+  "allies": [],
+  "head_trial": {
+    "target": "hermits_of_fate",
+    "pathway": "error",
+    "strongest": 3,
+    "weakest": 4,
+    "count": 2
+  }
+}

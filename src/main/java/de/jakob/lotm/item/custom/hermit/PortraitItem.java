@@ -1,5 +1,6 @@
 package de.jakob.lotm.item.custom.hermit;
 
+import de.jakob.lotm.beyonders.abilities.hermit.high.HermitHigh;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.util.BeyonderData;
@@ -66,7 +67,7 @@ public class PortraitItem extends Item {
             AbilityUtil.sendActionBar(player, Component.translatable("item.lotmcraft.portrait.far").withStyle(ChatFormatting.GRAY));
             return InteractionResultHolder.consume(stack);
         }
-        if (subject instanceof LivingEntity living && AbilityUtil.isTargetSignificantlyStronger(player, living)) {
+        if (subject instanceof LivingEntity living && (AbilityUtil.isTargetSignificantlyStronger(player, living) || HermitHigh.undivinable(player, living))) {
             AbilityUtil.sendActionBar(player, Component.translatable("item.lotmcraft.portrait.blurred").withStyle(ChatFormatting.DARK_PURPLE));
             return InteractionResultHolder.consume(stack);
         }

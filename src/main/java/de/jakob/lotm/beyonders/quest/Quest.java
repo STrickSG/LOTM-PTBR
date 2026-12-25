@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.quest;
 
+import de.jakob.lotm.beyonders.quest.dialogue.DialogueView;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.item.ModItems;
 import net.minecraft.network.chat.Component;
@@ -7,6 +8,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,7 +33,44 @@ public abstract class Quest {
     protected void onLivingDeath(LivingEntity entity) {
     }
 
+    protected void onLivingDeath(ServerPlayer player, LivingEntity entity) {
+        onLivingDeath(entity);
+    }
+
     public void startQuest(ServerPlayer player) {
+    }
+
+    public void startQuest(ServerPlayer player, @Nullable BeyonderNPCEntity giver) {
+        startQuest(player);
+    }
+
+    public void onEnd(ServerPlayer player, boolean completed) {
+    }
+
+    public boolean needsGiver() {
+        return false;
+    }
+
+    public MutableComponent getPitch(BeyonderNPCEntity npc) {
+        String key = "lotm.quest.impl." + id + ".pitch";
+        return Component.translatableWithFallback(key, getLore().getString());
+    }
+
+    public void addDialogueOptions(ServerPlayer player, LivingEntity talker, DialogueView view) {
+    }
+
+    @Nullable
+    public DialogueView onDialogue(ServerPlayer player, LivingEntity talker, String node) {
+        return null;
+    }
+
+    @Nullable
+    public DialogueView takeOverDialogue(ServerPlayer player, LivingEntity talker) {
+        return null;
+    }
+
+    protected String option(String node) {
+        return "q:" + id + ":" + node;
     }
 
     protected List<ItemStack> currencyRewardForSequence(int seq, Random random) {

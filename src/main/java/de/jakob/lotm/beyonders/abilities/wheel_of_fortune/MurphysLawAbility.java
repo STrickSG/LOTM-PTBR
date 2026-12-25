@@ -15,6 +15,7 @@ public class MurphysLawAbility extends ToggleAbility {
         super(id);
         instance = this;
         tickRate = 20;
+        canBeImitated = false;
     }
 
     @Override

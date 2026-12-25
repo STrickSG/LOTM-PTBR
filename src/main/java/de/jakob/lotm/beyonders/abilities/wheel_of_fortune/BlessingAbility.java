@@ -55,7 +55,7 @@ public class BlessingAbility extends SelectableAbility {
         canBeReplicated = false;
         canBeCopied = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(35000f, 25000f, 20000f, 15000f, 10000f));
+        dynamicSpirituality = new LinkedList<>(List.of(28000f, 18000f, 12000f, 7000f, 5500f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 2, 3, 3, 4));

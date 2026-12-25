@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 
 public class PassiveLuckScreen extends Screen {
     private static final int PANEL_WIDTH = 240;
-    private static final int PANEL_HEIGHT = 150;
+    private static final int PANEL_HEIGHT = 164;
 
     private boolean dodge;
     private boolean disasters;
@@ -19,11 +19,13 @@ public class PassiveLuckScreen extends Screen {
     private boolean luckOff;
     private int order;
     private final int sequence;
+    private final int dodges;
     private int panelX;
     private int panelY;
 
-    public PassiveLuckScreen(boolean dodge, boolean disasters, int fortune, boolean luckOff, int order, int sequence) {
+    public PassiveLuckScreen(boolean dodge, boolean disasters, int fortune, boolean luckOff, int order, int sequence, int dodges) {
         super(Component.translatable("gui.lotmcraft.passive_luck"));
+        this.dodges = dodges;
         this.dodge = dodge;
         this.disasters = disasters;
         this.fortune = fortune;
@@ -102,6 +104,8 @@ public class PassiveLuckScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         FortuneGui.header(graphics, this.font, this.title, panelX, panelY + 9, PANEL_WIDTH);
+        graphics.drawCenteredString(this.font, Component.translatable("ability.lotmcraft.passive_luck.dodges", dodges),
+                panelX + PANEL_WIDTH / 2, panelY + 148, FortuneGui.GOLD);
     }
 
     @Override

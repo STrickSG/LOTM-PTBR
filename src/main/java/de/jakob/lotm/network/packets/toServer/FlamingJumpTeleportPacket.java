@@ -1,6 +1,7 @@
 package de.jakob.lotm.network.packets.toServer;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.acting.method.FightTracker;
 import de.jakob.lotm.gui.custom.flaming_jump.FlamingJumpMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -10,6 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -59,7 +61,11 @@ public record FlamingJumpTeleportPacket(int fireIndex) implements CustomPacketPa
             }
 
             player.closeContainer();
+            LivingEntity attacker = FightTracker.attackerOf(player);
             player.teleportTo(level, tx, ty, tz, player.getYRot(), player.getXRot());
+            if (attacker != null) {
+                FightTracker.dodged(player, "flaming_jump", attacker);
+            }
             player.resetFallDistance();
         });
     }

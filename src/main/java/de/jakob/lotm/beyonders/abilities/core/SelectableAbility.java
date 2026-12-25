@@ -1,5 +1,9 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
+import de.jakob.lotm.attachments.EntityControllingComponent;
+import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.black_emperor.ExploitMindAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.handlers.ImitationHandler;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.AbilitySelectionPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -9,18 +13,52 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 public abstract class SelectableAbility extends Ability {
 
     protected final HashMap<UUID, Integer> selectedAbilities = new HashMap<>();
     protected final HashMap<UUID, Integer> castedSubAbility = new HashMap<>();
+    protected final HashMap<UUID, Integer> pickedSubAbility = new HashMap<>();
     public SelectableAbility(String id, float cooldown, String... interactionFlags) {
         super(id, cooldown, interactionFlags);
     }
 
     public int getSelectedAbilityIndex(UUID uuid) {
         return selectedAbilities.getOrDefault(uuid, 0);
+    }
+
+    public int listSequence(LivingEntity entity) {
+        int own = BeyonderData.getSequence(entity);
+        if (ImitationHandler.imitates(entity, this)) {
+            return Math.max(own, ImitationHandler.sequence(entity, this));
+        }
+
+        Integer artifact = artifactScalingMap.get(entity.getUUID());
+        if (artifact != null) {
+            return artifact;
+        }
+
+        Map<String, Integer> requirements = getRequirements();
+        String pathway = BeyonderData.getPathway(entity);
+        if (entity instanceof Player player) {
+            EntityControllingComponent control = player.getData(ModAttachments.ENTITY_CONTROLLING_COMPONENT);
+            if (control.isControlling()) {
+                Integer borrowed = requirements.get(control.getControlledEntityPathway());
+                boolean ownFirst = control.isCanUseOwnAbilities() && requirements.containsKey(pathway);
+                if (borrowed != null && borrowed >= control.getControlledEntitySequence() && !ownFirst) {
+                    return control.getControlledEntitySequence();
+                }
+            }
+        }
+
+        if (!requirements.isEmpty() && !requirements.containsKey(pathway)) {
+            int base = requirements.values().stream().mapToInt(Integer::intValue).max().orElse(own);
+            return Math.max(own, base);
+        }
+
+        return own;
     }
 
     protected abstract String[] getAllAbilityNames();
@@ -51,7 +89,12 @@ public abstract class SelectableAbility extends Ability {
             castedSubAbility.remove(entity.getUUID());
         }
 
-        if(selectedAbility >= getSequenceDependantAbilityNames(entity, BeyonderData.getSequence(entity)).length) {
+        int chaotic = ExploitMindAbility.consume(entity, getSequenceDependantAbilityNames(entity, listSequence(entity)).length);
+        if(chaotic >= 0) {
+            selectedAbility = chaotic;
+        }
+
+        if(selectedAbility >= getSequenceDependantAbilityNames(entity, listSequence(entity)).length) {
             return;
         }
 
@@ -68,7 +111,7 @@ public abstract class SelectableAbility extends Ability {
             return;
         }
 
-        if(subAbility >= getSequenceDependantAbilityNames(entity, BeyonderData.getSequence(entity)).length) {
+        if(subAbility >= getSequenceDependantAbilityNames(entity, listSequence(entity)).length) {
             return;
         }
 
@@ -96,8 +139,20 @@ public abstract class SelectableAbility extends Ability {
         castedSubAbility.put(entity.getUUID(), selectedAbility);
     }
 
+    public int getPickedSubAbility(LivingEntity entity) {
+        return pickedSubAbility.getOrDefault(entity.getUUID(), 0);
+    }
+
+    public void setPickedSubAbility(LivingEntity entity, int index) {
+        pickedSubAbility.put(entity.getUUID(), Math.max(0, index));
+    }
+
+    public String[] getWheelOptions() {
+        return new String[0];
+    }
+
     public void nextAbility(LivingEntity entity) {
-        int sequence = BeyonderData.getSequence(entity);
+        int sequence = listSequence(entity);
         if(getSequenceDependantAbilityNames(entity, sequence).length == 0)
             return;
 
@@ -115,7 +170,7 @@ public abstract class SelectableAbility extends Ability {
     }
 
     public String getSelectedAbility(LivingEntity entity) {
-        int sequence = BeyonderData.getSequence(entity);
+        int sequence = listSequence(entity);
         String[] names = getSequenceDependantAbilityNames(entity, sequence);
 
         if(names.length == 0)
@@ -137,20 +192,24 @@ public abstract class SelectableAbility extends Ability {
     }
 
     public void setSelectedAbility(ServerPlayer player, int selectedAbility) {
-        int sequence = BeyonderData.getSequence(player);
-        int count = getSequenceDependantAbilityNames(player, sequence).length;
+        setSelectedSlot(player, selectedAbility);
+    }
+
+    public void setSelectedSlot(LivingEntity entity, int selectedAbility) {
+        int sequence = listSequence(entity);
+        int count = getSequenceDependantAbilityNames(entity, sequence).length;
         if(count == 0)
             return;
 
         if(selectedAbility < 0 || selectedAbility >= count)
             return;
 
-        selectedAbilities.put(player.getUUID(), selectedAbility);
+        selectedAbilities.put(entity.getUUID(), selectedAbility);
     }
 
     public void previousAbility(LivingEntity entity) {
         // Same sequence as nextAbility() and the server's setSelectedAbility(), so both sides agree on the selection
-        int sequence = BeyonderData.getSequence(entity);
+        int sequence = listSequence(entity);
 
         if(getSequenceDependantAbilityNames(entity, sequence).length == 0)
             return;
@@ -197,7 +256,7 @@ public abstract class SelectableAbility extends Ability {
     }
 
     protected int npcSubAbilityCount(LivingEntity entity) {
-        return getSequenceDependantAbilityNames(entity, BeyonderData.getSequence(entity)).length;
+        return getSequenceDependantAbilityNames(entity, listSequence(entity)).length;
     }
 
     protected boolean npcHasSub(LivingEntity entity, int index) {

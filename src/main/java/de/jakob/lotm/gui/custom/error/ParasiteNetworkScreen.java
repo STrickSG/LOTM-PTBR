@@ -19,6 +19,7 @@ import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 public class ParasiteNetworkScreen extends Screen {
@@ -155,7 +156,7 @@ public class ParasiteNetworkScreen extends Screen {
 
             addAction(t("move_here"), bx, by + 3 * ACTION_STEP, bw, bh, deep && !controlled, () -> sendFor("parasite_move"));
             String stance = avatar.getString("stance");
-            addAction(t("stance", t("stance." + stance.toLowerCase())), bx + bw + 4, by + 3 * ACTION_STEP, bw, bh, deep && !controlled, () -> {
+            addAction(t("stance", t("stance." + stance.toLowerCase(Locale.ROOT))), bx + bw + 4, by + 3 * ACTION_STEP, bw, bh, deep && !controlled, () -> {
                 CompoundTag tag = new CompoundTag();
                 tag.putUUID("id", selected);
                 tag.putString("stance", nextStance(stance));
@@ -327,8 +328,8 @@ public class ParasiteNetworkScreen extends Screen {
         }
 
         if ("DEEP".equals(stage)) {
-            drawClipped(graphics, t("orders", t("movement." + avatar.getString("movement").toLowerCase()),
-                    t("stance." + avatar.getString("stance").toLowerCase())), dx, dy, dw, 0xBBBBBB, false);
+            drawClipped(graphics, t("orders", t("movement." + avatar.getString("movement").toLowerCase(Locale.ROOT)),
+                    t("stance." + avatar.getString("stance").toLowerCase(Locale.ROOT))), dx, dy, dw, 0xBBBBBB, false);
             dy += line;
         }
 

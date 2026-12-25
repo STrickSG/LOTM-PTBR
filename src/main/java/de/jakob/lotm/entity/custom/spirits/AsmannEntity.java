@@ -2,7 +2,12 @@ package de.jakob.lotm.entity.custom.spirits;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.story.data.StoryDefinition;
+import de.jakob.lotm.story.engine.StoryLocations;
+import de.jakob.lotm.story.engine.StoryManager;
+import de.jakob.lotm.story.engine.StorySavedData;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -10,6 +15,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -30,11 +39,16 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Map;
 
 public class AsmannEntity extends Monster {
 
@@ -73,6 +87,12 @@ public class AsmannEntity extends Monster {
 
     private int waterCooldownTicks = 100 + this.random.nextInt(BREACH_MAX_INTERVAL - 100);
     private int breachTicksLeft = 0;
+
+    private static final int MIN_OCEAN_DEPTH = 24;
+    private static final int MIN_SPAWN_DEPTH = 16;
+    private static final int[] SHORE_CHECK_RADII = {48, 96};
+    private static final int SHORE_MIN_DEPTH = 8;
+    private static final int STORY_STRUCTURE_MARGIN = 128;
 
     public AsmannEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -139,6 +159,67 @@ public class AsmannEntity extends Monster {
     @Override
     public boolean checkSpawnRules(LevelAccessor level, MobSpawnType spawnType) {
         return true;
+    }
+
+    public static boolean checkAsmannSpawnRules(EntityType<AsmannEntity> type, ServerLevelAccessor level, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
+        if (spawnType != MobSpawnType.NATURAL && spawnType != MobSpawnType.CHUNK_GENERATION) {
+            return Mob.checkMobSpawnRules(type, level, spawnType, pos, random);
+        }
+        if (level.getDifficulty() == Difficulty.PEACEFUL) return false;
+
+        if (!level.getBiome(pos).is(BiomeTags.IS_OCEAN)) {
+            if (!Mob.checkMobSpawnRules(type, level, spawnType, pos, random)) return false;
+        } else if (!isDeepOpenOcean(level, pos)) {
+            return false;
+        }
+
+        return !isNearStoryStructure(level.getLevel(), pos);
+    }
+
+    private static boolean isDeepOpenOcean(ServerLevelAccessor level, BlockPos pos) {
+        int seaLevel = level.getSeaLevel();
+        if (pos.getY() > seaLevel - MIN_SPAWN_DEPTH) return false;
+        if (!level.getFluidState(pos).is(FluidTags.WATER) || !level.getFluidState(pos.above()).is(FluidTags.WATER)) return false;
+
+        BlockPos.MutableBlockPos cursor = pos.mutable();
+        while (cursor.getY() > level.getMinBuildHeight() && level.getFluidState(cursor).is(FluidTags.WATER)) {
+            cursor.move(0, -1, 0);
+        }
+        if (cursor.getY() > seaLevel - MIN_OCEAN_DEPTH) return false;
+
+        for (int radius : SHORE_CHECK_RADII) {
+            for (int i = 0; i < 8; i++) {
+                double angle = Math.PI / 4 * i;
+                int x = pos.getX() + (int) Math.round(Math.cos(angle) * radius);
+                int z = pos.getZ() + (int) Math.round(Math.sin(angle) * radius);
+                BlockPos sample = new BlockPos(x, seaLevel, z);
+                if (!level.getBiome(sample).is(BiomeTags.IS_OCEAN)) return false;
+                if (level.hasChunkAt(sample) && level.getHeight(Heightmap.Types.OCEAN_FLOOR, x, z) > seaLevel - SHORE_MIN_DEPTH) return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isNearStoryStructure(ServerLevel level, BlockPos pos) {
+        StoryDefinition story = StoryManager.activeStory(level.getServer());
+        if (story == null) return false;
+
+        long margin = STORY_STRUCTURE_MARGIN;
+        for (BoundingBox box : StoryLocations.footprints(level.getServer(), story, level.dimension()).values()) {
+            if (pos.getX() >= box.minX() - margin && pos.getX() <= box.maxX() + margin
+                    && pos.getZ() >= box.minZ() - margin && pos.getZ() <= box.maxZ() + margin) {
+                return true;
+            }
+        }
+
+        Map<String, GlobalPos> locations = StorySavedData.get(level.getServer()).locations(story.id().toString());
+        for (GlobalPos location : locations.values()) {
+            if (!location.dimension().equals(level.dimension())) continue;
+            long dx = pos.getX() - location.pos().getX();
+            long dz = pos.getZ() - location.pos().getZ();
+            if (dx * dx + dz * dz <= margin * margin) return true;
+        }
+        return false;
     }
 
     @Override
@@ -325,4 +406,4 @@ public class AsmannEntity extends Monster {
             asmann.telekinesisCooldown = TELEKINESIS_COOLDOWN;
         }
     }
-}
+}

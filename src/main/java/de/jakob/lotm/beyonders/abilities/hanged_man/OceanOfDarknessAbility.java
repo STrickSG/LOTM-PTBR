@@ -16,6 +16,7 @@ public class OceanOfDarknessAbility extends Ability {
     public OceanOfDarknessAbility(String id) {
         super(id, 45f, "darkness");
         optimalDistance = 10.0f;
+        canBeImitated = false;
     }
 
     @Override

@@ -1,8 +1,10 @@
 package de.jakob.lotm.network.packets.toServer;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.moon.MoonHonorific;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.TokenStream;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.playerMap.HonorificName;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
@@ -59,35 +61,35 @@ public record SetHonorificNamePacket(LinkedList<String> lines) implements Custom
                 int sequence = BeyonderData.getSequence(player);
 
                 if (sequence >= 4) {
-                    player.sendSystemMessage(Component.literal(
+                    AbilityUtil.sendActionBar(player, Component.literal(
                             "You must be sequence 3 or higher to utilize honorific name!")
                             .withStyle(ChatFormatting.RED));
                     return;
                 }
 
                 if (sequence == 3 && lines.size() != 5) {
-                    player.sendSystemMessage(Component.literal(
+                    AbilityUtil.sendActionBar(player, Component.literal(
                             "You must have 5 lines in honorific name as sequence 3")
                             .withStyle(ChatFormatting.RED));
                     return;
                 }
 
                 if (sequence == 2 && lines.size() < 4) {
-                    player.sendSystemMessage(Component.literal(
+                    AbilityUtil.sendActionBar(player, Component.literal(
                             "You must have 4 lines in honorific name as sequence 2")
                             .withStyle(ChatFormatting.RED));
                     return;
                 }
 
                 if (lines.size() < 3) {
-                    player.sendSystemMessage(Component.literal(
+                    AbilityUtil.sendActionBar(player, Component.literal(
                             "You must provide at least 3 lines.")
                             .withStyle(ChatFormatting.RED));
                     return;
                 }
 
                 if (lines.stream().distinct().count() != lines.size()) {
-                    player.sendSystemMessage(Component.literal(
+                    AbilityUtil.sendActionBar(player, Component.literal(
                             "Each line must be different!")
                             .withStyle(ChatFormatting.RED));
                     return;
@@ -95,7 +97,7 @@ public record SetHonorificNamePacket(LinkedList<String> lines) implements Custom
 
                 for (String line : lines) {
                     if (line.length() >= HonorificName.MAX_LENGTH) {
-                        player.sendSystemMessage(Component.literal(
+                        AbilityUtil.sendActionBar(player, Component.literal(
                                 "Maximum length of a line is " + HonorificName.MAX_LENGTH + "!")
                                 .withStyle(ChatFormatting.RED));
                         return;
@@ -103,7 +105,7 @@ public record SetHonorificNamePacket(LinkedList<String> lines) implements Custom
 
                     var stream = new TokenStream(line);
                     if(stream.getTotalSize() < 3){
-                        player.sendSystemMessage(Component.literal(
+                        AbilityUtil.sendActionBar(player, Component.literal(
                                         "Honorific name line must contain more than 3 worlds")
                                 .withStyle(ChatFormatting.RED));
                         return;
@@ -112,7 +114,7 @@ public record SetHonorificNamePacket(LinkedList<String> lines) implements Custom
 
                 String pathway = BeyonderData.getPathway(player);
                 if (!HonorificName.validate(pathway, lines)) {
-                    player.sendSystemMessage(Component.literal(
+                    AbilityUtil.sendActionBar(player, Component.literal(
                             "Honorific name must contain these words in each line:\n "
                                     + HonorificName.getMustHaveWords(pathway))
                             .withStyle(ChatFormatting.RED));
@@ -120,12 +122,13 @@ public record SetHonorificNamePacket(LinkedList<String> lines) implements Custom
                 }
 
                 BeyonderData.setHonorificName(player, new HonorificName(lines));
-                player.sendSystemMessage(Component.literal(
+                MoonHonorific.onHonorificNameSet(player, lines);
+                AbilityUtil.sendActionBar(player, Component.literal(
                         "Honorific name set successfully!")
                         .withStyle(ChatFormatting.GREEN));
 
             } catch (Exception e) {
-                player.sendSystemMessage(Component.literal(
+                AbilityUtil.sendActionBar(player, Component.literal(
                         "Failed to set honorific name: " + e.getMessage())
                         .withStyle(ChatFormatting.RED));
             }

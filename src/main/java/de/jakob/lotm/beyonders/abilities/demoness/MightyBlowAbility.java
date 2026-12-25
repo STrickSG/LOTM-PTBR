@@ -41,7 +41,7 @@ public class MightyBlowAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 2, 2, 3, 3, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(2000f, 700f, 600f, 300f, 200f, 200f, 125f, 90f, 40f, 40f, 20f));
+        dynamicSpirituality = new LinkedList<>(List.of(2000f, 700f, 600f, 300f, 200f, 130f, 80f, 52f, 13f, 12f, 12f));
 
         baseDamage = 5f;
     }
@@ -53,7 +53,7 @@ public class MightyBlowAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 15;
+        return 12;
     }
 
     @Override

@@ -1,0 +1,783 @@
+{
+ "pathway": "red_priest",
+ "thread": "war: the hunt, fire, provocation, strategy and conquest. Everyone is prey and hunter",
+ "sequences": {
+  "9": [
+   {
+    "id": "red_priest_9_surface",
+    "tier": "surface",
+    "name": "Hunter - Surface",
+    "hint": "Do what the name Hunter says, plainly. It has to do with how you kill or everyday deeds.",
+    "rule": "Kill animals; place traps; follow tracks\nHow: Kill an animal  OR  Set a trap",
+    "realization": "So that is what a Hunter does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target:animal"
+      ],
+      "base": 1.0,
+      "text": "Kill animals; place traps; follow tracks"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:trap_set"
+      ],
+      "base": 1.0,
+      "text": "Kill animals; place traps; follow tracks"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_9_deeper",
+    "tier": "deeper",
+    "name": "Hunter - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Track a mob through a Settlement for 60 s while it never Sees you, then kill it\nHow: Kill something - in a settlement, the target had not seen you in the last 60 s",
+    "realization": "A Hunter does not just do it. A Hunter does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "in_settlement",
+       "target_unseen_last:1200"
+      ],
+      "base": 1.0,
+      "text": "Track a mob through a Settlement for 60 s while it never Sees you, then kill it"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_9_core",
+    "tier": "core",
+    "name": "Hunter - Core",
+    "hint": "What does it really mean to be a Hunter? Look past the name. It has to do with how you kill.",
+    "rule": "Either reading counts until you realize it.\nUpright - The city is a jungle: stalk prey in a Settlement for 60 s Unseen, first hit Unaware, and kill it (worked example): Kill something - in a settlement, the target had not seen you in the last 60 s, the target did not see it coming\nReversed - Be targeted by a hostile Beyonder NPC and kill it within 60 s: Kill a hostile Beyonder NPC - that had been hunting you, lasting at least 0 s",
+    "realization": "Now I understand what the name means. I am a Hunter.",
+    "readings": [
+     {
+      "name": "Upright: The city is a jungle: stalk prey in a Settlement for 60 s Unseen, first hit Unaware, and kill it (worked example)",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "in_settlement",
+         "target_unseen_last:1200",
+         "target_unaware"
+        ],
+        "base": 1.0,
+        "text": "The city is a jungle: stalk prey in a Settlement for 60 s Unseen, first hit Unaware, and kill it (worked example)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Be targeted by a hostile Beyonder NPC and kill it within 60 s",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "tag:hunted_me",
+         "target:hostile_npc",
+         "fight_duration:1"
+        ],
+        "base": 1.0,
+        "text": "Be targeted by a hostile Beyonder NPC and kill it within 60 s"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "red_priest_8_surface",
+    "tier": "surface",
+    "name": "Provoker - Surface",
+    "hint": "Do what the name Provoker says, plainly. It has to do with your powers.",
+    "rule": "Taunt a mob into attacking\nHow: Use Provoking",
+    "realization": "So that is what a Provoker does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:provoking"
+      ],
+      "base": 1.0,
+      "text": "Taunt a mob into attacking"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_8_deeper",
+    "tier": "deeper",
+    "name": "Provoker - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "A provoked enemy misses or walks into a trap, and you Win\nHow: Win a fight - with at least 1 enemy attack missing you, using provoking in the fight  OR  Win a fight - within 30 s after you had a trap spring",
+    "realization": "A Provoker does not just do it. A Provoker does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_misses:1",
+       "fight_used:provoking"
+      ],
+      "base": 1.0,
+      "text": "A provoked enemy misses or walks into a trap, and you Win"
+     },
+     {
+      "trigger": "fight_won",
+      "when": [
+       "within:trap_sprung:600"
+      ],
+      "base": 1.0,
+      "text": "A provoked enemy misses or walks into a trap, and you Win"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_8_core",
+    "tier": "core",
+    "name": "Provoker - Core",
+    "hint": "What does it really mean to be a Provoker? Look past the name. It has to do with how you win fights or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Provoke a Stronger Beyonder into a Fight in a spot you prepared (traps, fire, cohort): Win a fight - against someone stronger than you, using provoking in the fight, within 60 s after you had a trap spring\nReversed - Provoke a Subject into defending itself or its Settlement: Use Provoking - the target is a villager or an iron golem, in a settlement",
+    "realization": "Now I understand what the name means. I am a Provoker.",
+    "readings": [
+     {
+      "name": "Upright: Provoke a Stronger Beyonder into a Fight in a spot you prepared (traps, fire, cohort)",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_stronger",
+         "fight_used:provoking",
+         "within:trap_sprung:1200"
+        ],
+        "base": 1.0,
+        "text": "Provoke a Stronger Beyonder into a Fight in a spot you prepared (traps, fire, cohort)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Provoke a Subject into defending itself or its Settlement",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:provoking",
+         "target:villager|golem",
+         "in_settlement"
+        ],
+        "base": 1.0,
+        "text": "Provoke a Subject into defending itself or its Settlement"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "red_priest_7_surface",
+    "tier": "surface",
+    "name": "Pyromaniac - Surface",
+    "hint": "Do what the name Pyromaniac says, plainly. It has to do with everyday deeds or your powers.",
+    "rule": "Set fires; use a fire ability\nHow: Set something on fire with flint and steel  OR  Use Pyrokinesis, Fire Armor or Flame",
+    "realization": "So that is what a Pyromaniac does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:set_fire"
+      ],
+      "base": 1.0,
+      "text": "Set fires; use a fire ability"
+     },
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:pyrokinesis|fire_armor|flame"
+      ],
+      "base": 1.0,
+      "text": "Set fires; use a fire ability"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_7_deeper",
+    "tier": "deeper",
+    "name": "Pyromaniac - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight with fire damage only\nHow: Win a fight - dealing all damage with fire",
+    "realization": "A Pyromaniac does not just do it. A Pyromaniac does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_damage_only:fire"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight with fire damage only"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_7_core",
+    "tier": "core",
+    "name": "Pyromaniac - Core",
+    "hint": "What does it really mean to be a Pyromaniac? Look past the name. It has to do with everyday deeds or where and how you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - Burn down a hostile camp or outpost (destroy its spawner, banner or loot): Break a mob spawner\nReversed - Light a fire that keeps an Ally warm through a snowy night: Stay near an ally for 5 min - in a snow, frozen or ice biome, at night",
+    "realization": "Now I understand what the name means. I am a Pyromaniac.",
+    "readings": [
+     {
+      "name": "Upright: Burn down a hostile camp or outpost (destroy its spawner, banner or loot)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:spawner_destroyed"
+        ],
+        "base": 1.0,
+        "text": "Burn down a hostile camp or outpost (destroy its spawner, banner or loot)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Light a fire that keeps an Ally warm through a snowy night",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:near_ally:6000",
+         "in_biome:snow|frozen|ice",
+         "night"
+        ],
+        "base": 1.0,
+        "text": "Light a fire that keeps an Ally warm through a snowy night"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "red_priest_6_surface",
+    "tier": "surface",
+    "name": "Conspirer - Surface",
+    "hint": "Do what the name Conspirer says, plainly. It has to do with everyday deeds.",
+    "rule": "Place traps or set an ambush\nHow: Set a trap",
+    "realization": "So that is what a Conspirer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:trap_set"
+      ],
+      "base": 1.0,
+      "text": "Place traps or set an ambush"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_6_deeper",
+    "tier": "deeper",
+    "name": "Conspirer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight that opened with an ambush you set up\nHow: Win a fight - starting with a surprise attack",
+    "realization": "A Conspirer does not just do it. A Conspirer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_ambush"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight that opened with an ambush you set up"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_6_core",
+    "tier": "core",
+    "name": "Conspirer - Core",
+    "hint": "What does it really mean to be a Conspirer? Look past the name. It has to do with how you win fights or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Win a battle where your cohort or Allies dealt most of the damage under your plan: Win a fight - with your allies, summons or marionettes dealing at least 50% of the damage, with an ally within 16 blocks\nReversed - Lure an enemy into a trap it thinks is its own (it chased you into it): Have your trap catch something - the target was attacking you",
+    "realization": "Now I understand what the name means. I am a Conspirer.",
+    "readings": [
+     {
+      "name": "Upright: Win a battle where your cohort or Allies dealt most of the damage under your plan",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_owned_share:0.5",
+         "fight_allies_near"
+        ],
+        "base": 1.0,
+        "text": "Win a battle where your cohort or Allies dealt most of the damage under your plan"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Lure an enemy into a trap it thinks is its own (it chased you into it)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:trap_sprung",
+         "target_targeting_me"
+        ],
+        "base": 1.0,
+        "text": "Lure an enemy into a trap it thinks is its own (it chased you into it)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "red_priest_5_surface",
+    "tier": "surface",
+    "name": "Reaper - Surface",
+    "hint": "Do what the name Reaper says, plainly. It has to do with how you kill.",
+    "rule": "Strike a weak point; execute an enemy below 20% health\nHow: Kill something - the target is below 20% health",
+    "realization": "So that is what a Reaper does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target_low:0.2"
+      ],
+      "base": 1.0,
+      "text": "Strike a weak point; execute an enemy below 20% health"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_5_deeper",
+    "tier": "deeper",
+    "name": "Reaper - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Land the killing blow on a Stronger foe at the right moment\nHow: Kill something - the target is stronger than you",
+    "realization": "A Reaper does not just do it. A Reaper does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target_stronger"
+      ],
+      "base": 1.0,
+      "text": "Land the killing blow on a Stronger foe at the right moment"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_5_core",
+    "tier": "core",
+    "name": "Reaper - Core",
+    "hint": "What does it really mean to be a Reaper? Look past the name. It has to do with how you win fights or walking away from fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Kill 10+ enemies in one engagement: Win a fight - killing at least 10\nReversed - Spare a foe at 1 HP: Escape a fight (they give up on you) without dealing any damage - the target is below 5% health",
+    "realization": "Now I understand what the name means. I am a Reaper.",
+    "readings": [
+     {
+      "name": "Upright: Kill 10+ enemies in one engagement",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_kills:10"
+        ],
+        "base": 1.0,
+        "text": "Kill 10+ enemies in one engagement"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Spare a foe at 1 HP",
+      "deeds": [
+       {
+        "trigger": "escape",
+        "when": [
+         "target_low:0.05",
+         "fight_no_damage_dealt"
+        ],
+        "base": 1.0,
+        "text": "Spare a foe at 1 HP"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "red_priest_4_surface",
+    "tier": "surface",
+    "name": "Iron-blooded Knight - Surface",
+    "hint": "Do what the name Iron-blooded Knight says, plainly. It has to do with your powers.",
+    "rule": "Lead your cohort or summoned soldiers\nHow: Use Chain Of Command, War Cry, Puppet Soldier or Flame Clones",
+    "realization": "So that is what a Iron-blooded Knight does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:chain_of_command|war_cry|puppet_soldier|flame_clones"
+      ],
+      "base": 1.0,
+      "text": "Lead your cohort or summoned soldiers"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_4_deeper",
+    "tier": "deeper",
+    "name": "Iron-blooded Knight - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a battle where your cohort deals most of the damage\nHow: Win a fight - with your allies, summons or marionettes dealing at least 50% of the damage",
+    "realization": "A Iron-blooded Knight does not just do it. A Iron-blooded Knight does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_owned_share:0.5"
+      ],
+      "base": 1.0,
+      "text": "Win a battle where your cohort deals most of the damage"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_4_core",
+    "tier": "core",
+    "name": "Iron-blooded Knight - Core",
+    "hint": "What does it really mean to be a Iron-blooded Knight? Look past the name. It has to do with how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Win a battle with 10+ enemies without retreating 16+ blocks: Win a fight - against at least 10 enemies, without retreating more than 16 blocks once you were low\nReversed - Hold a position until help arrives while below 25% health: Win a fight - dropping below 25% health, without retreating more than 8 blocks once you were low, with an ally within 16 blocks",
+    "realization": "Now I understand what the name means. I am a Iron-blooded Knight.",
+    "readings": [
+     {
+      "name": "Upright: Win a battle with 10+ enemies without retreating 16+ blocks",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_enemies:10",
+         "fight_no_retreat:16"
+        ],
+        "base": 1.0,
+        "text": "Win a battle with 10+ enemies without retreating 16+ blocks"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Hold a position until help arrives while below 25% health",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_min_health:0.25",
+         "fight_no_retreat:8",
+         "fight_allies_near"
+        ],
+        "base": 1.0,
+        "text": "Hold a position until help arrives while below 25% health"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "red_priest_3_surface",
+    "tier": "surface",
+    "name": "War Bishop - Surface",
+    "hint": "Do what the name War Bishop says, plainly. It has to do with your powers.",
+    "rule": "Bless troops; read the battlefield\nHow: Use War Song, War Cry, Essence Of War or Fog Of War",
+    "realization": "So that is what a War Bishop does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:war_song|war_cry|essence_of_war|fog_of_war"
+      ],
+      "base": 1.0,
+      "text": "Bless troops; read the battlefield"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_3_deeper",
+    "tier": "deeper",
+    "name": "War Bishop - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Move cohort members mid-battle and they turn it\nHow: Win a fight - with an ally within 16 blocks, using chain of command or war song in the fight",
+    "realization": "A War Bishop does not just do it. A War Bishop does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_allies_near",
+       "fight_used:chain_of_command|war_song"
+      ],
+      "base": 1.0,
+      "text": "Move cohort members mid-battle and they turn it"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_3_core",
+    "tier": "core",
+    "name": "War Bishop - Core",
+    "hint": "What does it really mean to be a War Bishop? Look past the name. It has to do with how you win fights or walking away from fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Command your cohort or Allies to win battles on 3 consecutive days: Win a fight - with an ally within 16 blocks, on 3 days in a row (then every further day)\nReversed - End a story conflict through a peace choice (story deed): Escape a fight (they give up on you) without dealing any damage - against a hostile Beyonder NPC, a raider or a player",
+    "realization": "Now I understand what the name means. I am a War Bishop.",
+    "readings": [
+     {
+      "name": "Upright: Command your cohort or Allies to win battles on 3 consecutive days",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_allies_near",
+         "streak:rp_war_days:3"
+        ],
+        "base": 1.0,
+        "text": "Command your cohort or Allies to win battles on 3 consecutive days"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: End a story conflict through a peace choice (story deed)",
+      "deeds": [
+       {
+        "trigger": "escape",
+        "when": [
+         "fight_target:hostile_npc|raider|player",
+         "fight_no_damage_dealt"
+        ],
+        "base": 1.0,
+        "text": "End a story conflict through a peace choice (story deed)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "red_priest_2_surface",
+    "tier": "surface",
+    "name": "Weather Warlock - Surface",
+    "hint": "Do what the name Weather Warlock says, plainly. It has to do with your powers.",
+    "rule": "Bend weather in battle\nHow: Use Weather Manipulation or Calm The Weather",
+    "realization": "So that is what a Weather Warlock does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:weather_manipulation|calm_the_weather"
+      ],
+      "base": 1.0,
+      "text": "Bend weather in battle"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_2_deeper",
+    "tier": "deeper",
+    "name": "Weather Warlock - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a battle after changing the weather\nHow: Win a fight - while the weather changed during the fight",
+    "realization": "A Weather Warlock does not just do it. A Weather Warlock does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_weather_changed"
+      ],
+      "base": 1.0,
+      "text": "Win a battle after changing the weather"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_2_core",
+    "tier": "core",
+    "name": "Weather Warlock - Core",
+    "hint": "What does it really mean to be a Weather Warlock? Look past the name. It has to do with how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Win a siege before the enemy reaches your walls: Win a fight - against a raider, in a settlement, killing at least 5\nReversed - Give the weather to your enemy and win anyway: Win a fight - while the weather changed during the fight, dropping below 50% health",
+    "realization": "Now I understand what the name means. I am a Weather Warlock.",
+    "readings": [
+     {
+      "name": "Upright: Win a siege before the enemy reaches your walls",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_target:raider",
+         "in_settlement",
+         "fight_kills:5"
+        ],
+        "base": 1.0,
+        "text": "Win a siege before the enemy reaches your walls"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Give the weather to your enemy and win anyway",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_weather_changed",
+         "fight_min_health:0.5"
+        ],
+        "base": 1.0,
+        "text": "Give the weather to your enemy and win anyway"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "red_priest_1_surface",
+    "tier": "surface",
+    "name": "Conqueror - Surface",
+    "hint": "Do what the name Conqueror says, plainly. It has to do with your powers.",
+    "rule": "Conquer territory\nHow: Use Conquering or Flame Authority",
+    "realization": "So that is what a Conqueror does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:conquering|flame_authority"
+      ],
+      "base": 1.0,
+      "text": "Conquer territory"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_1_deeper",
+    "tier": "deeper",
+    "name": "Conqueror - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with where you spend your time.",
+    "rule": "Take a hostile camp or region and hold it for 3 days\nHow: Spend a minute - inside a structure like outpost, camp or fort, (counts once you have done it with 3 different days, then for each new one)",
+    "realization": "A Conqueror does not just do it. A Conqueror does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "minute",
+      "when": [
+       "in_structure:outpost|camp|fort",
+       "distinct:rp_held_days:3:day"
+      ],
+      "base": 1.0,
+      "text": "Take a hostile camp or region and hold it for 3 days"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_1_hold",
+    "tier": "hold",
+    "name": "Conqueror - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Conqueror from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "hand a conquered place back (abandon it for a week)\nHow: Get through a whole in-game day - having no kills today, having no fights today",
+    "realization": "I hold the Conqueror. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:kills:1",
+       "day_num_below:fights:1"
+      ],
+      "base": 1.0,
+      "text": "hand a conquered place back (abandon it for a week)"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "red_priest_0_surface",
+    "tier": "surface",
+    "name": "Red Priest - Surface",
+    "hint": "Do what the name Red Priest says, plainly. It has to do with your powers.",
+    "rule": "Become war itself\nHow: Use War Authority, Destruction Authority or Red Priest Disaster",
+    "realization": "So that is what a Red Priest does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:war_authority|destruction_authority|red_priest_disaster"
+      ],
+      "base": 1.0,
+      "text": "Become war itself"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_0_deeper",
+    "tier": "deeper",
+    "name": "Red Priest - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Make 10+ others fight for your cause\nHow: Win a fight - with your allies, summons or marionettes dealing at least 50% of the damage, with an ally within 16 blocks",
+    "realization": "A Red Priest does not just do it. A Red Priest does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_owned_share:0.5",
+       "fight_allies_near"
+      ],
+      "base": 1.0,
+      "text": "Make 10+ others fight for your cause"
+     }
+    ]
+   },
+   {
+    "id": "red_priest_0_hold",
+    "tier": "hold",
+    "name": "Red Priest - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Red Priest from becoming only the role? It has to do with walking away from fights.",
+    "rule": "let a fight end without joining it\nHow: Escape a fight (they give up on you) without dealing any damage - with an ally within 16 blocks",
+    "realization": "I hold the Red Priest. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "escape",
+      "when": [
+       "fight_no_damage_dealt",
+       "fight_allies_near"
+      ],
+      "base": 1.0,
+      "text": "let a fight end without joining it"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "day_end",
+   "when": [
+    "day_num_below:kills:1",
+    "day_num_at_least:near_ally:6000"
+   ],
+   "base": 1.0,
+   "text": "an in-game day within 32 blocks of your cohort or /team with no kills."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "That one is weak. Wounded. Easy.",
+   "The streets smell like a hunting ground.",
+   "Let it burn. It would be beautiful.",
+   "War is the honest state of things.",
+   "Somebody should start something."
+  ],
+  "effect": "predator"
+ }
+}

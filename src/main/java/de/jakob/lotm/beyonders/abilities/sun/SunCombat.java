@@ -99,6 +99,15 @@ public final class SunCombat {
         return false;
     }
 
+    public static float maxBuff(int sequence) {
+        if (sequence <= 0) return 4.0f;
+        if (sequence <= 2) return 3.4f;
+        if (sequence <= 4) return 2.8f;
+        if (sequence <= 6) return 2.6f;
+        if (sequence <= 7) return 1.3f;
+        return 1.0f;
+    }
+
     public static float outgoingMultiplier(LivingEntity attacker, LivingEntity victim, DamageSource source) {
         float tier = 1f;
         if (has(attacker, State.HOLY_OATH) || has(attacker, State.PURIFICATION_HALO)) tier = Math.max(tier, 1.3f);

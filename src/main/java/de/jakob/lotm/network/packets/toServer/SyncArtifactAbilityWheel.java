@@ -1,6 +1,7 @@
 package de.jakob.lotm.network.packets.toServer;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
 import de.jakob.lotm.data.ModDataComponents;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -35,8 +36,9 @@ public record SyncArtifactAbilityWheel (int index) implements CustomPacketPayloa
                 stack = player.getItemInHand(InteractionHand.OFF_HAND);
             }
 
-            if (stack.has(ModDataComponents.SEALED_ARTIFACT_DATA)) {
-                stack.set(ModDataComponents.SEALED_ARTIFACT_SELECTED, packet.index());
+            SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
+            if (data != null && !data.abilities().isEmpty()) {
+                stack.set(ModDataComponents.SEALED_ARTIFACT_SELECTED, Math.clamp(packet.index(), 0, data.abilities().size() - 1));
             }
         });
     }

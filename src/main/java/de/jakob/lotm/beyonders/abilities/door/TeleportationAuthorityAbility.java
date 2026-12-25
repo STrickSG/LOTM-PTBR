@@ -43,6 +43,7 @@ public class TeleportationAuthorityAbility extends SelectableAbility {
     public TeleportationAuthorityAbility(String id) {
         super(id, 8);
         optimalDistance = 12.0f;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 4, 6));

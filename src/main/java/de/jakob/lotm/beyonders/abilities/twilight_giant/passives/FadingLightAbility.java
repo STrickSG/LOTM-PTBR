@@ -2,7 +2,6 @@ package de.jakob.lotm.beyonders.abilities.twilight_giant.passives;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
-import de.jakob.lotm.beyonders.abilities.darkness.bloodline.DarknessBloodline;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
@@ -22,6 +21,7 @@ public class FadingLightAbility extends PassiveAbility {
 
     public FadingLightAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override
@@ -40,7 +40,6 @@ public class FadingLightAbility extends PassiveAbility {
 
     public static boolean has(LivingEntity entity) {
         if (entity.getPersistentData().getLong(UNTIL) > entity.level().getGameTime()) return true;
-        if (DarknessBloodline.has(entity, "twilight_giant")) return true;
         PassiveAbility ability = PassiveAbilityHandler.getById("fading_light_ability");
         return ability != null && ability.shouldApplyTo(entity);
     }

@@ -14,6 +14,7 @@ public class ConcealNameAbility extends Ability {
         super(id, 5);
         canBeUsedByNPC = false;
         canBeShared = false;
+        canBeImitated = false;
     }
 
     @Override

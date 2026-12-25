@@ -46,6 +46,10 @@ public class MercuryLiquefactionAbility extends ToggleAbility {
 
     private static final Map<UUID, Integer> flightLeft = new HashMap<>();
 
+    public static void clearServerState() {
+        flightLeft.clear();
+    }
+
     public MercuryLiquefactionAbility(String id) {
         super(id);
         hasOptimalDistance = false;

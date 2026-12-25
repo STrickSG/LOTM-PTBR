@@ -84,6 +84,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         canBeUsedInArtifact = false;
         canBeUsedByNPC = false;
         canBeCopied = false;
+        canBeImitated = false;
         canBeShared = false;
         canBeReplicated = true;
         cannotBeStolen = true;
@@ -155,7 +156,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         int seconds = COURT_SUMMON_DELAY / 20;
         for (ServerPlayer t : valid) {
             PENDING_SUMMONS.put(t.getUUID(), new PendingSummon(caster.getUUID(), t.level().dimension(), t.position(), t.getYRot(), t.getXRot(), summonAt));
-            t.sendSystemMessage(Component.literal(caster.getName().getString() + " has invited you to their court. You will be brought before them in " + seconds + " seconds, and your abilities will be sealed.").withColor(COLOR));
+            AbilityUtil.sendActionBar(t, Component.literal(caster.getName().getString() + " has invited you to their court. You will be brought before them in " + seconds + " seconds, and your abilities will be sealed.").withColor(COLOR));
         }
         AbilityUtil.sendActionBar(caster, Component.literal(valid.size() + " of " + names.size() + " guest(s) answered your invitation. They arrive in " + seconds + " seconds.").withColor(COLOR));
     }
@@ -208,7 +209,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         if (dest != null) {
             t.teleportTo(dest, s.origin().x, s.origin().y, s.origin().z, s.yRot(), s.xRot());
         }
-        t.sendSystemMessage(Component.literal("The court is dismissed.").withColor(COLOR));
+        AbilityUtil.sendActionBar(t, Component.literal("The court is dismissed.").withColor(COLOR));
     }
     //punish the court
     public static void punish(ServerPlayer caster, String targetName, Punishment punishment, int casterSeq) {
@@ -231,7 +232,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         }
         ServerLevel targetLevel = target.serverLevel();
         targetLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, target.getX(), target.getY() + 1, target.getZ(), 40, 0.5, 0.9, 0.5, 0.03);
-        target.sendSystemMessage(Component.literal(caster.getName().getString() + " punishes you: " + punishment.title + ".").withColor(COLOR));
+        AbilityUtil.sendActionBar(target, Component.literal(caster.getName().getString() + " punishes you: " + punishment.title + ".").withColor(COLOR));
         AbilityUtil.sendActionBar(caster, Component.literal(punishment.title + " inflicted on " + target.getName().getString() + ".").withColor(COLOR));
     }
     private static final Set<String> WILD_CAST_EXCLUDED = Set.of(
@@ -324,7 +325,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
             float yaw = (float) (Mth.atan2(caster.getZ() - spot.z, caster.getX() - spot.x) * 180.0 / Math.PI) - 90f;
             target.teleportTo(level, spot.x, spot.y, spot.z, yaw, 0f);
             level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, spot.x, spot.y + 1, spot.z, 30, 0.4, 0.8, 0.4, 0.02);
-            target.sendSystemMessage(Component.literal("You have been brought before the Monarch's court. Your abilities are sealed.").withColor(COLOR));
+            AbilityUtil.sendActionBar(target, Component.literal("You have been brought before the Monarch's court. Your abilities are sealed.").withColor(COLOR));
         }
     }
     @SubscribeEvent

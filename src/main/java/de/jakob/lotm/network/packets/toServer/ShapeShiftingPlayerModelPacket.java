@@ -1,6 +1,7 @@
 package de.jakob.lotm.network.packets.toServer;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
 import de.jakob.lotm.util.shapeShifting.ShapeShiftingUtil;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -33,8 +34,8 @@ public record ShapeShiftingPlayerModelPacket(String entityType, boolean isPlayer
 
     public static void handle(ShapeShiftingPlayerModelPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer serverPlayer) {
-                ShapeShiftingUtil.performShapeShifting(serverPlayer, packet.entityType, packet.isPlayerModel, packet.sequenceRestrict);
+            if (context.player() instanceof ServerPlayer serverPlayer && PendingSelectionRequests.consume(serverPlayer, "shape_shift_model", packet.entityType)) {
+                ShapeShiftingUtil.performShapeShifting(serverPlayer, packet.entityType, packet.isPlayerModel, true);
             }
         });
     }

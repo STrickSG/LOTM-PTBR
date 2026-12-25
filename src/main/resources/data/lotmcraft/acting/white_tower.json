@@ -1,0 +1,803 @@
+{
+ "pathway": "white_tower",
+ "thread": "knowledge, reasoning and seeing through to the truth",
+ "sequences": {
+  "9": [
+   {
+    "id": "white_tower_9_surface",
+    "tier": "surface",
+    "name": "Reader - Surface",
+    "hint": "Do what the name Reader says, plainly. It has to do with everyday deeds.",
+    "rule": "Read a written book or story document; use a lectern\nHow: Read a found document, read a written book or use a lectern",
+    "realization": "So that is what a Reader does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:read_document|read_written_book|use_lectern"
+      ],
+      "base": 1.0,
+      "text": "Read a written book or story document; use a lectern"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_9_deeper",
+    "tier": "deeper",
+    "name": "Reader - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Resolve a Trouble after reading the document that holds its Answer\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, having at least 1 documents read today",
+    "realization": "A Reader does not just do it. A Reader does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "credit",
+       "day_num_at_least:documents_read:1"
+      ],
+      "base": 1.0,
+      "text": "Resolve a Trouble after reading the document that holds its Answer"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_9_core",
+    "tier": "core",
+    "name": "Reader - Core",
+    "hint": "What does it really mean to be a Reader? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head) or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - Learn a Subject's Trouble type by watching it for 60 s without divining, then resolve it: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, you learned what they needed by watching them\nReversed - Read 10 documents in one in-game day: Get through a whole in-game day - having at least 10 documents read today",
+    "realization": "Now I understand what the name means. I am a Reader.",
+    "readings": [
+     {
+      "name": "Upright: Learn a Subject's Trouble type by watching it for 60 s without divining, then resolve it",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "answer_by:watch"
+        ],
+        "base": 1.0,
+        "text": "Learn a Subject's Trouble type by watching it for 60 s without divining, then resolve it"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Read 10 documents in one in-game day",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_at_least:documents_read:10"
+        ],
+        "base": 1.0,
+        "text": "Read 10 documents in one in-game day"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "white_tower_8_surface",
+    "tier": "surface",
+    "name": "Student of Ratiocination - Surface",
+    "hint": "Do what the name Student of Ratiocination says, plainly. It has to do with everyday deeds.",
+    "rule": "Inspect a strange block or clue (new interaction)\nHow: Brush a suspicious block, use a bookshelf, use a chiseled bookshelf or use a decorated pot",
+    "realization": "So that is what a Student of Ratiocination does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:brush_suspicious_block|interact_bookshelf|open_chiseled_bookshelf|interact_decorated_pot"
+      ],
+      "base": 1.0,
+      "text": "Inspect a strange block or clue (new interaction)"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_8_deeper",
+    "tier": "deeper",
+    "name": "Student of Ratiocination - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Solve a structure puzzle (vault, story lock) without dying in it\nHow: Take items from a container you did not place - inside a structure, inside a structure like trail, trial, ancient city, stronghold or vault",
+    "realization": "A Student of Ratiocination does not just do it. A Student of Ratiocination does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:loot",
+       "tag:structure",
+       "in_structure:trail|trial|ancient_city|stronghold|vault"
+      ],
+      "base": 1.0,
+      "text": "Solve a structure puzzle (vault, story lock) without dying in it"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_8_core",
+    "tier": "core",
+    "name": "Student of Ratiocination - Core",
+    "hint": "What does it really mean to be a Student of Ratiocination? Look past the name. It has to do with your powers or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Name a story mystery's answer before its reveal (story deed): Use Deduction - the target is a Beyonder or a player  OR  Name the right culprit in an informant case\nReversed - Get a story deduction wrong, then right on the second try: Use Deduction - (every second time)",
+    "realization": "Now I understand what the name means. I am a Student of Ratiocination.",
+    "readings": [
+     {
+      "name": "Upright: Name a story mystery's answer before its reveal (story deed)",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:deduction",
+         "target:beyonder|player"
+        ],
+        "base": 1.0,
+        "text": "Name a story mystery's answer before its reveal (story deed)"
+       },
+       {
+        "trigger": "event",
+        "when": [
+         "event:case_solved"
+        ],
+        "base": 1.0,
+        "text": "Name a story mystery's answer before its reveal (story deed)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Get a story deduction wrong, then right on the second try",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:deduction",
+         "count:wt_deduce_twice:2"
+        ],
+        "base": 1.0,
+        "text": "Get a story deduction wrong, then right on the second try"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "white_tower_7_surface",
+    "tier": "surface",
+    "name": "Detective - Surface",
+    "hint": "Do what the name Detective says, plainly. It has to do with everyday deeds or your powers.",
+    "rule": "Inspect footprints or a story crime scene\nHow: Brush a suspicious block  OR  Use Reconstruction",
+    "realization": "So that is what a Detective does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:brush_suspicious_block"
+      ],
+      "base": 1.0,
+      "text": "Inspect footprints or a story crime scene"
+     },
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:reconstruction"
+      ],
+      "base": 1.0,
+      "text": "Inspect footprints or a story crime scene"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_7_deeper",
+    "tier": "deeper",
+    "name": "Detective - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Track a fled mob or Beyonder NPC from its trail and kill or catch it\nHow: Kill a Beyonder NPC or a monster - that had been hunting you or that was trying to flee",
+    "realization": "A Detective does not just do it. A Detective does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target:beyonder_npc|monster",
+       "tag:hunted_me|fleeing"
+      ],
+      "base": 1.0,
+      "text": "Track a fled mob or Beyonder NPC from its trail and kill or catch it"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_7_core",
+    "tier": "core",
+    "name": "Detective - Core",
+    "hint": "What does it really mean to be a Detective? Look past the name. It has to do with your powers or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Identify who did it: point out the culprit in a story case, or the [MP] player who broke your block: Use Reconstruction - the target is a Beyonder, a player or a hostile Beyonder NPC  OR  Name the right culprit in an informant case\nReversed - Solve a case and pick the silent ending: Use Reconstruction - inside a structure like ruin, trail, ancient city, tomb, crypt, temple, pyramid or mansion",
+    "realization": "Now I understand what the name means. I am a Detective.",
+    "readings": [
+     {
+      "name": "Upright: Identify who did it: point out the culprit in a story case, or the [MP] player who broke your block",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:reconstruction",
+         "target:beyonder|player|hostile_npc"
+        ],
+        "base": 1.0,
+        "text": "Identify who did it: point out the culprit in a story case, or the [MP] player who broke your block"
+       },
+       {
+        "trigger": "event",
+        "when": [
+         "event:case_solved"
+        ],
+        "base": 1.0,
+        "text": "Identify who did it: point out the culprit in a story case, or the [MP] player who broke your block"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Solve a case and pick the silent ending",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:reconstruction",
+         "in_structure:ruin|trail|ancient_city|tomb|crypt|temple|pyramid|mansion"
+        ],
+        "base": 1.0,
+        "text": "Solve a case and pick the silent ending"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "white_tower_6_surface",
+    "tier": "surface",
+    "name": "Polymath - Surface",
+    "hint": "Do what the name Polymath says, plainly. It has to do with everyday deeds.",
+    "rule": "Brew, enchant, smith or use a cartography table\nHow: Use a brewing stand, use an enchanting table, use a smithing table or use a cartography table",
+    "realization": "So that is what a Polymath does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:use_brewing_stand|use_enchanting_table|use_smithing_table|use_cartography_table"
+      ],
+      "base": 1.0,
+      "text": "Brew, enchant, smith or use a cartography table"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_6_deeper",
+    "tier": "deeper",
+    "name": "Polymath - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Craft one item that needed 3+ different stations\nHow: Craft something - at least 3 different items crafted today",
+    "realization": "A Polymath does not just do it. A Polymath does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:craft",
+       "num_at_least:distinct_today:3"
+      ],
+      "base": 1.0,
+      "text": "Craft one item that needed 3+ different stations"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_6_core",
+    "tier": "core",
+    "name": "Polymath - Core",
+    "hint": "What does it really mean to be a Polymath? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head) or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Become a supplier: a Subject's Wanting Trouble resolves with an item you made yourself: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the Trouble is a wish for an item, with an item that you crafted yourself\nReversed - Use 8 different crafting stations in one day: Use a work station (crafting table, furnace, anvil, loom, ...) - at least 8 different work stations used today",
+    "realization": "Now I understand what the name means. I am a Polymath.",
+    "readings": [
+     {
+      "name": "Upright: Become a supplier: a Subject's Wanting Trouble resolves with an item you made yourself",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "trouble_type:wanting",
+         "value:item_source:crafted"
+        ],
+        "base": 1.0,
+        "text": "Become a supplier: a Subject's Wanting Trouble resolves with an item you made yourself"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Use 8 different crafting stations in one day",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:station",
+         "num_at_least:stations_today:8"
+        ],
+        "base": 1.0,
+        "text": "Use 8 different crafting stations in one day"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "white_tower_5_surface",
+    "tier": "surface",
+    "name": "Mysticism Magister - Surface",
+    "hint": "Do what the name Mysticism Magister says, plainly. It has to do with your powers.",
+    "rule": "Perform a ritual\nHow: Use Mystic Arts, Stabilization Art or Artifact Simulation",
+    "realization": "So that is what a Mysticism Magister does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:mystic_arts|stabilization_art|artifact_simulation"
+      ],
+      "base": 1.0,
+      "text": "Perform a ritual"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_5_deeper",
+    "tier": "deeper",
+    "name": "Mysticism Magister - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "A ritual resolves a Trouble or wins a Fight\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, within 60 s after you used mystic arts or stabilization art",
+    "realization": "A Mysticism Magister does not just do it. A Mysticism Magister does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "credit",
+       "within:ability_mystic_arts_ability|ability_stabilization_art_ability:1200"
+      ],
+      "base": 1.0,
+      "text": "A ritual resolves a Trouble or wins a Fight"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_5_core",
+    "tier": "core",
+    "name": "Mysticism Magister - Core",
+    "hint": "What does it really mean to be a Mysticism Magister? Look past the name. It has to do with your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Perform a ritual from your own written notes, not a recipe item: Use Mystic Arts or Stabilization Art - carrying written book or writable book\nReversed - Teach an Ally a ritual ([MP], or a story deed): Use Artifact Simulation or Mystic Arts - with an ally within 8 blocks",
+    "realization": "Now I understand what the name means. I am a Mysticism Magister.",
+    "readings": [
+     {
+      "name": "Upright: Perform a ritual from your own written notes, not a recipe item",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:mystic_arts|stabilization_art",
+         "has_item:written_book|writable_book"
+        ],
+        "base": 1.0,
+        "text": "Perform a ritual from your own written notes, not a recipe item"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Teach an Ally a ritual ([MP], or a story deed)",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:artifact_simulation|mystic_arts",
+         "allies_near:1:8"
+        ],
+        "base": 1.0,
+        "text": "Teach an Ally a ritual ([MP], or a story deed)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "white_tower_4_surface",
+    "tier": "surface",
+    "name": "Prophet - Surface",
+    "hint": "Do what the name Prophet says, plainly. It has to do with your powers.",
+    "rule": "Make a prophecy (Prediction)\nHow: Use Prophecy or Divination",
+    "realization": "So that is what a Prophet does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:prophecy|divination"
+      ],
+      "base": 1.0,
+      "text": "Make a prophecy (Prediction)"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_4_deeper",
+    "tier": "deeper",
+    "name": "Prophet - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "A Prediction comes true and you acted on it beforehand\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, it ended the way your divination predicted",
+    "realization": "A Prophet does not just do it. A Prophet does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "credit",
+       "predicted_true"
+      ],
+      "base": 1.0,
+      "text": "A Prediction comes true and you acted on it beforehand"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_4_core",
+    "tier": "core",
+    "name": "Prophet - Core",
+    "hint": "What does it really mean to be a Prophet? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Either reading counts until you realize it.\nUpright - A Threatened Trouble you predicted ends in Success after a Clue you placed: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the Trouble is a threat, it ended the way your divination predicted, you left a clue (sign, item frame, lectern or dropped map/book) near it\nReversed - A Prediction comes true while you stay away: Have a villager's Trouble (the marker over their head) end - it ended the way your divination predicted, you did not touch it and were within 48 blocks",
+    "realization": "Now I understand what the name means. I am a Prophet.",
+    "readings": [
+     {
+      "name": "Upright: A Threatened Trouble you predicted ends in Success after a Clue you placed",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "trouble_type:threatened",
+         "predicted_true",
+         "clue_by_me"
+        ],
+        "base": 1.0,
+        "text": "A Threatened Trouble you predicted ends in Success after a Clue you placed"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: A Prediction comes true while you stay away",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "predicted_true",
+         "no_interference"
+        ],
+        "base": 1.0,
+        "text": "A Prediction comes true while you stay away"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "white_tower_3_surface",
+    "tier": "surface",
+    "name": "Cognizer - Surface",
+    "hint": "Do what the name Cognizer says, plainly. It has to do with your powers.",
+    "rule": "Analyse an enemy or ability\nHow: Use Cognizing, Leverage, Misleading or Symbol Reading",
+    "realization": "So that is what a Cognizer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:cognizing|leverage|misleading|symbol_reading"
+      ],
+      "base": 1.0,
+      "text": "Analyse an enemy or ability"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_3_deeper",
+    "tier": "deeper",
+    "name": "Cognizer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with walking away from fights.",
+    "rule": "Counter a Beyonder's ability right after analysing it (block, dodge or cancel)\nHow: Escape a fight (they give up on you) without dealing any damage - within 10 s after you used any ability, against someone stronger than you",
+    "realization": "A Cognizer does not just do it. A Cognizer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "escape",
+      "when": [
+       "within:ability_any:200",
+       "fight_stronger"
+      ],
+      "base": 1.0,
+      "text": "Counter a Beyonder's ability right after analysing it (block, dodge or cancel)"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_3_core",
+    "tier": "core",
+    "name": "Cognizer - Core",
+    "hint": "What does it really mean to be a Cognizer? Look past the name. It has to do with everyday deeds or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - Survive a Stronger foe's ultimate ability after analysing it: Survive a big hit at 1 hp or less - the target is stronger than you\nReversed - Analyse yourself, then go a day without losing sanity: Get through a whole in-game day - with sanity above 95%, having at least 1 ability uses today",
+    "realization": "Now I understand what the name means. I am a Cognizer.",
+    "readings": [
+     {
+      "name": "Upright: Survive a Stronger foe's ultimate ability after analysing it",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:survived_killing_blow",
+         "target_stronger"
+        ],
+        "base": 1.0,
+        "text": "Survive a Stronger foe's ultimate ability after analysing it"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Analyse yourself, then go a day without losing sanity",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "sanity_above:95",
+         "day_num_at_least:abilities:1"
+        ],
+        "base": 1.0,
+        "text": "Analyse yourself, then go a day without losing sanity"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "white_tower_2_surface",
+    "tier": "surface",
+    "name": "Wisdom Angel - Surface",
+    "hint": "Do what the name Wisdom Angel says, plainly. It has to do with your powers.",
+    "rule": "Share knowledge with followers\nHow: Use Body Of Heart And Mind or Unravel",
+    "realization": "So that is what a Wisdom Angel does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:body_of_heart_and_mind|unravel"
+      ],
+      "base": 1.0,
+      "text": "Share knowledge with followers"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_2_deeper",
+    "tier": "deeper",
+    "name": "Wisdom Angel - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "An Ally you taught wins a Fight\nHow: Win a fight - with an ally within 16 blocks",
+    "realization": "A Wisdom Angel does not just do it. A Wisdom Angel does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_allies_near"
+      ],
+      "base": 1.0,
+      "text": "An Ally you taught wins a Fight"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_2_core",
+    "tier": "core",
+    "name": "Wisdom Angel - Core",
+    "hint": "What does it really mean to be a Wisdom Angel? Look past the name. It has to do with everyday deeds or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Unlock a Known-tab entry nobody gave you (found in the world): Read a found document or read a written book - in a dangerous place (dangerous structure, the Abyss or Forsaken Land)  OR  Take items from a container you did not place - inside a structure, inside a structure like ruin, trail, ancient city, stronghold or mansion\nReversed - Choose not to read a document you found: Use Unravel - the target is a Beyonder or a player",
+    "realization": "Now I understand what the name means. I am a Wisdom Angel.",
+    "readings": [
+     {
+      "name": "Upright: Unlock a Known-tab entry nobody gave you (found in the world)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:read_document|read_written_book",
+         "in_dangerous"
+        ],
+        "base": 1.0,
+        "text": "Unlock a Known-tab entry nobody gave you (found in the world)"
+       },
+       {
+        "trigger": "event",
+        "when": [
+         "event:loot",
+         "tag:structure",
+         "in_structure:ruin|trail|ancient_city|stronghold|mansion"
+        ],
+        "base": 1.0,
+        "text": "Unlock a Known-tab entry nobody gave you (found in the world)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Choose not to read a document you found",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:unravel",
+         "target:beyonder|player"
+        ],
+        "base": 1.0,
+        "text": "Choose not to read a document you found"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "white_tower_1_surface",
+    "tier": "surface",
+    "name": "Omniscient Eye - Surface",
+    "hint": "Do what the name Omniscient Eye says, plainly. It has to do with your powers.",
+    "rule": "Reveal everything within range\nHow: Use Omniscience, Astral World Mentor or White Tower Exploit",
+    "realization": "So that is what a Omniscient Eye does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:omniscience|astral_world_mentor|white_tower_exploit"
+      ],
+      "base": 1.0,
+      "text": "Reveal everything within range"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_1_deeper",
+    "tier": "deeper",
+    "name": "Omniscient Eye - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Know every enemy's position through a Fight (no hit from outside your view)\nHow: Win a fight - against at least 3 enemies, without taking any damage",
+    "realization": "A Omniscient Eye does not just do it. A Omniscient Eye does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_enemies:3",
+       "fight_no_damage_taken"
+      ],
+      "base": 1.0,
+      "text": "Know every enemy's position through a Fight (no hit from outside your view)"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_1_hold",
+    "tier": "hold",
+    "name": "Omniscient Eye - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Omniscient Eye from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "let a story twist play out without divining it first\nHow: Get through a whole in-game day - having no troubled villagers divined today, having at least 2 min of time in settlements today",
+    "realization": "I hold the Omniscient Eye. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:divined_subjects:1",
+       "day_num_at_least:in_settlement:2400"
+      ],
+      "base": 1.0,
+      "text": "let a story twist play out without divining it first"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "white_tower_0_surface",
+    "tier": "surface",
+    "name": "White Tower - Surface",
+    "hint": "Do what the name White Tower says, plainly. It has to do with your powers.",
+    "rule": "Know the answer to any question\nHow: Use any White Tower ability",
+    "realization": "So that is what a White Tower does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_of:white_tower:-1"
+      ],
+      "base": 1.0,
+      "text": "Know the answer to any question"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_0_deeper",
+    "tier": "deeper",
+    "name": "White Tower - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you live a whole day.",
+    "rule": "Answer every Trouble in a Settlement in one day\nHow: Get through a whole in-game day - having at least 3 troubled villagers divined today, having at least 1 settlements whose people you used abilities on today",
+    "realization": "A White Tower does not just do it. A White Tower does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_at_least:divined_subjects:3",
+       "day_set_at_least:settlements_touched:1"
+      ],
+      "base": 1.0,
+      "text": "Answer every Trouble in a Settlement in one day"
+     }
+    ]
+   },
+   {
+    "id": "white_tower_0_hold",
+    "tier": "hold",
+    "name": "White Tower - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a White Tower from becoming only the role? It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "let a Subject resolve a Trouble without you knowing its Answer\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, nobody helped (it solved itself), you did not divine it, you did not touch it and were within 48 blocks",
+    "realization": "I hold the White Tower. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "nobody_credit",
+       "!divined",
+       "no_interference"
+      ],
+      "base": 1.0,
+      "text": "let a Subject resolve a Trouble without you knowing its Answer"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "state",
+   "when": [
+    "held:near_ally:6000",
+    "day_num_below:documents_read:1"
+   ],
+   "base": 1.0,
+   "text": "spend 5 minutes with an Ally doing something that unlocks no knowledge (farming, building, fishing)."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "There's an answer. There's always an answer.",
+   "I haven't read that one yet.",
+   "Not knowing is a kind of itch.",
+   "If I knew everything, would I still be me?",
+   "Why? Why? Why?"
+  ],
+  "effect": "nag"
+ }
+}

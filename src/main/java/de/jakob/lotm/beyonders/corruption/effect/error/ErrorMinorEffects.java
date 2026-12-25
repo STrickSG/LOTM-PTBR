@@ -4,6 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffectProvider;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffects;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,8 +27,8 @@ public class ErrorMinorEffects implements CorruptionEffectProvider {
         if (stack.isEmpty()) {
             event.setCanceled(true);
             player.inventoryMenu.sendAllDataToRemote();
-            player.displayClientMessage(Component.literal("You can't bring yourself to let go.")
-                    .withStyle(ChatFormatting.DARK_PURPLE), true);
+            AbilityUtil.sendActionBar(player, Component.literal("You can't bring yourself to let go.")
+                    .withStyle(ChatFormatting.DARK_PURPLE));
         } else {
             event.getEntity().setItem(stack);
         }

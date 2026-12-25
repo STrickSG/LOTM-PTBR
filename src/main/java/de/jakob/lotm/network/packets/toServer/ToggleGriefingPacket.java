@@ -3,6 +3,7 @@ package de.jakob.lotm.network.packets.toServer;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.gamerule.ModGameRules;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -33,7 +34,7 @@ public record ToggleGriefingPacket() implements CustomPacketPayload {
                 if(!isGriefingEnabled) {
                     Component message = Component.literal("Griefing is disabled globally").withStyle(ChatFormatting.RED);
 
-                    player.displayClientMessage(message, true);
+                    AbilityUtil.sendActionBar(player, message);
                     return;
                 }
             }
@@ -45,7 +46,7 @@ public record ToggleGriefingPacket() implements CustomPacketPayload {
                     Component.literal("Griefing disabled").withStyle(ChatFormatting.RED) :
                     Component.literal("Griefing enabled").withStyle(ChatFormatting.GREEN);
 
-            player.displayClientMessage(message, true);
+            AbilityUtil.sendActionBar(player, message);
         });
     }
 }

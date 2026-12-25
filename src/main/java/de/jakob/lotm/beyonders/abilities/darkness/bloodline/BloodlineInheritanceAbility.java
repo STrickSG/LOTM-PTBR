@@ -5,9 +5,12 @@ import de.jakob.lotm.attachments.AbilityCooldownComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.abilities.twilight_giant.passives.FadingLightAbility;
+import de.jakob.lotm.entity.ModEntities;
+import de.jakob.lotm.entity.custom.AvatarEntity;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,7 +19,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -28,6 +33,7 @@ public class BloodlineInheritanceAbility extends SelectableAbility {
         canBeCopied = false;
         canBeShared = false;
         canBeUsedInArtifact = false;
+        canBeImitated = false;
         cannotBeStolen = true;
         canBeUsedByNPC = false;
         hasOptimalDistance = false;
@@ -44,9 +50,7 @@ public class BloodlineInheritanceAbility extends SelectableAbility {
     }
 
     private static final Map<String, String> SELECTABLE = Map.of(
-            "door", "blink_ability",
-            "visionary", "placate_ability",
-            "abyss", "desire_control_ability");
+            "visionary", "placate_ability");
 
     @Override
     protected String[] getAllAbilityNames() {
@@ -63,7 +67,27 @@ public class BloodlineInheritanceAbility extends SelectableAbility {
         }
         String id = SELECTABLE.get(bloodline);
         if (id != null && LOTMCraft.abilityHandler.getById(id) instanceof SelectableAbility selectable) return selectable.getAbilityNamesCopy();
-        return getAllAbilityNames();
+        String name = switch (bloodline) {
+            case "fool" -> "ability.lotmcraft.bloodline_inheritance.grand_performance";
+            case "error" -> "lotmcraft.mental_disruption_ability";
+            case "door" -> "ability.lotmcraft.blink.blink";
+            case "white_tower", "hermit" -> "ability.lotmcraft.bloodline_inheritance.rituals_name";
+            case "sun" -> "ability.lotmcraft.bloodline_inheritance.pure_domain";
+            case "tyrant" -> "ability.lotmcraft.bloodline_inheritance.wrath";
+            case "hanged_man" -> "ability.lotmcraft.bloodline_inheritance.degenerating";
+            case "death" -> "lotmcraft.spirit_world_traversal_ability";
+            case "darkness" -> "ability.lotmcraft.bloodline_inheritance.darkness_blood";
+            case "twilight_giant" -> "ability.lotmcraft.fading_light_ability";
+            case "demoness" -> "lotmcraft.charm_ability";
+            case "red_priest" -> "ability.lotmcraft.bloodline_inheritance.burning";
+            case "paragon" -> "ability.lotmcraft.bloodline_inheritance.increase_intelligence";
+            case "mother" -> "lotmcraft.life_aura_ability";
+            case "abyss" -> "ability.lotmcraft.desire_control.single_target";
+            case "justiciar" -> "ability.lotmcraft.chaos_hunting_justiciar_ability";
+            case "wheel_of_fortune" -> "ability.lotmcraft.bloodline_inheritance.stroke_of_luck";
+            default -> null;
+        };
+        return name == null ? getAllAbilityNames() : new String[]{name};
     }
 
     private static int color() {
@@ -106,17 +130,27 @@ public class BloodlineInheritanceAbility extends SelectableAbility {
             return;
         }
         switch (bloodline) {
-            case "fool" -> cast(player, bloodline, "shadow_shift_ability", -1);
+            case "fool" -> grandPerformance(serverLevel, player);
             case "error" -> cast(player, bloodline, "mental_disruption_ability", -1);
-            case "door" -> cast(player, bloodline, "blink_ability", selected);
+            case "door" -> cast(player, bloodline, "blink_ability", 0);
             case "visionary" -> cast(player, bloodline, "placate_ability", selected);
             case "death" -> cast(player, bloodline, "spirit_world_traversal_ability", -1);
             case "demoness" -> cast(player, bloodline, "charm_ability", -1);
             case "mother" -> cast(player, bloodline, "life_aura_ability", -1);
-            case "abyss" -> cast(player, bloodline, "desire_control_ability", selected);
+            case "abyss" -> cast(player, bloodline, "desire_control_ability", 0);
             case "tyrant" -> {
                 wrath(serverLevel, player);
                 ownCooldown(player, 20 * 30);
+            }
+            case "twilight_giant" -> {
+                FadingLightAbility.grant(player, 20 * 30);
+                ownCooldown(player, 20 * 60);
+                serverLevel.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.6f);
+                bar(player, "ability.lotmcraft.bloodline_inheritance.fading_light");
+            }
+            case "hermit", "white_tower" -> {
+                int learned = DarknessBloodline.teachRituals(player);
+                bar(player, learned < 0 ? "ability.lotmcraft.bloodline_inheritance.rituals_done" : "ability.lotmcraft.bloodline_inheritance.rituals", learned);
             }
             case "paragon" -> {
                 if (!spend(player, 150)) return;
@@ -138,6 +172,24 @@ public class BloodlineInheritanceAbility extends SelectableAbility {
         }
     }
 
+    private void grandPerformance(ServerLevel level, ServerPlayer player) {
+        if (!spend(player, 80)) return;
+        Vec3 origin = player.position();
+        Vec3 escape = origin.add(player.getLookAngle().scale(-6));
+        AvatarEntity clone = new AvatarEntity(ModEntities.AVATAR.get(), level, player.getUUID(), BeyonderData.getPathway(player), BeyonderData.getSequence(player));
+        clone.setPos(origin.x, origin.y, origin.z);
+        clone.setYRot(player.getYRot());
+        level.addFreshEntity(clone);
+        for (LivingEntity nearby : AbilityUtil.getNearbyEntities(player, level, origin, 16)) {
+            if (nearby instanceof Mob mob && mob.getTarget() == player) mob.setTarget(clone);
+        }
+        player.teleportTo(escape.x, escape.y, escape.z);
+        level.playSound(null, origin.x, origin.y, origin.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1f, 0.7f);
+        ServerScheduler.scheduleDelayed(20 * 5, clone::discard, level);
+        ownCooldown(player, 20 * 12);
+        bar(player, "ability.lotmcraft.bloodline_inheritance.grand_performance");
+    }
+
     private static void wrath(ServerLevel level, ServerPlayer player) {
         BeyonderData.reduceSpirituality(player, BeyonderData.getMaxSpirituality(player) * 0.15f / BeyonderData.getSpiritualityCostMultiplier());
         player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20 * 30, 2));
@@ -148,12 +200,13 @@ public class BloodlineInheritanceAbility extends SelectableAbility {
     }
 
     private static void intelligence(ServerLevel level, ServerPlayer player) {
-        LivingEntity target = AbilityUtil.getTargetEntity(player, 20, 1.5f, true, true);
-        if (target == null || !AllyUtil.areAllies(player, target)) target = player;
+        LivingEntity looked = AbilityUtil.getTargetEntity(player, 20, 1.5f, true, true);
+        LivingEntity target = looked == null ? player : looked;
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 30, 1));
-        target.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 20 * 30, 1));
-        var sanity = target.getData(ModAttachments.SANITY_COMPONENT);
-        sanity.setSanityAndSync(sanity.getSanity() + 0.2f, target);
+        ServerScheduler.scheduleForDuration(0, 20, 20 * 30, () -> {
+            if (target.isAlive() && target.hasData(ModAttachments.SANITY_COMPONENT))
+                target.getData(ModAttachments.SANITY_COMPONENT).increaseSanityAndSync(0.01f, target);
+        }, level);
         level.playSound(null, target.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1f, 1.3f);
         bar(player, "ability.lotmcraft.bloodline_inheritance.intelligence", target.getDisplayName());
     }

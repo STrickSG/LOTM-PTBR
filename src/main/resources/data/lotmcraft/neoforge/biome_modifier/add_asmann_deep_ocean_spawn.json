@@ -1,0 +1,13 @@
+{
+  "type": "lotmcraft:configurable_add_spawns",
+  "spawn_group": "mob",
+  "biomes": "#minecraft:is_deep_ocean",
+  "spawners": [
+    {
+      "type": "lotmcraft:asmann",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

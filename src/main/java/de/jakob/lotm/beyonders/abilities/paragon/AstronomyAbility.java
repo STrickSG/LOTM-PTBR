@@ -51,7 +51,7 @@ public class AstronomyAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 400;
+        return 120;
     }
 
     @Override

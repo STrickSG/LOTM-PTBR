@@ -7,6 +7,7 @@ import de.jakob.lotm.item.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
+import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -14,9 +15,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShieldItem;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.BakedModelWrapper;
 import org.jetbrains.annotations.NotNull;
@@ -40,6 +43,12 @@ public final class SealedArtifactModels {
         ModelResourceLocation location = ModelResourceLocation.inventory(BuiltInRegistries.ITEM.getKey(ModItems.SEALED_ARTIFACT.get()));
         BakedModel original = event.getModels().get(location);
         if (original != null) event.getModels().put(location, new BondedModel(original));
+    }
+
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> ItemProperties.register(ModItems.SEALED_ARTIFACT.get(), ResourceLocation.withDefaultNamespace("blocking"),
+                (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0f : 0.0f));
     }
 
     @SubscribeEvent
@@ -103,6 +112,11 @@ public final class SealedArtifactModels {
         @Override
         public @Nullable BakedModel resolve(@NotNull BakedModel model, @NotNull ItemStack stack, @Nullable ClientLevel level, @Nullable LivingEntity entity, int seed) {
             Item item = bondedDisplayItem(stack);
+            if (item instanceof ShieldItem) {
+                BakedModel base = Minecraft.getInstance().getItemRenderer().getItemModelShaper().getItemModel(item);
+                BakedModel bonded = base.getOverrides().resolve(base, stack, level, entity, seed);
+                if (bonded != null) return bonded;
+            }
             if (item != null) {
                 BakedModel bonded = Minecraft.getInstance().getItemRenderer().getModel(new ItemStack(item), level, entity, seed);
                 if (bonded != null) return bonded;

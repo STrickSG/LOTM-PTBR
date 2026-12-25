@@ -26,6 +26,7 @@ public class ManufacturingAuthorityAbility extends SelectableAbility {
         canBeShared = false;
         cannotBeStolen = true;
         doesNotIncreaseDigestion = true;
+        canBeImitated = false;
     }
 
     @Override

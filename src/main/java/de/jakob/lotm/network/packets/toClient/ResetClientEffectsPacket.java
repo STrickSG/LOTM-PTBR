@@ -2,6 +2,7 @@ package de.jakob.lotm.network.packets.toClient;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.rendering.*;
+import de.jakob.lotm.rendering.moon.MoonHud;
 import de.jakob.lotm.util.ClientBeyonderCache;
 import de.jakob.lotm.util.data.AbilityWheelClientData;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -44,5 +45,7 @@ public record ResetClientEffectsPacket() implements CustomPacketPayload {
         SpectatingOverlayRenderer.clearCache();
         SpiritVisionOverlayRenderer.clearCache();
         TelepathyOverlayRenderer.clearCache();
+        MoonHud.clearCache();
+        DodgeIndicatorOverlay.clearCache();
     }
 }

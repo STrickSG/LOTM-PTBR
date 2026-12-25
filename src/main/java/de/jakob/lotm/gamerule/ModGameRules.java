@@ -31,6 +31,8 @@ public class ModGameRules {
     public static GameRules.Key<GameRules.BooleanValue> DO_CORRUPT_CHAR;
     public static GameRules.Key<GameRules.BooleanValue> STORY_MODE;
     public static GameRules.Key<GameRules.BooleanValue> PERMANENT_WOUNDS;
+    public static GameRules.Key<GameRules.BooleanValue> ACTING_TROUBLES;
+    public static GameRules.Key<GameRules.BooleanValue> DO_CALAMITY_SYSTEM;
 
     public static GameRules.Key<GameRules.IntegerValue> MAX_ALLY_COUNT;
 
@@ -50,6 +52,12 @@ public class ModGameRules {
     public static GameRules.Key<GameRules.IntegerValue> PASSIVE_TWILIGHT_AGING_MINUTES;
 
     public static void register() {
+        ACTING_TROUBLES = GameRules.register(
+                "lotmActingTroubles",
+                GameRules.Category.MOBS,
+                GameRules.BooleanValue.create(true)
+        );
+
         PERMANENT_WOUNDS = GameRules.register(
                 "permanentWounds",
                 GameRules.Category.PLAYER,
@@ -67,6 +75,12 @@ public class ModGameRules {
                 GameRules.Category.MISC,
                 GameRules.BooleanValue.create(true, (server, value) -> de.jakob.lotm.network.PacketHandler.sendToAllPlayers(
                         new de.jakob.lotm.network.packets.toClient.SyncGriefingGamerulePacket(value.get())))
+        );
+
+        DO_CALAMITY_SYSTEM = GameRules.register(
+                "enableCalamitySystem",
+                GameRules.Category.MISC,
+                GameRules.BooleanValue.create(false)
         );
 
         ANGEL_DAMAGE_IMMUNITY = GameRules.register(

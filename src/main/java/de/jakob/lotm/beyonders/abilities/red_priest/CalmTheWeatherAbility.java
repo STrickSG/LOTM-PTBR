@@ -26,6 +26,7 @@ public class CalmTheWeatherAbility extends Ability {
         super(id, 20);
         canBeShared = false;
         hasOptimalDistance = false;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(3000f, 1800f, 1200f));

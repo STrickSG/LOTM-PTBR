@@ -1,8 +1,11 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.common.PathwayAuthority;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazingHandler;
+import de.jakob.lotm.beyonders.abilities.white_tower.handlers.ImitationHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.ClientBeyonderCache;
 import net.minecraft.ChatFormatting;
@@ -22,13 +25,21 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class PassiveAbility {
 
     protected final Random random = new Random();
     private final String id;
 
-    private HashMap<UUID, Boolean> cached = new HashMap<>();
+    public boolean canBeImitated = true;
+
+    private final Map<UUID, Boolean> cached = new ConcurrentHashMap<>();
+    private final Map<UUID, Boolean> clientCached = new ConcurrentHashMap<>();
+
+    private Map<UUID, Boolean> cache(LivingEntity entity) {
+        return entity.level().isClientSide ? clientCached : cached;
+    }
 
     public PassiveAbility(String id) {
         this.id = id;
@@ -40,8 +51,10 @@ public abstract class PassiveAbility {
 
     public boolean shouldApplyTo(LivingEntity entity) {
         if (!meetsBloodlineRequirement(entity)) return false;
-        if(entity.tickCount % 20 != 0 && cached.containsKey(entity.getUUID())) {
-            return cached.get(entity.getUUID());
+        if (entity.getData(ModAttachments.DISABLED_ABILITIES_COMPONENT).isSpecificAbilityDisabled(id)) return false;
+        Boolean known = entity.tickCount % 20 != 0 ? cache(entity).get(entity.getUUID()) : null;
+        if (known != null) {
+            return known;
         }
         if(
                 entity instanceof Player player &&
@@ -54,19 +67,29 @@ public abstract class PassiveAbility {
                 if(getRequirements().containsKey(pathway)) {
                     Integer minSeq = getRequirements().get(pathway);
                     if (minSeq != null && sequence <= minSeq) {
-                        cached.put(entity.getUUID(), true);
+                        cache(entity).put(entity.getUUID(), true);
                         return true;
                     }
                 }
             }
             if(!ControllingUtils.canUseOwnAbilitiesWhileControlling(player)) {
-                cached.put(entity.getUUID(), false);
+                cache(entity).put(entity.getUUID(), false);
                 return false;
             }
             if(this instanceof PhysicalEnhancementsAbility) {
-                cached.put(entity.getUUID(), false);
+                cache(entity).put(entity.getUUID(), false);
                 return false;
             }
+        }
+
+        if (PathwayAuthority.blocked(entity, id)) {
+            cache(entity).put(entity.getUUID(), false);
+            return false;
+        }
+        Boolean shifted = PathwayAuthority.shiftedAccess(entity, id, getRequirements());
+        if (shifted != null) {
+            cache(entity).put(entity.getUUID(), shifted);
+            return shifted;
         }
 
         String pathway = BeyonderData.getPathway(entity);
@@ -75,7 +98,7 @@ public abstract class PassiveAbility {
         if(getRequirements().containsKey(pathway)) {
             Integer minSeq = getRequirements().get(pathway);
             if (minSeq != null && sequence <= minSeq) {
-                cached.put(entity.getUUID(), true);
+                cache(entity).put(entity.getUUID(), true);
                 return true;
             }
         }
@@ -87,28 +110,29 @@ public abstract class PassiveAbility {
                 if (histPathway == null || histPathway.isEmpty()) continue;
                 Integer minSeq = getRequirements().get(histPathway);
                 if (minSeq != null && i <= minSeq) {
-                    cached.put(entity.getUUID(), true);
+                    cache(entity).put(entity.getUUID(), true);
                     return true;
                 }
             }
         }
-        if (BeyonderData.hasNonAdjAbility(entity, getRequirements())) {
-            cached.put(entity.getUUID(), true);
+        if (!(this instanceof PhysicalEnhancementsAbility) && BeyonderData.hasNonAdjAbility(entity, getRequirements())) {
+            cache(entity).put(entity.getUUID(), true);
             return true;
         }
 
         if (GrazingHandler.grantsPassive(entity, this)
+                || ImitationHandler.grantsPassive(entity, this)
                 || de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteAbilityAccess.grantsPassive(entity, this)) {
-            cached.put(entity.getUUID(), true);
+            cache(entity).put(entity.getUUID(), true);
             return true;
         }
 
-        cached.put(entity.getUUID(), false);
+        cache(entity).put(entity.getUUID(), false);
         return false;
     }
 
     public void invalidateCache(LivingEntity entity) {
-        cached.remove(entity.getUUID());
+        cache(entity).remove(entity.getUUID());
     }
 
     public ResourceLocation getTexture() {

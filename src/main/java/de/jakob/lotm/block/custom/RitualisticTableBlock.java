@@ -115,6 +115,18 @@ public class RitualisticTableBlock extends BaseEntityBlock {
         return result;
     }
 
+    @Nullable
+    public static BlockPos findMain(BlockGetter level, BlockPos partPos) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos pos = partPos.relative(side);
+            BlockState state = level.getBlockState(pos);
+            if (state.getBlock() instanceof RitualisticTableBlock && getOccupiedOffsets(state.getValue(FACING)).contains(partPos.subtract(pos))) {
+                return pos;
+            }
+        }
+        return null;
+    }
+
     private static BlockPos rotateOffset(BlockPos offset, Direction facing) {
         int x = offset.getX();
         int z = offset.getZ();

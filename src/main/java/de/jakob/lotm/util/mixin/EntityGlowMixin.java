@@ -1,6 +1,7 @@
 package de.jakob.lotm.util.mixin;
 
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.rendering.hermit.HermitHighClient;
 import de.jakob.lotm.util.data.ClientEyeOfOrderCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -25,6 +26,13 @@ public abstract class EntityGlowMixin {
         if (huntColor != null) {
             cir.setReturnValue(huntColor);
             return;
+        }
+        if (entity.level().isClientSide) {
+            Integer hermitColor = HermitHighClient.glowColor(entity);
+            if (hermitColor != null) {
+                cir.setReturnValue(hermitColor);
+                return;
+            }
         }
         Integer eyeColor = ClientEyeOfOrderCache.colorFor(entity);
         if (eyeColor != null) {

@@ -33,6 +33,7 @@ public class EnvisionPositionAbility extends SelectableAbility {
         canBeUsedByNPC = false;
         cannotBeStolen = true;
         canBeShared = false;
+        canBeImitated = false;
     }
 
     @Override

@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.rituals;
 
 import de.jakob.lotm.attachments.MemorizedRitualsComponent;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -25,8 +26,8 @@ public final class RitualMemory {
             return false;
         }
         player.syncData(ModAttachments.MEMORIZED_RITUALS);
-        player.displayClientMessage(Component.translatable("ritual.lotmcraft.memorized", getDisplayName(ritualId))
-                .withStyle(ChatFormatting.LIGHT_PURPLE), false);
+        AbilityUtil.sendActionBar(player, Component.translatable("ritual.lotmcraft.memorized", getDisplayName(ritualId))
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
         return true;
     }
 

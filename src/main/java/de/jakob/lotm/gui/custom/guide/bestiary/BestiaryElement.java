@@ -89,6 +89,13 @@ public class BestiaryElement implements GuideElement {
         gg.click(x - 1, y - 1, w + 2, 9, () -> gg.screen.goToAnchor(anchor(type)));
     }
 
+    private static float displayFit(String id) {
+        return switch (id) {
+            case "thousand_eyed_evil" -> 0.4f;
+            default -> 1f;
+        };
+    }
+
     private void entry(Layout layout, EntityType<?> type, List<GuidePiece> pieces) {
         String id = path(type);
         int width = layout.width();
@@ -109,7 +116,7 @@ public class BestiaryElement implements GuideElement {
             int cx = x + w / 2;
             gg.circle(cx, y + MODEL_H - 6, (int) (MODEL_H * 1.3f), true);
             LivingEntity entity = GuideGraphics.entity(type);
-            if (entity != null) gg.entity(entity, cx - MODEL_H / 2, y + 2, MODEL_H, MODEL_H - 8, gg.time * 30f);
+            if (entity != null) gg.entity(entity, cx - MODEL_H / 2, y + 2, MODEL_H, MODEL_H - 8, gg.time * 30f, displayFit(id));
         }));
 
         List<Component> stats = stats(type, ClientBestiary.kills(id));

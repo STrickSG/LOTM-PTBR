@@ -14,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 public class ModifyKnowledgeMenu extends ManufacturingMenu {
     public enum Page {ROOT, NEGATIVE_SEQUENCES, NEGATIVES, ABILITY_PATHWAYS, ABILITIES, RECIPES}
@@ -71,7 +72,7 @@ public class ModifyKnowledgeMenu extends ManufacturingMenu {
             case NEGATIVES -> {
                 for (NegativeEffect.NegativeEffectType type : NegativeEffect.NegativeEffectType.values()) {
                     boolean allowed = KnowledgeModifications.negativeAllowed(sequence, type.name());
-                    add(options, costs, "N:" + type.name().toLowerCase() + (allowed ? ";*" : ""), "negative:" + type.name());
+                    add(options, costs, "N:" + type.name().toLowerCase(Locale.ROOT) + (allowed ? ";*" : ""), "negative:" + type.name());
                 }
             }
             case RECIPES -> {

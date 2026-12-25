@@ -34,7 +34,8 @@ public class ChestLootModifier extends LootModifier {
 
     @Override
     protected @NotNull ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        if (context.getQueriedLootTableId().getPath().contains("chests/")) {
+        String path = context.getQueriedLootTableId().getPath();
+        if (path.contains("chests/") && !path.startsWith("chests/contest/")) {
             if (context.getRandom().nextFloat() < 0.45f) {
                 String pathway = BeyonderData.implementedPathways.get(random.nextInt(BeyonderData.implementedPathways.size()));
                 int sequence = getWeightedHighSequence();

@@ -1,6 +1,7 @@
 package de.jakob.lotm.events;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -73,7 +74,7 @@ public class WorldJudgmentHandler {
 
     private static void notify(LivingEntity entity, Component msg) {
         if (entity instanceof ServerPlayer sp) {
-            sp.sendSystemMessage(msg.copy().withStyle(ChatFormatting.DARK_RED));
+            AbilityUtil.sendActionBar(sp, msg.copy().withStyle(ChatFormatting.DARK_RED));
         }
     }
 

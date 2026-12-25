@@ -4,9 +4,11 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.HermitComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;
+import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.hermit.HermitUtil;
+import de.jakob.lotm.beyonders.abilities.hermit.high.HermitHigh;
 import de.jakob.lotm.beyonders.abilities.hermit.spells.HermitSpell;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.source.HermitPryingSource;
@@ -17,13 +19,17 @@ import de.jakob.lotm.item.PotionIngredient;
 import de.jakob.lotm.item.custom.CharmItem;
 import de.jakob.lotm.item.custom.hermit.SpellScrollItem;
 import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.toClient.hermit.HermitHighPacket;
 import de.jakob.lotm.network.packets.toClient.hermit.HermitPryPacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -33,6 +39,7 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -58,7 +65,7 @@ public class EyesOfMysteryPryingAbility extends PassiveAbility {
     }
 
     public static int range(int sequence) {
-        return sequence <= 5 ? 40 : sequence <= 7 ? 24 : 16;
+        return sequence <= 3 ? 64 : sequence <= 5 ? 40 : sequence <= 7 ? 24 : 16;
     }
 
     @Override
@@ -66,9 +73,11 @@ public class EyesOfMysteryPryingAbility extends PassiveAbility {
         if (level.isClientSide || !(entity instanceof ServerPlayer player)) return;
         int seq = BeyonderData.getSequence(player);
         HermitComponent data = HermitUtil.data(player);
+        if (seq <= 4 && data.flag(HermitComponent.FLAG_EYES_CLOSED)) return;
         boolean myopia = HermitUtil.hasMyopia(player);
 
         LivingEntity target = AbilityUtil.getTargetEntity(player, myopia ? range(seq) / 2 : range(seq), 1f, true, true);
+        if (target != null && HermitHigh.hiddenFromSight(player, target)) target = null;
         if (target != null) pry(player, target, seq, data, myopia);
         if (seq <= 7) study(player, data);
         if (seq <= 5) stargaze(player);
@@ -105,13 +114,19 @@ public class EyesOfMysteryPryingAbility extends PassiveAbility {
         if (player.tickCount % 10 < 5) {
             PacketHandler.sendToPlayer(player, new HermitPryPacket(target.getId(), emotion(target, player), aura, flags));
         }
+        if (seq <= 1 && player.tickCount % 20 < 5) {
+            PacketHandler.sendToPlayer(player, new HermitHighPacket(HermitHighPacket.READOUT, target.getId(), 30, 0f, 0, 0, 0, readout(target)));
+        }
 
         String type = BuiltInRegistries.ENTITY_TYPE.getKey(target.getType()).toString();
         if (data.markPried(type)) {
             HermitUtil.addKnowledge(player, 3);
             HermitUtil.act(player, "pry_new_entity");
         }
-        if (beyonder && data.markPried("pathway:" + BeyonderData.getPathway(target))) HermitUtil.addKnowledge(player, 15);
+        if (beyonder && data.markPried("pathway:" + BeyonderData.getPathway(target))) {
+            HermitUtil.addKnowledge(player, 15);
+            HermitUtil.act(player, "pry_new_pathway");
+        }
 
         if (gap >= 2 && player.tickCount % 20 < 5) {
             float scale = myopia ? 0.5f : 1f;
@@ -120,6 +135,38 @@ public class EyesOfMysteryPryingAbility extends PassiveAbility {
             CorruptionManager.applyCorruption(player, new HermitPryingSource(BeyonderData.getPathway(target), targetSeq, 1.5f * scale), false);
             if (gap >= 4 && !myopia) player.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.CONFUSION, 60, 0, false, false));
         }
+    }
+
+    public static String readout(LivingEntity target) {
+        HolderLookup.Provider reg = target.registryAccess();
+        List<Component> lines = new ArrayList<>();
+        lines.add(target.getName().copy());
+        if (BeyonderData.isBeyonder(target)) {
+            lines.add(Component.translatable("lotm.pathway." + BeyonderData.getPathway(target))
+                    .append(" - ").append(Component.translatable("lotm.hermit.readout.sequence", BeyonderData.getSequence(target))));
+            MutableComponent names = Component.empty();
+            int n = 0;
+            for (Ability a : LOTMCraft.abilityHandler.getAllAbilitiesForEntity(target)) {
+                if (n > 0) names.append(", ");
+                names.append(a.getName());
+                if (++n >= 12) break;
+            }
+            if (n > 0) lines.add(names);
+        }
+        MutableComponent effects = Component.empty();
+        int k = 0;
+        for (MobEffectInstance e : target.getActiveEffects()) {
+            if (k++ > 0) effects.append(", ");
+            effects.append(e.getEffect().value().getDisplayName());
+        }
+        if (k > 0) lines.add(effects);
+        lines.add(Component.literal(String.format("%.0f / %.0f", target.getHealth(), target.getMaxHealth())));
+        StringBuilder sb = new StringBuilder();
+        for (Component c : lines) {
+            if (sb.length() > 0) sb.append('\n');
+            sb.append(Component.Serializer.toJson(c, reg));
+        }
+        return sb.toString();
     }
 
     private static byte emotion(LivingEntity target, Player viewer) {
@@ -194,8 +241,8 @@ public class EyesOfMysteryPryingAbility extends PassiveAbility {
         List<HermitSpell> unlocks = HermitSpell.researchedBy(pathway);
         if (before < HermitUtil.SYMBOLS_NEEDED && after >= HermitUtil.SYMBOLS_NEEDED && !unlocks.isEmpty()) {
             for (HermitSpell spell : unlocks) {
-                player.displayClientMessage(Component.translatable("lotm.hermit.spell_researched", Component.translatable(spell.key()))
-                        .withColor(HermitUtil.GOLD), false);
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.hermit.spell_researched", Component.translatable(spell.key()))
+                        .withColor(HermitUtil.GOLD));
             }
         } else if (!unlocks.isEmpty() && after < HermitUtil.SYMBOLS_NEEDED) {
             HermitUtil.message(player, "lotm.hermit.symbols", name, after, HermitUtil.SYMBOLS_NEEDED);

@@ -40,6 +40,7 @@ public class DeceiveWorldAbility extends SelectableAbility {
     public DeceiveWorldAbility(String id) {
         super(id, 8);
         hasDynamicCooldown = true;
+        canBeImitated = false;
         dynamicCooldown = new LinkedList<>(List.of(3, 4, 6, 8));
 
         hasDynamicSpirituality = true;
@@ -137,7 +138,7 @@ public class DeceiveWorldAbility extends SelectableAbility {
     }
 
     private void deceiveConnection(ServerLevel level, ServerPlayer player) {
-        LivingEntity looked = AbilityUtil.getTargetEntity(player, 40, 2, false, false, true, false);
+        LivingEntity looked = AbilityUtil.getTargetEntity(player, 40, 2, false, false, false, false);
         if (looked == null) {
             fail(player, "ability.lotmcraft.deceive_world.no_target");
             return;

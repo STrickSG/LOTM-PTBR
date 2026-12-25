@@ -51,6 +51,7 @@ public class ModCreativeModTabs {
                         output.accept(ModBlocks.RITUALISTIC_TABLE);
                         output.accept(ModItems.MYSTERIOUS_SILVER_PLATE);
                         output.accept(ModBlocks.SEALING_CASE);
+                        output.accept(ModBlocks.MAUSOLEUM_ANCHOR);
                         output.accept(ModBlocks.ARTIFACT_GATE);
                         output.accept(ModBlocks.ARTIFACT_GATE_EVERNIGHT);
                         output.accept(ModBlocks.ARTIFACT_GATE_STEAM);
@@ -66,7 +67,8 @@ public class ModCreativeModTabs {
                         output.accept(ModItems.BLANK_CHARM);
                         output.accept(ModItems.SPIRITUALITY_GEM);
                         HermitItems.ITEMS.getEntries().forEach(item -> {
-                            if (item.get() != HermitItems.SPELL_SCROLL.get() && item.get() != HermitItems.PORTRAIT.get()) output.accept(item.get());
+                            if (item.get() != HermitItems.SPELL_SCROLL.get() && item.get() != HermitItems.PORTRAIT.get()
+                                    && item.get() != HermitItems.CARD_OF_BLASPHEMY.get()) output.accept(item.get());
                         });
                         ModItems.SPAWN_EGGS.forEach(output::accept);
                     })

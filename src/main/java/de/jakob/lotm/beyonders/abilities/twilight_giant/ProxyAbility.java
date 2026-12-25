@@ -88,6 +88,7 @@ public class ProxyAbility extends Ability {
         cannotBeStolen = true;
         canBeReplicated = false;
         hasDynamicSpirituality = true;
+        canBeImitated = false;
         dynamicSpirituality = new LinkedList<>(List.of(12000f, 6000f));
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(30, 60));

@@ -320,7 +320,7 @@ public class ContractScreen extends AbstractContainerScreen<ContractMenu> {
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
         if (button != 0) return super.mouseClicked(mx, my, button);
-        if (super.mouseClicked(mx, my, button) && getFocused() instanceof EditBox) return true;
+        if (super.mouseClicked(mx, my, button) && getFocused() instanceof EditBox box && box.isVisible() && box.isMouseOver(mx, my)) return true;
         for (EditBox b : new EditBox[]{duration, posX, posY, posZ}) b.setFocused(false);
         setFocused(null);
 
@@ -378,11 +378,14 @@ public class ContractScreen extends AbstractContainerScreen<ContractMenu> {
     @Override
     public boolean keyPressed(int key, int scan, int mods) {
         if (key == InputConstants.KEY_ESCAPE) return super.keyPressed(key, scan, mods);
-        if (getFocused() instanceof EditBox box && box.isVisible()) {
+        if (!(getFocused() instanceof EditBox box && box.isVisible())) return super.keyPressed(key, scan, mods);
+        if (key != InputConstants.KEY_RETURN && key != InputConstants.KEY_NUMPADENTER) {
             box.keyPressed(key, scan, mods);
             return true;
         }
-        return super.keyPressed(key, scan, mods);
+        box.setFocused(false);
+        setFocused(null);
+        return true;
     }
 
     @Override

@@ -9,6 +9,7 @@ import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import net.minecraft.core.particles.ParticleTypes;
@@ -66,7 +67,7 @@ public final class CharmStacks {
     private CharmStacks() {
     }
 
-    private static final Map<UUID, Long> STUNNED = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> STUNNED = EntityCleanup.track(new ConcurrentHashMap<>());
 
     public static boolean stunned(LivingEntity target) {
         Long until = STUNNED.get(target.getUUID());
@@ -186,10 +187,14 @@ public final class CharmStacks {
     }
 
     public static void gazeCharm(LivingEntity demoness, LivingEntity viewer) {
+        gazeCharm(demoness, viewer, 60);
+    }
+
+    public static void gazeCharm(LivingEntity demoness, LivingEntity viewer, int cooldown) {
         long now = viewer.level().getGameTime();
         Long next = GAZE_COOLDOWN.get(viewer.getUUID());
         if (next != null && next > now) return;
-        GAZE_COOLDOWN.put(viewer.getUUID(), now + 60);
+        GAZE_COOLDOWN.put(viewer.getUUID(), now + cooldown);
         charm(demoness, viewer, 0, false, false);
     }
 

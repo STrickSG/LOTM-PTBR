@@ -37,6 +37,7 @@ public class DarknessRevivalAbility extends PassiveAbility {
 
     public DarknessRevivalAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

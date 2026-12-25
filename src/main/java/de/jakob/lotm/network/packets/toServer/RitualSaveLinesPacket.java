@@ -33,7 +33,11 @@ public record RitualSaveLinesPacket(BlockPos pos, String line1, String line2, St
 
     public static void handle(RitualSaveLinesPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player().level().getBlockEntity(packet.pos()) instanceof RitualisticTableBlockEntity be) {
+            BlockPos pos = packet.pos();
+            if (context.player().distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 64.0 || !context.player().level().isLoaded(pos)) {
+                return;
+            }
+            if (context.player().level().getBlockEntity(pos) instanceof RitualisticTableBlockEntity be) {
                 be.setHonorificLines(packet.line1(), packet.line2(), packet.line3());
             }
         });

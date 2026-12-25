@@ -32,6 +32,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.joml.Vector3f;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -68,6 +69,7 @@ public class UndyingBloodAbility extends PassiveAbility {
     private static final Map<UUID, float[]> LAST_SYNC = new ConcurrentHashMap<>();
     public UndyingBloodAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
     @Override
     public Map<String, Integer> getRequirements() {
@@ -121,7 +123,7 @@ public class UndyingBloodAbility extends PassiveAbility {
     }
     //rules
     public static boolean isPurification(DamageSource source) {
-        String id = source.getMsgId().toLowerCase();
+        String id = source.getMsgId().toLowerCase(Locale.ROOT);
         return id.contains("purification") || id.contains("purify");
     }
     public static float getBlood(ServerPlayer player) {

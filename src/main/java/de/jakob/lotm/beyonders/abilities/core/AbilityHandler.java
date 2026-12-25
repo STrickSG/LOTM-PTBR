@@ -62,11 +62,37 @@ import de.jakob.lotm.beyonders.abilities.sun.*;
 import de.jakob.lotm.beyonders.abilities.tyrant.*;
 import de.jakob.lotm.beyonders.abilities.visionary.*;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.*;
+import de.jakob.lotm.beyonders.abilities.moon.MoonAbilities;
+import de.jakob.lotm.beyonders.abilities.white_tower.AnalysisAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.ArtifactSimulationAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.AstralWorldMentorAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.BodyOfHeartAndMindAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.CalamityOfKnowledgeAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.CognizingAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.CreationAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.DeductionAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.ImitationAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.LeverageAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.MisleadingAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.MysticArtsAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.OmniscienceAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.OpenSourceSpellsAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.PrinciplesDomainAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.ProphecyAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.ReadingAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.ReconstructionAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.SelfSealAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.StabilizationArtAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.SymbolReadingAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.TowerOfOmniscienceAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.UnravelAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.WhiteTowerExploitAbility;
 import net.minecraft.world.entity.LivingEntity;
 import de.jakob.lotm.beyonders.abilities.common.MedicalTreatmentAbility;
 import de.jakob.lotm.beyonders.abilities.common.MedicalInspectionAbility;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 public class AbilityHandler {
@@ -75,6 +101,7 @@ public class AbilityHandler {
     private final HashSet<Ability> disabledAbilities = new HashSet<>();
     // getById() runs several times per tick per player, so it shouldn't scan every registered ability
     private final HashMap<String, Ability> abilitiesById = new HashMap<>();
+    private final Map<String, List<Ability>> abilitiesByRank = new ConcurrentHashMap<>();
 
     public AbilityHandler() {
         registerAbilities();
@@ -108,6 +135,30 @@ public class AbilityHandler {
         abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.StarConcealmentAbility("star_concealment_ability"));
         abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.StarrySeaShuttleAbility("starry_sea_shuttle_ability"));
         abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.StarlightArtsAbility("starlight_arts_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.MysticalReenactmentAbility("mystical_reenactment_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.BriefLuckAbility("brief_luck_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.EyesOfMysteryAbility("eyes_of_mystery_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.ClairvoyanceAbility("clairvoyance_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.AnswerPrayerAbility("answer_prayer_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.InformatizationAbility("informatization_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.InformationRevisionAbility("information_revision_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.InformationSightAbility("information_sight_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.FalseInformationAbility("false_information_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.KnowledgeImpartingAbility("knowledge_imparting_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.EmpoweredKnowledgeAbility("empowered_knowledge_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.CardOfBlasphemyAbility("card_of_blasphemy_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.InformationOrbAbility("information_orb_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.SharedInformatizationAbility("shared_informatization_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.DigitalAvatarAbility("digital_avatar_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.AmbushAbility("ambush_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.ForgedThreadsAbility("forged_threads_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.NumerologyAbility("numerology_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.InformationAuthorityAbility("information_authority_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.BackupAbility("backup_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.HidingAbility("hiding_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.IndoctrinationAbility("indoctrination_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.EyeTorrentAbility("eye_torrent_ability"));
+        abilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.LandOfFairyTalesAbility("land_of_fairy_tales_ability"));
 
         // PARAGON
         abilities.add(new KnowledgeParagonAbility("knowledge_paragon_ability"));
@@ -124,6 +175,7 @@ public class AbilityHandler {
         abilities.add(new KnowledgeSpiritAbility("knowledge_spirit_ability"));
         abilities.add(new EnvironmentControllerAbility("environment_controller_ability"));
         abilities.add(new PathwayAuthorityAbility("pathway_authority_ability"));
+        abilities.add(new RegenerationControlAbility("regeneration_control_ability"));
         abilities.add(new ManipulateEnvironmentAbility(ManipulateEnvironmentAbility.ID));
         abilities.add(new DissociationAbility("dissociation_ability"));
         abilities.add(new InformationTransformationAbility("information_transformation_ability"));
@@ -221,11 +273,11 @@ public class AbilityHandler {
         abilities.add(new RedPriestDisasterAuthorityAbility("red_priest_disaster_authority_ability"));
 
         // TYRANT PATHWAY
-        abilities.add(new IllusoryScalesAbility("illusory_scales_ability"));
-        abilities.add(new PerfectBalanceAbility("perfect_balance_ability"));
         abilities.add(new WrathAbility("wrath_ability"));
         abilities.add(new RagingBlowsAbility("raging_blows_ability"));
         abilities.add(new WaterManipulationAbility("water_manipulation_ability"));
+        abilities.add(new NavigationAbility("navigation_ability"));
+        abilities.add(new HandOfWindAbility("hand_of_wind_ability"));
         abilities.add(new WindManipulationAbility("wind_manipulation_ability"));
         abilities.add(new FloatAbility("float_ability"));
         abilities.add(new FloatingWindAbility("floating_wind_ability"));
@@ -233,18 +285,15 @@ public class AbilityHandler {
         abilities.add(new LightningAbility("lightning_ability"));
         abilities.add(new SirenSongAbility("siren_song_ability"));
         abilities.add(new StrongLightningAbility("strong_lightning_ability"));
-        abilities.add(new ScaleArmorAbility("scale_armor_ability"));
-        abilities.add(new TsunamiAbility("tsunami_ability"));
-        abilities.add(new EarthquakeAbility("earthquake_ability"));
-        abilities.add(new HurricaneAbility("hurricane_ability"));
+        abilities.add(new CataclysmBeaconingAbility("cataclysm_beaconing_ability"));
         abilities.add(new RoarAbility("roar_ability"));
         abilities.add(new WaterMasteryAbility("water_mastery_ability"));
-        abilities.add(new TorrentialDownpourAbility("torrential_downpour_ability"));
         abilities.add(new LightningStormAbility("lightning_storm_ability"));
-        abilities.add(new WhirlpoolAbility("whirlpool_ability"));
+        abilities.add(new LightningControlAbility("lightning_control_ability"));
         abilities.add(new WrathOfTheOceanAbility("wrath_of_the_ocean_ability"));
+        abilities.add(new SeaMasterAbility("sea_master_ability"));
+        abilities.add(new MutualDestructionAbility("mutual_destruction_ability"));
         abilities.add(new ThunderclapAbility("thunderclap_ability"));
-        abilities.add(new LightningBranchAbility("lightning_branch_ability"));
         abilities.add(new MagneticPolePullAbility("magnetic_pole_pull_ability"));
         abilities.add(new CalamityCreationAbility("calamity_creation_ability"));
         abilities.add(new EnergyTransformationAbility("energy_transformation_ability"));
@@ -255,6 +304,9 @@ public class AbilityHandler {
         abilities.add(new OceanOfLightningAbility("ocean_of_lightning_ability"));
         abilities.add(new MatterAuthorityAbility("matter_authority_ability"));
         abilities.add(new ThunderAuthorityAbility("thunder_authority_ability"));
+        abilities.add(new AuraOfTyrannyAbility("aura_of_tyranny_ability"));
+        abilities.add(new CalamitiesAuthorityAbility("calamities_authority_ability"));
+        abilities.add(new DreadfulHeavenAbility("dreadful_heaven_ability"));
         abilities.add(new WaterAuthorityAbility("water_authority_ability"));
 
         // ABYSS PATHWAY
@@ -372,6 +424,7 @@ public class AbilityHandler {
         abilities.add(new PlagueToggleAbility(PlagueToggleAbility.ID));
         abilities.add(new MirrorProjectionAbility("mirror_projection_ability"));
         abilities.add(new MirrorMazeAbility("mirror_maze_ability"));
+        abilities.add(new MirrorKingdomAbility("mirror_kingdom_ability"));
         abilities.add(new MirrorWorldManipulationAbility("mirror_world_manipulation_ability"));
         abilities.add(new MirrorEyesAbility("mirror_eyes_ability"));
         abilities.add(new CurseOfDestinyAbility("curse_of_destiny_ability"));
@@ -384,6 +437,30 @@ public class AbilityHandler {
 
         abilities.add(new AuraSensingAbility("aura_sensing_ability"));
         abilities.add(new ListeningAbility("listening_ability"));
+        abilities.add(new ReadingAbility("reading_ability"));
+        abilities.add(new DeductionAbility("deduction_ability"));
+        abilities.add(new ReconstructionAbility("reconstruction_ability"));
+        abilities.add(new AnalysisAbility("white_tower_analysis_ability"));
+        abilities.add(new ImitationAbility("imitation_ability"));
+        abilities.add(new MysticArtsAbility("mystic_arts_ability"));
+        abilities.add(new StabilizationArtAbility("stabilization_art_ability"));
+        abilities.add(new ArtifactSimulationAbility("artifact_simulation_ability"));
+        abilities.add(new ProphecyAbility("white_tower_prophecy_ability"));
+        abilities.add(new SelfSealAbility("self_seal_ability"));
+        abilities.add(new CognizingAbility("cognizing_ability"));
+        abilities.add(new LeverageAbility("leverage_ability"));
+        abilities.add(new SymbolReadingAbility("symbol_reading_ability"));
+        abilities.add(new MisleadingAbility("misleading_ability"));
+        abilities.add(new UnravelAbility("unravel_ability"));
+        abilities.add(new BodyOfHeartAndMindAbility("body_of_heart_and_mind_ability"));
+        abilities.add(new OmniscienceAbility("omniscience_ability"));
+        abilities.add(new WhiteTowerExploitAbility("white_tower_exploit_ability"));
+        abilities.add(new AstralWorldMentorAbility("astral_world_mentor_ability"));
+        abilities.add(new OpenSourceSpellsAbility("open_source_spells_ability"));
+        abilities.add(new PrinciplesDomainAbility("principles_domain_ability"));
+        abilities.add(new CalamityOfKnowledgeAbility("calamity_of_knowledge_ability"));
+        abilities.add(new CreationAbility("creation_ability"));
+        abilities.add(new TowerOfOmniscienceAbility("tower_of_omniscience_ability"));
         abilities.add(new ShadowLurkingAbility("shadow_lurking_ability"));
         abilities.add(new ShadowShapingAbility("shadow_shaping_ability"));
         abilities.add(new ConjuredWeaponAbility("shadow_weapon_ability", () -> de.jakob.lotm.item.ModItems.SHADOW_BLADE.get(), 7, false));
@@ -654,6 +731,9 @@ public class AbilityHandler {
         abilities.add(new SealAbility("seal_ability"));
         abilities.add(new CorrosionAbility("corrosion_ability"));
         abilities.add(new DisorderAbility("disorder_ability"));
+        abilities.add(new DistortRuleAbility("distort_rule_ability"));
+        abilities.add(new AbolitionAbility("abolition_ability"));
+        abilities.add(new FrenziedSwordAbility("frenzied_sword_ability"));
         abilities.add(new MajesticAuraAbility("majesty_ability"));
         abilities.add(new ExploitAbility("exploit_ability"));
         abilities.add(new MagnifyAbility("magnify_ability"));
@@ -661,7 +741,18 @@ public class AbilityHandler {
         abilities.add(new GigantificationAbility("gigantification_ability"));
         abilities.add(new SuperiorAbility("commanding_presence_ability"));
         abilities.add(new DistortionAuthorityAbility("distortion_authority_ability"));
+        abilities.add(new DistortionSpaceAbility("distortion_space_ability"));
+        abilities.add(new DefinitionAuthorityIndividualAbility("definition_authority_individual_ability"));
         abilities.add(new DefinitionAuthorityAbility("definition_authority_ability"));
+        abilities.add(new DefinitionAuthorityTerrainAbility("definition_authority_terrain_ability"));
+        abilities.add(new WorldDistortionAuthorityAbility("world_distortion_authority_ability"));
+        abilities.add(new DefinitionWorldAbility("definition_world_ability"));
+        abilities.add(new ExploitMindAbility("exploit_mind_ability"));
+        abilities.add(new AutocratAuthorityAbility("autocrat_authority_ability"));
+        abilities.add(new DisorderDistanceAbility("disorder_distance_ability"));
+        abilities.add(new EntropyAbility("entropy_ability"));
+        abilities.add(new RebuiltOrderAbility("rebuilt_order_ability"));
+        abilities.add(new DivineKingdomBlackEmperorAbility("divine_kingdom_black_emperor_ability"));
 
 
         //TWILIGHT
@@ -689,6 +780,7 @@ public class AbilityHandler {
         abilities.add(new ProxyAbility("proxy_ability"));
         abilities.add(new LastStandAbility("last_stand_ability"));
         abilities.add(new ServantsAbility("servants_ability"));
+        MoonAbilities.register(abilities);
 
 
         //abilities.add(new DivineKingdomAbility("divine_kingdom_ability"));
@@ -727,11 +819,11 @@ public class AbilityHandler {
     }
 
     public HashSet<Ability> getByPathwayAndSequence(String pathway, int sequence) {
-        return abilities
+        return new HashSet<>(abilitiesByRank.computeIfAbsent(pathway + ":" + sequence, key -> abilities
                 .stream()
                 .filter(ability ->
                         ability.getRequirements().containsKey(pathway) && ability.getRequirements().get(pathway) >= sequence)
-                .collect(Collectors.toCollection(HashSet::new));
+                .toList()));
     }
 
     public ArrayList<Ability> getByPathwayAndSequenceExactOrderedBySequence(String pathway, int sequence) {

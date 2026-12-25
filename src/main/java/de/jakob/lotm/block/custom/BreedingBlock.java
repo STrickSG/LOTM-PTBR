@@ -5,6 +5,7 @@ import de.jakob.lotm.block.ModBlockEntities;
 import de.jakob.lotm.block.entity.BreedingBlockEntity;
 import de.jakob.lotm.block.entity.SefirahBlockEntity;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -44,7 +45,7 @@ public class BreedingBlock extends BaseEntityBlock {
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        if(level instanceof ServerLevel) player.sendSystemMessage(Component.translatable("lotm.sefirot.brood_hive_calling").withColor(BeyonderData.pathwayInfos.get("moon").color()));
+        if(level instanceof ServerLevel) AbilityUtil.sendActionBar(player, Component.translatable("lotm.sefirot.brood_hive_calling").withColor(BeyonderData.pathwayInfos.get("moon").color()));
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }
 

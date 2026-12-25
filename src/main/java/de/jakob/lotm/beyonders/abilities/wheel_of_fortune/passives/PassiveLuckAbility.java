@@ -6,6 +6,7 @@ import de.jakob.lotm.beyonders.corruption.characteristic.ForeignCharacteristics;
 import de.jakob.lotm.events.LuckHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -18,9 +19,10 @@ public class PassiveLuckAbility extends PassiveAbility {
     public static final int FORTUNE_AUTO = -1;
     public static final int FORTUNE_OFF = -2;
 
-    private static final Map<UUID, Integer> fortunePick = new HashMap<>();
-    private static final Map<UUID, Boolean> luckSuppressed = new HashMap<>();
-    private static final Map<UUID, Integer> dodgePick = new HashMap<>();
+    private static final Map<UUID, Integer> fortunePick = EntityCleanup.track(new HashMap<>());
+    private static final Map<UUID, Boolean> luckSuppressed = EntityCleanup.track(new HashMap<>());
+    private static final Map<UUID, Integer> dodgePick = EntityCleanup.track(new HashMap<>());
+
 
     public PassiveLuckAbility(String id) {
         super(id);

@@ -7,6 +7,7 @@ public class SunEmbodimentAbility extends SolarFormAbility {
 
     public SunEmbodimentAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "lotmcraft:black_emperor",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 172635419,
+    "spacing": 52,
+    "separation": 18,
+    "exclusion_zone": {
+      "other_set": "lotmcraft:the_future_set",
+      "chunk_count": 6
+    }
+  }
+}

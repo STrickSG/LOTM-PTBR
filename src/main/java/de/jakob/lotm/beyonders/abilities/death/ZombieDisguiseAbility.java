@@ -34,6 +34,7 @@ public class ZombieDisguiseAbility extends ToggleAbility {
 
     public ZombieDisguiseAbility(String id) {
         super(id);
+        clientTicks = false;
         canBeCopied = false;
         canBeReplicated = false;
         cannotBeStolen = false;

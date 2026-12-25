@@ -5,6 +5,8 @@ import de.jakob.lotm.attachments.CopiedAbilityComponent;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.LuckComponent;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.IntentDistortion;
+import de.jakob.lotm.beyonders.abilities.common.ImmaterialForm;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.ArsenalOfDawnAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.error.AbilityTheftAbility;
@@ -16,6 +18,7 @@ import de.jakob.lotm.util.helper.CopiedAbilityHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.GlowSquid;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -248,6 +251,10 @@ public class TheftHandler {
             return;
         }
 
+        if(stealsWrongThing(target, thief)) {
+            return;
+        }
+
         int thiefSeq = AbilityUtil.getSeqWithArt(thief, skill);
         int targetSeq = BeyonderData.getSequence(target);
 
@@ -272,6 +279,10 @@ public class TheftHandler {
             return false;
         }
 
+        if(stealsWrongThing(target, thief)) {
+            return true;
+        }
+
         int thiefSeq = BeyonderData.getSequence(thief);
         int targetSeq = BeyonderData.getSequence(target);
 
@@ -289,6 +300,18 @@ public class TheftHandler {
         else {
             return stealFromMob(target, thief);
         }
+    }
+
+    private static boolean stealsWrongThing(LivingEntity target, Player thief) {
+        if(!IntentDistortion.distorts(target, thief)) return false;
+        List<ItemEntity> ground = target.level().getEntitiesOfClass(ItemEntity.class, target.getBoundingBox().inflate(8), Entity::isAlive);
+        if(ground.isEmpty()) return false;
+        ItemEntity pick = ground.get(thief.getRandom().nextInt(ground.size()));
+        ItemStack stack = pick.getItem().copy();
+        pick.discard();
+        ErrorUtil.giveOrDrop(thief, stack);
+        IntentDistortion.feedback(target, thief);
+        return true;
     }
 
     private static boolean stealFromMob(LivingEntity target, Player thief) {
@@ -335,6 +358,7 @@ public class TheftHandler {
 
     public static boolean stealSpiritualItem(LivingEntity target, Player thief, Ability skill) {
         if(!(target.level() instanceof ServerLevel)) return false;
+        if(stealsWrongThing(target, thief)) return true;
         if(!canStealFrom(target, thief, skill)) return false;
 
         List<ItemStack> candidates = new ArrayList<>();
@@ -356,6 +380,7 @@ public class TheftHandler {
 
     public static boolean stealRandomItem(LivingEntity target, Player thief, Ability skill) {
         if(!(target.level() instanceof ServerLevel)) return false;
+        if(stealsWrongThing(target, thief)) return true;
         if(!canStealFrom(target, thief, skill)) return false;
 
         List<ItemStack> candidates = getAllStealableStacks(target);
@@ -481,15 +506,22 @@ public class TheftHandler {
                 ? getAbilityTheftDisableTicks(sequence, targetSequence)
                 : getDisablingTimeForSequenceInSeconds(sequence) * 20;
 
+        boolean wrong = IntentDistortion.distorts(target, entity);
         List<Ability> stolen = new ArrayList<>();
         for (int i = 0; i < abilityCount; i++) {
             if (stealableAbilities.isEmpty()) break;
 
-            int index = random.nextInt(stealableAbilities.size());
-            Ability stolenAbility = stealableAbilities.get(index);
-            stealableAbilities.remove(index);
+            Ability stolenAbility;
+            if (wrong) {
+                stolenAbility = IntentDistortion.wrongAbility(target, targetSequence, random);
+                if (stolenAbility == null) break;
+            } else {
+                int index = random.nextInt(stealableAbilities.size());
+                stolenAbility = stealableAbilities.get(index);
+                stealableAbilities.remove(index);
+                AbilityUtil.sealSpecificTargetAbility(entity, target, stolenAbility.getId(), "theft_" + entity.getUUID(), disableTicks);
+            }
             stolen.add(stolenAbility);
-            AbilityUtil.sealSpecificTargetAbility(entity, target, stolenAbility.getId(), "theft_" + entity.getUUID(), disableTicks);
 
             // a worm avatar's thefts go to its owner, so the main body and every avatar share them
             ServerPlayer player = entity instanceof ServerPlayer self ? self : de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.ownerOfAvatarBody(entity);
@@ -507,7 +539,11 @@ public class TheftHandler {
             }
         }
 
-        if (propagateToMainBody && sequence <= 3 && level instanceof ServerLevel serverLevel) {
+        if (wrong) {
+            IntentDistortion.feedback(target, entity);
+        }
+
+        if (propagateToMainBody && !wrong && sequence <= 3 && level instanceof ServerLevel serverLevel) {
             LivingEntity mainBody = ErrorUtil.getMainBody(serverLevel, target);
             if (mainBody != null && mainBody != entity && BeyonderData.isBeyonder(mainBody)) {
                 for (Ability ability : stolen) {
@@ -515,7 +551,7 @@ public class TheftHandler {
                 }
                 performAbilityTheft(level, entity, mainBody, random, true, skill, false);
                 if (mainBody instanceof ServerPlayer mainPlayer) {
-                    mainPlayer.displayClientMessage(Component.translatable("ability.lotmcraft.ability_theft.through_second_body").withColor(0x6d32a8), true);
+                    AbilityUtil.sendActionBar(mainPlayer, Component.translatable("ability.lotmcraft.ability_theft.through_second_body").withColor(0x6d32a8));
                 }
             }
         }
@@ -582,6 +618,10 @@ public class TheftHandler {
 
         if (LoopholeHandler.isLoopholeFound(target, user)) {
             failChance *= 0.3;
+        }
+
+        if (ImmaterialForm.errorVulnerable(target)) {
+            failChance *= 0.5;
         }
 
         float theftcap = 0;

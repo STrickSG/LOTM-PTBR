@@ -26,7 +26,7 @@ public class CohortUtil {
 
     public static boolean checkEligible(ServerPlayer player) {
         if (!TeamUtils.isEligibleLeader(player)) {
-            player.sendSystemMessage(Component.literal("Only Red Priest Beyonders at Sequence " + TeamUtils.LEADER_SEQUENCE
+            AbilityUtil.sendActionBar(player, Component.literal("Only Red Priest Beyonders at Sequence " + TeamUtils.LEADER_SEQUENCE
                     + " or higher can lead a cohort.").withStyle(ChatFormatting.RED));
             return false;
         }
@@ -50,14 +50,14 @@ public class CohortUtil {
     public static int addMember(ServerPlayer leader, ServerPlayer target) {
         if (!checkEligible(leader)) return 0;
         if (leader.equals(target)) {
-            leader.sendSystemMessage(Component.literal("You cannot invite yourself.").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(leader, Component.literal("You cannot invite yourself.").withStyle(ChatFormatting.RED));
             return 0;
         }
 
         TeamComponent leaderTeam = TeamUtils.get(leader);
         if (leaderTeam.isInTeam()) {
             if (isActiveMember(leader, leaderTeam)) {
-                leader.sendSystemMessage(Component.literal("You are part of another cohort. Leave it before recruiting your own.").withStyle(ChatFormatting.RED));
+                AbilityUtil.sendActionBar(leader, Component.literal("You are part of another cohort. Leave it before recruiting your own.").withStyle(ChatFormatting.RED));
                 return 0;
             }
             leader.setData(ModAttachments.TEAM_COMPONENT.get(), new TeamComponent());
@@ -71,24 +71,24 @@ public class CohortUtil {
                 leader.setData(ModAttachments.TEAM_COMPONENT.get(), leaderTeam.removeMember(target.getStringUUID()));
                 leaderTeam = TeamUtils.get(leader);
             } else {
-                leader.sendSystemMessage(Component.literal(target.getName().getString() + " is already in your cohort.").withStyle(ChatFormatting.RED));
+                AbilityUtil.sendActionBar(leader, Component.literal(target.getName().getString() + " is already in your cohort.").withStyle(ChatFormatting.RED));
                 return 0;
             }
         }
 
         if (leaderTeam.memberCount() >= maxSize) {
-            leader.sendSystemMessage(Component.literal("Your cohort is full (" + maxSize + " members max at your Sequence).").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(leader, Component.literal("Your cohort is full (" + maxSize + " members max at your Sequence).").withStyle(ChatFormatting.RED));
             return 0;
         }
 
         TeamComponent targetTeam = TeamUtils.get(target);
         if (targetTeam.hasMembers()) {
-            leader.sendSystemMessage(Component.literal(target.getName().getString() + " leads a cohort of their own.").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(leader, Component.literal(target.getName().getString() + " leads a cohort of their own.").withStyle(ChatFormatting.RED));
             return 0;
         }
         if (targetTeam.isInTeam()) {
             if (isActiveMember(target, targetTeam)) {
-                leader.sendSystemMessage(Component.literal(target.getName().getString() + " is already in another cohort.").withStyle(ChatFormatting.RED));
+                AbilityUtil.sendActionBar(leader, Component.literal(target.getName().getString() + " is already in another cohort.").withStyle(ChatFormatting.RED));
                 return 0;
             }
             target.setData(ModAttachments.TEAM_COMPONENT.get(), new TeamComponent());
@@ -97,8 +97,8 @@ public class CohortUtil {
         if (hasPendingInvite(target.getUUID(), leader.getUUID())) {
             removePendingInvite(target.getUUID(), leader.getUUID());
             if (TeamUtils.addMember(leader, target)) {
-                leader.sendSystemMessage(Component.literal(target.getName().getString() + " joined your cohort.").withStyle(s -> s.withColor(0x4CAF50)));
-                target.sendSystemMessage(Component.literal("You joined " + leader.getName().getString() + "'s cohort.").withStyle(s -> s.withColor(0x4CAF50)));
+                AbilityUtil.sendActionBar(leader, Component.literal(target.getName().getString() + " joined your cohort.").withStyle(s -> s.withColor(0x4CAF50)));
+                AbilityUtil.sendActionBar(target, Component.literal("You joined " + leader.getName().getString() + "'s cohort.").withStyle(s -> s.withColor(0x4CAF50)));
                 return 1;
             }
             return 0;
@@ -106,7 +106,7 @@ public class CohortUtil {
 
         addPendingInvite(leader.getUUID(), target.getUUID());
         PacketHandler.sendToPlayer(target, new PendingTeamInvitePacket(leader.getUUID(), leader.getName().getString()));
-        leader.sendSystemMessage(Component.literal("Cohort invite sent to " + target.getName().getString() + ".").withStyle(s -> s.withColor(0x2196F3)));
+        AbilityUtil.sendActionBar(leader, Component.literal("Cohort invite sent to " + target.getName().getString() + ".").withStyle(s -> s.withColor(0x2196F3)));
         return 1;
     }
 
@@ -115,10 +115,10 @@ public class CohortUtil {
         if (senderTeam.hasMember(target.getStringUUID())) {
             TeamUtils.removeMember(sender, target);
             sender.sendSystemMessage(Component.literal("Removed " + target.getName().getString() + " from your cohort.").withStyle(s -> s.withColor(0xFF9800)), false);
-            target.sendSystemMessage(Component.literal("You were removed from " + sender.getName().getString() + "'s cohort.").withStyle(s -> s.withColor(0xFF9800)));
+            AbilityUtil.sendActionBar(target, Component.literal("You were removed from " + sender.getName().getString() + "'s cohort.").withStyle(s -> s.withColor(0xFF9800)));
             return 1;
         }
-        sender.sendSystemMessage(Component.literal(target.getName().getString() + " is not in your cohort.").withStyle(ChatFormatting.RED));
+        AbilityUtil.sendActionBar(sender, Component.literal(target.getName().getString() + " is not in your cohort.").withStyle(ChatFormatting.RED));
         return 0;
     }
 
@@ -128,7 +128,7 @@ public class CohortUtil {
 
         TeamComponent senderTeam = TeamUtils.get(sender);
         if (!senderTeam.hasMember(memberId.toString())) {
-            sender.sendSystemMessage(Component.literal("That player is not in your cohort.").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(sender, Component.literal("That player is not in your cohort.").withStyle(ChatFormatting.RED));
             return 0;
         }
         TeamComponent updated = senderTeam.removeMember(memberId.toString());
@@ -151,14 +151,14 @@ public class CohortUtil {
             if (senderTeam.hasMembers()) {
                 return disband(sender);
             }
-            sender.sendSystemMessage(Component.literal("You are not in a cohort.").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(sender, Component.literal("You are not in a cohort.").withStyle(ChatFormatting.RED));
             return 0;
         }
 
         ServerPlayer leader = onlinePlayer(sender.getServer(), senderTeam.leaderUUID());
         if (leader != null) {
             TeamUtils.removeMember(leader, sender);
-            leader.sendSystemMessage(Component.literal(sender.getName().getString() + " left your cohort.").withStyle(s -> s.withColor(0xFF9800)));
+            AbilityUtil.sendActionBar(leader, Component.literal(sender.getName().getString() + " left your cohort.").withStyle(s -> s.withColor(0xFF9800)));
         } else {
             sender.setData(ModAttachments.TEAM_COMPONENT.get(), new TeamComponent());
             PacketHandler.sendToPlayer(sender, emptySharedSync());
@@ -171,18 +171,18 @@ public class CohortUtil {
     public static int disband(ServerPlayer sender) {
         TeamComponent senderTeam = TeamUtils.get(sender);
         if (senderTeam.isInTeam()) {
-            sender.sendSystemMessage(Component.literal("Only the cohort leader can disband it. Use /rteam leave to leave.").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(sender, Component.literal("Only the cohort leader can disband it. Use /rteam leave to leave.").withStyle(ChatFormatting.RED));
             return 0;
         }
         if (!senderTeam.hasMembers()) {
-            sender.sendSystemMessage(Component.literal("You do not have a cohort to disband.").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(sender, Component.literal("You do not have a cohort to disband.").withStyle(ChatFormatting.RED));
             return 0;
         }
 
         for (String uuid : senderTeam.memberUUIDs()) {
             ServerPlayer member = onlinePlayer(sender.getServer(), uuid);
             if (member != null) {
-                member.sendSystemMessage(Component.literal(sender.getName().getString() + " disbanded the cohort.").withStyle(s -> s.withColor(0xF44336)));
+                AbilityUtil.sendActionBar(member, Component.literal(sender.getName().getString() + " disbanded the cohort.").withStyle(s -> s.withColor(0xF44336)));
             }
         }
         TeamUtils.disbandTeam(sender, sender.getServer());
@@ -250,7 +250,7 @@ public class CohortUtil {
 
         String message = "Reset team data for " + target.getName().getString() + ".";
         if (source != null) source.sendSystemMessage(Component.literal(message).withStyle(s -> s.withColor(0x4CAF50)), true);
-        target.sendSystemMessage(Component.literal("An admin has reset your cohort status.").withStyle(s -> s.withColor(0xFF9800)));
+        AbilityUtil.sendActionBar(target, Component.literal("An admin has reset your cohort status.").withStyle(s -> s.withColor(0xFF9800)));
         return 1;
     }
 
@@ -283,46 +283,46 @@ public class CohortUtil {
 
     public static void acceptInvite(ServerPlayer accepter, UUID leaderUUID) {
         if (!hasPendingInvite(leaderUUID, accepter.getUUID())) {
-            accepter.sendSystemMessage(Component.literal("No pending invite from that player.").withStyle(s -> s.withColor(0xF44336)));
+            AbilityUtil.sendActionBar(accepter, Component.literal("No pending invite from that player.").withStyle(s -> s.withColor(0xF44336)));
             return;
         }
         removePendingInvite(leaderUUID, accepter.getUUID());
 
         ServerPlayer leader = accepter.getServer().getPlayerList().getPlayer(leaderUUID);
         if (leader == null) {
-            accepter.sendSystemMessage(Component.literal("The leader is no longer online.").withStyle(s -> s.withColor(0xF44336)));
+            AbilityUtil.sendActionBar(accepter, Component.literal("The leader is no longer online.").withStyle(s -> s.withColor(0xF44336)));
             return;
         }
 
         TeamComponent own = TeamUtils.get(accepter);
         if (own.hasMembers()) {
-            accepter.sendSystemMessage(Component.literal("Disband your own cohort before joining another.").withStyle(s -> s.withColor(0xF44336)));
+            AbilityUtil.sendActionBar(accepter, Component.literal("Disband your own cohort before joining another.").withStyle(s -> s.withColor(0xF44336)));
             return;
         }
         if (own.isInTeam()) {
             if (isActiveMember(accepter, own)) {
-                accepter.sendSystemMessage(Component.literal("Leave your current cohort before joining another.").withStyle(s -> s.withColor(0xF44336)));
+                AbilityUtil.sendActionBar(accepter, Component.literal("Leave your current cohort before joining another.").withStyle(s -> s.withColor(0xF44336)));
                 return;
             }
             accepter.setData(ModAttachments.TEAM_COMPONENT.get(), new TeamComponent());
         }
 
         if (!TeamUtils.addMember(leader, accepter)) {
-            accepter.sendSystemMessage(Component.literal("Could not join the cohort (it may be full).").withStyle(s -> s.withColor(0xF44336)));
+            AbilityUtil.sendActionBar(accepter, Component.literal("Could not join the cohort (it may be full).").withStyle(s -> s.withColor(0xF44336)));
             return;
         }
 
-        accepter.sendSystemMessage(Component.literal("You joined " + leader.getName().getString() + "'s cohort.").withStyle(s -> s.withColor(0x4CAF50)));
-        leader.sendSystemMessage(Component.literal(accepter.getName().getString() + " joined your cohort.").withStyle(s -> s.withColor(0x4CAF50)));
+        AbilityUtil.sendActionBar(accepter, Component.literal("You joined " + leader.getName().getString() + "'s cohort.").withStyle(s -> s.withColor(0x4CAF50)));
+        AbilityUtil.sendActionBar(leader, Component.literal(accepter.getName().getString() + " joined your cohort.").withStyle(s -> s.withColor(0x4CAF50)));
     }
 
     public static void declineInvite(ServerPlayer decliner, UUID leaderUUID) {
         removePendingInvite(leaderUUID, decliner.getUUID());
-        decliner.sendSystemMessage(Component.literal("Cohort invite declined.").withStyle(s -> s.withColor(0xFF9800)));
+        AbilityUtil.sendActionBar(decliner, Component.literal("Cohort invite declined.").withStyle(s -> s.withColor(0xFF9800)));
 
         ServerPlayer leader = decliner.getServer().getPlayerList().getPlayer(leaderUUID);
         if (leader != null) {
-            leader.sendSystemMessage(Component.literal(decliner.getName().getString() + " declined your cohort invite.").withStyle(s -> s.withColor(0xFF9800)));
+            AbilityUtil.sendActionBar(leader, Component.literal(decliner.getName().getString() + " declined your cohort invite.").withStyle(s -> s.withColor(0xFF9800)));
         }
     }
 

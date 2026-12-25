@@ -48,6 +48,10 @@ public record OpenRecipeMenuPacket(int sequence, String pathway) implements Cust
                     return;
                 }
 
+                if (!player.getMainHandItem().is(potionRecipeItem) && !player.getOffhandItem().is(potionRecipeItem)) {
+                    return;
+                }
+
                 PotionRecipe recipe = potionRecipeItem.getRecipe();
 
                 List<ItemStack> ingredients = new ArrayList<>();

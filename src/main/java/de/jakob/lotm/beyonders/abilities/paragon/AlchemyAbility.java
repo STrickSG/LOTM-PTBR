@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.paragon;
 
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.acting.ActingHandler;
 import de.jakob.lotm.item.custom.SpiritualityGemItem;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.particles.ParticleTypes;
@@ -76,5 +77,6 @@ public class AlchemyAbility extends Ability {
         player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(result, offhand.getCount()));
         ((ServerLevel) level).sendParticles(ParticleTypes.WAX_ON, player.getX(), player.getY() + 1, player.getZ(), 20, 0.4, 0.4, 0.4, 0.1);
         level.playSound(null, player.blockPosition(), SoundEvents.SMITHING_TABLE_USE, SoundSource.PLAYERS, 1f, 1.2f);
+        ActingHandler.onActingEvent(player, "transmute_metal");
     }
 }

@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives;
 
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,6 +19,7 @@ public class FateKeeperPassiveAbility extends PassiveAbility {
 
     public FateKeeperPassiveAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override
@@ -44,7 +46,7 @@ public class FateKeeperPassiveAbility extends PassiveAbility {
             String key = keeper.getUUID() + "/" + subject.getUUID() + "/" + kind;
             if (now < told.getOrDefault(key, 0L)) continue;
             told.put(key, now + NOTICE);
-            keeper.sendSystemMessage(Component.translatable("ability.lotmcraft.fate_keeper.sensed", subject.getName(), kind).withColor(0xFFc0f6fc));
+            AbilityUtil.sendActionBar(keeper, Component.translatable("ability.lotmcraft.fate_keeper.sensed", subject.getName(), kind).withColor(0xFFc0f6fc));
         }
     }
 

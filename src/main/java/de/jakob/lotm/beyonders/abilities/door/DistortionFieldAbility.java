@@ -29,6 +29,7 @@ public class DistortionFieldAbility extends Ability {
         canBeCopied = false;
         autoClear = false;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(10, 15, 25));

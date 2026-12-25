@@ -6,6 +6,7 @@ import com.zigythebird.playeranimcore.math.Vec3f;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.FogComponent;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.SealUtil;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -15,6 +16,7 @@ import de.jakob.lotm.beyonders.abilities.visionary.PsychologicalInvisibilityAbil
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
 import de.jakob.lotm.network.packets.toClient.OpenConcealSecretScreenPacket;
 import de.jakob.lotm.network.packets.toClient.SyncConcealmentVeilsPacket;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
@@ -71,6 +73,7 @@ public class ConcealmentAbility extends SelectableAbility {
         canBeUsedInArtifact = false;
         autoClear = false;
         cannotBeStolen = true;
+        canBeImitated = false;
         canBeShared = false;
         canBeUsedByNPC = false;
 
@@ -446,6 +449,7 @@ public class ConcealmentAbility extends SelectableAbility {
             }
             if(BeyonderData.isBeyonder(targetEntity)) {
                 AbilityUtil.sealAllTargetAbilities(entity, targetEntity, "cogitation", duration);
+                SealUtil.record(entity, targetEntity, "concealment", duration);
             }
         }
 
@@ -454,6 +458,14 @@ public class ConcealmentAbility extends SelectableAbility {
         int finalDuration = duration;
 
         ServerScheduler.scheduleForDuration(0, 5,duration, () -> {
+            if (SealUtil.sealOn(targetEntity.getUUID()) == null) {
+                targetEntity.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+                targetEntity.removeEffect(MobEffects.WEAKNESS);
+                targetEntity.removeEffect(MobEffects.DIG_SLOWDOWN);
+                targetEntity.removeEffect(MobEffects.BLINDNESS);
+                if (targetEntity instanceof Mob mob) mob.setNoAi(false);
+                return;
+            }
             targetEntity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 10, false, false, false));
             targetEntity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20, 10, false, false, false));
             targetEntity.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 20, 10, false, false, false));
@@ -490,6 +502,8 @@ public class ConcealmentAbility extends SelectableAbility {
     private static final int GROUND_TICKS = 20 * 30;
     private static final int SECRET_REACH = 500;
     private static final int SECRET_REACH_SEQ1 = 5000;
+    private static final int MAX_SECRETS = 32;
+    private static final String CONCEAL_SECRET = "conceal_secret";
 
     public static boolean sees(LivingEntity entity) {
         PassiveAbility sense = PassiveAbilityHandler.getById("concealment_sense_ability");
@@ -497,6 +511,14 @@ public class ConcealmentAbility extends SelectableAbility {
         if (hiddenFromHarm(entity)) return true;
         for (Veil veil : veils) {
             if (veil.caster.equals(entity.getUUID())) return true;
+        }
+        return false;
+    }
+
+    public static boolean shrouded(LivingEntity entity) {
+        if (hiddenFromHarm(entity)) return true;
+        for (Veil veil : veils) {
+            if (inside(entity, veil)) return true;
         }
         return false;
     }
@@ -525,6 +547,15 @@ public class ConcealmentAbility extends SelectableAbility {
         if (word == null) return;
         String trimmed = word.trim();
         if (trimmed.isEmpty() || trimmed.length() > 64) return;
+        if (!PendingSelectionRequests.consume(player, CONCEAL_SECRET)) return;
+        int owned = 0;
+        for (Secret secret : secrets) {
+            if (secret.caster.equals(player.getUUID())) owned++;
+        }
+        if (owned >= MAX_SECRETS) {
+            bar(player, "You cannot conceal any more words.");
+            return;
+        }
         secrets.add(new Secret(player.getUUID(), BeyonderData.getSequence(player), player.level().dimension(), player.getX(), player.getZ(), trimmed));
         bar(player, "That word is concealed.");
     }
@@ -551,7 +582,7 @@ public class ConcealmentAbility extends SelectableAbility {
         PassiveAbility sense = PassiveAbilityHandler.getById("concealment_sense_ability");
         if (sense == null || !sense.shouldApplyTo(owner)) return;
         pendingProjections.put(ownerId, npc.getUUID());
-        owner.sendSystemMessage(Component.translatable("lotmcraft.concealment.projection_prayer", summoner.getName()).withColor(0xFF3300b5));
+        AbilityUtil.sendActionBar(owner, Component.translatable("lotmcraft.concealment.projection_prayer", summoner.getName()).withColor(0xFF3300b5));
     }
 
     private void concealOthers(Level level, LivingEntity entity) {
@@ -601,6 +632,7 @@ public class ConcealmentAbility extends SelectableAbility {
         for (Secret secret : secrets) {
             if (secret.caster.equals(player.getUUID())) words.add(secret.word);
         }
+        PendingSelectionRequests.arm(player, CONCEAL_SECRET, 20 * 60 * 5);
         PacketHandler.sendToPlayer(player, new OpenConcealSecretScreenPacket(words));
     }
 

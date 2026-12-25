@@ -41,13 +41,16 @@ public class PassiveLuckMenuAbility extends Ability {
         if (level.isClientSide || !(entity instanceof ServerPlayer player)) return;
         int sequence = BeyonderData.getSequence(player);
         LuckComponent component = player.getData(ModAttachments.LUCK_COMPONENT.get());
+        component.purgeDodges(level.getGameTime());
         PacketHandler.sendToPlayer(player, new OpenPassiveLuckMenuPacket(
                 component.isDodgeEnabled(),
                 component.isDisastersEnabled(),
                 PassiveLuckAbility.fortuneChoice(player),
                 PassiveLuckAbility.luckOff(player),
                 PassiveLuckAbility.dodgeOrder(player),
-                sequence
+                sequence,
+                component.getDodges().size()
         ));
+
     }
 }

@@ -8,6 +8,7 @@ import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.HighSpiritual
 import de.jakob.lotm.events.LuckHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,8 +24,9 @@ import java.util.UUID;
 public final class SoothsayerMythic {
     private static final int IMMUNITY = 20 * 10;
     private static final int COOLDOWN = 20 * 60 * 10;
-    private static final Map<UUID, Long> immuneUntil = new HashMap<>();
-    private static final Map<UUID, Long> readyAt = new HashMap<>();
+    private static final Map<UUID, Long> immuneUntil = EntityCleanup.track(new HashMap<>());
+    private static final Map<UUID, Long> readyAt = EntityCleanup.track(new HashMap<>());
+
     private static final Map<UUID, Long> doubling = new HashMap<>();
     private static final Map<UUID, Long> authorityUntil = new HashMap<>();
 

@@ -30,9 +30,9 @@ public class LifeAuthorityAbility extends SelectableAbility {
         super(id, 25);
         optimalDistance = 20;
         canBeCopied = false;
-        canBeReplicated = false;
         canBeShared = false;
         cannotBeStolen = true;
+        canBeImitated = false;
         canBeUsedInArtifact = false;
 
         hasDynamicSpirituality = true;

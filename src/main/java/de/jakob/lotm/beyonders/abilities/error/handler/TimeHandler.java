@@ -95,15 +95,19 @@ public class TimeHandler {
         float multiplier = getCooldownMultiplier(entity);
         if (multiplier == 1f) {
             component.tick();
-            cooldownAccumulators.remove(entity.getUUID());
+            if (cooldownAccumulators.remove(entity.getUUID()) != null) AbilityCooldownComponent.syncToClient(entity);
             return;
         }
 
+        boolean hadCooldowns = !component.getCooldowns().isEmpty();
         float accumulated = cooldownAccumulators.getOrDefault(entity.getUUID(), 0f) + multiplier;
         int steps = (int) accumulated;
         cooldownAccumulators.put(entity.getUUID(), accumulated - steps);
         for (int i = 0; i < Math.min(steps, 8); i++) {
             component.tick();
+        }
+        if (hadCooldowns && (entity.tickCount % 5 == 0 || component.getCooldowns().isEmpty())) {
+            AbilityCooldownComponent.syncToClient(entity);
         }
     }
 
@@ -238,6 +242,7 @@ public class TimeHandler {
             if (owner != null && (AllyUtil.areAllies(owner, entity) || !AbilityUtil.mayTarget(owner, entity))) continue;
             if (owner != null && AbilityUtil.isTargetSignificantlyStronger(owner, entity)) continue;
             entity.getData(ModAttachments.COOLDOWN_COMPONENT).addToAll(10);
+            AbilityCooldownComponent.syncToClient(entity);
             entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 30, 0, false, false, true));
             clock.level.sendParticles(ParticleTypes.SCULK_SOUL, entity.getX(), entity.getY() + entity.getBbHeight() * 0.6, entity.getZ(), 2, 0.2, 0.2, 0.2, 0.01);
             leeched++;
@@ -245,6 +250,7 @@ public class TimeHandler {
 
         if (owner != null && leeched > 0) {
             owner.getData(ModAttachments.COOLDOWN_COMPONENT).addToAll(-5 * leeched);
+            AbilityCooldownComponent.syncToClient(owner);
             ConceptStorage.add(owner, ConceptStorage.Concept.TIME, leeched);
         }
     }

@@ -12,6 +12,7 @@ import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
 import de.jakob.lotm.beyonders.abilities.core.PhysicalEnhancementsAbility;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.hanged_man.HangedManUtil;
+import de.jakob.lotm.beyonders.corruption.characteristic.ForeignCharacteristics;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
@@ -95,10 +96,17 @@ public final class GrazingHandler {
         player.syncData(ModAttachments.GRAZED_SOULS);
     }
 
+    public static int shepherdSequence(LivingEntity entity) {
+        if (HangedManUtil.isNativeHangedMan(entity, 5)) return BeyonderData.getSequence(entity);
+        if (!ForeignCharacteristics.grantsAbility(entity, Map.of("hanged_man", 5))) return 9;
+        int absorbed = ForeignCharacteristics.strongestSequence(entity, "hanged_man", 0, 5);
+        return absorbed < 0 ? 9 : absorbed;
+    }
+
     public static int capacity(LivingEntity entity) {
-        if (!HangedManUtil.isHangedMan(entity, 5)) return 0;
-        float digestion = entity instanceof Player player ? BeyonderData.getDigestionProgress(player) : 1f;
-        return capacity(BeyonderData.getSequence(entity), digestion);
+        boolean own = HangedManUtil.isNativeHangedMan(entity, 5);
+        float digestion = own && entity instanceof Player player ? BeyonderData.getDigestionProgress(player) : 1f;
+        return capacity(shepherdSequence(entity), digestion);
     }
 
     public static int capacity(int sequence, float digestion) {
@@ -118,11 +126,11 @@ public final class GrazingHandler {
     }
 
     public static boolean canRelease(LivingEntity owner, GrazedSoul soul) {
-        return BeyonderData.getSequence(owner) <= 4 || (!soul.isMobSoul() && soul.sequence() <= 4);
+        return shepherdSequence(owner) <= 4 || (!soul.isMobSoul() && soul.sequence() <= 4);
     }
 
     public static int maxReleased(LivingEntity owner) {
-        int sequence = BeyonderData.getSequence(owner);
+        int sequence = shepherdSequence(owner);
         if (sequence <= 0) return Integer.MAX_VALUE;
         if (sequence <= 1) return 22;
         HangedManComponent data = HangedManUtil.data(owner);
@@ -131,12 +139,12 @@ public final class GrazingHandler {
 
     public static int maxLed(LivingEntity owner) {
         HangedManComponent data = HangedManUtil.data(owner);
-        if (BeyonderData.getSequence(owner) > 2 || !data.hasTrinity()) return 1;
+        if (shepherdSequence(owner) > 2 || !data.hasTrinity()) return 1;
         return 1 + 2 * data.getTrinityHeads();
     }
 
     public static float potency(LivingEntity owner, GrazedSoul soul) {
-        return BeyonderData.getSequence(owner) <= 1 ? 1f : soul.potency();
+        return shepherdSequence(owner) <= 1 ? 1f : soul.potency();
     }
 
     @Nullable
@@ -212,7 +220,7 @@ public final class GrazingHandler {
         souls(player).remove(soul.id());
         sync(player);
         refreshGrantedPassives(player);
-        player.displayClientMessage(Component.translatable("ability.lotmcraft.grazing.soul_faded", soul.name()).withColor(0x8A7AA8), false);
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.grazing.soul_faded", soul.name()).withColor(0x8A7AA8));
         player.playNotifySound(SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1f, 0.6f);
     }
 
@@ -231,6 +239,7 @@ public final class GrazingHandler {
 
     @Nullable
     public static GrazedSoul soulOf(LivingEntity victim, boolean anySoul) {
+        if (isReleasedBody(victim)) return null;
         long now = victim.level().getGameTime();
         boolean depraved = HangedManUtil.data(victim).getDepravity(now) >= 100f;
         String name = victim.getDisplayName().getString();
@@ -271,7 +280,7 @@ public final class GrazingHandler {
         List<String> eligible = eligiblePowers(soul);
         if (eligible.isEmpty()) soul.bind(List.of());
         sync(owner);
-        owner.displayClientMessage(Component.translatable("ability.lotmcraft.grazing.grazed", soul.name()).withColor(HangedManUtil.SHADOW_COLOR), false);
+        AbilityUtil.sendActionBar(owner, Component.translatable("ability.lotmcraft.grazing.grazed", soul.name()).withColor(HangedManUtil.SHADOW_COLOR));
         if (soul.sequence() <= 4 && !soul.isMobSoul()) {
             owner.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityAndSync(0.3f, owner);
             if (owner.getRandom().nextFloat() < 0.25f) {
@@ -280,7 +289,7 @@ public final class GrazingHandler {
         }
         if (soul.isBound()) {
             refreshGrantedPassives(owner);
-        } else if (powersPerSoul(BeyonderData.getSequence(owner)) == Integer.MAX_VALUE) {
+        } else if (powersPerSoul(shepherdSequence(owner)) == Integer.MAX_VALUE) {
             bind(owner, soul.id(), eligible);
         } else {
             PacketHandler.sendToPlayer(owner, new OpenFlockPayload(OpenFlockPayload.MODE_BIND, soul.id()));
@@ -293,7 +302,7 @@ public final class GrazingHandler {
         if (soul == null || soul.isBound()) return;
         List<String> eligible = eligiblePowers(soul);
         List<String> valid = chosen.stream().distinct().filter(eligible::contains)
-                .limit(powersPerSoul(BeyonderData.getSequence(player))).toList();
+                .limit(powersPerSoul(shepherdSequence(player))).toList();
         soul.bind(valid);
         sync(player);
         refreshGrantedPassives(player);
@@ -387,7 +396,7 @@ public final class GrazingHandler {
         level.addFreshEntity(body);
         data.sync(body);
         SubordinateUtils.turnEntityIntoSubordinate(body, owner);
-        int seconds = BeyonderData.getSequence(owner) <= 3 ? 90 : 60;
+        int seconds = shepherdSequence(owner) <= 3 ? 90 : 60;
         RELEASED.put(body.getUUID(), new Released(owner.getUUID(), soulId, level.getGameTime() + seconds * 20L));
         wear(owner, soul, 10f);
         FxHandler.play(level, "soul_release", spot, Math.max(1.0, body.getBbHeight() / 1.8));
@@ -445,7 +454,7 @@ public final class GrazingHandler {
     }
 
     public static void recordKill(LivingEntity victim, LivingEntity killer) {
-        if (SWALLOWED.contains(victim.getUUID()) || isReleasedBody(victim) || !HangedManUtil.isHangedMan(killer, 5)) return;
+        if (SWALLOWED.contains(victim.getUUID()) || isReleasedBody(victim) || shepherdSequence(killer) > 5) return;
         GrazedSoul soul = soulOf(victim, hasAuthority(killer));
         if (soul == null) return;
         UniquenessComponent uniqueness = victim.getData(ModAttachments.UNIQUENESS_COMPONENT);
@@ -474,7 +483,7 @@ public final class GrazingHandler {
         PacketHandler.syncUniquenessToPlayer(owner);
         FxHandler.play(level, "soul_release", owner.position(), FxHandler.bodyScale(owner));
         level.playSound(null, owner.blockPosition(), SoundEvents.END_PORTAL_SPAWN, SoundSource.PLAYERS, 1f, 0.5f);
-        owner.displayClientMessage(Component.translatable("ability.lotmcraft.grazing.uniqueness", pathway.replace('_', ' ')).withColor(HangedManUtil.SHADOW_COLOR), false);
+        AbilityUtil.sendActionBar(owner, Component.translatable("ability.lotmcraft.grazing.uniqueness", pathway.replace('_', ' ')).withColor(HangedManUtil.SHADOW_COLOR));
     }
 
     @Nullable

@@ -24,6 +24,7 @@ import net.minecraft.world.item.component.LodestoneTracker;
 import net.minecraft.world.item.component.WrittenBookContent;
 import java.util.Optional;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -91,7 +92,7 @@ public final class StoryActions {
         register("message", json -> {
             StoryText text = StoryText.parse(json.get("text"));
             Target t = target(json);
-            return ctx -> ctx.targets(t).forEach(p -> p.sendSystemMessage(text.resolve(ctx, p)));
+            return ctx -> ctx.targets(t).forEach(p -> AbilityUtil.sendActionBar(p, text.resolve(ctx, p)));
         });
         register("actionbar", json -> {
             StoryText text = StoryText.parse(json.get("text"));
@@ -413,9 +414,9 @@ public final class StoryActions {
                 StoryManager.markDirty(ctx.progress());
                 if (announce && isNew) {
                     for (ServerPlayer p : ctx.members()) {
-                        p.displayClientMessage(net.minecraft.network.chat.Component.translatable("story.lotmcraft.map.marked",
+                        AbilityUtil.sendActionBar(p, net.minecraft.network.chat.Component.translatable("story.lotmcraft.map.marked",
                                         shown.resolve(ctx, p), net.minecraft.network.chat.Component.keybind("key.lotmcraft.story_map"))
-                                .withStyle(net.minecraft.ChatFormatting.GOLD), true);
+                                .withStyle(net.minecraft.ChatFormatting.GOLD));
                     }
                 }
             };
@@ -600,6 +601,6 @@ public final class StoryActions {
     }
 
     public static StoryAction message(Component text) {
-        return ctx -> ctx.members().forEach(p -> p.sendSystemMessage(text));
+        return ctx -> ctx.members().forEach(p -> AbilityUtil.sendActionBar(p, text));
     }
 }

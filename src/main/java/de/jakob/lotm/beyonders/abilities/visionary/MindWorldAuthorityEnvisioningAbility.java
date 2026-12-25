@@ -33,6 +33,7 @@ public class MindWorldAuthorityEnvisioningAbility extends ToggleAbility {
         canBeUsedInArtifact = false;
         doesNotIncreaseDigestion = true;
         canBeShared = false;
+        canBeImitated = false;
 
         this.shouldBeHidden = true;
     }

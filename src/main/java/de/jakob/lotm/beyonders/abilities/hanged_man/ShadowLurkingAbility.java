@@ -91,7 +91,7 @@ public class ShadowLurkingAbility extends ToggleAbility {
         if (entity.tickCount % 60 == 0 && entity instanceof ServerPlayer player) {
             LivingEntity watched = AbilityUtil.getTargetEntity(player, 24, 1.2f, true);
             if (watched instanceof ServerPlayer target && player.getRandom().nextFloat() < 0.5f) {
-                target.displayClientMessage(Component.translatable("ability.lotmcraft.shadow_lurking.watched").withColor(0x6A5A88), true);
+                AbilityUtil.sendActionBar(target, Component.translatable("ability.lotmcraft.shadow_lurking.watched").withColor(0x6A5A88));
                 target.playNotifySound(SoundEvents.AMBIENT_CAVE.value(), SoundSource.AMBIENT, 0.4f, 1.6f);
             }
         }

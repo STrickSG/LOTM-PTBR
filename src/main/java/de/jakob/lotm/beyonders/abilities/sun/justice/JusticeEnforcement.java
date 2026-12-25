@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.sun.justice;
 
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -38,7 +39,7 @@ public final class JusticeEnforcement {
     private static final Map<UUID, Long> enhancedUntil = new ConcurrentHashMap<>();
     private static final Map<UUID, List<Edict>> edicts = new ConcurrentHashMap<>();
     private static final Map<String, Integer> strikes = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> lastPenalty = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> lastPenalty = EntityCleanup.track(new ConcurrentHashMap<>());
 
     private JusticeEnforcement() {}
 
@@ -213,7 +214,7 @@ public final class JusticeEnforcement {
 
         Component message = Component.translatable("justice.lotmcraft.verdict." + verdict, charge.principle().shortName()).withStyle(ChatFormatting.GOLD);
         if (subject instanceof ServerPlayer sp) {
-            sp.sendSystemMessage(message);
+            AbilityUtil.sendActionBar(sp, message);
             AbilityUtil.sendActionBar(sp, message);
         }
         AbilityUtil.sendActionBar(owner, Component.translatable("justice.lotmcraft.verdict.owner", subject.getDisplayName(), charge.principle().shortName()).withStyle(ChatFormatting.YELLOW));

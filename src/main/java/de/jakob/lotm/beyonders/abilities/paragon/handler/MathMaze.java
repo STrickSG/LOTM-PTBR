@@ -18,6 +18,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -45,6 +46,14 @@ public final class MathMaze {
         if (trapped) persisted.putBoolean(KEY, true);
         else persisted.remove(KEY);
         player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+    }
+
+    public static boolean free(ServerPlayer player) {
+        if (!trapped(player)) return false;
+        PROBLEMS.remove(player.getUUID());
+        setTrapped(player, false);
+        PacketHandler.sendToPlayer(player, new MathMazePacket(List.of(), 0));
+        return true;
     }
 
     public static void trap(ServerPlayer player) {
@@ -319,7 +328,7 @@ public final class MathMaze {
 
     public static Double evaluate(String input) {
         try {
-            Parser parser = new Parser(input.toLowerCase().replace(" ", "").replace(",", ".").replace("π", "pi").replace("−", "-").replace("√", "sqrt").replace("·", "*").replace("×", "*"));
+            Parser parser = new Parser(input.toLowerCase(Locale.ROOT).replace(" ", "").replace(",", ".").replace("π", "pi").replace("−", "-").replace("√", "sqrt").replace("·", "*").replace("×", "*"));
             double value = parser.expression();
             if (parser.position != parser.text.length() || Double.isNaN(value) || Double.isInfinite(value)) return null;
             return value;

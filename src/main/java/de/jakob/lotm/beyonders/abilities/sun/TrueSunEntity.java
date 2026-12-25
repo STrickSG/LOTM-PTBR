@@ -219,7 +219,14 @@ public class TrueSunEntity extends Entity {
         }
     }
 
+    private static boolean survives(LivingEntity l) {
+        if (!BeyonderData.isBeyonder(l) || BeyonderData.getSequence(l) != 0) return false;
+        String pathway = BeyonderData.getPathway(l);
+        return "moon".equals(pathway) || "mother".equals(pathway) || "twilight_giant".equals(pathway) || "tyrant".equals(pathway);
+    }
+
     private static void kill(ServerLevel level, LivingEntity l) {
+        if (survives(l)) return;
         if (BeyonderData.isBeyonder(l) && "darkness".equals(BeyonderData.getPathway(l))) FinalDeath.mark(l, 20);
         l.invulnerableTime = 0;
         l.hurt(level.damageSources().genericKill(), Float.MAX_VALUE);

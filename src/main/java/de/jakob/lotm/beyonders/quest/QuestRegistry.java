@@ -2,6 +2,13 @@ package de.jakob.lotm.beyonders.quest;
 
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.beyonders.quest.impl.*;
+import de.jakob.lotm.beyonders.quest.impl.staged.InformantQuest;
+import de.jakob.lotm.beyonders.quest.impl.staged.MissingApprenticeQuest;
+import de.jakob.lotm.beyonders.quest.impl.staged.NextSequenceQuest;
+import de.jakob.lotm.beyonders.quest.impl.staged.SealedArtifactQuest;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.Spider;
+import net.minecraft.world.item.Items;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +42,15 @@ public class QuestRegistry {
         registerQuest(new KillPlayerQuest("kill_player_target", 1));
        // registerQuest(new HelpBeyonderQuest("help_beyonder", 8, 20));
         registerQuest(new DeliverQuest("deliver_item", 9));
+        registerQuest(new KillMobsQuest("hunt_skeletons", 20, 9, AbstractSkeleton.class, 6));
+        registerQuest(new KillMobsQuest("hunt_spiders", 15, 9, Spider.class, 6));
+        registerQuest(new FetchItemsQuest("gather_bones", 9, Items.BONE, 16));
+        registerQuest(new FetchItemsQuest("gather_amethyst", 8, Items.AMETHYST_SHARD, 8));
+        registerQuest(new FetchItemsQuest("gather_ink", 9, Items.INK_SAC, 10));
+        registerQuest(new MissingApprenticeQuest("missing_apprentice", 8));
+        registerQuest(new NextSequenceQuest("next_sequence", 7));
+        registerQuest(new InformantQuest("informant", 7));
+        registerQuest(new SealedArtifactQuest("sealed_artifact", 6));
     }
 
     public static String getRandomQuestId() {

@@ -28,6 +28,7 @@ import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -89,11 +90,14 @@ public final class BeyonderMobData {
             .comment("Format: \"namespace:id,chance,pathway,sequence\". Example: \"minecraft:zombie,15,death,9\".")
             .defineListAllowEmpty("chance", List.of(), () -> "", object -> object instanceof String);
     private static final ModConfigSpec.BooleanValue SAVEZONE = BUILDER
-            .comment("Outside Savezone_radius of that dimension's spawn, in the overworld, nether and end, every mob spawns as an aggressive beyonder.")
+            .comment("Outside Savezone_radius of that dimension's spawn, in the overworld, nether and end, mobs spawn as aggressive beyonders with Savezone_chance.")
             .define("Savezone", false);
     private static final ModConfigSpec.IntValue SAVEZONE_RADIUS = BUILDER
             .comment("Horizontal radius, in blocks, around the dimension spawn. Past this edge the mobs spawn as aggressive beyonders.")
             .defineInRange("Savezone_radius", 1000, 0, 30000000);
+    private static final ModConfigSpec.DoubleValue SAVEZONE_CHANCE = BUILDER
+            .comment("Chance in percent that a mob spawning outside the savezone becomes an aggressive beyonder.")
+            .defineInRange("Savezone_chance", 25.0, 0.0, 100.0);
     private static final ModConfigSpec.IntValue SAVEZONE_MIN_SEQ = BUILDER
             .comment("One end of the sequence range. 0 is the strongest. A spawn rolls from the lower number to the higher one.")
             .defineInRange("Savezone_min_seq", 4, 0, 9);
@@ -259,7 +263,7 @@ public final class BeyonderMobData {
         }
     }
 
-    private static void allowBeyonderAbilities(Mob mob) {
+    public static void allowBeyonderAbilities(Mob mob) {
         if (!hasGoal(mob, AbilityUseGoal.class)) mob.goalSelector.addGoal(4, new AbilityUseGoal(mob));
         if (mob instanceof PathfinderMob pathfinder && AbilityUseGoal.hasRangedOption(mob) && !hasGoal(mob, BeyonderCombatGoal.class)) {
             mob.goalSelector.removeAllGoals(goal -> goal instanceof MeleeAttackGoal);
@@ -277,7 +281,13 @@ public final class BeyonderMobData {
     }
 
     public static boolean savezoneActive(Level level) {
-        return SAVEZONE.get() && (level.dimension() == Level.OVERWORLD || level.dimension() == Level.NETHER || level.dimension() == Level.END);
+        return SAVEZONE.get() && !emptyWorld(level)
+                && (level.dimension() == Level.OVERWORLD || level.dimension() == Level.NETHER || level.dimension() == Level.END);
+    }
+
+    private static boolean emptyWorld(Level level) {
+        return level instanceof ServerLevel server && server.getChunkSource().getGenerator() instanceof FlatLevelSource flat
+                && flat.settings().getLayersInfo().stream().allMatch(layer -> layer.getBlockState().isAir());
     }
 
     public static int savezoneRadius() {
@@ -309,6 +319,7 @@ public final class BeyonderMobData {
     private enum Zone { IN, OUT, NONE }
 
     private boolean assignSavezone(Mob mob) {
+        if (mob.getRandom().nextDouble() * 100.0 >= SAVEZONE_CHANCE.get()) return false;
         String pathway = randomPathway(mob);
         if (pathway == null) return false;
         mob.getPersistentData().putBoolean("lotmcraft_beyonder_mob_rolled", true);

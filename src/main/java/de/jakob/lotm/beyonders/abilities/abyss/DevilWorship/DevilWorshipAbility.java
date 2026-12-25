@@ -599,7 +599,7 @@ public class DevilWorshipAbility extends SelectableAbility {
         for (ServerPlayer other : owner.server.getPlayerList().getPlayers()) {
             if (other == owner || canHear(other, owner)) continue;
             String where = other.level() == owner.level() ? "to the " + direction(other, owner) + " (" + Math.round(other.distanceTo(owner)) + " blocks)" : "in another dimension";
-            say(other, "You feel a Devil Worship ritual " + where + ". Use Projection within " + (SUMMON_DELAY_TICKS / 20) + " seconds to answer it.", 0xB22222);
+            other.sendSystemMessage(Component.literal("You feel a Devil Worship ritual " + where + ". Use Projection within " + (SUMMON_DELAY_TICKS / 20) + " seconds to answer it.").withColor(0xB22222));
         }
     }
     private static String direction(ServerPlayer from, ServerPlayer to) {
@@ -852,7 +852,7 @@ public class DevilWorshipAbility extends SelectableAbility {
         else {say(owner, "The Devil returns from " + mission.title() + " with: " + String.join(", ", got) + ".", 0xFFD700);}
     }
     //helpers
-    private static void say(ServerPlayer player, String text, int color) { player.sendSystemMessage(Component.literal(text).withColor(color)); }
+    private static void say(ServerPlayer player, String text, int color) { AbilityUtil.sendActionBar(player, Component.literal(text).withColor(color)); }
     private static String typeId(LivingEntity entity) { return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString(); }
     private static String displayName(String typeId) {return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse(typeId)).map(t -> t.getDescription().getString()).orElse(typeId);}
     private static String formatTicks(long ticks) {

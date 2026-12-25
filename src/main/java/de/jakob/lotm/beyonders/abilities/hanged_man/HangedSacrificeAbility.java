@@ -38,6 +38,7 @@ public class HangedSacrificeAbility extends SelectableAbility {
         super(id, 5f, "sacrifice");
         hasOptimalDistance = false;
         canBeCopied = false;
+        canBeImitated = false;
     }
 
     @Override
@@ -97,7 +98,7 @@ public class HangedSacrificeAbility extends SelectableAbility {
             ward.setWarded(true);
             FxHandler.play(serverLevel, "sacrifice_bless", chosen.position(), FxHandler.bodyScale(chosen));
             if (chosen instanceof Player ally) {
-                ally.displayClientMessage(Component.translatable("ability.lotmcraft.hanged_sacrifice.warded", player.getDisplayName()).withColor(0xE6D6FF), false);
+                AbilityUtil.sendActionBar(ally, Component.translatable("ability.lotmcraft.hanged_sacrifice.warded", player.getDisplayName()).withColor(0xE6D6FF));
             }
         } else {
             for (LivingEntity ally : serverLevel.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RANGE),
@@ -138,7 +139,7 @@ public class HangedSacrificeAbility extends SelectableAbility {
         restore(level, entity);
         level.playSound(null, entity.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 1.2f, 0.6f);
         if (entity instanceof Player player) {
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.hanged_sacrifice.ward_used").withColor(0xE6D6FF), true);
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.hanged_sacrifice.ward_used").withColor(0xE6D6FF));
         }
         return true;
     }
@@ -156,7 +157,7 @@ public class HangedSacrificeAbility extends SelectableAbility {
         data.setSacrificeReturn(back);
         FxHandler.play(level, "blood_melt", player.position(), FxHandler.bodyScale(player));
         player.setGameMode(GameType.SPECTATOR);
-        player.displayClientMessage(Component.translatable("ability.lotmcraft.hanged_sacrifice.dead").withColor(0x8A1A2A), false);
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.hanged_sacrifice.dead").withColor(0x8A1A2A));
     }
 
     public static void tick(ServerPlayer player) {
@@ -167,8 +168,8 @@ public class HangedSacrificeAbility extends SelectableAbility {
         long left = back.getLong("at") - System.currentTimeMillis();
         if (left > 0) {
             if (player.gameMode.getGameModeForPlayer() != GameType.SPECTATOR) player.setGameMode(GameType.SPECTATOR);
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.hanged_sacrifice.returning", left / 60_000L, (left / 1000L) % 60)
-                    .withColor(0x8A1A2A), true);
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.hanged_sacrifice.returning", left / 60_000L, (left / 1000L) % 60)
+                    .withColor(0x8A1A2A));
             return;
         }
         ResourceKey<Level> dim = ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(back.getString("dim")));

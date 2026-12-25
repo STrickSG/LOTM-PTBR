@@ -1,10 +1,12 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor;
 
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.IntentDistortion;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetCarriedItemPacket;
@@ -17,7 +19,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
@@ -28,6 +29,8 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 //import static de.jakob.lotm.beyonders.abilities.black_emperor.DisorderAbility.*;
 
@@ -38,7 +41,11 @@ public class DistortionAbility extends Ability {
     private static final Random RANDOM        = new Random();
     private static final String CASTER_TAG    = "distortion_caster";
 
-    public static final List<Mob> DISTORTED_MOBS = new ArrayList<>();
+    public static final Set<Mob> DISTORTED_MOBS = Collections.newSetFromMap(new WeakHashMap<>());
+
+    public static void clearServerState() {
+        DISTORTED_MOBS.clear();
+    }
 
     public DistortionAbility(String id) {
         super(id, 5);
@@ -54,8 +61,15 @@ public class DistortionAbility extends Ability {
         if (!(level instanceof ServerLevel serverLevel)) return;
         if (!(entity instanceof ServerPlayer player)) return;
 
+        FxHandler.playAtFeet(serverLevel, "emperor_distortion", player, 1.0);
         LivingEntity target = AbilityUtil.getTargetEntity(entity, (int) RADIUS, 3);
         if(target != null) attemptMovementDistort(player, target);
+
+        if(target != null && target != player && BeyonderData.isBeyonder(target) && canDistort(player, target)) {
+            IntentDistortion.empower(player);
+        }
+
+        DISTORTED_MOBS.removeIf(mob -> mob.isRemoved() || !mob.isAlive());
 
         for (Entity e : AbilityUtil.getAllNearbyEntities(entity, serverLevel, entity.position(), RADIUS)) {
             if (e instanceof ServerPlayer target1) {
@@ -88,22 +102,10 @@ public class DistortionAbility extends Ability {
                 false,
                 false
         ));
-        target.sendSystemMessage(Component.literal("You feel distorted as you begin to tremble").withStyle(ChatFormatting.DARK_GRAY));
+        AbilityUtil.sendActionBar(target, Component.translatable("lotm.black_emperor.distortion.you_feel_distorted_as_you").withStyle(ChatFormatting.DARK_GRAY));
         if (target instanceof Mob mob && mob.getTarget() == distorter) {
             mob.setTarget(null);
         }
-    }
-
-    private static boolean isInFieldOfView(ServerPlayer player, LivingEntity target, double halfAngleDegrees) {
-        Vec3 look = player.getLookAngle().normalize();
-        Vec3 toTarget = target.getEyePosition().subtract(player.getEyePosition());
-        if (toTarget.lengthSqr() < 1.0E-6) return true;
-        toTarget = toTarget.normalize();
-
-        double dot = look.dot(toTarget);
-        double cosHalfAngle = Math.cos(Math.toRadians(halfAngleDegrees));
-
-        return dot >= cosHalfAngle;
     }
 
 

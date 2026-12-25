@@ -24,8 +24,18 @@ public class QuestComponent {
     private HashMap<String, Vec3> questLocation = new HashMap<>();
     private HashMap<String, List<ItemStack>> lockedQuestRewards = new HashMap<>();
     private HashMap<String, Float> lockedQuestDigestionRewards = new HashMap<>();
+    private HashMap<String, CompoundTag> questData = new HashMap<>();
+    private int questCredits = 0;
 
     public QuestComponent() {}
+
+    public int getQuestCredits() {
+        return questCredits;
+    }
+
+    public void addQuestCredits(int amount) {
+        questCredits = Math.max(0, questCredits + amount);
+    }
 
     public HashSet<String> getCompletedQuests() {
         return completedQuests;
@@ -45,6 +55,14 @@ public class QuestComponent {
 
     public HashMap<String, Float> getLockedQuestDigestionRewards() {
         return lockedQuestDigestionRewards;
+    }
+
+    public HashMap<String, CompoundTag> getQuestData() {
+        return questData;
+    }
+
+    public CompoundTag data(String questId) {
+        return questData.computeIfAbsent(questId, ignored -> new CompoundTag());
     }
 
 
@@ -99,6 +117,15 @@ public class QuestComponent {
                         }
                     }
 
+                    if (tag.contains("QuestData", Tag.TAG_COMPOUND)) {
+                        CompoundTag dataTag = tag.getCompound("QuestData");
+                        for (String questId : dataTag.getAllKeys()) {
+                            component.questData.put(questId, dataTag.getCompound(questId).copy());
+                        }
+                    }
+
+                    component.questCredits = tag.contains("QuestCredits") ? tag.getInt("QuestCredits") : component.completedQuests.size();
+
                     return component;
                 }
 
@@ -146,6 +173,13 @@ public class QuestComponent {
                         digestionTag.putFloat(entry.getKey(), entry.getValue());
                     }
                     tag.put("LockedQuestDigestionRewards", digestionTag);
+
+                    CompoundTag dataTag = new CompoundTag();
+                    for (Map.Entry<String, CompoundTag> entry : component.questData.entrySet()) {
+                        dataTag.put(entry.getKey(), entry.getValue().copy());
+                    }
+                    tag.put("QuestData", dataTag);
+                    tag.putInt("QuestCredits", component.questCredits);
 
                     return tag;
                 }

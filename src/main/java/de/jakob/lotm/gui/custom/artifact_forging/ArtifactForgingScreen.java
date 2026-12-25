@@ -1,5 +1,6 @@
 package de.jakob.lotm.gui.custom.artifact_forging;
 
+import de.jakob.lotm.beyonders.artifacts.ArtifactForging;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.ArtifactForgingResultPacket;
 import net.minecraft.Util;
@@ -12,6 +13,7 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.NotNull;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.Arrays;
 import java.util.Random;
 
 public class ArtifactForgingScreen extends Screen {
@@ -48,6 +50,8 @@ public class ArtifactForgingScreen extends Screen {
     private final float[] circleY = new float[CIRCLES];
     private final float[] circleScore = new float[CIRCLES];
     private final boolean[] circleDone = new boolean[CIRCLES];
+    private final int[] hitDelta = new int[CIRCLES];
+    private final int[] strikeElapsed = new int[STRIKES];
     private final float[] zoneCenter = new float[STRIKES];
 
     private Phase phase = Phase.RHYTHM;
@@ -80,6 +84,7 @@ public class ArtifactForgingScreen extends Screen {
             circleY[i] = RADIUS + random.nextFloat() * (AREA_H - RADIUS * 2);
         }
         for (int i = 0; i < STRIKES; i++) zoneCenter[i] = 0.15f + random.nextFloat() * 0.7f;
+        Arrays.fill(hitDelta, Integer.MAX_VALUE);
         phaseStart = Util.getMillis();
     }
 
@@ -134,16 +139,12 @@ public class ArtifactForgingScreen extends Screen {
         cursorOffset = 0L;
     }
 
-    private float speed() {
-        return 0.9f + strike * 0.25f;
+    private long elapsed() {
+        return now() - phaseStart - INTRO - cursorOffset;
     }
 
     private float cursor() {
-        long elapsed = now() - phaseStart - INTRO - cursorOffset;
-        if (elapsed < 0) return 0f;
-        float travel = elapsed / 1000f * speed();
-        float wave = travel % 2f;
-        return wave > 1f ? 2f - wave : wave;
+        return ArtifactForging.cursor(elapsed(), strike);
     }
 
     private boolean heatReady() {
@@ -153,9 +154,10 @@ public class ArtifactForgingScreen extends Screen {
 
     private void strike() {
         if (phase != Phase.HEAT || strike >= STRIKES || !heatReady()) return;
-        float position = cursor();
-        float distance = Math.abs(position - zoneCenter[strike]);
-        float score = distance <= ZONE / 2 ? 1f : distance <= ZONE / 2 + MARGIN ? 0.5f : 0f;
+        long elapsed = elapsed();
+        strikeElapsed[strike] = (int) Math.max(0L, elapsed);
+        float position = ArtifactForging.cursor(elapsed, strike);
+        float score = ArtifactForging.strikeScore(position, zoneCenter[strike]);
         heatTotal += score;
         lastStrikeScore = score;
         lastStrikeCursor = position;
@@ -175,7 +177,7 @@ public class ArtifactForgingScreen extends Screen {
     private void send() {
         if (sent) return;
         sent = true;
-        PacketHandler.sendToServer(new ArtifactForgingResultPacket(rhythm, heat));
+        PacketHandler.sendToServer(new ArtifactForgingResultPacket(hitDelta, strikeElapsed));
     }
 
     @Override
@@ -200,8 +202,8 @@ public class ArtifactForgingScreen extends Screen {
             double dx = mouseX - (areaLeft() + circleX[i]);
             double dy = mouseY - (areaTop() + circleY[i]);
             if (dx * dx + dy * dy > RADIUS * RADIUS) break;
-            long abs = Math.abs(delta);
-            float score = abs <= 80L ? 1f : abs <= 160L ? 0.66f : abs <= LATE ? 0.33f : 0f;
+            hitDelta[i] = (int) delta;
+            float score = ArtifactForging.hitScore(delta);
             judge(i, score);
             play(score > 0f ? 1.4f : 0.6f);
             break;

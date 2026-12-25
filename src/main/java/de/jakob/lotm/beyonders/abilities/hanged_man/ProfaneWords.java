@@ -158,9 +158,9 @@ public final class ProfaneWords {
     }
 
     private static void notify(LivingEntity caster, LivingEntity target, String kind) {
-        AbilityUtil.sendActionBar(caster, Component.translatable("ability.lotmcraft.profane_language." + kind, target.getDisplayName()).withColor(0xC8243A));
+        AbilityUtil.sendChat(caster, Component.translatable("ability.lotmcraft.profane_language." + kind, target.getDisplayName()).withColor(0xC8243A));
         if (target instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.profane_language.victim_" + kind).withColor(0x8A1A2A), true);
+            AbilityUtil.sendChat(player, Component.translatable("ability.lotmcraft.profane_language.victim_" + kind).withColor(0x8A1A2A));
         }
     }
 }

@@ -27,7 +27,9 @@ import de.jakob.lotm.entity.custom.ability_entities.hanged_man_pathway.ShadowChr
 import de.jakob.lotm.entity.custom.ability_entities.hanged_man_pathway.ShadowHoundEntity;
 import de.jakob.lotm.entity.custom.ability_entities.hanged_man_pathway.ShadowRavenEntity;
 import de.jakob.lotm.entity.custom.ability_entities.hanged_man_pathway.ShadowStalkerEntity;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.FxHandler;
+import de.jakob.lotm.util.helper.SubstitutionHelper;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -113,7 +115,7 @@ public final class HangedManEvents {
             IN_FORM.remove(player.getUUID());
             if (player.getRandom().nextFloat() < 0.35f) {
                 player.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 20 * 15, 0));
-                player.displayClientMessage(Component.translatable("ability.lotmcraft.hanged_man.form_backlash").withColor(0xC8243A), true);
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.hanged_man.form_backlash").withColor(0xC8243A));
             }
         }
     }
@@ -141,7 +143,7 @@ public final class HangedManEvents {
             return;
         }
         if (!bypass && target.level() instanceof ServerLevel targetLevel
-                && (BlackArmorAbility.fracture(targetLevel, target, event.getAmount()) || ShadowSubstituteAbility.substitute(targetLevel, target, event.getAmount()))) {
+                && (BlackArmorAbility.fracture(targetLevel, target, event.getAmount()) || (!SubstitutionHelper.bypassed(target) && ShadowSubstituteAbility.substitute(targetLevel, target, event.getAmount())))) {
             event.setCanceled(true);
             return;
         }

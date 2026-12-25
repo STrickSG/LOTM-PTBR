@@ -1,8 +1,10 @@
 package de.jakob.lotm.util.helper;
 
+import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SharedAbilitiesComponent;
 import de.jakob.lotm.attachments.TeamComponent;
+import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncSharedAbilitiesDataPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -184,6 +186,23 @@ public class TeamUtils {
         }
     }
 
+    public static void pruneContributions(ServerPlayer member) {
+        SharedAbilitiesComponent shared = member.getData(ModAttachments.SHARED_ABILITIES_COMPONENT.get());
+        SharedAbilitiesComponent pruned = shared;
+        for (Map.Entry<String, List<String>> entry : shared.getAllContributions().entrySet()) {
+            List<String> owned = entry.getValue().stream().filter(id -> {
+                Ability ability = LOTMCraft.abilityHandler.getById(id);
+                return ability != null && ability.hasAbility(member, false);
+            }).toList();
+            if (owned.size() != entry.getValue().size()) {
+                pruned = pruned.setContributions(entry.getKey(), owned);
+            }
+        }
+        if (pruned != shared) {
+            member.setData(ModAttachments.SHARED_ABILITIES_COMPONENT.get(), pruned);
+        }
+    }
+
     /**
      * Called when a member updates their contributed abilities.
      * Validates slot count and persists, then re-syncs the team.
@@ -204,9 +223,13 @@ public class TeamUtils {
         }
 
         int maxSlots = getSlotsPerMember(BeyonderData.getSequence(leader));
-        List<String> capped = abilityIds.size() > maxSlots
-                ? new ArrayList<>(abilityIds.subList(0, maxSlots))
-                : new ArrayList<>(abilityIds);
+        List<String> owned = abilityIds.stream().distinct().filter(id -> {
+            Ability ability = LOTMCraft.abilityHandler.getById(id);
+            return ability != null && ability.hasAbility(member, false);
+        }).toList();
+        List<String> capped = owned.size() > maxSlots
+                ? new ArrayList<>(owned.subList(0, maxSlots))
+                : new ArrayList<>(owned);
 
         // Key contributions by leader's UUID (own UUID for the leader)
         SharedAbilitiesComponent shared = member.getData(ModAttachments.SHARED_ABILITIES_COMPONENT.get());

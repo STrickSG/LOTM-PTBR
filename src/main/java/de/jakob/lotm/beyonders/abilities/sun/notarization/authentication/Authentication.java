@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.sun.notarization.authentication;
 
 import de.jakob.lotm.beyonders.abilities.sun.notarization.contract.ContractFx;
 import de.jakob.lotm.item.custom.NotarySealItem;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -24,7 +25,7 @@ public final class Authentication {
         String holderName = holder.getGameProfile().getName();
 
         if (stack.isEmpty()) {
-            caster.sendSystemMessage(Component.translatable("contractnotary.auth.empty", holderName).withStyle(ChatFormatting.GRAY));
+            AbilityUtil.sendActionBar(caster, Component.translatable("contractnotary.auth.empty", holderName).withStyle(ChatFormatting.GRAY));
             return;
         }
         boolean isVoidSummoned = stack.has(DataComponents.CUSTOM_DATA) && stack.get(DataComponents.CUSTOM_DATA).contains("VoidSummonTime");
@@ -36,8 +37,8 @@ public final class Authentication {
             msg = Component.translatable("contractnotary.auth.fake", stack.getDisplayName()).withStyle(ChatFormatting.RED);
             ContractFx.fake(l, fx);
         }
-        caster.sendSystemMessage(Component.literal("\u2600 ").withStyle(ChatFormatting.GOLD).append(msg));
-        caster.displayClientMessage(msg, true);
+        AbilityUtil.sendActionBar(caster, Component.literal("\u2600 ").withStyle(ChatFormatting.GOLD).append(msg));
+        AbilityUtil.sendActionBar(caster, msg);
     }
 
     private static ItemStack heldStack(ServerPlayer p) {

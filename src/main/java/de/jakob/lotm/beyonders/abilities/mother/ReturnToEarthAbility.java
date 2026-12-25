@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.ability_entities.TendrilEntity;
 import de.jakob.lotm.entity.goals.NPCAI;
@@ -41,7 +42,7 @@ public class ReturnToEarthAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(5, 8, 10, 15));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(12500f, 6600f, 5000f, 3000f));
+        dynamicSpirituality = new LinkedList<>(List.of(4000f, 1980f, 1250f, 620f));
 
         baseDamage = 10;
     }
@@ -53,7 +54,7 @@ public class ReturnToEarthAbility extends Ability {
 
     @Override
     protected float getSpiritualityCost() {
-        return 1000;
+        return 330;
     }
 
     public static boolean belongsToTheEarth(LivingEntity entity) {
@@ -101,7 +102,7 @@ public class ReturnToEarthAbility extends Ability {
         boolean deathBeyonder = BeyonderData.isBeyonder(target);
         boolean buryForGood = !deathBeyonder && target.getMaxHealth() <= BURY_MAX_HEALTH;
         int[] tick = {0};
-        ServerScheduler.scheduleForDuration(0, 1, BURIAL_TICKS, () -> {
+        TargetLock.hold(caster, target, ServerScheduler.scheduleForDuration(0, 1, BURIAL_TICKS, () -> {
             tick[0]++;
             if (!target.isAlive()) return;
             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 10, false, false, false), caster);
@@ -129,7 +130,10 @@ public class ReturnToEarthAbility extends Ability {
                 target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20 * 8, 1), caster);
                 BeyonderData.addModifierWithTimeLimit(target, "return_to_earth", .8, 20 * 8 * 50);
             }
-        }, level, () -> AbilityUtil.getTimeInArea(caster, new Location(grave, level)));
+        }, level, () -> AbilityUtil.getTimeInArea(caster, new Location(grave, level))), () -> {
+            roots.forEach(TendrilEntity::release);
+            target.teleportTo(target.getX(), Math.max(target.getY(), grave.y), target.getZ());
+        });
     }
 
     private static boolean sinkable(ServerLevel level, LivingEntity target) {

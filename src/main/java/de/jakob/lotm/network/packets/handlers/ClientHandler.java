@@ -17,12 +17,22 @@ import de.jakob.lotm.gui.custom.darkness_bloodline.DarknessBloodlineChoiceScreen
 import de.jakob.lotm.gui.custom.mythical_creature.MythicalCreatureChoiceScreen;
 import de.jakob.lotm.gui.custom.artifact_forging.ArtifactForgingScreen;
 import de.jakob.lotm.gui.custom.manufacturing.ArtifactDesignNameScreen;
+import com.lowdragmc.lowdraglib2.Platform;
 import com.lowdragmc.photon.client.fx.*;
+import com.lowdragmc.photon.client.gameobject.IFXObject;
+import com.lowdragmc.photon.client.gameobject.emitter.beam.BeamEmitter;
+import com.lowdragmc.photon.client.gameobject.emitter.data.number.NumberFunction;
+import com.lowdragmc.photon.client.gameobject.emitter.data.number.NumberFunctionConfig;
+import com.lowdragmc.photon.client.gameobject.emitter.data.number.configurator.NumberFunctionConfigurator;
+import com.lowdragmc.photon.client.gameobject.emitter.particle.ParticleEmitter;
+import com.lowdragmc.photon.client.gameobject.emitter.trail.TrailEmitter;
 import com.zigythebird.playeranimcore.math.Vec3f;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.black_emperor.client.NationModels;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.handler.TyrantVoice;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.VisionaryAbilityMenus;
 import de.jakob.lotm.beyonders.acting.ActingCapHelper;
 import de.jakob.lotm.beyonders.acting.ActingHelper;
@@ -44,11 +54,26 @@ import de.jakob.lotm.gui.custom.coordinate_input.CoordinateInputScreen;
 import de.jakob.lotm.gui.custom.divination_mislead.DivinationMisleadScreen;
 import de.jakob.lotm.gui.custom.introspect.IntrospectScreen;
 import de.jakob.lotm.gui.custom.quest.QuestAcceptanceScreen;
+import de.jakob.lotm.gui.custom.abolition.AbolishSealScreen;
+import de.jakob.lotm.gui.custom.aquatic_life.AquaticLifeScreen;
+import de.jakob.lotm.gui.custom.authority.SubAbilityWheelScreen;
+import de.jakob.lotm.gui.custom.calamities.CalamitiesScreen;
+import de.jakob.lotm.gui.custom.definition.DefinitionScreen;
+import de.jakob.lotm.gui.custom.definition.SubstituteExchangeScreen;
+import de.jakob.lotm.gui.custom.grimoire.GrimoireScreen;
+import de.jakob.lotm.gui.custom.imitation.ImitationScreen;
+import de.jakob.lotm.gui.custom.matter_creation.MatterCreationScreen;
+import de.jakob.lotm.gui.custom.quest.NpcDialogueScreen;
+import de.jakob.lotm.gui.custom.reconstruction.ReconstructionScreen;
+import de.jakob.lotm.gui.custom.rhythm_game.RhythmGameScreen;
+import de.jakob.lotm.gui.custom.sea_master.SeaMasterMenuScreen;
+import de.jakob.lotm.gui.custom.sea_master.SeaReportsScreen;
 import de.jakob.lotm.gui.custom.selection_gui.*;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.*;
 import de.jakob.lotm.entity.custom.ability_entities.door_pathway.DimensionSightEntity;
 import de.jakob.lotm.entity.custom.ability_entities.wheel_of_fortune_pathway.CycleOfFateEntity;
+import de.jakob.lotm.network.packets.toClient.moon.OpenMoonChoicePacket;
 import de.jakob.lotm.network.packets.toServer.RemoveSpatialCagePacket;
 import de.jakob.lotm.network.packets.toServer.ShapeShiftingPlayerModelPacket;
 import de.jakob.lotm.beyonders.quest.Quest;
@@ -56,6 +81,10 @@ import de.jakob.lotm.beyonders.quest.QuestRegistry;
 import de.jakob.lotm.rendering.*;
 import de.jakob.lotm.rendering.effectRendering.EffectParams;
 import de.jakob.lotm.rendering.effectRendering.VFXRenderer;
+import de.jakob.lotm.rendering.tyrant.NavigationRenderer;
+import de.jakob.lotm.rendering.white_tower.DeductionCardRenderer;
+import de.jakob.lotm.rendering.white_tower.ObservationRenderer;
+import de.jakob.lotm.rendering.white_tower.ReconstructionRenderer;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.ClientBeyonderCache;
 import de.jakob.lotm.util.data.ClientSacrificeCache;
@@ -77,6 +106,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -90,6 +120,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.event.sound.PlaySoundEvent;
@@ -103,7 +134,10 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
+import java.util.function.Supplier;
 
 @OnlyIn(Dist.CLIENT)
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID, value = Dist.CLIENT)
@@ -118,6 +152,79 @@ public class ClientHandler {
     private static int holdNeeded;
 
     private static long holdUpdated;
+
+    public static void handleAbilityFeed(Component message) {
+        AbilityMessagesRenderer.push(message);
+    }
+
+    public static void handleLocalAbilityFeed(Entity entity, Component message) {
+        if (entity == Minecraft.getInstance().player) {
+            AbilityMessagesRenderer.push(message);
+        }
+    }
+
+    public static void handleAbilityStatus(AbilityStatusPacket packet) {
+        AbilityMessagesRenderer.status(packet);
+    }
+
+    public static void handleObservationTraces(ObservationTracesPacket packet) {
+        ObservationRenderer.receive(packet);
+    }
+
+    public static void handleDeductionCard(DeductionCardPacket packet) {
+        DeductionCardRenderer.show(packet);
+    }
+
+    public static void handleReconstruction(ReconstructionPacket packet) {
+        ReconstructionRenderer.play(packet);
+    }
+
+    public static void handleReconstructionFrames(ReconstructionFramesPacket packet) {
+        ReconstructionRenderer.append(packet);
+    }
+
+    public static void openReconstruction(int max) {
+        Minecraft.getInstance().setScreen(new ReconstructionScreen(max));
+    }
+
+    public static void handleNavigation(boolean active, BlockPos target) {
+        NavigationRenderer.setTarget(active ? target : null);
+    }
+
+    public static void openRhythmGame(int notes) {
+        Minecraft.getInstance().setScreen(new RhythmGameScreen(notes));
+    }
+
+    public static void openSeaMasterMenu(int mode, List<String> ids, List<String> labels, List<String> extras) {
+        Minecraft.getInstance().setScreen(new SeaMasterMenuScreen(mode, ids, labels, extras));
+    }
+
+    public static void openMatterCreation() {
+        Minecraft.getInstance().setScreen(new MatterCreationScreen());
+    }
+
+    public static void openAquaticLife(List<String> designs) {
+        Minecraft.getInstance().setScreen(new AquaticLifeScreen(designs));
+    }
+
+    public static void openCalamities(List<Boolean> enabled, List<Integer> chances) {
+        Minecraft.getInstance().setScreen(new CalamitiesScreen(enabled, chances));
+    }
+
+    public static void openSeaReports(OpenSeaReportsPacket packet) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null) return;
+        List<Component> components = new ArrayList<>();
+        for (String json : packet.texts()) {
+            Component parsed = Component.Serializer.fromJson(json, minecraft.level.registryAccess());
+            components.add(parsed == null ? Component.literal(json) : parsed);
+        }
+        minecraft.setScreen(new SeaReportsScreen(packet, components));
+    }
+
+    public static void setTyrantVoice(int voice) {
+        TyrantVoice.clientVoice = voice;
+    }
 
     public static void setHoldCharge(float charge, int needed) {
         holdCharge = charge;
@@ -146,8 +253,40 @@ public class ClientHandler {
 
     private static final HashMap<UUID, EntityEffectExecutor> activeEffects = new HashMap<>();
     private static final HashMap<UUID, BlockEffectExecutor> activeBlockEffects = new HashMap<>();
+    private static final Map<FX, Map<Integer, FX>> tintedEffects = new WeakHashMap<>();
     public static void openPathwayAuthorityScreen(String pathway) {
         Minecraft.getInstance().setScreen(new PathwayAuthorityScreen(pathway));
+    }
+
+    public static void openDefinitionScreen(CompoundTag data) {
+        if (Minecraft.getInstance().screen instanceof DefinitionScreen screen) {
+            screen.refresh(data);
+        } else {
+            Minecraft.getInstance().setScreen(new DefinitionScreen(data));
+        }
+    }
+
+    public static void openSubAbilityWheel(String abilityId, int picked) {
+        if (!(LOTMCraft.abilityHandler.getById(abilityId) instanceof SelectableAbility selectable)) return;
+        String[] options = selectable.getWheelOptions();
+        if (options.length == 0) return;
+        Minecraft.getInstance().setScreen(new SubAbilityWheelScreen(abilityId, options, picked));
+    }
+
+    public static void applyKingdomModels(CompoundTag data) {
+        NationModels.apply(data);
+    }
+
+    public static void openSubstituteExchangeScreen(CompoundTag data) {
+        Minecraft.getInstance().setScreen(new SubstituteExchangeScreen(data));
+    }
+
+    public static void openAbolishSealScreen(CompoundTag data) {
+        if (Minecraft.getInstance().screen instanceof AbolishSealScreen screen) {
+            screen.refresh(data);
+        } else {
+            Minecraft.getInstance().setScreen(new AbolishSealScreen(data));
+        }
     }
 
     public static void openSchematicScreen(int hand) {
@@ -160,6 +299,14 @@ public class ClientHandler {
 
     public static void openPreciseWeaponization() {
         Minecraft.getInstance().setScreen(new PreciseWeaponizationScreen());
+    }
+
+    public static void openImitation() {
+        Minecraft.getInstance().setScreen(new ImitationScreen());
+    }
+
+    public static void openGrimoire(int index) {
+        Minecraft.getInstance().setScreen(new GrimoireScreen(index));
     }
 
     public static void openCoordinateScreen(Player player, String use) {
@@ -227,7 +374,7 @@ public class ClientHandler {
 
     public static void openPassiveLuckMenu(OpenPassiveLuckMenuPacket packet) {
         Minecraft.getInstance().setScreen(new PassiveLuckScreen(
-                packet.dodge(), packet.disasters(), packet.fortune(), packet.luckOff(), packet.order(), packet.sequence()
+                packet.dodge(), packet.disasters(), packet.fortune(), packet.luckOff(), packet.order(), packet.sequence(), packet.dodges()
         ));
     }
 
@@ -495,6 +642,18 @@ public class ClientHandler {
         entity.getData(ModAttachments.FOG_COMPONENT.get()).apply(packet.active(), packet.index(), new Vec3f(packet.red(), packet.green(), packet.blue()), packet.durationMillis());
     }
 
+    private static final HashSet<Integer> distortionHidden = new HashSet<>();
+
+    public static void setDistortionHidden(List<Integer> ids) {
+        distortionHidden.clear();
+        if (ids != null) distortionHidden.addAll(ids);
+    }
+
+    public static void setOrderSightTargets(List<Integer> ids) {
+        OrderSightRenderLayer.activeOrderSight.clear();
+        if (ids != null) OrderSightRenderLayer.activeOrderSight.addAll(ids);
+    }
+
     public static void setConcealmentSpheres(List<Double> packed, List<Integer> bare, List<Integer> concealed) {
         concealmentSpheres.clear();
         bareConcealment.clear();
@@ -511,6 +670,7 @@ public class ClientHandler {
     }
 
     public static boolean concealmentHides(Entity entity) {
+        if (distortionHidden.contains(entity.getId())) return true;
         if (concealedOthers.contains(entity.getId())) return true;
         if (bareConcealment.contains(entity.getId())) return false;
         return concealmentHides(entity.getX(), entity.getY(), entity.getZ());
@@ -841,6 +1001,15 @@ public class ClientHandler {
         ));
     }
 
+    public static void handleNpcDialoguePacket(OpenNpcDialoguePacket packet) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen instanceof NpcDialogueScreen screen && screen.npcId() == packet.npcId()) {
+            screen.update(packet);
+        } else {
+            mc.setScreen(new NpcDialogueScreen(packet));
+        }
+    }
+
     public static Player getPlayer() {
         return Minecraft.getInstance().player;
     }
@@ -863,6 +1032,10 @@ public class ClientHandler {
 
     public static void handleBiomeDivinationScreenPacket(OpenBiomeDivinationScreenPacket packet) {
         Minecraft.getInstance().setScreen(new BiomeSelectionGui(packet.biomeIds()));
+    }
+
+    public static void openMoonChoice(OpenMoonChoicePacket packet) {
+        Minecraft.getInstance().setScreen(new MoonChoiceGui(packet));
     }
 
     public static void handleMotherFormScreenPacket(de.jakob.lotm.network.packets.toClient.OpenMotherFormScreenPacket packet) {
@@ -1073,6 +1246,41 @@ public class ClientHandler {
         return level.getEntity(entityId);
     }
 
+    public static void handleParticleBatch(ParticleBatchPacket packet) {
+        Minecraft mc = Minecraft.getInstance();
+        ClientLevel level = mc.level;
+        if (level == null || mc.player == null) return;
+        Vec3 viewer = Vec3.atCenterOf(mc.player.blockPosition());
+        float[] points = packet.points();
+        float speed = packet.speed();
+        try {
+            for (int i = 0; i + 5 < points.length; i += 6) {
+                double x = packet.x() + points[i];
+                double y = packet.y() + points[i + 1];
+                double z = packet.z() + points[i + 2];
+                if (viewer.distanceToSqr(x, y, z) >= 1024) continue;
+                float dx = points[i + 3];
+                float dy = points[i + 4];
+                float dz = points[i + 5];
+                if (packet.count() == 0) {
+                    level.addParticle(packet.particle(), false, x, y, z, speed * dx, speed * dy, speed * dz);
+                } else {
+                    for (int k = 0; k < packet.count(); k++) {
+                        level.addParticle(packet.particle(), false,
+                                x + level.random.nextGaussian() * dx,
+                                y + level.random.nextGaussian() * dy,
+                                z + level.random.nextGaussian() * dz,
+                                level.random.nextGaussian() * speed,
+                                level.random.nextGaussian() * speed,
+                                level.random.nextGaussian() * speed);
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            LOTMCraft.LOGGER.warn("Could not spawn particle batch {}", packet.particle(), t);
+        }
+    }
+
     public static void playPhotonBlockEffect(PlayPhotonBlockEffectPacket packet) {
         FX fx = FXHelper.getFX(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, packet.effectPath()));
         if (fx != null) {
@@ -1160,6 +1368,65 @@ public class ClientHandler {
             activeBlockEffects.remove(effectUUID);
         }
     }
+
+    public static void playTintedPhotonEffect(PlayTintedPhotonEffectPacket packet) {
+        FX fx = FXHelper.getFX(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, packet.effectPath()));
+        ClientLevel level = Minecraft.getInstance().level;
+        if (fx == null || level == null) return;
+
+        FX tinted = tintedPhotonEffect(fx, packet.color());
+        Vec3 pos = packet.pos();
+        Vec3 scale = packet.scale();
+        if (packet.entityId() >= 0) {
+            Entity entity = level.getEntity(packet.entityId());
+            if (entity != null) {
+                EntityEffectExecutor executor = new EntityEffectExecutor(tinted, level, entity, EntityEffectExecutor.AutoRotate.NONE);
+                executor.setScale(scale.x, scale.y, scale.z);
+                executor.setOffset(pos.x, pos.y, pos.z);
+                if (packet.rot() != null) executor.setRotation(packet.rot());
+                executor.setAllowMulti(true);
+                executor.start();
+                if (packet.effectUUID() != null && executor.getRuntime() != null) activeEffects.put(packet.effectUUID(), executor);
+            }
+        } else {
+            BlockPos block = BlockPos.containing(pos);
+            BlockEffectExecutor executor = new BlockEffectExecutor(tinted, level, block);
+            executor.setOffset(pos.x - block.getX() - 0.5, pos.y - block.getY() - 0.5, pos.z - block.getZ() - 0.5);
+            executor.setScale(scale.x, scale.y, scale.z);
+            if (packet.rot() != null) executor.setRotation(packet.rot());
+            executor.setCheckState(false);
+            executor.setAllowMulti(true);
+            executor.start();
+            if (packet.effectUUID() != null) activeBlockEffects.put(packet.effectUUID(), executor);
+        }
+    }
+
+    public static void followEffect(int effectId, Entity entity, float scale, float power) {
+        VFXRenderer.addFollowingEffect(effectId, entity, EffectParams.ofParams(scale, power));
+    }
+
+    public static FX tintedPhotonEffect(FX fx, int color) {
+        return tintedEffects.computeIfAbsent(fx, key -> new HashMap<>()).computeIfAbsent(color, key -> {
+            FX copy = new FX();
+            copy.setFxLocation(fx.getFxLocation());
+            copy.deserializeNBT(Platform.getFrozenRegistry(), fx.serializeNBT(Platform.getFrozenRegistry()));
+            for (IFXObject object : copy.getFxData().objects()) {
+                if (object instanceof ParticleEmitter emitter) {
+                    emitter.config.setStartColor(tint(emitter.config.getStartColor(), color));
+                } else if (object instanceof TrailEmitter trail) {
+                    trail.config.setColorOverTrail(tint(trail.config.getColorOverTrail(), color));
+                } else if (object instanceof BeamEmitter beam) {
+                    beam.getConfig().setColor(tint(beam.getConfig().getColor(), color));
+                }
+            }
+            return copy;
+        });
+    }
+
+    private static NumberFunction tint(NumberFunction base, int color) {
+        return base == null ? NumberFunction.color(0xFF000000 | color) : new TintedColor(base, color);
+    }
+
     public static void handleControllingSync(SyncControllingPacket packet) {
         Player player = getPlayer();
         if(player == null) return;
@@ -1171,26 +1438,53 @@ public class ClientHandler {
     }
 
     private static AABB clientSealBounds = null;
+    private static ClientLevel clientSealLevel = null;
 
     public static void handleSealSync(SyncSealPayload payload) {
+        Minecraft mc = Minecraft.getInstance();
         clientSealBounds = payload.sealed()
                 ? new AABB(payload.minX(), payload.minY(), payload.minZ(),
                 payload.maxX(), payload.maxY(), payload.maxZ())
                 : null;
+        clientSealLevel = clientSealBounds == null ? null : mc.level;
     }
 
     @SubscribeEvent
     public static void onPlaySound(PlaySoundEvent event) {
         if (clientSealBounds == null) return;
+        if (clientSealLevel == null || clientSealLevel != Minecraft.getInstance().level) {
+            clientSealBounds = null;
+            clientSealLevel = null;
+            return;
+        }
         SoundInstance sound = event.getSound();
         if (sound == null) return;
+        if (!sealMuffles(sound.getSource())) return;
 
         if (!clientSealBounds.contains(sound.getX(), sound.getY(), sound.getZ())) {
             event.setSound(null);
         }
     }
 
-    public static void onLogout() { clientSealBounds = null; }
+    private static boolean sealMuffles(SoundSource source) {
+        return switch (source) {
+            case BLOCKS, HOSTILE, NEUTRAL, PLAYERS -> true;
+            default -> false;
+        };
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        clientSealBounds = null;
+        clientSealLevel = null;
+        NationModels.clear();
+        setDistortionHidden(null);
+        setOrderSightTargets(null);
+    }
+
+    public static void handleDodgeStarted(int untargetableTicks, int cooldownTicks) {
+        DodgeIndicatorOverlay.start(untargetableTicks, cooldownTicks);
+    }
 
     public static void handleCommandMenuData(boolean open, int tab, de.jakob.lotm.gui.custom.command.CommandMenuData data) {
         Minecraft mc = Minecraft.getInstance();
@@ -1201,5 +1495,29 @@ public class ClientHandler {
         }
         if (!open) return;
         mc.setScreen(new de.jakob.lotm.gui.custom.command.CommandScreen(data, tab));
+    }
+
+    private record TintedColor(NumberFunction base, int tint) implements NumberFunction {
+        @Override
+        public Number get(float t, Supplier<Float> lerp) {
+            int color = base.get(t, lerp).intValue();
+            int red = (color >> 16 & 0xFF) * (tint >> 16 & 0xFF) / 255;
+            int green = (color >> 8 & 0xFF) * (tint >> 8 & 0xFF) / 255;
+            int blue = (color & 0xFF) * (tint & 0xFF) / 255;
+            return color & 0xFF000000 | red << 16 | green << 8 | blue;
+        }
+
+        @Override
+        public NumberFunction copy() {
+            return new TintedColor(base.copy(), tint);
+        }
+
+        @Override
+        public void loadConfig(NumberFunctionConfig config) {
+        }
+
+        @Override
+        public void createConfigurator(NumberFunctionConfigurator configurator) {
+        }
     }
 }

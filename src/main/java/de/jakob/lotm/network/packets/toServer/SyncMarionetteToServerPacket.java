@@ -39,6 +39,9 @@ public record SyncMarionetteToServerPacket(int entityId, int modeOrdinal, boolea
 
             if (level.getEntity(packet.entityId()) instanceof LivingEntity living) {
                 MarionetteComponent comp = living.getData(ModAttachments.MARIONETTE_COMPONENT);
+                if (!comp.isMarionette() || !serverPlayer.getUUID().toString().equals(comp.getControllerUUID())) {
+                    return;
+                }
 
                 MarionetteComponent.MarionetteMode[] values = MarionetteComponent.MarionetteMode.values();
                 int ordinal = Math.clamp(packet.modeOrdinal(), 0, values.length - 1);

@@ -29,6 +29,7 @@ public class StealUniquenessAbility extends Ability {
         super(id, 300);
         canBeUsedByNPC = false;
         canBeCopied = false;
+        canBeImitated = false;
         canBeReplicated = false;
         canBeShared = false;
         canBeUsedInArtifact = false;

@@ -28,6 +28,7 @@ public class DiscernmentAbility extends ToggleAbility {
         canBeShared = false;
         canBeUsedInArtifact = false;
         canBeUsedByNPC = false;
+        canBeImitated = false;
         canBeCopied = false;
         canBeReplicated = false;
         cannotBeStolen = true;

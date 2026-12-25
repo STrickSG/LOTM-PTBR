@@ -30,7 +30,9 @@ public record SyncAbilityBarAbilitiesPacket(ArrayList<String> abilities) impleme
     public static void handle(SyncAbilityBarAbilitiesPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
-            AbilityBarHelper.setAbilities(player, packet.abilities);
+            if (packet.abilities.size() <= AbilityBarHelper.getSize(player) && !packet.abilities.stream().anyMatch(id -> id.length() > 128)) {
+                AbilityBarHelper.setAbilities(player, packet.abilities);
+            }
         });
     }
 }

@@ -13,14 +13,15 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class PhysicalEnhancementsDeathAbility extends PhysicalEnhancementsAbility {
 
-    public static final HashSet<LivingEntity> activeEntities = new HashSet<>();
+    public static final Set<LivingEntity> activeEntities = ConcurrentHashMap.newKeySet();
 
     public PhysicalEnhancementsDeathAbility(String id) {
         super(id);
@@ -29,7 +30,9 @@ public class PhysicalEnhancementsDeathAbility extends PhysicalEnhancementsAbilit
     @Override
     public void tick(Level level, LivingEntity entity) {
         super.tick(level, entity);
-        activeEntities.removeIf(e -> !this.shouldApplyTo(e));
+        if (entity.tickCount % 20 == 0) {
+            activeEntities.removeIf(e -> e.isRemoved() || !this.shouldApplyTo(e));
+        }
         activeEntities.add(entity);
     }
 

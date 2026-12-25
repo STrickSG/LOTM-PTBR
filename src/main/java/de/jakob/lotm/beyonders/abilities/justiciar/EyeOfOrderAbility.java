@@ -8,7 +8,7 @@ import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.EyeOfOrderGlowPacket;
 import de.jakob.lotm.network.packets.toClient.PlayPhotonEntityEffectPacket;
 import de.jakob.lotm.util.BeyonderData;
-import net.minecraft.core.particles.DustParticleOptions;
+import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -18,7 +18,6 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.NeoForge;
-import org.joml.Vector3f;
 
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -30,15 +29,9 @@ public class EyeOfOrderAbility extends ToggleAbility {
     private static final int TICK_RATE = 10;
     private static final int DURATION = 20 * 60 * 5;
 
-    private static final DustParticleOptions GOLD_DUST = new DustParticleOptions(
-            new Vector3f(1.0f, 0.9f, 0.3f), 1.0f);
-    private static final DustParticleOptions RED_DUST = new DustParticleOptions(
-            new Vector3f(0.9f, 0.2f, 0.1f), 1.0f);
-    private static final DustParticleOptions BLACK_DUST = new DustParticleOptions(
-            new Vector3f(0.05f, 0.05f, 0.05f), 1.0f);
-
     public EyeOfOrderAbility(String id) {
         super(id, "eye_of_order");
+        clientTicks = false;
         hasOptimalDistance = false;
         canBeUsedInArtifact = false;
     }
@@ -119,7 +112,7 @@ public class EyeOfOrderAbility extends ToggleAbility {
         }
 
         applyGlow(zone);
-        spawnParticles(zone);
+        markSeen(zone);
     }
 
     @Override
@@ -187,18 +180,17 @@ public class EyeOfOrderAbility extends ToggleAbility {
         }
     }
 
-    private static void spawnParticles(EyeZone zone) {
+    private static void markSeen(EyeZone zone) {
         if (!(zone.owner instanceof ServerPlayer player)) return;
-        ServerLevel level = zone.level;
-        dust(level, player, zone.redGlow, RED_DUST);
-        dust(level, player, zone.blackGlow, BLACK_DUST);
-        dust(level, player, zone.goldGlow, GOLD_DUST);
+        mark(zone.level, player, zone.redGlow, "order_sight_threat");
+        mark(zone.level, player, zone.blackGlow, "order_sight_corrupt");
+        mark(zone.level, player, zone.goldGlow, "order_sight_law");
     }
 
-    private static void dust(ServerLevel level, ServerPlayer player, Set<UUID> ids, DustParticleOptions dust) {
+    private static void mark(ServerLevel level, ServerPlayer player, Set<UUID> ids, String fx) {
         for (UUID id : ids) {
-            if (level.getEntity(id) instanceof LivingEntity e) {
-                level.sendParticles(player, dust, true, e.getX(), e.getY() + 0.1, e.getZ(), 3, 0.2, 0.1, 0.2, 0);
+            if (level.getEntity(id) instanceof LivingEntity e && e.distanceToSqr(player) < 96 * 96) {
+                FxHandler.playAtFeetFor(player, fx, e);
             }
         }
     }

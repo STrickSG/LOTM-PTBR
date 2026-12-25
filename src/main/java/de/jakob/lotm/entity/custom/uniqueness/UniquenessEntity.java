@@ -8,6 +8,7 @@ import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -177,11 +178,10 @@ public class UniquenessEntity extends Entity {
                 : 0xFFFFFF;
 
         serverLevel.players().forEach(p ->
-                p.displayClientMessage(
+                AbilityUtil.sendActionBar(p,
                         Component.literal("Somebody")
                                 .append(Component.translatable("lotm.uniqueness.picked_up"))
-                                .withColor(color),
-                        false
+                                .withColor(color)
                 )
         );
 
@@ -269,9 +269,8 @@ public class UniquenessEntity extends Entity {
             String pPathway = BeyonderData.getPathway(player);
             int pSeq = BeyonderData.getSequence(player);
             if (pPathway.equalsIgnoreCase(pathway) && pSeq <= 2) {
-                player.displayClientMessage(
-                        Component.translatable("lotm.uniqueness.spawned").withColor(color),
-                        false
+                AbilityUtil.sendActionBar(player,
+                        Component.translatable("lotm.uniqueness.spawned").withColor(color)
                 );
                 player.playSound(SoundEvents.WITHER_SPAWN, 0.5f, 1.5f);
             }

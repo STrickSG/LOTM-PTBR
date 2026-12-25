@@ -7,13 +7,11 @@ import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.util.BeyonderData;
-import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -22,11 +20,9 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.NeoForge;
-import org.joml.Vector3f;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -35,14 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class LawAbility extends SelectableAbility {
 
     public static final Set<UUID>         SOLACE_KILLED      = Collections.newSetFromMap(new ConcurrentHashMap<>());
-    public static final Map<UUID, String> LAST_USED_ABILITY  = new ConcurrentHashMap<>();
-
-    private static final DustParticleOptions GOLD_DUST      = new DustParticleOptions(new Vector3f(1.0f, 0.78f, 0.0f), 1.4f);
-    private static final DustParticleOptions PALE_GOLD_DUST = new DustParticleOptions(new Vector3f(1.0f, 0.93f, 0.5f), 1.0f);
-    private static final DustParticleOptions DIM_DUST       = new DustParticleOptions(new Vector3f(0.45f, 0.35f, 0.05f), 1.2f);
-    private static final DustParticleOptions BRIGHT_DUST    = new DustParticleOptions(new Vector3f(1.0f, 0.95f, 0.6f), 1.6f);
-    private static final DustParticleOptions SEAL_DUST      = new DustParticleOptions(new Vector3f(0.9f, 0.55f, 0.0f), 1.3f);
-    private static final DustParticleOptions HOLY_DUST      = new DustParticleOptions(new Vector3f(1.0f, 1.0f, 0.85f), 1.5f);
+    public static final Map<UUID, String> LAST_USED_ABILITY  = EntityCleanup.track(new ConcurrentHashMap<>());
 
     public LawAbility(String id) {
         super(id, 5f, "law");
@@ -93,7 +82,7 @@ public class LawAbility extends SelectableAbility {
 
         nearby.stream()
                 .filter(BeyonderData::isBeyonder)
-                .forEach(e -> e.getData(ModAttachments.MULTIPLIER_MODIFIER_COMPONENT)
+                .forEach(ex -> ex.getData(ModAttachments.MULTIPLIER_MODIFIER_COMPONENT)
                         .addMultiplierForTime("law_weaken", 0.25f, duration));
         entity.getData(ModAttachments.MULTIPLIER_MODIFIER_COMPONENT)
                 .addMultiplierForTime("law_weaken", 0.25f, duration);
@@ -102,20 +91,12 @@ public class LawAbility extends SelectableAbility {
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.PLAYERS, 0.7f, 0.6f);
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.9f, 0.4f);
 
-        Vec3 center = entity.position().add(0, 1, 0);
-        ParticleUtil.spawnSphereParticles(serverLevel, DIM_DUST,  center, 1.5, 30);
-        ParticleUtil.spawnSphereParticles(serverLevel, GOLD_DUST, center, 1.0, 18);
-        serverLevel.sendParticles(ParticleTypes.SMOKE, center.x, center.y, center.z, 20, 0.6, 0.6, 0.6, 0.03);
+        FxHandler.play(serverLevel, "law_weaken", entity.position(), 1.0);
 
-        Location casterLoc = new Location(entity.position(), serverLevel);
-        ServerScheduler.scheduleForDuration(0, 6, 40, () -> {
-            for (LivingEntity e : nearby) {
-                if (!e.isAlive()) continue;
-                Vec3 ep = e.position().add(0, 1, 0);
-                serverLevel.sendParticles(DIM_DUST, ep.x, ep.y, ep.z, 2, 0.25, 0.3, 0.25, 0);
-                serverLevel.sendParticles(ParticleTypes.SMOKE, ep.x, ep.y, ep.z, 1, 0.15, 0.2, 0.15, 0.01);
-            }
-        }, null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, casterLoc));
+        for (LivingEntity e : nearby) {
+            if (!BeyonderData.isBeyonder(e)) continue;
+            FxHandler.playOnBody(serverLevel, "law_weaken_mark", e);
+        }
 
         broadcastToNearby(serverLevel, entity, Component.translatable("ability.lotmcraft.law.weaken_declared").withStyle(ChatFormatting.GOLD));
     }
@@ -126,7 +107,7 @@ public class LawAbility extends SelectableAbility {
 
         nearby.stream()
                 .filter(BeyonderData::isBeyonder)
-                .forEach(e -> e.getData(ModAttachments.MULTIPLIER_MODIFIER_COMPONENT)
+                .forEach(ex -> ex.getData(ModAttachments.MULTIPLIER_MODIFIER_COMPONENT)
                         .addMultiplierForTime("law_enhance", 2.5f, duration));
         entity.getData(ModAttachments.MULTIPLIER_MODIFIER_COMPONENT)
                 .addMultiplierForTime("law_enhance", 2.5f, duration);
@@ -135,21 +116,12 @@ public class LawAbility extends SelectableAbility {
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.TOTEM_USE,            SoundSource.PLAYERS, 0.6f, 0.5f);
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.6f);
 
-        Vec3 center = entity.position().add(0, 1, 0);
-        ParticleUtil.spawnSphereParticles(serverLevel, BRIGHT_DUST, center, 2.0, 40);
-        ParticleUtil.spawnSphereParticles(serverLevel, GOLD_DUST,   center, 1.3, 26);
-        ParticleUtil.spawnCircleParticles(serverLevel, GOLD_DUST,   entity.position().add(0, 0.05, 0), 1.5, 28);
-        serverLevel.sendParticles(ParticleTypes.ENCHANT, center.x, center.y, center.z, 50, 0.8, 0.8, 0.8, 0.15);
+        FxHandler.play(serverLevel, "law_enhance", entity.position(), 1.0);
 
-        Location casterLoc = new Location(entity.position(), serverLevel);
-        ServerScheduler.scheduleForDuration(0, 5, 50, () -> {
-            for (LivingEntity e : nearby) {
-                if (!e.isAlive()) continue;
-                Vec3 ep = e.position().add(0, 1, 0);
-                serverLevel.sendParticles(BRIGHT_DUST,       ep.x, ep.y, ep.z, 2, 0.2, 0.35, 0.2, 0);
-                serverLevel.sendParticles(ParticleTypes.ENCHANT, ep.x, ep.y, ep.z, 3, 0.3, 0.4, 0.3, 0.08);
-            }
-        }, null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, casterLoc));
+        for (LivingEntity e : nearby) {
+            if (!BeyonderData.isBeyonder(e)) continue;
+            FxHandler.playOnBody(serverLevel, "law_enhance_mark", e);
+        }
 
         broadcastToNearby(serverLevel, entity, Component.translatable("ability.lotmcraft.law.enhance_declared").withStyle(ChatFormatting.GOLD));
     }
@@ -161,21 +133,13 @@ public class LawAbility extends SelectableAbility {
         serverLevel.playSound(null, caster.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,  SoundSource.PLAYERS, 1.2f, 0.35f);
         serverLevel.playSound(null, caster.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL,    SoundSource.PLAYERS, 0.6f, 1.1f);
 
-        Vec3 casterCenter = caster.position().add(0, 1, 0);
-        ParticleUtil.spawnSphereParticles(serverLevel, HOLY_DUST,  casterCenter, 2.0, 36);
-        ParticleUtil.spawnSphereParticles(serverLevel, GOLD_DUST,  casterCenter, 1.2, 22);
-        ParticleUtil.spawnCircleParticles(serverLevel, HOLY_DUST,  caster.position().add(0, 0.05, 0), 2.5, 32);
-        serverLevel.sendParticles(ParticleTypes.ENCHANT, casterCenter.x, casterCenter.y, casterCenter.z, 60, 1.0, 0.8, 1.0, 0.18);
+        FxHandler.play(serverLevel, "law_solace", caster.position(), 1.0);
 
         List<LivingEntity> nearby = AbilityUtil.getNearbyEntities(caster, serverLevel, caster.position(), 40 * multiplier(caster));
         for (LivingEntity e : nearby) {
             if (!e.getType().is(EntityTypeTags.UNDEAD)) continue;
 
-            Vec3 ep = e.position().add(0, 1, 0);
-            ParticleUtil.spawnSphereParticles(serverLevel, HOLY_DUST, ep, 1.0, 24);
-            ParticleUtil.spawnSphereParticles(serverLevel, GOLD_DUST, ep, 0.7, 16);
-            serverLevel.sendParticles(ParticleTypes.ENCHANT, ep.x, ep.y, ep.z, 30, 0.4, 0.4, 0.4, 0.14);
-            serverLevel.sendParticles(ParticleTypes.FLASH, ep.x, ep.y, ep.z, 2, 0.2, 0.2, 0.2, 0);
+            FxHandler.play(serverLevel, "law_solace_smite", e.position(), FxHandler.bodyScale(e));
             serverLevel.playSound(null, e.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.PLAYERS, 0.8f, 0.6f);
 
             SOLACE_KILLED.add(e.getUUID());
@@ -193,7 +157,7 @@ public class LawAbility extends SelectableAbility {
         LivingEntity target = AbilityUtil.getTargetEntity(caster, (int) (20 * multiplier(caster)), 1.5f);
         if (target == null) {
             if (caster instanceof ServerPlayer player) {
-                player.sendSystemMessage(Component.translatable("ability.lotmcraft.law.sealing_no_target").withStyle(ChatFormatting.RED));
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.law.sealing_no_target").withStyle(ChatFormatting.RED));
             }
             return;
         }
@@ -201,7 +165,7 @@ public class LawAbility extends SelectableAbility {
         String abilityId = LAST_USED_ABILITY.get(target.getUUID());
         if (abilityId == null) {
             if (caster instanceof ServerPlayer player) {
-                player.sendSystemMessage(Component.translatable("ability.lotmcraft.law.sealing_no_ability").withStyle(ChatFormatting.RED));
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.law.sealing_no_ability").withStyle(ChatFormatting.RED));
             }
             return;
         }
@@ -214,36 +178,14 @@ public class LawAbility extends SelectableAbility {
         serverLevel.playSound(null, target.blockPosition(),  SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 0.4f);
         serverLevel.playSound(null, target.blockPosition(),  SoundEvents.ELDER_GUARDIAN_CURSE, SoundSource.PLAYERS, 0.6f, 0.8f);
 
-        Vec3 from = caster.getEyePosition();
-        Vec3 to   = target.getEyePosition();
-        ParticleUtil.drawParticleLine(serverLevel, SEAL_DUST,  from, to, 0.12, 1);
-        ParticleUtil.drawParticleLine(serverLevel, GOLD_DUST,  from, to, 0.20, 1);
-        serverLevel.sendParticles(ParticleTypes.ENCHANT, from.x, from.y, from.z, 18, 0.3, 0.3, 0.3, 0.1);
-
-        Vec3 tp = target.position().add(0, 1, 0);
-        ParticleUtil.spawnSphereParticles(serverLevel, SEAL_DUST,  tp, 1.0, 26);
-        ParticleUtil.spawnSphereParticles(serverLevel, GOLD_DUST,  tp, 0.7, 16);
-        ParticleUtil.spawnCircleParticles(serverLevel, SEAL_DUST,  target.position().add(0, 0.05, 0), 1.1, 22);
-        serverLevel.sendParticles(ParticleTypes.ENCHANT, tp.x, tp.y, tp.z, 24, 0.4, 0.4, 0.4, 0.08);
-
-        Location targetLoc = new Location(target.position(), serverLevel);
-        ServerScheduler.scheduleForDuration(0, 5, 30, () -> {
-            Vec3 pos = target.position().add(0, 1, 0);
-            double angle = (System.currentTimeMillis() * 0.004) % (2 * Math.PI);
-            for (int i = 0; i < 3; i++) {
-                double a = angle + (2 * Math.PI * i / 3.0);
-                double ox = Math.cos(a) * 0.55;
-                double oz = Math.sin(a) * 0.55;
-                serverLevel.sendParticles(SEAL_DUST, pos.x + ox, pos.y, pos.z + oz, 1, 0, 0.05, 0, 0);
-            }
-        }, null, serverLevel, () -> AbilityUtil.getTimeInArea(caster, targetLoc));
+        FxHandler.playAtFeet(serverLevel, "law_sealing", target);
 
         String abilityName = abilityId;
         de.jakob.lotm.beyonders.abilities.core.Ability sealed = LOTMCraft.abilityHandler.getById(abilityId);
         if (sealed != null) abilityName = sealed.getName().getString();
 
         if (caster instanceof ServerPlayer player) {
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.law.sealing_broadcast_prefix")
+            AbilityUtil.sendChat(player, Component.translatable("ability.lotmcraft.law.sealing_broadcast_prefix")
                     .withStyle(ChatFormatting.GOLD)
                     .append(Component.literal(target.getDisplayName().getString()).withStyle(ChatFormatting.WHITE))
                     .append(Component.translatable("ability.lotmcraft.law.sealing_broadcast_middle").withStyle(ChatFormatting.GOLD))
@@ -251,7 +193,7 @@ public class LawAbility extends SelectableAbility {
                     .append(Component.translatable("ability.lotmcraft.law.sealing_broadcast_suffix").withStyle(ChatFormatting.GOLD)));
         }
         if (target instanceof ServerPlayer targetPlayer) {
-            targetPlayer.sendSystemMessage(Component.translatable("ability.lotmcraft.law.sealing_target_prefix")
+            AbilityUtil.sendChat(targetPlayer, Component.translatable("ability.lotmcraft.law.sealing_target_prefix")
                     .withStyle(ChatFormatting.RED)
                     .append(Component.literal(abilityName).withStyle(ChatFormatting.YELLOW))
                     .append(Component.translatable("ability.lotmcraft.law.sealing_target_suffix").withStyle(ChatFormatting.RED)));
@@ -261,7 +203,7 @@ public class LawAbility extends SelectableAbility {
     private static void broadcastToNearby(ServerLevel level, LivingEntity source, Component msg) {
         level.getServer().getPlayerList().getPlayers().forEach(p -> {
             if (p.level().equals(level) && p.distanceTo(source) <= 40) {
-                p.sendSystemMessage(msg);
+                AbilityUtil.sendChat(p, msg);
             }
         });
     }

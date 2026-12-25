@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.hanged_man;
 
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.events.ConjuredWeaponHandler;
 import de.jakob.lotm.item.custom.ConjuredWeaponItem;
 import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.server.level.ServerLevel;
@@ -48,7 +49,7 @@ public class ConjuredWeaponAbility extends Ability {
     public void onAbilityUse(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof Player player)) return;
         Item weapon = item.get();
-        if (player.getInventory().contains(new ItemStack(weapon))) {
+        if (player.getInventory().contains(held -> held.is(weapon))) {
             ConjuredWeaponItem.removeAll(player, (ConjuredWeaponItem) weapon);
             FxHandler.play(serverLevel, flesh ? "flesh_shape" : "shadow_bolt_puff", handPos(player), 0.8);
             return;
@@ -57,6 +58,7 @@ public class ConjuredWeaponAbility extends Ability {
 
         int seconds = 45 + Math.max(0, sequence - HangedManUtil.seq(player)) * 15;
         ItemStack stack = ConjuredWeaponItem.create(new ItemStack(weapon), level.getGameTime() + seconds * 20L);
+        ConjuredWeaponHandler.bind(stack, player);
         if (player.getMainHandItem().isEmpty()) {
             player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         } else if (!player.getInventory().add(stack)) {

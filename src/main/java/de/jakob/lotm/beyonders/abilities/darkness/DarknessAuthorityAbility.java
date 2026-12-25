@@ -1,6 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
+import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -13,18 +15,21 @@ import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.joml.Vector3f;
 
@@ -37,12 +42,14 @@ import java.util.Map;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class DarknessAuthorityAbility extends SelectableAbility {
     private static final List<Slumber> slumbers = new ArrayList<>();
+    private static final String SLUMBER_SEAL = "eternal_slumber";
     private static final DustParticleOptions DUST = new DustParticleOptions(new Vector3f(0.02f, 0.01f, 0.04f), 1.6f);
 
     public DarknessAuthorityAbility(String id) {
         super(id, 20);
         canBeUsedByNPC = false;
         canBeShared = false;
+        canBeImitated = false;
         isHoldable(80, 0);
         isHoldable(120, 1);
     }
@@ -99,21 +106,19 @@ public class DarknessAuthorityAbility extends SelectableAbility {
             return;
         }
         BlockPos center = target.blockPosition();
-        Map<BlockPos, BlockState> replaced = new HashMap<>();
+        List<BlockPos> shell = new ArrayList<>();
         for (int x = -2; x <= 2; x++) {
             for (int y = -1; y <= 3; y++) {
                 for (int z = -2; z <= 2; z++) {
                     boolean inside = Math.abs(x) <= 1 && y >= 0 && y <= 2 && Math.abs(z) <= 1;
                     if (inside) continue;
-                    BlockPos pos = center.offset(x, y, z);
-                    BlockState state = level.getBlockState(pos);
-                    if (state.getDestroySpeed(level, pos) < 0) continue;
-                    replaced.put(pos, state);
-                    level.setBlockAndUpdate(pos, Blocks.BLACK_CONCRETE.defaultBlockState());
+                    shell.add(center.offset(x, y, z));
                 }
             }
         }
-        slumbers.add(new Slumber(level, target, center, replaced, level.getGameTime() + 20L * 15));
+        Slumber created = new Slumber(level, target, center, shell, level.getGameTime() + 20L * 15);
+        slumbers.add(created);
+        created.show();
         clearMind(target);
         level.sendParticles(DUST, center.getX() + 0.5, center.getY(), center.getZ() + 0.5, 40, 1.2, 0.2, 1.2, 0.01);
         bar(player, "Eternal slumber takes them.");
@@ -145,6 +150,12 @@ public class DarknessAuthorityAbility extends SelectableAbility {
         }
     }
 
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        for (Slumber slumber : slumbers) slumber.release();
+        slumbers.clear();
+    }
+
     private static void clearMind(LivingEntity target) {
         target.removeEffect(ModEffects.MENTAL_PLAGUE);
         target.removeEffect(ModEffects.LOOSING_CONTROL);
@@ -169,15 +180,29 @@ public class DarknessAuthorityAbility extends SelectableAbility {
         private final ServerLevel level;
         private final LivingEntity target;
         private final BlockPos center;
-        private final Map<BlockPos, BlockState> replaced;
+        private final List<BlockPos> shell;
         private final long until;
+        private final boolean noAi;
 
-        private Slumber(ServerLevel level, LivingEntity target, BlockPos center, Map<BlockPos, BlockState> replaced, long until) {
+        private Slumber(ServerLevel level, LivingEntity target, BlockPos center, List<BlockPos> shell, long until) {
             this.level = level;
             this.target = target;
             this.center = center;
-            this.replaced = replaced;
+            this.shell = shell;
             this.until = until;
+            this.noAi = target instanceof Mob mob && mob.isNoAi();
+            target.getData(ModAttachments.DISABLED_ABILITIES_COMPONENT).disableAbilityUsageForTime(SLUMBER_SEAL, (int) (until - level.getGameTime()), target);
+            if (target instanceof Mob mob) {
+                mob.setNoAi(true);
+                mob.setTarget(null);
+                mob.getNavigation().stop();
+            }
+        }
+
+        private void show() {
+            if (!(target instanceof ServerPlayer player)) return;
+            BlockState concrete = Blocks.BLACK_CONCRETE.defaultBlockState();
+            for (BlockPos pos : shell) player.connection.send(new ClientboundBlockUpdatePacket(pos, concrete));
         }
 
         private boolean tick() {
@@ -198,11 +223,16 @@ public class DarknessAuthorityAbility extends SelectableAbility {
             target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40, 0, false, false, false));
             target.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 40, 2, false, false, false));
             clearMind(target);
+            if (level.getGameTime() % 40 == 0) show();
             return false;
         }
 
         private void release() {
-            replaced.forEach(level::setBlockAndUpdate);
+            if (target instanceof ServerPlayer player) {
+                for (BlockPos pos : shell) player.connection.send(new ClientboundBlockUpdatePacket(level, pos));
+            }
+            if (target instanceof Mob mob) mob.setNoAi(noAi);
+            target.getData(ModAttachments.DISABLED_ABILITIES_COMPONENT).enableAbilityUsage(SLUMBER_SEAL);
             target.removeEffect(ModEffects.ASLEEP);
             target.removeEffect(MobEffects.WEAKNESS);
             target.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);

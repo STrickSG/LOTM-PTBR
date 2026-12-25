@@ -12,6 +12,7 @@ import de.jakob.lotm.attachments.SpiritHousingComponent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.common.AngelFlightAbility;
 import de.jakob.lotm.beyonders.abilities.death.handlers.SpiritHandler;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.entity.custom.spirits.AbscessedHandEntity;
 import de.jakob.lotm.entity.custom.spirits.AsmannEntity;
 import de.jakob.lotm.entity.custom.spirits.HeadlessBrideEntity;
@@ -217,13 +218,13 @@ public class SpiritCommandingAbility extends SelectableAbility {
             case "grim_reaper" -> SpiritGrimReaperEntity.DeathTouchGoal.attack(level, player, target, 25f);
             case "spirit_malmouth" -> {
                 Vec3[] direction = {target.position().subtract(player.position()).normalize()};
-                ServerScheduler.scheduleRepeating(0, 1, 30, () -> {
+                TargetLock.hold(player, target, ServerScheduler.scheduleRepeating(0, 1, 30, () -> {
                     if (!player.isAlive() || !target.isAlive()) return;
                     Vec3 mouth = player.getEyePosition();
                     Vec3 toTarget = target.position().subtract(mouth).normalize();
                     direction[0] = direction[0].scale(0.7).add(toTarget.scale(0.3)).normalize();
                     SpiritMalmouthEntity.SoulBreathAttackGoal.breathe(level, player, mouth, direction[0], 35f * 0.15f);
-                }, level, () -> player.isAlive() && target.isAlive());
+                }, level, () -> player.isAlive() && target.isAlive()));
             }
             case "spirit_bane" -> SpiritBaneEntity.BaneAttackGoal.attack(level, player, target);
             case "spirit_blue_wizard" -> SpiritBlueWizardEntity.WizardAttackGoal.attack(level, player, target);

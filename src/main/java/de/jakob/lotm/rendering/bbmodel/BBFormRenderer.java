@@ -30,6 +30,7 @@ public final class BBFormRenderer {
             Map.entry("error", new Form("error", 2.0f, 0f, "idle", "walk", null, "attack")),
             Map.entry("fool", new Form("fool", 3.5f, 0f, "idle", "walk", null, "attack")),
             Map.entry("hanged_man", new Form("hanged_man", 2.5f, 0f, "idle", "walk", null, "attack")),
+            Map.entry("hermit_dragon", new Form("hermit_dragon", 3.6f, 0f, "idle", "walk", "fly", "attack")),
             Map.entry("sun", new Form("sun", 1.6f, 0f, "hover", "fly", null, "dive_strike")),
             Map.entry("visionary", new Form("visionary", 0.5f, 0f, "idle", "walk", "fly", "bite")),
             Map.entry("wheel_of_fortune", new Form("wheel_of_fortune", 2.5f, 0f, "idle", "walk", null, "attack")));

@@ -7,6 +7,7 @@ import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -29,10 +30,13 @@ public class DomainOfBodyAbility extends PassiveAbility {
     private static final long REGEN_BLOCK_TICKS = 20L * 40L;
     private static final Map<UUID, Long> regenBlockedUntil = new ConcurrentHashMap<>();
     private static final long RETALIATION_COOLDOWN_TICKS = 20L * 20L;
-    private static final Map<UUID, Long> retaliationCooldowns = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> retaliationCooldowns = EntityCleanup.track(new ConcurrentHashMap<>());
     private static boolean retaliating = false;
-    private static final Map<UUID, Long> domainHealTick = new ConcurrentHashMap<>();
-    public DomainOfBodyAbility(String id) {super(id);}
+    private static final Map<UUID, Long> domainHealTick = EntityCleanup.track(new ConcurrentHashMap<>());
+    public DomainOfBodyAbility(String id) {
+        super(id);
+        canBeImitated = false;
+    }
 
     @Override
     public Map<String, Integer> getRequirements() {return new HashMap<>(Map.of("abyss", 2));}

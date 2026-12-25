@@ -5,8 +5,10 @@ import de.jakob.lotm.attachments.AbilityWheelComponent;
 import de.jakob.lotm.attachments.EntityControllingComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
+import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.PhysicalEnhancementsAbility;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.beyonders.abilities.moon.MoonState;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModifications;
 import de.jakob.lotm.dimension.ModDimensions;
 import de.jakob.lotm.beyonders.abilities.justiciar.LawAbility;
@@ -17,6 +19,7 @@ import de.jakob.lotm.network.packets.toClient.SyncControllingPacket;
 import de.jakob.lotm.network.packets.toServer.RequestControllingSyncPacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityBarHelper;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AbilityWheelHelper;
 import de.jakob.lotm.util.helper.AllyUtil;
 import de.jakob.lotm.util.shapeShifting.ShapeShiftingUtil;
@@ -53,6 +56,8 @@ public class ControllingUtils {
 
     public static boolean startControlling(ServerPlayer player, LivingEntity target, boolean keepOwnAbilities, boolean spawnOriginalBody) {
         if(target == null || !target.isAlive()) return false;
+
+        if(target != player && MoonState.possessionImmune(target)) return false;
 
         if(target.level() != player.level()) {
             return false;
@@ -163,6 +168,15 @@ public class ControllingUtils {
         return player.getData(ModAttachments.ENTITY_CONTROLLING_COMPONENT).isControlling();
     }
 
+    public static int borrowedSequence(LivingEntity entity, Ability ability, int own) {
+        if(!(entity instanceof Player player) || !isControlling(player)) return own;
+        PathwayData data = currentlyControlling(player);
+        Integer borrowed = ability.getRequirements().get(data.pathway());
+        if(borrowed == null || borrowed < data.sequence()) return own;
+        Integer ownLimit = ability.getRequirements().get(BeyonderData.getPathway(player));
+        return canUseOwnAbilitiesWhileControlling(player) && ownLimit != null && ownLimit >= own ? own : data.sequence();
+    }
+
     public static boolean canUseOwnAbilitiesWhileControlling(Player player) {
         if(player.level().isClientSide()) {
             PacketHandler.sendToServer(new RequestControllingSyncPacket());
@@ -231,6 +245,9 @@ public class ControllingUtils {
                 }
             }
 
+            player.resetFallDistance();
+            player.setDeltaMovement(0, 0, 0);
+            player.hurtMarked = true;
             AllyUtil.removeAllies(player, controlBodyDouble, false);
             controlBodyDouble.discard();
         }
@@ -312,6 +329,9 @@ public class ControllingUtils {
         if(isControlling(player)) {
             event.setCanceled(true);
             cancel(player, 0, true, true);
+            if(player.level().dimension().equals(ModDimensions.HISTORICAL_VOID_DIMENSION_KEY)) {
+                AbilityUtil.sealAllTargetAbilities(player, player, "miracle_of_resurrection", 20 * 60 * 10);
+            }
         }
     }
 

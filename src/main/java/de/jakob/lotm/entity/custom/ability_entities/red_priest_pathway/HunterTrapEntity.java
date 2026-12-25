@@ -1,6 +1,10 @@
 package de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.acting.method.ActingDetectors;
+import de.jakob.lotm.combat.TargetLock;
+import de.jakob.lotm.damage.Destruction;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.util.BeyonderData;
@@ -14,6 +18,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -36,7 +41,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class HunterTrapEntity extends Entity {
+public class HunterTrapEntity extends Entity implements TargetLock.Grip {
 
     public enum Kind {
         EXPLOSIVE, SNARE, POISON;
@@ -170,6 +175,10 @@ public class HunterTrapEntity extends Entity {
 
     private void spring(ServerLevel level, @Nullable LivingEntity owner, List<LivingEntity> victims) {
         entityData.set(SPRUNG_AT, tickCount);
+        if (owner instanceof ServerPlayer sp && !victims.isEmpty() && BeyonderData.isBeyonder(sp)) {
+            sp.getData(ModAttachments.ACTING_STATE).misc.putLong("m_trap_sprung", level.getGameTime());
+            ActingDetectors.event(sp, "trap_sprung", victims.get(0));
+        }
         Vec3 pos = position();
         switch (kind()) {
             case EXPLOSIVE -> {
@@ -177,7 +186,7 @@ public class HunterTrapEntity extends Entity {
                 level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 4.0f, 1.0f);
                 if (griefing) PerformantExplosion.blocksOnly(level, owner, pos, 4, true, Explosion.BlockInteraction.DESTROY_WITH_DECAY);
                 for (LivingEntity victim : victims) {
-                    victim.hurt(ModDamageTypes.source(level, ModDamageTypes.IMPACT, owner), damage);
+                    victim.hurt(Destruction.source(level, ModDamageTypes.IMPACT, owner, victim), damage);
                     victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 5, 3));
                 }
                 discard();
@@ -192,7 +201,7 @@ public class HunterTrapEntity extends Entity {
             case POISON -> {
                 for (LivingEntity victim : victims) {
                     victim.addEffect(new MobEffectInstance(MobEffects.POISON, POISON_TICKS, 1));
-                    victim.hurt(ModDamageTypes.source(level, ModDamageTypes.IMPACT, owner), damage * 0.3f);
+                    victim.hurt(Destruction.source(level, ModDamageTypes.IMPACT, owner, victim), damage * 0.3f);
                 }
                 FxHandler.play(level, "hunter_trap_venom", pos, 1);
                 level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.SLIME_ATTACK, SoundSource.BLOCKS, 1f, 0.6f);
@@ -226,6 +235,21 @@ public class HunterTrapEntity extends Entity {
     private static void addModifier(@Nullable AttributeInstance attribute, ResourceLocation id) {
         if (attribute == null || attribute.hasModifier(id)) return;
         attribute.addTransientModifier(new AttributeModifier(id, -1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+    }
+
+    @Override
+    public boolean isHolding(Entity entity) {
+        return sprungAt() >= 0 && victimId() == entity.getId();
+    }
+
+    @Override
+    public UUID holderId() {
+        return ownerId();
+    }
+
+    @Override
+    public void letGo() {
+        discard();
     }
 
     private void releaseVictim() {

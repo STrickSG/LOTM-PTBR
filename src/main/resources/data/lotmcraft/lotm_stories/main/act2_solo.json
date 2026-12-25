@@ -437,6 +437,16 @@
           "value": 0
         },
         {
+          "type": "set_var",
+          "name": "crane_box_given",
+          "value": 0
+        },
+        {
+          "type": "set_var",
+          "name": "crane_buyer_paid",
+          "value": 0
+        },
+        {
           "type": "dialogue",
           "target": "self",
           "speaker": "Wren",
@@ -468,6 +478,11 @@
           },
           "description": "Wait by the grave for the buyer (a minute)",
           "on_complete": [
+            {
+              "type": "set_var",
+              "name": "crane_buyer_paid",
+              "value": 1
+            },
             {
               "type": "npc",
               "tag": "story_grave_shape",
@@ -683,6 +698,11 @@
                   "name": "crane_box_given"
                 },
                 {
+                  "type": "var",
+                  "name": "crane_buyer_paid",
+                  "invert": true
+                },
+                {
                   "type": "near",
                   "location": "cemetery.grave",
                   "radius": 6
@@ -745,6 +765,11 @@
                     {
                       "type": "var",
                       "name": "crane_box_given"
+                    },
+                    {
+                      "type": "var",
+                      "name": "crane_buyer_paid",
+                      "invert": true
                     },
                     {
                       "type": "var",
@@ -3028,10 +3053,9 @@
           "quest": "solo_broker"
         },
         {
-          "type": "var",
-          "name": "nerve",
-          "op": ">=",
-          "value": 60
+          "type": "objective_done",
+          "quest": "solo_broker",
+          "objective": 2
         }
       ],
       "actions": [

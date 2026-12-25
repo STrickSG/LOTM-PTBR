@@ -2,6 +2,7 @@ package de.jakob.lotm.gui.custom.knowledge_crafting;
 
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeCraftingMenu;
 import de.jakob.lotm.LOTMCraft;
+import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
@@ -51,7 +52,7 @@ public class KnowledgeCraftingScreen extends AbstractContainerScreen<KnowledgeCr
         }
 
         Component text = Component.translatable("gui.lotmcraft.remove_all");
-        String label = text.getString().toUpperCase();
+        String label = text.getString().toUpperCase(Locale.ROOT);
         int textW = this.font.width(label);
         int w = 6 + 14 + 6 + textW + 8;
         int h = 18;

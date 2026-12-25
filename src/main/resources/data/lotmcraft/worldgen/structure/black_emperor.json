@@ -1,0 +1,12 @@
+{
+  "type": "lotmcraft:tiled_template",
+  "biomes": "#lotmcraft:has_structure/contest_ship_biomes",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "lotmcraft:contest/black_emperor",
+  "size": [40, 81, 103],
+  "placement": "sea",
+  "ground_level": 7,
+  "min_water_depth": 6
+}

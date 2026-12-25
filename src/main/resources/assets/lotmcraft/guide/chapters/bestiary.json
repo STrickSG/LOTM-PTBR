@@ -19,7 +19,6 @@
       "type": "bestiary",
       "entities": [
         "lotmcraft:abscessed_hand",
-        "lotmcraft:aiur_moria",
         "lotmcraft:ancient_wraith",
         "lotmcraft:asmann",
         "lotmcraft:bewitching_swarm",
@@ -37,18 +36,13 @@
         "lotmcraft:elder_treant",
         "lotmcraft:elder_tree",
         "lotmcraft:faceless_hunter",
-        "lotmcraft:fire_raven",
         "lotmcraft:flame_treant",
         "lotmcraft:flesh_servant",
-        "lotmcraft:fors_wall",
         "lotmcraft:golden_phoenix",
         "lotmcraft:grim_reaper",
         "lotmcraft:headless_bride",
-        "lotmcraft:hilarion",
         "lotmcraft:hornacis_goat",
-        "lotmcraft:iesus",
         "lotmcraft:knowledge_demon",
-        "lotmcraft:kuthumi",
         "lotmcraft:lavos_squid",
         "lotmcraft:lionman",
         "lotmcraft:manhal_fish",
@@ -59,8 +53,6 @@
         "lotmcraft:puppet_insect",
         "lotmcraft:rabbit_of_knowledge",
         "lotmcraft:rainbow_salamander",
-        "lotmcraft:saint_germain",
-        "lotmcraft:serapis",
         "lotmcraft:shadow_hound",
         "lotmcraft:shadow_lurker",
         "lotmcraft:shadow_raven",
@@ -89,8 +81,7 @@
         "lotmcraft:treant_high_priest",
         "lotmcraft:treant_king",
         "lotmcraft:treant_priest",
-        "lotmcraft:tree_mentor",
-        "lotmcraft:venithan"
+        "lotmcraft:tree_mentor"
       ]
     }
   ]

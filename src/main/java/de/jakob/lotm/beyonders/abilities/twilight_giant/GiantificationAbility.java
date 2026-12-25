@@ -62,13 +62,17 @@ public class GiantificationAbility extends ToggleAbility {
 
     private static GiantificationAbility instance;
 
+    public static void clearServerState() {
+        strides.clear();
+    }
+
     public GiantificationAbility(String id) {
         super(id);
         hasOptimalDistance = false;
         instance = this;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(250f, 160f, 100f));
-        baseDamage = 5;
+        baseDamage = 13.3f;
     }
 
     @Override
