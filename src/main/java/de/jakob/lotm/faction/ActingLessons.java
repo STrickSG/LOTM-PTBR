@@ -3,6 +3,7 @@ package de.jakob.lotm.faction;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.acting.method.ActingState;
 import de.jakob.lotm.beyonders.acting.method.ActingSync;
+import de.jakob.lotm.beyonders.acting.method.ActingText;
 import de.jakob.lotm.beyonders.acting.method.PrincipleRegistry;
 import de.jakob.lotm.beyonders.quest.dialogue.DialogueView;
 import de.jakob.lotm.beyonders.quest.dialogue.FactionTalk;
@@ -105,9 +106,9 @@ public final class ActingLessons {
                   ActingSync.send(player);
                   view.say("lotm.npc.acting.sold");
 
-                  for (String line : pr.rule().split("\n")) {
-                     view.say(Component.literal(line));
-                  }
+                  // the rule is translated on the reader's client, so it is sent whole: its "\n" still breaks the lines
+                  // (font.split in NpcDialogueScreen), they just share one paragraph
+                  view.say(ActingText.rule(pr));
 
                   view.narrate("lotm.npc.acting.journal");
                   if (unknown(player).isEmpty()) {

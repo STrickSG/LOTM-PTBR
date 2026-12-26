@@ -13,6 +13,7 @@ import de.jakob.lotm.beyonders.acting.method.ActingEngine;
 import de.jakob.lotm.beyonders.acting.method.ActingState;
 import de.jakob.lotm.beyonders.acting.method.ActingSync;
 import de.jakob.lotm.beyonders.acting.method.FightTracker;
+import de.jakob.lotm.beyonders.acting.method.ActingText;
 import de.jakob.lotm.beyonders.acting.method.PrincipleRegistry;
 import de.jakob.lotm.beyonders.acting.method.Prompts;
 import de.jakob.lotm.beyonders.acting.method.Vows;
@@ -239,7 +240,7 @@ public class ActingCommand {
          src.sendSystemMessage(
             Component.translatableWithFallback("lotmcraft.msg.acting_command.acting_header", "Acting - %s", pathway.replace('_', ' ')).withStyle(new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD})
          );
-         src.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.acting_command.thread", "Thread: %s", pa.thread()).withStyle(ChatFormatting.GRAY));
+         src.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.acting_command.thread", "Thread: %s", ActingText.thread(pa)).withStyle(ChatFormatting.GRAY));
          src.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.acting_command.bleed_effect", "Bleed effect: %s", pa.bleed().effect()).withStyle(ChatFormatting.GRAY));
 
          for (PrincipleRegistry.Deed d : pa.anchors()) {
@@ -285,17 +286,18 @@ public class ActingCommand {
                   .withStyle(new ChatFormatting[]{color, ChatFormatting.BOLD})
                   .append(Component.literal(pr.id()).withStyle(ChatFormatting.DARK_GRAY))
             );
-            src.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.acting_command.hint", "  Hint: %s", pr.hint()).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}));
+            src.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.acting_command.hint", "  Hint: %s", ActingText.hint(pr)).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}));
             if (pr.hasReadings()) {
-               for (PrincipleRegistry.Reading r : pr.readings()) {
-                  src.sendSystemMessage(Component.literal("  " + r.name()).withStyle(ChatFormatting.WHITE));
+               for (int ri = 0; ri < pr.readings().size(); ri++) {
+                  PrincipleRegistry.Reading r = pr.readings().get(ri);
+                  src.sendSystemMessage(Component.literal("  ").append(ActingText.reading(pr, ri)).withStyle(ChatFormatting.WHITE));
 
                   for (PrincipleRegistry.Deed d : r.deeds()) {
                      src.sendSystemMessage(Component.literal("    ").append(deedLine(d)));
                   }
                }
             } else {
-               src.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.acting_command.rule", "  Rule: %s", pr.rule()).withStyle(ChatFormatting.WHITE));
+               src.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.acting_command.rule", "  Rule: %s", ActingText.rule(pr)).withStyle(ChatFormatting.WHITE));
 
                for (PrincipleRegistry.Deed d : pr.allDeeds()) {
                   src.sendSystemMessage(Component.literal("    ").append(deedLine(d)));
@@ -344,11 +346,10 @@ public class ActingCommand {
             p.sendSystemMessage(
                Component.translatableWithFallback("lotmcraft.msg.acting_command.journal_tier", " %s: ", Component.translatableWithFallback("lotmcraft.text.principle_tier." + pr.tier().name().toLowerCase(Locale.ROOT), pr.tier().name().charAt(0) + pr.tier().name().substring(1).toLowerCase(Locale.ROOT)))
                   .withStyle(ChatFormatting.GRAY)
-                  .append(Component.literal(r ? pr.name() : "???").withStyle(r ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY))
+                  .append((r ? ActingText.name(pr) : Component.literal("???")).withStyle(r ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY))
                   .append(
-                     Component.literal(
-                           "  (" + ev + "/5)  " + ((r || ev > 0 || ActingLessons.isKnown(st, pr.id())) && !pr.rule().isEmpty() ? pr.rule() : pr.hint())
-                        )
+                     Component.literal("  (" + ev + "/5)  ")
+                        .append((r || ev > 0 || ActingLessons.isKnown(st, pr.id())) && !pr.rule().isEmpty() ? ActingText.rule(pr) : ActingText.hint(pr))
                         .withStyle(ChatFormatting.GRAY)
                   )
             );

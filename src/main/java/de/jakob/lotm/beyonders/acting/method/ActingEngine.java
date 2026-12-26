@@ -232,11 +232,11 @@ public final class ActingEngine {
    private static void realize(ServerPlayer p, ActingState st, PrincipleRegistry.Principle pr) {
       st.realized.add(pr.id());
       p.sendSystemMessage(
-         Component.literal(pr.realization().isEmpty() ? pr.name() : pr.realization())
+         (pr.realization().isEmpty() ? ActingText.name(pr) : ActingText.realization(pr))
             .withStyle(new ChatFormatting[]{ChatFormatting.ITALIC, ChatFormatting.LIGHT_PURPLE})
       );
       p.sendSystemMessage(
-         Component.translatableWithFallback("lotmcraft.msg.acting_engine.principle_realized", "Principle realized: %s", Component.literal(pr.name()).withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GOLD)
+         Component.translatableWithFallback("lotmcraft.msg.acting_engine.principle_realized", "Principle realized: %s", ActingText.name(pr).withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GOLD)
       );
       PacketHandler.sendToPlayer(p, new PlayActingEffectPacket());
       if (pr.hasReadings()) {
@@ -248,14 +248,14 @@ public final class ActingEngine {
       MutableComponent msg = Component.translatableWithFallback("lotmcraft.msg.acting_engine.choose_your_reading", "Choose your reading: ").withStyle(ChatFormatting.GRAY);
 
       for (int i = 0; i < pr.readings().size(); i++) {
-         String name = pr.readings().get(i).name();
+         Component name = ActingText.reading(pr, i);
          msg.append(
-            Component.literal("[" + name + "]")
+            Component.literal("[").append(name).append("]")
                .withStyle(
                   Style.EMPTY
                      .withColor(i == 0 ? ChatFormatting.AQUA : ChatFormatting.RED)
                      .withClickEvent(new ClickEvent(Action.RUN_COMMAND, "/acting reading " + pr.id() + " " + i))
-                     .withHoverEvent(new HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, Component.literal(name)))
+                     .withHoverEvent(new HoverEvent(net.minecraft.network.chat.HoverEvent.Action.SHOW_TEXT, name))
                )
          );
          if (i == 0) {
@@ -291,7 +291,7 @@ public final class ActingEngine {
    }
 
    private static void feedback(ServerPlayer p, PrincipleRegistry.Principle pr, ActingState st, float yield) {
-      String name = st.realized.contains(pr.id()) ? pr.name() : "???";
+      Component name = st.realized.contains(pr.id()) ? ActingText.name(pr) : Component.literal("???");
       String pct = String.format("%.1f", yield * 100.0F);
       Component bar = Component.translatableWithFallback("lotmcraft.msg.acting_engine.acting_progress", "Acting: %s  +%s%%", name, pct).withStyle(ChatFormatting.LIGHT_PURPLE);
       AbilityUtil.sendActionBar(p, bar);

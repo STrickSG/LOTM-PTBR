@@ -11,6 +11,7 @@ import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.beyonders.abilities.hermit.HermitUtil;
+import de.jakob.lotm.beyonders.acting.method.ActingText;
 import de.jakob.lotm.beyonders.acting.method.client.ClientActingState;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.network.PacketHandler;
@@ -1643,14 +1644,16 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
         y += this.font.lineHeight;
 
-        String name = realized ? LotmText.decode(pr.getString("name")) : "???";
+        // acting data texts arrive in English; translated here with the keys derived from the principle id
+        String id = pr.getString("id");
+        String name = realized ? ActingText.t(ActingText.nameKey(id), LotmText.decode(pr.getString("name"))) : "???";
         for (String line : wrapText(name, w)) {
             g.drawString(this.font, line, x + 4, y, realized ? TEXT_BODY : TEXT_DIM, false);
             y += this.font.lineHeight;
         }
 
         if (!pr.contains("rule")) {
-            for (String line : wrapText(LotmText.decode(pr.getString("hint")), w - 4)) {
+            for (String line : wrapText(ActingText.t(ActingText.hintKey(id), LotmText.decode(pr.getString("hint"))), w - 4)) {
                 g.drawString(this.font, Component.literal(line).withStyle(ChatFormatting.ITALIC), x + 4, y, TEXT_DIM, false);
                 y += this.font.lineHeight;
             }
@@ -1658,7 +1661,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
         if (pr.contains("rule")) {
             boolean first = true;
-            for (String para : LotmText.decode(pr.getString("rule")).split("\n")) {
+            // split the translated rule, not the English one
+            for (String para : ActingText.t(ActingText.ruleKey(id), LotmText.decode(pr.getString("rule"))).split("\n")) {
                 for (String line : wrapText((first ? "▸ " : "  ") + para, w - 4)) {
                     g.drawString(this.font, line, x + 4, y, first ? TEXT_BODY : 0xFFC8BFA8, false);
                     y += this.font.lineHeight;
@@ -1675,7 +1679,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                     : LotmText.f("lotmcraft.text.acting_reading", "Reading: %s", (chosen == 0 ? LotmText.t("lotmcraft.text.acting_reading_upright", "upright") : LotmText.t("lotmcraft.text.acting_reading_reversed", "reversed"))
                             + (pr.getBoolean("readingChanged") ? "" : LotmText.t("lotmcraft.text.acting_reading_can_change_once", " (can change once)")));
             if (chosen >= 0 && chosen < readings.size()) {
-                text = LotmText.f("lotmcraft.text.acting_reading", "Reading: %s", LotmText.decode(readings.getString(chosen)));
+                String reading = readings.getString(chosen);
+                if (!"???".equals(reading)) reading = ActingText.t(ActingText.readingKey(id, chosen), LotmText.decode(reading));
+                text = LotmText.f("lotmcraft.text.acting_reading", "Reading: %s", reading);
             }
             for (String line : wrapText(text, w - 4)) {
                 g.drawString(this.font, line, x + 4, y, 0xFFE0B860, false);

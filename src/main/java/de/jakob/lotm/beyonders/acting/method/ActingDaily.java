@@ -115,8 +115,8 @@ public final class ActingDaily {
       if (pa != null) {
          List<String> lines = pa.bleed().thoughts();
          if (!lines.isEmpty()) {
-            String line = lines.get(p.getRandom().nextInt(lines.size()));
-            p.sendSystemMessage(Component.literal(line).withStyle(new ChatFormatting[]{ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC}));
+            int i = p.getRandom().nextInt(lines.size());
+            p.sendSystemMessage(ActingText.bleed(pa.pathway(), i, lines.get(i)).withStyle(new ChatFormatting[]{ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC}));
          }
       }
    }

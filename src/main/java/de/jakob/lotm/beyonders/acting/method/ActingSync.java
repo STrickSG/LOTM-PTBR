@@ -33,6 +33,9 @@ public final class ActingSync {
          PrincipleRegistry.PathwayActing pa = PrincipleRegistry.pathway(pathway);
          if (pa != null) {
             v.putString("thread", pa.thread());
+            // the texts stay English (fallback); the client translates them with the keys (ActingText):
+            // thread -> "threadKey", principle texts -> derived from "id" (+ the index in "readings")
+            v.putString("threadKey", ActingText.threadKey(pa.pathway()));
          }
 
          v.put("principles", list(st, PrincipleRegistry.principles(pathway, seq)));
