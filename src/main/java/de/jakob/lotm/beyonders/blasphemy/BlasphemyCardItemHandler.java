@@ -15,7 +15,7 @@ public class BlasphemyCardItemHandler {
     private static final java.util.Set<String> WITH_ART = java.util.Set.of(
             "fool", "door", "error", "sun", "tyrant", "darkness", "death", "demoness", "red_priest",
             "mother", "abyss", "visionary", "wheel_of_fortune", "justiciar",
-            "white_tower", "hanged_man", "twilight_giant", "paragon", "moon");
+            "white_tower", "hanged_man", "twilight_giant", "paragon", "moon", "hermit", "black_emperor");
 
     public static void registerCards(IEventBus eventBus) {
         for (String pathway : BeyonderData.pathways) {

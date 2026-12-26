@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "lotmcraft:mystery_pryer"
+    },
+    {
+      "item": "lotmcraft:melee_scholar"
+    },
+    {
+      "item": "lotmcraft:warlock"
+    },
+    {
+      "item": "lotmcraft:scrolls_professor"
+    },
+    {
+      "item": "lotmcraft:constellations_master"
+    },
+    {
+      "item": "lotmcraft:mysticologist"
+    },
+    {
+      "item": "lotmcraft:clairvoyant"
+    },
+    {
+      "item": "lotmcraft:sage"
+    },
+    {
+      "item": "lotmcraft:knowledge_emperor"
+    }
+  ],
+  "result": {
+    "id": "lotmcraft:blasphemy_card_hermit",
+    "count": 1
+  }
+}
