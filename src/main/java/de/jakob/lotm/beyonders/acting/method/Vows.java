@@ -28,6 +28,10 @@ public final class Vows {
    private Vows() {
    }
 
+   private static Component ruleName(String rule) {
+      return Component.translatableWithFallback("lotmcraft.text.vow_rule." + rule, rule.replace('_', ' '));
+   }
+
    private static CompoundTag vow(ServerPlayer p) {
       ActingState st = (ActingState)p.getData(ModAttachments.ACTING_STATE);
       return st.misc.contains("vow") ? st.misc.getCompound("vow") : null;
@@ -62,7 +66,9 @@ public final class Vows {
 
          st.misc.put("vow", v);
          p.sendSystemMessage(
-            Component.literal("You swear: " + rule.replace('_', ' ') + " for " + days + " day" + (days > 1 ? "s" : "") + ".").withStyle(ChatFormatting.GOLD)
+            (days > 1
+               ? Component.translatableWithFallback("lotmcraft.msg.vows.you_swear_days", "You swear: %s for %s days.", ruleName(rule), String.valueOf(days))
+               : Component.translatableWithFallback("lotmcraft.msg.vows.you_swear_day", "You swear: %s for %s day.", ruleName(rule), String.valueOf(days))).withStyle(ChatFormatting.GOLD)
          );
          ActingCtx ctx = new ActingCtx(p, "event");
          ctx.event = "vow_sworn";
@@ -86,7 +92,7 @@ public final class Vows {
       CompoundTag v = vow(p);
       if (v != null) {
          ((ActingState)p.getData(ModAttachments.ACTING_STATE)).misc.remove("vow");
-         p.sendSystemMessage(Component.literal("You broke your vow.").withStyle(ChatFormatting.RED));
+         p.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.vows.you_broke_your_vow", "You broke your vow.").withStyle(ChatFormatting.RED));
          ActingCtx ctx = new ActingCtx(p, "vow_broken");
          ctx.value("rule", v.getString("rule"));
          ctx.value("why", why);
@@ -178,7 +184,7 @@ public final class Vows {
                   ActingEngine.fire(ctx);
                   if (kept >= v.getInt("days")) {
                      ((ActingState)p.getData(ModAttachments.ACTING_STATE)).misc.remove("vow");
-                     p.sendSystemMessage(Component.literal("Your vow is fulfilled.").withStyle(ChatFormatting.GOLD));
+                     p.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.vows.your_vow_is_fulfilled", "Your vow is fulfilled.").withStyle(ChatFormatting.GOLD));
                   }
                }
             } else {

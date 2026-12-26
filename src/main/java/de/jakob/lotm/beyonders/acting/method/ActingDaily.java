@@ -101,7 +101,7 @@ public final class ActingDaily {
       if (imm >= loc && p.getRandom().nextFloat() < 0.25F) {
          sanity.decreaseSanityAndSync(0.05F, p);
          AbilityUtil.sendActionBar(
-            p, Component.literal("For a moment you forget who is acting.").withStyle(new ChatFormatting[]{ChatFormatting.DARK_RED, ChatFormatting.ITALIC})
+            p, Component.translatableWithFallback("lotmcraft.msg.acting_daily.for_a_moment_you_forget_who", "For a moment you forget who is acting.").withStyle(new ChatFormatting[]{ChatFormatting.DARK_RED, ChatFormatting.ITALIC})
          );
       }
 

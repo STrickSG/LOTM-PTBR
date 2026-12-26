@@ -117,7 +117,7 @@ public class VfxCommand {
       CommandSourceStack source = (CommandSourceStack)ctx.getSource();
       Entity entity = source.getEntityOrException();
       if (!(entity instanceof LivingEntity living)) {
-         source.sendFailure(Component.literal("/vfx play needs a living entity to follow; use /vfx at"));
+         source.sendFailure(Component.translatableWithFallback("lotmcraft.msg.vfx_command.play_needs_a_living_entity", "/vfx play needs a living entity to follow; use /vfx at"));
          return 0;
       }
 
@@ -127,12 +127,12 @@ public class VfxCommand {
       try {
          values = numbers(text);
       } catch (NumberFormatException e) {
-         source.sendFailure(Component.literal("Params must be numbers: " + text));
+         source.sendFailure(Component.translatableWithFallback("lotmcraft.msg.vfx_command.params_must_be_numbers", "Params must be numbers: %s", String.valueOf(text)));
          return 0;
       }
 
       EffectManager.playMovableEffect(id, source.getLevel(), living, params(duration, values));
-      source.sendSuccess(() -> Component.literal("Playing effect " + id + " on " + living.getName().getString()), false);
+      source.sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.vfx_command.playing_effect_on", "Playing effect %s on %s", id, living.getName()), false);
       return 1;
    }
 
@@ -145,12 +145,12 @@ public class VfxCommand {
       try {
          values = numbers(text);
       } catch (NumberFormatException e) {
-         source.sendFailure(Component.literal("Params must be numbers: " + text));
+         source.sendFailure(Component.translatableWithFallback("lotmcraft.msg.vfx_command.params_must_be_numbers", "Params must be numbers: %s", String.valueOf(text)));
          return 0;
       }
 
       EffectManager.playEffect(id, pos.x, pos.y, pos.z, source.getLevel(), params(duration, values));
-      source.sendSuccess(() -> Component.literal("Playing effect " + id + " at " + pos), false);
+      source.sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.vfx_command.playing_effect_at", "Playing effect %s at %s", id, String.valueOf(pos)), false);
       return 1;
    }
 
@@ -164,14 +164,14 @@ public class VfxCommand {
       try {
          values = numbers(text);
       } catch (NumberFormatException e) {
-         source.sendFailure(Component.literal("Params must be numbers: " + text));
+         source.sendFailure(Component.translatableWithFallback("lotmcraft.msg.vfx_command.params_must_be_numbers", "Params must be numbers: %s", String.valueOf(text)));
          return 0;
       }
 
       EffectManager.playEffect(
          id, from.x, from.y, from.z, source.getLevel(), EffectParams.directionWithParams(duration, from.x, from.y, from.z, to.x, to.y, to.z, values)
       );
-      source.sendSuccess(() -> Component.literal("Playing effect " + id + " from " + from + " to " + to), false);
+      source.sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.vfx_command.playing_effect_from_to", "Playing effect %s from %s to %s", id, String.valueOf(from), String.valueOf(to)), false);
       return 1;
    }
 
@@ -179,7 +179,7 @@ public class VfxCommand {
       CommandSourceStack source = (CommandSourceStack)ctx.getSource();
       Vec3 pos = source.getPosition();
       EffectManager.cancelEffectsNear(pos.x, pos.y, pos.z, radius, source.getLevel());
-      source.sendSuccess(() -> Component.literal("Stopped effects within " + radius + " blocks"), false);
+      source.sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.vfx_command.stopped_effects_within", "Stopped effects within %s blocks", radius), false);
       return 1;
    }
 }

@@ -4,6 +4,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import java.util.List;
 import java.util.Set;
+import de.jakob.lotm.util.LotmText;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -22,12 +23,12 @@ public final class SpiritMessages {
       "spirit_communication_ability", "spirit_channeling_ability", "word_of_spirit_ability", "spirit_vision_ability"
    );
    private static final String[] LINES = new String[]{
-      "that I never stopped loving them",
-      "where I hid the savings",
-      "that I forgive them",
-      "to look after the garden",
-      "that the debt is paid",
-      "not to wait for me"
+      LotmText.reg("lotmcraft.text.spirit_message.that_i_never_stopped_loving_them", "that I never stopped loving them"),
+      LotmText.reg("lotmcraft.text.spirit_message.where_i_hid_the_savings", "where I hid the savings"),
+      LotmText.reg("lotmcraft.text.spirit_message.that_i_forgive_them", "that I forgive them"),
+      LotmText.reg("lotmcraft.text.spirit_message.to_look_after_the_garden", "to look after the garden"),
+      LotmText.reg("lotmcraft.text.spirit_message.that_the_debt_is_paid", "that the debt is paid"),
+      LotmText.reg("lotmcraft.text.spirit_message.not_to_wait_for_me", "not to wait for me")
    };
 
    private SpiritMessages() {
@@ -77,9 +78,7 @@ public final class SpiritMessages {
                   if (!(dx * dx + dz * dz > 144.0)) {
                      if (speak) {
                         p.sendSystemMessage(
-                           Component.literal(
-                                 "The spirit of " + s.getString("name") + " whispers: \"Tell " + s.getString("toName") + " " + s.getString("line") + ".\""
-                              )
+                           Component.translatableWithFallback("lotmcraft.msg.spirit_messages.whispers", "The spirit of %s whispers: \"Tell %s %s.\"", s.getString("name"), s.getString("toName"), LotmText.trc(s.getString("line")))
                               .withStyle(new ChatFormatting[]{ChatFormatting.AQUA, ChatFormatting.ITALIC})
                         );
                         ActingState st = (ActingState)p.getData(ModAttachments.ACTING_STATE);
@@ -88,7 +87,7 @@ public final class SpiritMessages {
                         ActingDetectors.event(p, "spirit_message", null);
                      } else {
                         p.sendSystemMessage(
-                           Component.literal("The spirit of " + s.getString("name") + " passes on.")
+                           Component.translatableWithFallback("lotmcraft.msg.spirit_messages.passes_on", "The spirit of %s passes on.", s.getString("name"))
                               .withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC})
                         );
                         d.spirits.remove(i);
@@ -107,7 +106,7 @@ public final class SpiritMessages {
    static void onInteract(ServerPlayer p, LivingEntity target) {
       ActingState st = (ActingState)p.getData(ModAttachments.ACTING_STATE);
       if (st.misc.hasUUID("carry_msg") && st.misc.getUUID("carry_msg").equals(target.getUUID())) {
-         p.sendSystemMessage(Component.literal("You pass on the message: \"" + st.misc.getString("carry_line") + ".\"").withStyle(ChatFormatting.GRAY));
+         p.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.spirit_messages.you_pass_on_the_message", "You pass on the message: \"%s.\"", LotmText.trc(st.misc.getString("carry_line"))).withStyle(ChatFormatting.GRAY));
          st.misc.remove("carry_msg");
          st.misc.remove("carry_line");
          ActingDetectors.event(p, "deliver_message", target);

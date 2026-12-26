@@ -250,7 +250,7 @@ public class OrderProxyAbility extends SelectableAbility {
         RESURRECTING(LotmText.reg("lotmcraft.text.order_resurrecting", "Resurrecting")),
         DYING(LotmText.reg("lotmcraft.text.order_dying", "Dying")),
         DEMIGODS(LotmText.reg("lotmcraft.text.order_demigods", "Demigods")),
-        HEALING("Healing");
+        HEALING(LotmText.reg("lotmcraft.text.healing", "Healing"));
 
         public final String displayName;
 

@@ -50,7 +50,7 @@ public final class Studies {
    }
 
    private static void complete(ServerPlayer p, String kind, String what, LivingEntity target) {
-      p.sendSystemMessage(Component.literal("Study complete: " + what.substring(what.indexOf(58) + 1).replace('_', ' ')).withStyle(ChatFormatting.AQUA));
+      p.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.studies.study_complete", "Study complete: %s", what.substring(what.indexOf(58) + 1).replace('_', ' ')).withStyle(ChatFormatting.AQUA));
       ActingCtx ctx = new ActingCtx(p, "event");
       ctx.event = "study_complete";
       ctx.value("kind", kind);

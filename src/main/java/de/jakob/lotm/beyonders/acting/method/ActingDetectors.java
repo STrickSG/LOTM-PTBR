@@ -834,7 +834,7 @@ public final class ActingDetectors {
                target.discard();
             }
 
-            AbilityUtil.sendActionBar(p, Component.literal("You let it go.").withStyle(ChatFormatting.GRAY));
+            AbilityUtil.sendActionBar(p, Component.translatableWithFallback("lotmcraft.msg.acting_detectors.you_let_it_go", "You let it go.").withStyle(ChatFormatting.GRAY));
             event.setCanceled(true);
             return;
          }

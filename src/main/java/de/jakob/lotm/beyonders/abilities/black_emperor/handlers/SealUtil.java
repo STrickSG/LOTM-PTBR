@@ -77,12 +77,13 @@ public final class SealUtil {
 
    public static String typeLabel(String cause) {
       return switch (cause) {
-         case "sealed" -> "Seal";
-         case "sealed_sealing_authority" -> "Authority Seal";
-         case "requiem" -> "Requiem";
-         case "concealment" -> "Concealment";
-         case "cogitation" -> "Cogitation";
-         default -> cause != null && !cause.isEmpty() ? (cause.startsWith("lotm.") ? cause : cause.replace('_', ' ')) : "Seal";
+         // translation keys: the Abolition screen translates labels that start with "lotm."
+         case "sealed" -> "lotm.black_emperor.seal_util.seal";
+         case "sealed_sealing_authority" -> "lotm.black_emperor.seal_util.authority_seal";
+         case "requiem" -> "lotm.black_emperor.seal_util.requiem";
+         case "concealment" -> "lotm.black_emperor.seal_util.concealment";
+         case "cogitation" -> "lotm.black_emperor.seal_util.cogitation";
+         default -> cause != null && !cause.isEmpty() ? (cause.startsWith("lotm.") ? cause : cause.replace('_', ' ')) : "lotm.black_emperor.seal_util.seal";
       };
    }
 

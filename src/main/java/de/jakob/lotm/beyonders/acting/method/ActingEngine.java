@@ -236,7 +236,7 @@ public final class ActingEngine {
             .withStyle(new ChatFormatting[]{ChatFormatting.ITALIC, ChatFormatting.LIGHT_PURPLE})
       );
       p.sendSystemMessage(
-         Component.literal("Principle realized: ").withStyle(ChatFormatting.GOLD).append(Component.literal(pr.name()).withStyle(ChatFormatting.YELLOW))
+         Component.translatableWithFallback("lotmcraft.msg.acting_engine.principle_realized", "Principle realized: %s", Component.literal(pr.name()).withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GOLD)
       );
       PacketHandler.sendToPlayer(p, new PlayActingEffectPacket());
       if (pr.hasReadings()) {
@@ -245,7 +245,7 @@ public final class ActingEngine {
    }
 
    public static void promptReading(ServerPlayer p, PrincipleRegistry.Principle pr) {
-      MutableComponent msg = Component.literal("Choose your reading: ").withStyle(ChatFormatting.GRAY);
+      MutableComponent msg = Component.translatableWithFallback("lotmcraft.msg.acting_engine.choose_your_reading", "Choose your reading: ").withStyle(ChatFormatting.GRAY);
 
       for (int i = 0; i < pr.readings().size(); i++) {
          String name = pr.readings().get(i).name();
@@ -293,7 +293,7 @@ public final class ActingEngine {
    private static void feedback(ServerPlayer p, PrincipleRegistry.Principle pr, ActingState st, float yield) {
       String name = st.realized.contains(pr.id()) ? pr.name() : "???";
       String pct = String.format("%.1f", yield * 100.0F);
-      Component bar = Component.literal("Acting: " + name + "  +" + pct + "%").withStyle(ChatFormatting.LIGHT_PURPLE);
+      Component bar = Component.translatableWithFallback("lotmcraft.msg.acting_engine.acting_progress", "Acting: %s  +%s%%", name, pct).withStyle(ChatFormatting.LIGHT_PURPLE);
       AbilityUtil.sendActionBar(p, bar);
    }
 

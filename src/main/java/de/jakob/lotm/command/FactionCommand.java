@@ -39,9 +39,9 @@ public class FactionCommand {
    private static final SuggestionProvider<CommandSourceStack> RANKS = (ctx, builder) -> SharedSuggestionProvider.suggest(
       Arrays.stream(FactionRank.values()).map(FactionRank::getSerializedName), builder
    );
-   private static final SimpleCommandExceptionType UNKNOWN_FACTION = new SimpleCommandExceptionType(Component.literal("Unknown faction"));
-   private static final SimpleCommandExceptionType UNKNOWN_RANK = new SimpleCommandExceptionType(Component.literal("Unknown rank"));
-   private static final SimpleCommandExceptionType NOT_MEMBER = new SimpleCommandExceptionType(Component.literal("Player is not in a faction"));
+   private static final SimpleCommandExceptionType UNKNOWN_FACTION = new SimpleCommandExceptionType(Component.translatableWithFallback("lotmcraft.msg.faction_command.unknown_faction", "Unknown faction"));
+   private static final SimpleCommandExceptionType UNKNOWN_RANK = new SimpleCommandExceptionType(Component.translatableWithFallback("lotmcraft.msg.faction_command.unknown_rank", "Unknown rank"));
+   private static final SimpleCommandExceptionType NOT_MEMBER = new SimpleCommandExceptionType(Component.translatableWithFallback("lotmcraft.msg.faction_command.player_is_not_in_a_faction", "Player is not in a faction"));
 
    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
       dispatcher.register(
@@ -69,7 +69,7 @@ public class FactionCommand {
                                              ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
                                              PlayerFactions.leave(player);
                                              ((CommandSourceStack)ctx.getSource())
-                                                .sendSuccess(() -> Component.literal(player.getName().getString() + " left their faction"), true);
+                                                .sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.faction_command.left_their_faction", "%s left their faction", player.getName()), true);
                                              return 1;
                                           }))))
                                        .then(
@@ -143,7 +143,7 @@ public class FactionCommand {
                         .then(Commands.literal("promote").then(Commands.argument("player", EntityArgument.player()).executes(ctx -> {
                            ServerPlayer player = member(ctx);
                            if (!PlayerFactions.tryPromote(player)) {
-                              ((CommandSourceStack)ctx.getSource()).sendFailure(Component.literal("Requirements not met"));
+                              ((CommandSourceStack)ctx.getSource()).sendFailure(Component.translatableWithFallback("lotmcraft.msg.faction_command.requirements_not_met", "Requirements not met"));
                            }
 
                            return info(ctx);
@@ -182,7 +182,7 @@ public class FactionCommand {
                FactionGarrisons.Located base = FactionGarrisons.locate(level, pos);
                String garrison = base != null && base.faction() == faction ? base.key() : "";
                if (!FactionGarrisons.spawn(level, faction, pos, garrison)) {
-                  ((CommandSourceStack)ctx.getSource()).sendFailure(Component.literal("No implemented pathway for that faction"));
+                  ((CommandSourceStack)ctx.getSource()).sendFailure(Component.translatableWithFallback("lotmcraft.msg.faction_command.no_implemented_pathway", "No implemented pathway for that faction"));
                   return 0;
                } else {
                   return 1;
@@ -214,14 +214,8 @@ public class FactionCommand {
          MutableComponent line = Component.literal(f.id() + " ")
             .append(f.displayName())
             .append(
-               " ["
-                  + f.type().getSerializedName()
-                  + "] pathways "
-                  + f.pathways()
-                  + " | enemies "
-                  + FactionManager.enemiesOf(f.id())
-                  + " | allies "
-                  + FactionManager.alliesOf(f.id())
+               Component.translatableWithFallback("lotmcraft.msg.faction_command.list_details", " [%s] pathways %s | enemies %s | allies %s",
+                  f.type().getSerializedName(), String.valueOf(f.pathways()), String.valueOf(FactionManager.enemiesOf(f.id())), String.valueOf(FactionManager.alliesOf(f.id())))
             );
          ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> line, false);
       }
@@ -235,38 +229,24 @@ public class FactionCommand {
       Faction faction = FactionManager.get(data.getFaction());
       CommandSourceStack src = (CommandSourceStack)ctx.getSource();
       if (faction == null) {
-         src.sendSuccess(() -> Component.literal(player.getName().getString() + " is not in a faction"), false);
+         src.sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.faction_command.is_not_in_a_faction", "%s is not in a faction", player.getName()), false);
       } else {
          src.sendSuccess(
-            () -> Component.literal(player.getName().getString() + ": ")
-               .append(faction.rankTitle(data.getRank()))
-               .append(" of ")
-               .append(faction.displayName())
-               .append(" | missions " + data.getMissionsCompleted() + " | points " + data.getPoints() + " (earned " + data.getTotalPointsEarned() + ")"),
+            () -> Component.translatableWithFallback("lotmcraft.msg.faction_command.info", "%s: %s of %s | missions %s | points %s (earned %s)",
+               player.getName(), faction.rankTitle(data.getRank()), faction.displayName(),
+               data.getMissionsCompleted(), data.getPoints(), data.getTotalPointsEarned()),
             false
          );
          PlayerFactions.PromotionCheck check = PlayerFactions.checkPromotion(player);
          if (check.next() != null) {
             FactionRank next = check.next();
             src.sendSuccess(
-               () -> Component.literal("Next: ")
-                  .append(faction.rankTitle(next))
-                  .append(
-                     " | missions "
-                        + mark(check.missions())
-                        + " "
-                        + next.requiredMissions()
-                        + " | points "
-                        + mark(check.points())
-                        + " "
-                        + next.requiredPoints()
-                        + " | sequence "
-                        + mark(check.sequence())
-                        + " "
-                        + next.maxSequence()
-                        + " | promotion mission "
-                        + mark(check.promotionMission())
-                  ),
+               () -> Component.translatableWithFallback("lotmcraft.msg.faction_command.next_rank", "Next: %s | missions %s %s | points %s %s | sequence %s %s | promotion mission %s",
+                  faction.rankTitle(next),
+                  mark(check.missions()), next.requiredMissions(),
+                  mark(check.points()), next.requiredPoints(),
+                  mark(check.sequence()), next.maxSequence(),
+                  mark(check.promotionMission())),
                false
             );
          }
@@ -292,7 +272,7 @@ public class FactionCommand {
       Faction faction = faction(ctx);
       PlayerFactions.JoinResult result = PlayerFactions.join(player, faction.id());
       if (result != PlayerFactions.JoinResult.JOINED) {
-         ((CommandSourceStack)ctx.getSource()).sendFailure(Component.literal("Could not join: " + result.name().toLowerCase()));
+         ((CommandSourceStack)ctx.getSource()).sendFailure(Component.translatableWithFallback("lotmcraft.msg.faction_command.could_not_join", "Could not join: %s", result.name().toLowerCase()));
          return 0;
       } else {
          return info(ctx);
@@ -320,13 +300,9 @@ public class FactionCommand {
       float chance = FactionAffiliation.membershipChance(level, pos, faction);
       ((CommandSourceStack)ctx.getSource())
          .sendSuccess(
-            () -> Component.literal(
-               "Nearest structure: "
-                  + (Double.isInfinite(distance) ? "none within search radius" : Math.round(distance) + " blocks")
-                  + " | membership chance "
-                  + Math.round(chance * 100.0F)
-                  + "%"
-            ),
+            () -> Double.isInfinite(distance)
+               ? Component.translatableWithFallback("lotmcraft.msg.faction_command.nearest_structure_none", "Nearest structure: none within search radius | membership chance %s%%", Math.round(chance * 100.0F))
+               : Component.translatableWithFallback("lotmcraft.msg.faction_command.nearest_structure_blocks", "Nearest structure: %s blocks | membership chance %s%%", Math.round(distance), Math.round(chance * 100.0F)),
             false
          );
       return 1;
@@ -340,18 +316,16 @@ public class FactionCommand {
 
       for (BeyonderNPCEntity npc : npcs) {
          Faction f = FactionAffiliation.factionOf(npc);
-         Component faction = (Component)(f != null ? f.displayName() : Component.literal(npc.getFactionId().isEmpty() ? "unrolled" : "rogue"));
+         Component faction = (Component)(f != null ? f.displayName() : (npc.getFactionId().isEmpty() ? Component.translatableWithFallback("lotmcraft.text.faction_command.unrolled", "unrolled") : Component.translatableWithFallback("lotmcraft.text.faction_command.rogue", "rogue")));
          source.sendSuccess(
-            () -> Component.literal(
-                  npc.getPathway() + " seq " + npc.get_sequence() + " at " + Math.round(npc.position().distanceTo(source.getPosition())) + "m: "
-               )
-               .append(faction),
+            () -> Component.translatableWithFallback("lotmcraft.msg.faction_command.npc_line", "%s seq %s at %sm: %s",
+               npc.getPathway(), npc.get_sequence(), Math.round(npc.position().distanceTo(source.getPosition())), faction),
             false
          );
       }
 
       if (npcs.isEmpty()) {
-         source.sendSuccess(() -> Component.literal("No beyonder NPCs within 64 blocks"), false);
+         source.sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.faction_command.no_beyonder_npcs_within_64", "No beyonder NPCs within 64 blocks"), false);
       }
 
       return npcs.size();

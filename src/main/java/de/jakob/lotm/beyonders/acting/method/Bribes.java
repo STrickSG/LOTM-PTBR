@@ -58,7 +58,7 @@ public final class Bribes {
                p.getMainHandItem().shrink(1);
             }
 
-            AbilityUtil.sendActionBar(p, Component.literal("It takes the bribe and looks away.").withStyle(ChatFormatting.GOLD));
+            AbilityUtil.sendActionBar(p, Component.translatableWithFallback("lotmcraft.msg.bribes.it_takes_the_bribe_and_looks", "It takes the bribe and looks away.").withStyle(ChatFormatting.GOLD));
             ActingEngine.fire(ctx);
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);

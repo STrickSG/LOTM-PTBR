@@ -511,7 +511,7 @@ public final class TroubleManager {
          if (px.getUUID().equals(t.credit)) {
             AbilityUtil.sendActionBar(
                px,
-               Component.literal(t.state == Trouble.State.SUCCESS ? "Their trouble is over." : "Their trouble ended badly.")
+               (t.state == Trouble.State.SUCCESS ? Component.translatableWithFallback("lotmcraft.msg.trouble_manager.their_trouble_is_over", "Their trouble is over.") : Component.translatableWithFallback("lotmcraft.msg.trouble_manager.their_trouble_ended_badly", "Their trouble ended badly."))
                   .withStyle(t.state == Trouble.State.SUCCESS ? ChatFormatting.GREEN : ChatFormatting.GRAY)
             );
          }

@@ -39,7 +39,7 @@ public final class SpecialTaming {
             }
 
             p.serverLevel().sendParticles(ParticleTypes.HEART, target.getX(), target.getEyeY(), target.getZ(), 6, 0.3, 0.3, 0.3, 0.0);
-            AbilityUtil.sendActionBar(p, Component.literal("The beast accepts you.").withStyle(ChatFormatting.LIGHT_PURPLE));
+            AbilityUtil.sendActionBar(p, Component.translatableWithFallback("lotmcraft.msg.special_taming.the_beast_accepts_you", "The beast accepts you.").withStyle(ChatFormatting.LIGHT_PURPLE));
             ActingDetectors.event(p, "tame_special", target);
          } else {
             p.serverLevel().sendParticles(ParticleTypes.SMOKE, target.getX(), target.getEyeY(), target.getZ(), 4, 0.2, 0.2, 0.2, 0.0);

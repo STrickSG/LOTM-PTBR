@@ -109,6 +109,6 @@ public class SubconsciousSeaChunkGenerator extends ChunkGenerator {
    }
 
    public void addDebugScreenInfo(List<String> list, RandomState randomState, BlockPos blockPos) {
-      list.add("Sea of Collective Subconscious");
+      list.add(de.jakob.lotm.util.LotmText.t("ability.lotmcraft.water_authority.subconscious_sea", "Sea of Collective Subconscious"));
    }
 }

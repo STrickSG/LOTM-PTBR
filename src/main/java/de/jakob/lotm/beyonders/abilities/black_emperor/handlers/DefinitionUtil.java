@@ -28,6 +28,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -442,8 +443,9 @@ public final class DefinitionUtil {
       return holder.unwrapKey().map(key -> key.location().toString()).orElse("");
    }
 
-   private static String attributeName(Holder<Attribute> holder) {
-      return holder.unwrapKey().map(key -> key.location().getPath().replace('_', ' ')).orElse("attribute");
+   private static Component attributeName(Holder<Attribute> holder) {
+      String english = holder.unwrapKey().map(key -> key.location().getPath().replace('_', ' ')).orElse("attribute");
+      return Component.translatableWithFallback(((Attribute)holder.value()).getDescriptionId(), english);
    }
 
    private static String describeAttribute(LivingEntity body, Holder<Attribute> holder) {
@@ -497,7 +499,7 @@ public final class DefinitionUtil {
       if (aspect == DefinitionUtil.Aspect.SEQUENCE) {
          int sequence = BeyonderData.getSequence(target, false, true);
          long left = SEQUENCE_UNTIL.getOrDefault(target.getUUID(), 0L) - target.level().getGameTime();
-         return left > 0L ? "Sequence " + sequence + " (" + left / 20L + "s)" : "Sequence " + sequence;
+         return left > 0L ? de.jakob.lotm.util.LotmText.k("lotmcraft.text.definition_sequence_timed", "Sequence %s (%ss)", sequence, left / 20L) : de.jakob.lotm.util.LotmText.k("lotmcraft.text.definition_sequence", "Sequence %s", sequence);
       } else if (aspect == DefinitionUtil.Aspect.SPIRIT) {
          float max = BeyonderData.getMaxSpirituality(BeyonderData.getPathway(target, true), BeyonderData.getSequence(target, false, true));
          return Math.round(BeyonderData.getSpirituality(target)) + " / " + Math.round(max);
@@ -805,7 +807,7 @@ public final class DefinitionUtil {
 
       dirty();
       sweepWideAttributes(player.server);
-      String name = attributeName(holder);
+      Component name = attributeName(holder);
       if (next == 0) {
          AuthoritySupport.bar(player, "lotm.black_emperor.definition_util.attribute_lifted", name);
       } else if (next > 0) {

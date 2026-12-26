@@ -63,8 +63,8 @@ public final class BleedEffects {
       }
    }
 
-   private static void say(ServerPlayer p, String text) {
-      AbilityUtil.sendActionBar(p, Component.literal(text).withStyle(new ChatFormatting[]{ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC}));
+   private static void say(ServerPlayer p, String key, String text) {
+      AbilityUtil.sendActionBar(p, Component.translatableWithFallback(key, text).withStyle(new ChatFormatting[]{ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC}));
    }
 
    private static void drain(ServerPlayer p, float amount) {
@@ -89,19 +89,19 @@ public final class BleedEffects {
                   st.misc.putLong("restSince", level.getGameTime());
                } else if (level.getGameTime() - st.misc.getLong("restSince") > 24000L) {
                   drain(p, 0.01F);
-                  say(p, "The walls are too close. You need to leave.");
+                  say(p, "lotmcraft.msg.bleed_effects.the_walls_are_too_close_you", "The walls are too close. You need to leave.");
                }
                break;
             case "dark_drain":
                if (Places.inDarkness(p)) {
                   drain(p, 0.01F);
-                  say(p, "The dark offends you.");
+                  say(p, "lotmcraft.msg.bleed_effects.the_dark_offends_you", "The dark offends you.");
                }
                break;
             case "nag":
                if (unreadNearby(p)) {
                   drain(p, 0.005F);
-                  say(p, "There is something unread nearby. You should read it.");
+                  say(p, "lotmcraft.msg.bleed_effects.there_is_something_unread_nearby_you", "There is something unread nearby. You should read it.");
                }
                break;
             case "hunger":
@@ -118,7 +118,7 @@ public final class BleedEffects {
                if (p.getRandom().nextFloat() < 0.2F) {
                   level.getEntitiesOfClass(Animal.class, p.getBoundingBox().inflate(3.0)).stream().findFirst().ifPresent(a -> {
                      p.attack(a);
-                     say(p, "Your hand moved before you did.");
+                     say(p, "lotmcraft.msg.bleed_effects.your_hand_moved_before_you_did", "Your hand moved before you did.");
                   });
                }
                break;
@@ -126,7 +126,7 @@ public final class BleedEffects {
                if (Places.inDangerous(p) || !Places.structureAt(level, p.blockPosition()).isEmpty()) {
                   float yaw = p.getYRot() + (p.getRandom().nextFloat() - 0.5F) * 40.0F;
                   p.connection.teleport(p.getX(), p.getY(), p.getZ(), yaw, p.getXRot());
-                  say(p, "Something sealed here wants to be looked at.");
+                  say(p, "lotmcraft.msg.bleed_effects.something_sealed_here_wants_to_be", "Something sealed here wants to be looked at.");
                }
                break;
             case "sun_burn":
@@ -144,7 +144,7 @@ public final class BleedEffects {
                   p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 1200, 1));
                   p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 1200, 1));
                   p.addEffect(new MobEffectInstance(MobEffects.HUNGER, 1200, 1));
-                  AbilityUtil.sendActionBar(p, Component.literal("The chains slip. The beast wakes.").withStyle(ChatFormatting.DARK_RED));
+                  AbilityUtil.sendActionBar(p, Component.translatableWithFallback("lotmcraft.msg.bleed_effects.the_chains_slip_the_beast_wakes", "The chains slip. The beast wakes.").withStyle(ChatFormatting.DARK_RED));
                }
                break;
             case "rule_drain":
@@ -154,7 +154,7 @@ public final class BleedEffects {
                   .isEmpty();
                if (broken) {
                   drain(p, 0.01F);
-                  say(p, "A law is being broken in front of you.");
+                  say(p, "lotmcraft.msg.bleed_effects.a_law_is_being_broken_in", "A law is being broken in front of you.");
                }
          }
       }
@@ -189,7 +189,7 @@ public final class BleedEffects {
             ItemStack taken = slot.remove(1);
             if (!taken.isEmpty()) {
                p.getInventory().add(taken);
-               say(p, "Your fingers took something. You didn't decide to.");
+               say(p, "lotmcraft.msg.bleed_effects.your_fingers_took_something_you_didn", "Your fingers took something. You didn't decide to.");
             }
 
             return;
@@ -202,7 +202,7 @@ public final class BleedEffects {
       if (event.getEntity() instanceof ServerPlayer p && active(p, "dream_wake") && p.getRandom().nextFloat() < 0.2F) {
          p.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 200, 0));
          p.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 200, 0));
-         say(p, "You wake... into another dream.");
+         say(p, "lotmcraft.msg.bleed_effects.you_wake_into_another_dream", "You wake... into another dream.");
       }
    }
 
@@ -211,7 +211,7 @@ public final class BleedEffects {
       ServerPlayer var2 = event.getEntity();
       if (var2 instanceof ServerPlayer && active(var2, "no_sleep") && event.getProblem() == null && var2.getRandom().nextFloat() < 0.3F) {
          event.setProblem(BedSleepingProblem.OTHER_PROBLEM);
-         say(var2, "You cannot sleep.");
+         say(var2, "lotmcraft.msg.bleed_effects.you_cannot_sleep", "You cannot sleep.");
       }
    }
 
@@ -245,7 +245,7 @@ public final class BleedEffects {
          event.setCanceled(true);
          p.getPersistentData().remove("lotm_bleed_rage");
          le.hurt(p.damageSources().playerAttack(p), event.getAmount());
-         say(p, "Your rage chose for you.");
+         say(p, "lotmcraft.msg.bleed_effects.your_rage_chose_for_you", "Your rage chose for you.");
       }
    }
 
@@ -255,11 +255,11 @@ public final class BleedEffects {
          float r = p.getRandom().nextFloat();
          if (r < 0.1F) {
             event.getDrops().clear();
-            say(p, "The wheel turned against you.");
+            say(p, "lotmcraft.msg.bleed_effects.the_wheel_turned_against_you", "The wheel turned against you.");
          } else if (r < 0.2F) {
             List<ItemEntity> copies = event.getDrops().stream().map(i -> new ItemEntity(i.level(), i.getX(), i.getY(), i.getZ(), i.getItem().copy())).toList();
             event.getDrops().addAll(copies);
-            say(p, "The wheel turned your way.");
+            say(p, "lotmcraft.msg.bleed_effects.the_wheel_turned_your_way", "The wheel turned your way.");
          }
       }
    }
@@ -268,7 +268,7 @@ public final class BleedEffects {
    public static void onKill(LivingDeathEvent event) {
       if (event.getSource().getEntity() instanceof ServerPlayer p && event.getEntity() instanceof Animal && active(p, "passive_kill")) {
          drain(p, 0.02F);
-         say(p, "That was one of your children.");
+         say(p, "lotmcraft.msg.bleed_effects.that_was_one_of_your_children", "That was one of your children.");
       }
    }
 
@@ -277,7 +277,7 @@ public final class BleedEffects {
       if (event.getEntity() instanceof ServerPlayer p && active(p, "bribe_deal") && p.getRandom().nextFloat() < 0.15F) {
          p.getInventory().add(new ItemStack(Items.EMERALD, 2));
          drain(p, 0.03F);
-         say(p, "A little extra, between us. You took it.");
+         say(p, "lotmcraft.msg.bleed_effects.a_little_extra_between_us_you", "A little extra, between us. You took it.");
       }
    }
 
@@ -300,7 +300,7 @@ public final class BleedEffects {
                      }
                   }
 
-                  say(p, "You took it apart without meaning to.");
+                  say(p, "lotmcraft.msg.bleed_effects.you_took_it_apart_without_meaning", "You took it apart without meaning to.");
                   return;
                }
             }
@@ -311,7 +311,7 @@ public final class BleedEffects {
    static void dayEnd(ServerPlayer p, ActingCtx ctx) {
       if (active(p, "no_fight_drain") && ctx.nums.getOrDefault("fights", 0.0F) < 1.0F) {
          drain(p, 0.03F);
-         say(p, "A whole day without glory.");
+         say(p, "lotmcraft.msg.bleed_effects.a_whole_day_without_glory", "A whole day without glory.");
       }
    }
 }

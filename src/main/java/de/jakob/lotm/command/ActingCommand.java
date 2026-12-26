@@ -22,6 +22,7 @@ import de.jakob.lotm.beyonders.acting.method.trouble.TroubleInteractions;
 import de.jakob.lotm.beyonders.acting.method.trouble.TroubleManager;
 import de.jakob.lotm.faction.ActingLessons;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.data.PathwayInfos;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -56,7 +57,7 @@ public class ActingCommand {
                                                             p, StringArgumentType.getString(c, "principle"), IntegerArgumentType.getInteger(c, "reading")
                                                          );
                                                          p.sendSystemMessage(
-                                                            Component.literal(ok ? "Your reading is set." : "You can't change this reading again.")
+                                                            (ok ? Component.translatableWithFallback("lotmcraft.msg.acting_command.your_reading_is_set", "Your reading is set.") : Component.translatableWithFallback("lotmcraft.msg.acting_command.you_cant_change_this_reading_again", "You can't change this reading again."))
                                                                .withStyle(ok ? ChatFormatting.GOLD : ChatFormatting.RED)
                                                          );
                                                          return ok ? 1 : 0;
@@ -114,11 +115,11 @@ public class ActingCommand {
                                  ServerPlayer p = ((CommandSourceStack)c.getSource()).getPlayerOrException();
                                  LivingEntity target = TroubleInteractions.lookedAt(p, 24.0);
                                  if (target == null) {
-                                    p.sendSystemMessage(Component.literal("Look at the one you challenge.").withStyle(ChatFormatting.RED));
+                                    p.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.acting_command.look_at_the_one_you_challenge", "Look at the one you challenge.").withStyle(ChatFormatting.RED));
                                     return 0;
                                  } else {
                                     p.sendSystemMessage(
-                                       Component.literal("You challenge " + target.getName().getString() + " to a duel: melee only, no abilities, no healing.")
+                                       Component.translatableWithFallback("lotmcraft.msg.acting_command.you_challenge_to_a_duel", "You challenge %s to a duel: melee only, no abilities, no healing.", target.getName())
                                           .withStyle(ChatFormatting.GOLD)
                                     );
                                     target.getPersistentData().putUUID("lotm_duel_with", p.getUUID());
@@ -197,7 +198,7 @@ public class ActingCommand {
                                           boolean ok = TroubleManager.create(
                                              p.serverLevel(), target, Trouble.Type.valueOf(StringArgumentType.getString(c, "type").toUpperCase(Locale.ROOT))
                                           );
-                                          p.sendSystemMessage(Component.literal(ok ? "Trouble created." : "Could not create that Trouble here."));
+                                          p.sendSystemMessage((ok ? Component.translatableWithFallback("lotmcraft.msg.acting_command.trouble_created", "Trouble created.") : Component.translatableWithFallback("lotmcraft.msg.acting_command.could_not_create_that_trouble_here", "Could not create that Trouble here.")));
                                           return ok ? 1 : 0;
                                        }
                                     }
@@ -220,7 +221,7 @@ public class ActingCommand {
       ServerPlayer p = source.getPlayerOrException();
       if (!Vows.swear(p, rule, days)) {
          p.sendSystemMessage(
-            Component.literal(rule.equals("promise") ? "Look at the one you promise." : "Unknown vow. Rules: " + String.join(", ", Vows.RULES))
+            (rule.equals("promise") ? Component.translatableWithFallback("lotmcraft.msg.acting_command.look_at_the_one_you_promise", "Look at the one you promise.") : Component.translatableWithFallback("lotmcraft.msg.acting_command.unknown_vow_rules", "Unknown vow. Rules: %s", String.join(", ", Vows.RULES)))
                .withStyle(ChatFormatting.RED)
          );
          return 0;
@@ -232,24 +233,24 @@ public class ActingCommand {
    private static int methodsOverview(CommandSourceStack src, String pathway) {
       PrincipleRegistry.PathwayActing pa = PrincipleRegistry.pathway(pathway);
       if (pa == null) {
-         src.sendFailure(Component.literal("No acting data for '" + pathway + "'."));
+         src.sendFailure(Component.translatableWithFallback("lotmcraft.msg.acting_command.no_acting_data_for_pathway", "No acting data for '%s'.", pathway));
          return 0;
       } else {
          src.sendSystemMessage(
-            Component.literal("Acting - " + pathway.replace('_', ' ')).withStyle(new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD})
+            Component.translatableWithFallback("lotmcraft.msg.acting_command.acting_header", "Acting - %s", pathway.replace('_', ' ')).withStyle(new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD})
          );
-         src.sendSystemMessage(Component.literal("Thread: " + pa.thread()).withStyle(ChatFormatting.GRAY));
-         src.sendSystemMessage(Component.literal("Bleed effect: " + pa.bleed().effect()).withStyle(ChatFormatting.GRAY));
+         src.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.acting_command.thread", "Thread: %s", pa.thread()).withStyle(ChatFormatting.GRAY));
+         src.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.acting_command.bleed_effect", "Bleed effect: %s", pa.bleed().effect()).withStyle(ChatFormatting.GRAY));
 
          for (PrincipleRegistry.Deed d : pa.anchors()) {
-            src.sendSystemMessage(Component.literal("Anchor: ").withStyle(ChatFormatting.GREEN).append(deedLine(d)));
+            src.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.acting_command.anchor", "Anchor: ").withStyle(ChatFormatting.GREEN).append(deedLine(d)));
          }
 
-         MutableComponent line = Component.literal("Sequences: ").withStyle(ChatFormatting.GRAY);
+         MutableComponent line = Component.translatableWithFallback("lotmcraft.msg.acting_command.sequences", "Sequences: ").withStyle(ChatFormatting.GRAY);
 
          for (int s = 9; s >= 0; s--) {
             line.append(
-               Component.literal("[" + s + " " + BeyonderData.getSequenceName(pathway, s).replace('_', ' ') + "] ")
+               Component.translatableWithFallback("lotmcraft.msg.acting_command.sequence_entry", "[%s %s] ", s, sequenceName(pathway, s))
                   .withStyle(
                      Style.EMPTY.withColor(ChatFormatting.AQUA).withClickEvent(new ClickEvent(Action.RUN_COMMAND, "/acting methods " + pathway + " " + s))
                   )
@@ -264,11 +265,11 @@ public class ActingCommand {
    private static int methods(CommandSourceStack src, String pathway, int seq) {
       List<PrincipleRegistry.Principle> list = PrincipleRegistry.principles(pathway, seq);
       if (list.isEmpty()) {
-         src.sendFailure(Component.literal("No acting data for " + pathway + " sequence " + seq + "."));
+         src.sendFailure(Component.translatableWithFallback("lotmcraft.msg.acting_command.no_acting_data_for_sequence", "No acting data for %s sequence %s.", pathway, seq));
          return 0;
       } else {
          src.sendSystemMessage(
-            Component.literal("Acting - " + pathway.replace('_', ' ') + " " + seq + ": " + BeyonderData.getSequenceName(pathway, seq).replace('_', ' '))
+            Component.translatableWithFallback("lotmcraft.msg.acting_command.acting_sequence_header", "Acting - %s %s: %s", pathway.replace('_', ' '), seq, sequenceName(pathway, seq))
                .withStyle(new ChatFormatting[]{ChatFormatting.GOLD, ChatFormatting.BOLD})
          );
 
@@ -284,7 +285,7 @@ public class ActingCommand {
                   .withStyle(new ChatFormatting[]{color, ChatFormatting.BOLD})
                   .append(Component.literal(pr.id()).withStyle(ChatFormatting.DARK_GRAY))
             );
-            src.sendSystemMessage(Component.literal("  Hint: " + pr.hint()).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}));
+            src.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.acting_command.hint", "  Hint: %s", pr.hint()).withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}));
             if (pr.hasReadings()) {
                for (PrincipleRegistry.Reading r : pr.readings()) {
                   src.sendSystemMessage(Component.literal("  " + r.name()).withStyle(ChatFormatting.WHITE));
@@ -294,7 +295,7 @@ public class ActingCommand {
                   }
                }
             } else {
-               src.sendSystemMessage(Component.literal("  Rule: " + pr.rule()).withStyle(ChatFormatting.WHITE));
+               src.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.acting_command.rule", "  Rule: %s", pr.rule()).withStyle(ChatFormatting.WHITE));
 
                for (PrincipleRegistry.Deed d : pr.allDeeds()) {
                   src.sendSystemMessage(Component.literal("    ").append(deedLine(d)));
@@ -306,6 +307,15 @@ public class ActingCommand {
       }
    }
 
+   private static Component sequenceName(String pathway, int seq) {
+      PathwayInfos infos = BeyonderData.pathwayInfos.get(pathway);
+      if (infos == null || seq < 0 || seq >= infos.sequenceNames().length) {
+         return Component.literal(BeyonderData.getSequenceName(pathway, seq).replace('_', ' '));
+      }
+      String id = infos.sequenceNames()[seq];
+      return Component.translatableWithFallback("lotm.sequence." + id, id.replace('_', ' '));
+   }
+
    private static Component deedLine(PrincipleRegistry.Deed d) {
       MutableComponent c = Component.literal(d.trigger()).withStyle(ChatFormatting.GOLD);
       if (!d.when().isEmpty()) {
@@ -313,7 +323,7 @@ public class ActingCommand {
       }
 
       if (d.base() <= 0.0F) {
-         c.append(Component.literal("  (marker)").withStyle(ChatFormatting.DARK_GRAY));
+         c.append(Component.translatableWithFallback("lotmcraft.msg.acting_command.marker", "  (marker)").withStyle(ChatFormatting.DARK_GRAY));
       } else if (d.base() != 1.0F) {
          c.append(Component.literal("  x" + d.base()).withStyle(ChatFormatting.DARK_GRAY));
       }
@@ -326,13 +336,13 @@ public class ActingCommand {
          ActingState st = (ActingState)p.getData(ModAttachments.ACTING_STATE);
          String pathway = BeyonderData.getPathway(p);
          int seq = BeyonderData.getSequence(p);
-         p.sendSystemMessage(Component.literal("Role Journal - " + BeyonderData.getSequenceName(pathway, seq)).withStyle(ChatFormatting.GOLD));
+         p.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.acting_command.role_journal", "Role Journal - %s", sequenceName(pathway, seq)).withStyle(ChatFormatting.GOLD));
 
          for (PrincipleRegistry.Principle pr : PrincipleRegistry.principles(pathway, seq)) {
             boolean r = st.realized.contains(pr.id());
             int ev = Math.min(5, st.evidence.getOrDefault(pr.id(), 0));
             p.sendSystemMessage(
-               Component.literal(" " + pr.tier().name().charAt(0) + pr.tier().name().substring(1).toLowerCase(Locale.ROOT) + ": ")
+               Component.translatableWithFallback("lotmcraft.msg.acting_command.journal_tier", " %s: ", Component.translatableWithFallback("lotmcraft.text.principle_tier." + pr.tier().name().toLowerCase(Locale.ROOT), pr.tier().name().charAt(0) + pr.tier().name().substring(1).toLowerCase(Locale.ROOT)))
                   .withStyle(ChatFormatting.GRAY)
                   .append(Component.literal(r ? pr.name() : "???").withStyle(r ? ChatFormatting.YELLOW : ChatFormatting.DARK_GRAY))
                   .append(
@@ -345,7 +355,7 @@ public class ActingCommand {
          }
 
          p.sendSystemMessage(
-            Component.literal(String.format(" Immersion %.0f%%  |  digestion cap %.0f%%", st.immersion * 100.0F, ActingEngine.tierCap(p, st) * 100.0F))
+            Component.translatableWithFallback("lotmcraft.msg.acting_command.immersion_digestion_cap", " Immersion %s%%  |  digestion cap %s%%", String.format("%.0f", st.immersion * 100.0F), String.format("%.0f", ActingEngine.tierCap(p, st) * 100.0F))
                .withStyle(ChatFormatting.LIGHT_PURPLE)
          );
       }

@@ -35,7 +35,7 @@ public final class Anchors {
          float before = st.immersion;
          st.immersion = Math.max(ActingEngine.minImmersion(p), st.immersion - amount);
          if (before - st.immersion > 0.001F) {
-            AbilityUtil.sendActionBar(p, Component.literal("You feel more like yourself.").withStyle(ChatFormatting.GRAY));
+            AbilityUtil.sendActionBar(p, Component.translatableWithFallback("lotmcraft.msg.anchors.you_feel_more_like_yourself", "You feel more like yourself.").withStyle(ChatFormatting.GRAY));
          }
 
          ActingEngine.markDirty(p);

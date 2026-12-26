@@ -60,7 +60,7 @@ public final class RageCommand {
       for (ServerPlayer player : EntityArgument.getPlayers(ctx, "targets")) {
          if (!RageHandler.hasRage(player)) {
             ((CommandSourceStack)ctx.getSource())
-               .sendFailure(Component.literal(player.getName().getString() + " has no rage (needs the Tyrant pathway at Sequence 8 or lower)."));
+               .sendFailure(Component.translatableWithFallback("lotmcraft.msg.rage_command.has_no_rage", "%s has no rage (needs the Tyrant pathway at Sequence 8 or lower).", player.getName()));
          } else {
             int cap = RageHandler.cap(player);
             RageHandler.set(player, value.applyAsInt(RageHandler.get(player), cap));
@@ -79,7 +79,7 @@ public final class RageCommand {
       for (ServerPlayer player : EntityArgument.getPlayers(ctx, "targets")) {
          if (!RageHandler.hasRage(player)) {
             ((CommandSourceStack)ctx.getSource())
-               .sendFailure(Component.literal(player.getName().getString() + " has no rage (needs the Tyrant pathway at Sequence 8 or lower)."));
+               .sendFailure(Component.translatableWithFallback("lotmcraft.msg.rage_command.has_no_rage", "%s has no rage (needs the Tyrant pathway at Sequence 8 or lower).", player.getName()));
          } else {
             report(ctx, player);
             affected++;
@@ -95,9 +95,9 @@ public final class RageCommand {
       int thresholds = RageHandler.reachedThresholds(player);
       ((CommandSourceStack)ctx.getSource())
          .sendSuccess(
-            () -> Component.literal(
-               player.getName().getString() + ": rage " + rage + "/" + cap + " (" + thresholds + " threshold" + (thresholds == 1 ? "" : "s") + ")"
-            ),
+            () -> thresholds == 1
+               ? Component.translatableWithFallback("lotmcraft.msg.rage_command.rage_threshold", "%s: rage %s/%s (%s threshold)", player.getName(), rage, cap, thresholds)
+               : Component.translatableWithFallback("lotmcraft.msg.rage_command.rage_thresholds", "%s: rage %s/%s (%s thresholds)", player.getName(), rage, cap, thresholds),
             true
          );
    }

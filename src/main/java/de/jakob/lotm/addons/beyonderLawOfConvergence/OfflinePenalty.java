@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.Map.Entry;
 import net.minecraft.core.component.DataComponents;
+import de.jakob.lotm.util.LotmText;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -124,15 +125,15 @@ public final class OfflinePenalty {
       List<String> lines = new ArrayList<>();
       Long logout = tracker.loggedOut.get(id);
       if (logout == null) {
-         lines.add("No logout record" + (server.getPlayerList().getPlayer(id) != null ? " (player is online)." : "."));
+         lines.add(server.getPlayerList().getPlayer(id) != null ? LotmText.k("lotmcraft.msg.offline_penalty.no_logout_record_online", "No logout record (player is online).") : LotmText.k("lotmcraft.msg.offline_penalty.no_logout_record", "No logout record."));
       } else {
          long offline = System.currentTimeMillis() - logout;
          int sequence = tracker.loggedOutSequence.getOrDefault(id, 9);
-         lines.add("Offline for: " + offline / 86400000L + " d " + offline % 86400000L / 3600000L + " h " + offline % 3600000L / 60000L + " min");
-         lines.add("Sequence at logout: " + sequence + ", allowed days: " + Config.offlinePenaltyDays(sequence));
+         lines.add(LotmText.k("lotmcraft.msg.offline_penalty.offline_for", "Offline for: %s d %s h %s min", offline / 86400000L, offline % 86400000L / 3600000L, offline % 3600000L / 60000L));
+         lines.add(LotmText.k("lotmcraft.msg.offline_penalty.sequence_at_logout", "Sequence at logout: %s, allowed days: %s", sequence, Config.offlinePenaltyDays(sequence)));
       }
 
-      lines.add("Penalty steps applied: " + tracker.penaltySteps.getOrDefault(id, 0));
+      lines.add(LotmText.k("lotmcraft.msg.offline_penalty.penalty_steps_applied", "Penalty steps applied: %s", tracker.penaltySteps.getOrDefault(id, 0)));
       int artifacts = 0;
 
       for (CharacteristicTracker.Entry entry : tracker.entries.values()) {
@@ -141,8 +142,8 @@ public final class OfflinePenalty {
          }
       }
 
-      lines.add("Held artifacts: " + artifacts + ", confiscated on server: " + tracker.confiscated.size());
-      lines.add("Enabled: " + Config.OFFLINE_PENALTY_ENABLED.get() + ", dedicated server: " + server.isDedicatedServer());
+      lines.add(LotmText.k("lotmcraft.msg.offline_penalty.held_artifacts", "Held artifacts: %s, confiscated on server: %s", artifacts, tracker.confiscated.size()));
+      lines.add(LotmText.k("lotmcraft.msg.offline_penalty.enabled_dedicated_server", "Enabled: %s, dedicated server: %s", Config.OFFLINE_PENALTY_ENABLED.get(), server.isDedicatedServer()));
       return lines;
    }
 

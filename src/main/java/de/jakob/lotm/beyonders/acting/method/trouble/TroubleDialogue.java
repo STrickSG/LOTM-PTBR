@@ -5,6 +5,7 @@ import de.jakob.lotm.beyonders.acting.method.ActingEngine;
 import de.jakob.lotm.beyonders.acting.method.Relations;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.LotmText;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,14 +26,14 @@ import net.minecraft.world.item.Items;
 
 public final class TroubleDialogue {
    private static final String[] QUESTIONS = new String[]{
-      "Why do the stars move?",
-      "Is the old well cursed?",
-      "What is a Beyonder, really?",
-      "Will the harvest be good this year?",
-      "Where do the dead go?",
-      "Why does the church ring its bell at midnight?",
-      "How do I know if a contract is fair?",
-      "Can a person change their fate?"
+      LotmText.reg("lotmcraft.text.trouble_question.why_do_the_stars_move", "Why do the stars move?"),
+      LotmText.reg("lotmcraft.text.trouble_question.is_the_old_well_cursed", "Is the old well cursed?"),
+      LotmText.reg("lotmcraft.text.trouble_question.what_is_a_beyonder_really", "What is a Beyonder, really?"),
+      LotmText.reg("lotmcraft.text.trouble_question.will_the_harvest_be_good_this", "Will the harvest be good this year?"),
+      LotmText.reg("lotmcraft.text.trouble_question.where_do_the_dead_go", "Where do the dead go?"),
+      LotmText.reg("lotmcraft.text.trouble_question.why_does_the_church_ring_its", "Why does the church ring its bell at midnight?"),
+      LotmText.reg("lotmcraft.text.trouble_question.how_do_i_know_if_a", "How do I know if a contract is fair?"),
+      LotmText.reg("lotmcraft.text.trouble_question.can_a_person_change_their_fate", "Can a person change their fate?")
    };
 
    private TroubleDialogue() {
@@ -42,48 +43,48 @@ public final class TroubleDialogue {
       ServerLevel level = p.serverLevel();
       LivingEntity s = TroubleManager.disputeOwner(level, target);
       Trouble t = TroubleManager.of(s);
-      Map<String, String> options = new LinkedHashMap<>();
-      options.put("ask", "What's wrong?");
-      options.put("answer", "Answer their question");
-      options.put("question", "Question them");
+      Map<String, Component> options = new LinkedHashMap<>();
+      options.put("ask", Component.translatableWithFallback("lotmcraft.text.trouble_option.ask", "What's wrong?"));
+      options.put("answer", Component.translatableWithFallback("lotmcraft.text.trouble_option.answer", "Answer their question"));
+      options.put("question", Component.translatableWithFallback("lotmcraft.text.trouble_option.question", "Question them"));
       if (t != null) {
          if (t.answers.containsKey(p.getUUID())) {
-            options.put("advise", "Advise them");
-            options.put("withhold", "Say nothing");
+            options.put("advise", Component.translatableWithFallback("lotmcraft.text.trouble_option.advise", "Advise them"));
+            options.put("withhold", Component.translatableWithFallback("lotmcraft.text.trouble_option.withhold", "Say nothing"));
          }
 
          if (t.type == Trouble.Type.THREATENED) {
-            options.put("warn", "Warn them");
+            options.put("warn", Component.translatableWithFallback("lotmcraft.text.trouble_option.warn", "Warn them"));
          }
 
          if (t.type == Trouble.Type.SICK) {
-            options.put("let_choose", "Let them choose");
-            options.put("refuse_plea", "Refuse their plea");
+            options.put("let_choose", Component.translatableWithFallback("lotmcraft.text.trouble_option.let_choose", "Let them choose"));
+            options.put("refuse_plea", Component.translatableWithFallback("lotmcraft.text.trouble_option.refuse_plea", "Refuse their plea"));
          }
 
          if (t.type == Trouble.Type.DISPUTE) {
-            options.put("rule_subject", "Side with " + s.getName().getString());
-            options.put("rule_partner", "Side with the other");
-            options.put("rule_loophole", "Rule on the exact wording");
-            options.put("rule_split", "Split it");
+            options.put("rule_subject", Component.translatableWithFallback("lotmcraft.text.trouble_option.rule_subject", "Side with %s", s.getName()));
+            options.put("rule_partner", Component.translatableWithFallback("lotmcraft.text.trouble_option.rule_partner", "Side with the other"));
+            options.put("rule_loophole", Component.translatableWithFallback("lotmcraft.text.trouble_option.rule_loophole", "Rule on the exact wording"));
+            options.put("rule_split", Component.translatableWithFallback("lotmcraft.text.trouble_option.rule_split", "Split it"));
             s.getPersistentData().putString("lotm_dispute_client_" + p.getStringUUID(), target == s ? "subject" : "partner");
          }
       }
 
       if (p.getMainHandItem().is(Items.EMERALD) || p.getOffhandItem().is(Items.EMERALD)) {
-         options.put("wager", "Make a wager");
-         options.put("wager_throw", "Make a wager (and lose it)");
+         options.put("wager", Component.translatableWithFallback("lotmcraft.text.trouble_option.wager", "Make a wager"));
+         options.put("wager_throw", Component.translatableWithFallback("lotmcraft.text.trouble_option.wager_throw", "Make a wager (and lose it)"));
       }
 
-      options.put("leave", "Leave");
+      options.put("leave", Component.translatableWithFallback("ability.lotmcraft.digital_avatar.leave", "Leave"));
       MutableComponent msg = Component.literal(s.getName().getString() + ": ").withStyle(ChatFormatting.GOLD);
-      msg.append(Component.literal(t == null ? "Yes?" : greeting(t)).withStyle(ChatFormatting.WHITE));
+      msg.append((t == null ? Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.yes", "Yes?") : greeting(t)).withStyle(ChatFormatting.WHITE));
       p.sendSystemMessage(msg);
       MutableComponent line = Component.literal("");
 
-      for (Entry<String, String> e : options.entrySet()) {
+      for (Entry<String, Component> e : options.entrySet()) {
          line.append(
-            Component.literal("[" + e.getValue() + "] ")
+            Component.literal("[").append(e.getValue()).append("] ")
                .withStyle(
                   Style.EMPTY
                      .withColor(ChatFormatting.AQUA)
@@ -96,14 +97,14 @@ public final class TroubleDialogue {
       fire(p, s, t, "open", target);
    }
 
-   private static String greeting(Trouble t) {
+   private static MutableComponent greeting(Trouble t) {
       return switch (t.type) {
-         case LOST -> "I've lost something... I can't find it anywhere.";
-         case THREATENED -> "Something is out there. I can feel it.";
-         case SICK -> "I don't feel well. Not well at all.";
-         case WANTING -> "If only I had " + t.item.getHoverName().getString() + "...";
-         case STRANDED -> "I don't know where I am. Which way is home?";
-         case DISPUTE -> "He's cheating me, and everyone knows it!";
+         case LOST -> Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.greet_lost", "I've lost something... I can't find it anywhere.");
+         case THREATENED -> Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.greet_threatened", "Something is out there. I can feel it.");
+         case SICK -> Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.greet_sick", "I don't feel well. Not well at all.");
+         case WANTING -> Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.greet_wanting", "If only I had %s...", t.item.getHoverName());
+         case STRANDED -> Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.greet_stranded", "I don't know where I am. Which way is home?");
+         case DISPUTE -> Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.greet_dispute", "He's cheating me, and everyone knows it!");
       };
    }
 
@@ -116,21 +117,21 @@ public final class TroubleDialogue {
          String name = s.getName().getString();
          switch (option) {
             case "ask":
-               say(p, name, t == null ? "Nothing, really. Thank you for asking." : greeting(t));
+               say(p, name, t == null ? Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.nothing_really_thank_you_for_asking", "Nothing, really. Thank you for asking.") : greeting(t));
                break;
             case "answer":
                String q = QUESTIONS[level.random.nextInt(QUESTIONS.length)];
-               say(p, name, q);
-               p.sendSystemMessage(Component.literal("You answer as best you can.").withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}));
+               say(p, name, LotmText.trc(q));
+               p.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.you_answer_as_best_you_can", "You answer as best you can.").withStyle(new ChatFormatting[]{ChatFormatting.GRAY, ChatFormatting.ITALIC}));
                break;
             case "question":
                if (s instanceof BeyonderNPCEntity npc && BeyonderData.isBeyonder(npc)) {
-                  say(p, name, "...Fine. I walk the " + npc.getPathway().replace('_', ' ') + " path.");
+                  say(p, name, Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.i_walk_the_path", "...Fine. I walk the %s path.", Component.translatableWithFallback("lotm.pathway." + npc.getPathway(), npc.getPathway().replace('_', ' '))));
                   fire(p, s, t, "exposed", target);
                } else if (!s.hasEffect(MobEffects.INVISIBILITY) && !s.getPersistentData().getBoolean("lotm_disguised")) {
-                  say(p, name, "I've told you all I know.");
+                  say(p, name, Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.i_ve_told_you_all_i", "I've told you all I know."));
                } else {
-                  say(p, name, "...You saw through me.");
+                  say(p, name, Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.you_saw_through_me", "...You saw through me."));
                   fire(p, s, t, "exposed", target);
                }
                break;
@@ -142,7 +143,7 @@ public final class TroubleDialogue {
                t.suggested.add(p.getUUID());
                t.touch(p.getUUID(), "advise", now);
                t.info.putBoolean("self_solve", true);
-               say(p, name, "Really? I'll try that.");
+               say(p, name, Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.really_i_ll_try_that", "Really? I'll try that."));
                break;
             case "withhold":
                if (t == null) {
@@ -150,7 +151,7 @@ public final class TroubleDialogue {
                }
 
                t.info.putUUID("withheld_by", p.getUUID());
-               say(p, name, "...I suppose I'll figure it out myself.");
+               say(p, name, Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.i_suppose_i_ll_figure_it", "...I suppose I'll figure it out myself."));
                break;
             case "warn":
                if (t == null || t.type != Trouble.Type.THREATENED) {
@@ -160,17 +161,17 @@ public final class TroubleDialogue {
                t.touch(p.getUUID(), "warn", now);
                t.info.putBoolean("warned", true);
                t.selfResolve = true;
-               say(p, name, "Then I'll stay inside tonight. Thank you.");
+               say(p, name, Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.then_i_ll_stay_inside_tonight", "Then I'll stay inside tonight. Thank you."));
                break;
             case "let_choose":
-               say(p, name, "Then I choose... to rest, and see.");
+               say(p, name, Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.then_i_choose_to_rest_and", "Then I choose... to rest, and see."));
                break;
             case "refuse_plea":
                if (t != null) {
                   t.info.putUUID("refused_by", p.getUUID());
                }
 
-               say(p, name, "You could help me. You just won't.");
+               say(p, name, Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.you_could_help_me_you_just", "You could help me. You just won't."));
                break;
             case "rule_subject":
             case "rule_partner":
@@ -202,7 +203,7 @@ public final class TroubleDialogue {
                   );
                t.info.putBoolean("client_was_losing", !t.info.getString("client").equals(t.info.getString("strong")));
                t.touch(p.getUUID(), "dialogue", now);
-               say(p, name, "So be it.");
+               say(p, name, Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.so_be_it", "So be it."));
                TroubleManager.resolve(level, s, t, true);
                break;
             case "wager":
@@ -225,10 +226,10 @@ public final class TroubleDialogue {
          boolean won = !throwIt && p.getRandom().nextFloat() < chance;
          if (won) {
             p.getInventory().add(new ItemStack(Items.EMERALD, stake));
-            say(p, s.getName().getString(), "You win! Again?");
+            say(p, s.getName().getString(), Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.you_win_again", "You win! Again?"));
          } else {
             em.shrink(stake);
-            say(p, s.getName().getString(), throwIt ? "Ha! Not your day." : "Better luck next time.");
+            say(p, s.getName().getString(), throwIt ? Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.ha_not_your_day", "Ha! Not your day.") : Component.translatableWithFallback("lotmcraft.msg.trouble_dialogue.better_luck_next_time", "Better luck next time."));
          }
 
          ActingCtx ctx = new ActingCtx(p, "event");
@@ -243,8 +244,8 @@ public final class TroubleDialogue {
       }
    }
 
-   private static void say(ServerPlayer p, String name, String text) {
-      p.sendSystemMessage(Component.literal(name + ": ").withStyle(ChatFormatting.GOLD).append(Component.literal(text).withStyle(ChatFormatting.WHITE)));
+   private static void say(ServerPlayer p, String name, MutableComponent text) {
+      p.sendSystemMessage(Component.literal(name + ": ").withStyle(ChatFormatting.GOLD).append(text.withStyle(ChatFormatting.WHITE)));
    }
 
    private static void fire(ServerPlayer p, LivingEntity s, Trouble t, String option, LivingEntity target) {

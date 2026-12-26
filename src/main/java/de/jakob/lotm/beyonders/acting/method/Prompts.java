@@ -47,7 +47,7 @@ public final class Prompts {
             switch (pathway) {
                case "hanged_man":
                   if (seq <= 1 && r < 0.05F) {
-                     offer(p, "sacrifice", "Something offers you strength - and asks for a life in return.");
+                     offer(p, "sacrifice", Component.translatableWithFallback("lotmcraft.msg.prompts.sacrifice", "Something offers you strength - and asks for a life in return."));
                   } else if ((p.level().isNight() || Places.inDarkness(p)) && r < 0.15F) {
                      BlockPos pos = LuckCaches.create(p, "whisper");
                      if (pos != null) {
@@ -55,28 +55,24 @@ public final class Prompts {
                         offer(
                            p,
                            "whisper",
-                           "A whisper: \"Go "
-                              + LuckCaches.direction(p, pos)
-                              + ", "
-                              + (int)Math.sqrt(pos.distSqr(p.blockPosition()))
-                              + " paces, and dig. What you need is there.\""
+                           Component.translatableWithFallback("lotmcraft.msg.prompts.whisper", "A whisper: \"Go %s, %s paces, and dig. What you need is there.\"", LuckCaches.direction(p, pos), String.valueOf((int)Math.sqrt(pos.distSqr(p.blockPosition()))))
                         );
                      }
                   }
                   break;
                case "hermit":
                   if (seq <= 3 && r < 0.06F) {
-                     offer(p, "vision", "A vision presses at the edge of your sight. Look into it?");
+                     offer(p, "vision", Component.translatableWithFallback("lotmcraft.msg.prompts.vision", "A vision presses at the edge of your sight. Look into it?"));
                   }
                   break;
                case "abyss":
                   if (r < 0.1F) {
-                     offer(p, "temptation", "A voice at the back of your mind: \"Take what you want. Who would stop you?\"");
+                     offer(p, "temptation", Component.translatableWithFallback("lotmcraft.msg.prompts.temptation", "A voice at the back of your mind: \"Take what you want. Who would stop you?\""));
                   }
                   break;
                case "black_emperor":
                   if (r < 0.08F && StateTracker.company(p, 16.0, false) > 0) {
-                     offer(p, "bribe", "Someone presses coins into your hand: \"For looking the other way.\"");
+                     offer(p, "bribe", Component.translatableWithFallback("lotmcraft.msg.prompts.bribe", "Someone presses coins into your hand: \"For looking the other way.\""));
                   }
                   break;
                case "wheel_of_fortune":
@@ -86,7 +82,7 @@ public final class Prompts {
                      if (pos != null) {
                         st.misc.putLong("hunch_day", Places.day(p.serverLevel()));
                         p.displayClientMessage(
-                           Component.literal("A hunch pulls you " + LuckCaches.direction(p, pos) + ".")
+                           Component.translatableWithFallback("lotmcraft.msg.prompts.hunch", "A hunch pulls you %s.", LuckCaches.direction(p, pos))
                               .withStyle(new ChatFormatting[]{ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC}),
                            false
                         );
@@ -97,21 +93,21 @@ public final class Prompts {
       }
    }
 
-   public static void offer(ServerPlayer p, String kind, String text) {
+   public static void offer(ServerPlayer p, String kind, Component text) {
       ActingState st = (ActingState)p.getData(ModAttachments.ACTING_STATE);
       CompoundTag pr = new CompoundTag();
       pr.putString("kind", kind);
       pr.putLong("t", p.level().getGameTime());
       st.misc.put("prompt", pr);
       DayLog.add(p, kind + "_offered", 1.0F);
-      p.sendSystemMessage(Component.literal(text).withStyle(new ChatFormatting[]{ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC}));
+      p.sendSystemMessage(text.copy().withStyle(new ChatFormatting[]{ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC}));
       MutableComponent line = Component.literal("");
       line.append(
-         Component.literal("[Accept] ")
+         Component.translatableWithFallback("lotmcraft.text.accept_2", "[Accept]").append(" ")
             .withStyle(Style.EMPTY.withColor(ChatFormatting.RED).withClickEvent(new ClickEvent(Action.RUN_COMMAND, "/acting prompt accept")))
       );
       line.append(
-         Component.literal("[Refuse]")
+         Component.translatableWithFallback("lotmcraft.text.refuse_bracket", "[Refuse]")
             .withStyle(Style.EMPTY.withColor(ChatFormatting.AQUA).withClickEvent(new ClickEvent(Action.RUN_COMMAND, "/acting prompt refuse")))
       );
       p.sendSystemMessage(line);
@@ -143,7 +139,7 @@ public final class Prompts {
                   sanity.decreaseSanityAndSync(0.02F, p);
                   break;
                case "whisper":
-                  AbilityUtil.sendActionBar(p, Component.literal("You follow the whisper.").withStyle(ChatFormatting.DARK_PURPLE));
+                  AbilityUtil.sendActionBar(p, Component.translatableWithFallback("lotmcraft.msg.prompts.you_follow_the_whisper", "You follow the whisper.").withStyle(ChatFormatting.DARK_PURPLE));
             }
          } else if (kind.equals("whisper") && st.misc.contains("whisper_pos")) {
             st.misc.remove("whisper_pos");

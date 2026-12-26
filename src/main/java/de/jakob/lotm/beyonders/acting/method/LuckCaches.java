@@ -61,11 +61,12 @@ public final class LuckCaches {
       ActingDetectors.event(p, kind.equals("whisper") ? "whisper_found" : "luck_cache", null);
    }
 
-   public static String direction(ServerPlayer p, BlockPos pos) {
+   public static Component direction(ServerPlayer p, BlockPos pos) {
       double dx = pos.getX() - p.getX();
       double dz = pos.getZ() - p.getZ();
       double a = Math.toDegrees(Math.atan2(-dx, dz));
       String[] dirs = new String[]{"south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"};
-      return dirs[(int)Math.round((a % 360.0 + 360.0) % 360.0 / 45.0) % 8];
+      String dir = dirs[(int)Math.round((a % 360.0 + 360.0) % 360.0 / 45.0) % 8];
+      return Component.translatableWithFallback("lotm.hermit.direction." + dir.replace('-', '_'), dir);
    }
 }

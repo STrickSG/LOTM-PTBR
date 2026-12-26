@@ -942,13 +942,13 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 : new int[]{185, 210};
         int extraTab = 0;
         if (FactionTabPanel.available()) {
-            addSideTab("Faction", ICON_ALLIES, extraTabSlots[extraTab++], showFaction, b -> togglePanel(SidePanel.FACTION));
+            addSideTab(LotmText.t("lotmcraft.introspect.tab.faction", "Faction"), ICON_ALLIES, extraTabSlots[extraTab++], showFaction, b -> togglePanel(SidePanel.FACTION));
         } else {
             showFaction = false;
         }
 
         if (isWhiteTower()) {
-            addSideTab("Codex", ICON_QUESTS, extraTabSlots[extraTab++], showCodex, b -> togglePanel(SidePanel.CODEX));
+            addSideTab(LotmText.t("gui.lotmcraft.codex.title", "Codex"), ICON_QUESTS, extraTabSlots[extraTab++], showCodex, b -> togglePanel(SidePanel.CODEX));
         }
 
         if (showAbilities) {
@@ -1559,7 +1559,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         int maxY = panelY + ACTING_PANEL_HEIGHT - 4;
 
         float immersion = view.getFloat("immersion");
-        guiGraphics.drawString(this.font, Component.literal("Immersion " + Math.round(immersion * 100) + "%"), x, y, TEXT_BODY, false);
+        guiGraphics.drawString(this.font, Component.translatableWithFallback("lotmcraft.text.acting_immersion", "Immersion %s%%", String.valueOf(Math.round(immersion * 100))), x, y, TEXT_BODY, false);
         y += this.font.lineHeight + 1;
         guiGraphics.fill(x, y, x + w, y + 4, 0xFF2A2620);
         int fillColor = immersion >= 0.95f ? 0xFFE34A4A : immersion >= 0.75f ? 0xFFE39A4A : immersion >= 0.5f ? 0xFFB98AE0 : 0xFF8A8AE0;
@@ -1571,15 +1571,15 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         y += 7;
 
         if (view.contains("tierCap")) {
-            guiGraphics.drawString(this.font, Component.literal(view.getBoolean("hold")
-                    ? "Hold the band: 60-80%"
-                    : "Digestion cap: " + Math.round(view.getFloat("tierCap") * 100) + "%"), x, y, TEXT_DIM, false);
+            guiGraphics.drawString(this.font, view.getBoolean("hold")
+                    ? Component.translatableWithFallback("lotmcraft.text.acting_hold_band", "Hold the band: 60-80%%")
+                    : Component.translatableWithFallback("lotmcraft.text.acting_digestion_cap", "Digestion cap: %s%%", String.valueOf(Math.round(view.getFloat("tierCap") * 100))), x, y, TEXT_DIM, false);
             y += this.font.lineHeight + 3;
         }
 
         ListTag principles = view.getList("principles", Tag.TAG_COMPOUND);
         if (principles.isEmpty()) {
-            Component none = Component.literal("No principles for this role").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+            Component none = Component.translatableWithFallback("lotmcraft.text.acting_no_principles", "No principles for this role").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
             guiGraphics.drawString(this.font, none, panelX + (ACTING_PANEL_WIDTH - this.font.width(none)) / 2, y + 10, TEXT_DIM, false);
             return;
         }
@@ -1596,9 +1596,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
         ListTag anchors = view.getList("anchorsToday", Tag.TAG_STRING);
         if (!anchors.isEmpty()) {
-            StringBuilder sb = new StringBuilder("Anchored today: ");
+            StringBuilder sb = new StringBuilder(LotmText.t("lotmcraft.text.acting_anchored_today", "Anchored today: "));
             for (int i = 0; i < anchors.size(); i++) {
-                sb.append(i > 0 ? ", " : "").append(anchors.getString(i));
+                sb.append(i > 0 ? ", " : "").append(anchorLabel(anchors.getString(i)));
             }
             for (String line : wrapText(sb.toString(), w - 4)) {
                 guiGraphics.drawString(this.font, line, x, y, 0xFF8FD694, false);
@@ -1622,7 +1622,13 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private int renderPrinciple(GuiGraphics g, CompoundTag pr, int x, int y, int w, int maxY) {
         boolean realized = pr.getBoolean("realized");
         String tier = pr.getString("tier");
-        String tierLabel = tier.isEmpty() ? "" : tier.charAt(0) + tier.substring(1).toLowerCase(Locale.ROOT);
+        String tierLabel = switch (tier) {
+            case "SURFACE" -> LotmText.t("lotmcraft.text.principle_tier.surface", "Surface");
+            case "DEEPER" -> LotmText.t("lotmcraft.text.principle_tier.deeper", "Deeper");
+            case "CORE" -> LotmText.t("lotmcraft.text.principle_tier.core", "Core");
+            case "HOLD" -> LotmText.t("lotmcraft.text.principle_tier.hold", "Hold");
+            default -> tier.isEmpty() ? "" : tier.charAt(0) + tier.substring(1).toLowerCase(Locale.ROOT);
+        };
         int tierColor = switch (tier) {
             case "SURFACE" -> 0xFF9FB8C8;
             case "DEEPER" -> 0xFFB98AE0;
@@ -1637,14 +1643,14 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
         y += this.font.lineHeight;
 
-        String name = realized ? pr.getString("name") : "???";
+        String name = realized ? LotmText.decode(pr.getString("name")) : "???";
         for (String line : wrapText(name, w)) {
             g.drawString(this.font, line, x + 4, y, realized ? TEXT_BODY : TEXT_DIM, false);
             y += this.font.lineHeight;
         }
 
         if (!pr.contains("rule")) {
-            for (String line : wrapText(pr.getString("hint"), w - 4)) {
+            for (String line : wrapText(LotmText.decode(pr.getString("hint")), w - 4)) {
                 g.drawString(this.font, Component.literal(line).withStyle(ChatFormatting.ITALIC), x + 4, y, TEXT_DIM, false);
                 y += this.font.lineHeight;
             }
@@ -1652,7 +1658,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
         if (pr.contains("rule")) {
             boolean first = true;
-            for (String para : pr.getString("rule").split("\n")) {
+            for (String para : LotmText.decode(pr.getString("rule")).split("\n")) {
                 for (String line : wrapText((first ? "▸ " : "  ") + para, w - 4)) {
                     g.drawString(this.font, line, x + 4, y, first ? TEXT_BODY : 0xFFC8BFA8, false);
                     y += this.font.lineHeight;
@@ -1665,10 +1671,11 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             ListTag readings = pr.getList("readings", Tag.TAG_STRING);
             int chosen = pr.getInt("reading");
             String text = chosen < 0
-                    ? "Reading: not chosen (see chat)"
-                    : "Reading: " + (chosen == 0 ? "upright" : "reversed") + (pr.getBoolean("readingChanged") ? "" : " (can change once)");
+                    ? LotmText.t("lotmcraft.text.acting_reading_not_chosen", "Reading: not chosen (see chat)")
+                    : LotmText.f("lotmcraft.text.acting_reading", "Reading: %s", (chosen == 0 ? LotmText.t("lotmcraft.text.acting_reading_upright", "upright") : LotmText.t("lotmcraft.text.acting_reading_reversed", "reversed"))
+                            + (pr.getBoolean("readingChanged") ? "" : LotmText.t("lotmcraft.text.acting_reading_can_change_once", " (can change once)")));
             if (chosen >= 0 && chosen < readings.size()) {
-                text = "Reading: " + readings.getString(chosen);
+                text = LotmText.f("lotmcraft.text.acting_reading", "Reading: %s", LotmText.decode(readings.getString(chosen)));
             }
             for (String line : wrapText(text, w - 4)) {
                 g.drawString(this.font, line, x + 4, y, 0xFFE0B860, false);
@@ -1677,6 +1684,17 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
 
         return y;
+    }
+
+    /** Anchor ids sent by the server (Anchors.use); the id itself is the English fallback. */
+    private static String anchorLabel(String id) {
+        return switch (id) {
+            case "bed" -> LotmText.t("lotmcraft.text.acting_anchor.bed", "bed");
+            case "cooked" -> LotmText.t("lotmcraft.text.acting_anchor.cooked", "cooked");
+            case "allies" -> LotmText.t("lotmcraft.text.acting_anchor.allies", "allies");
+            case "pathway" -> LotmText.t("lotmcraft.text.acting_anchor.pathway", "pathway");
+            default -> id;
+        };
     }
 
     // -------------------------------------------------------------- Allies drawer

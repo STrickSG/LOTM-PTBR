@@ -142,14 +142,14 @@ public final class ConvergenceCommand {
 
    private static void send(CommandSourceStack source, List<String> lines) {
       for (String line : lines) {
-         source.sendSuccess(() -> Component.literal(line), false);
+         source.sendSuccess(() -> de.jakob.lotm.util.LotmText.comp(line), false);
       }
    }
 
    private static int status(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
       ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
       int timer = ((BeyonderComponent)player.getData(ModAttachments.BEYONDER_COMPONENT)).getConvergenceTimer();
-      ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.literal("Convergence timer: " + ConvergenceHunt.time(timer)), false);
+      ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.convergence_command.convergence_timer", "Convergence timer: %s", de.jakob.lotm.util.LotmText.comp(ConvergenceHunt.time(timer))), false);
       send((CommandSourceStack)ctx.getSource(), ConvergenceHunt.describe(player));
       return 1;
    }
@@ -160,18 +160,18 @@ public final class ConvergenceCommand {
          int seq = BeyonderData.getSequence(player, false, true);
          String path = BeyonderData.getPathway(player);
          if (seq <= 0) {
-            ((CommandSourceStack)ctx.getSource()).sendFailure(Component.literal("Sequence 0 has no next sequence."));
+            ((CommandSourceStack)ctx.getSource()).sendFailure(Component.translatableWithFallback("lotmcraft.msg.convergence_command.sequence_0_has_no_next", "Sequence 0 has no next sequence."));
             return 0;
          } else {
             ConvergenceHunt.stop(player);
             if (!ConvergenceHunt.start(player, seq)) {
                ((CommandSourceStack)ctx.getSource())
                   .sendFailure(
-                     Component.literal(
-                        BeyonderData.playerMap.check(path, seq - 1, player.getUUID())
-                           ? "Limit for " + path + " seq " + (seq - 1) + " is not reached, a Convergence NPC spawns instead."
-                           : "Limit reached, but no findable " + path + " source of seq " + (seq - 1) + (seq > 1 ? " or " + (seq - 2) : "") + "."
-                     )
+                     BeyonderData.playerMap.check(path, seq - 1, player.getUUID())
+                        ? Component.translatableWithFallback("lotmcraft.msg.convergence_command.limit_for_seq_is_not_reached", "Limit for %s seq %s is not reached, a Convergence NPC spawns instead.", path, seq - 1)
+                        : (seq > 1
+                           ? Component.translatableWithFallback("lotmcraft.msg.convergence_command.limit_reached_no_findable_source_or", "Limit reached, but no findable %s source of seq %s or %s.", path, seq - 1, seq - 2)
+                           : Component.translatableWithFallback("lotmcraft.msg.convergence_command.limit_reached_no_findable_source", "Limit reached, but no findable %s source of seq %s.", path, seq - 1))
                   );
                return 0;
             } else {
@@ -180,7 +180,7 @@ public final class ConvergenceCommand {
             }
          }
       } else {
-         ((CommandSourceStack)ctx.getSource()).sendFailure(Component.literal(player.getGameProfile().getName() + " is not a Beyonder."));
+         ((CommandSourceStack)ctx.getSource()).sendFailure(Component.translatableWithFallback("lotmcraft.msg.corruption_commands.s_is_not_a_beyonder", "%s is not a Beyonder.", player.getGameProfile().getName()));
          return 0;
       }
    }
@@ -188,10 +188,10 @@ public final class ConvergenceCommand {
    private static int stop(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
       ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
       if (!ConvergenceHunt.stop(player)) {
-         ((CommandSourceStack)ctx.getSource()).sendFailure(Component.literal("No active hunt."));
+         ((CommandSourceStack)ctx.getSource()).sendFailure(Component.translatableWithFallback("lotmcraft.msg.convergence_command.no_active_hunt", "No active hunt."));
          return 0;
       } else {
-         ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.literal("Hunt stopped."), true);
+         ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.convergence_command.hunt_stopped", "Hunt stopped."), true);
          return 1;
       }
    }
@@ -200,7 +200,7 @@ public final class ConvergenceCommand {
       ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
       int ticks = (int)(DoubleArgumentType.getDouble(ctx, "minutes") * 20.0 * 60.0);
       if (!ConvergenceHunt.setTime(player, ticks / 20 * 20, inRange)) {
-         ((CommandSourceStack)ctx.getSource()).sendFailure(Component.literal("No active hunt."));
+         ((CommandSourceStack)ctx.getSource()).sendFailure(Component.translatableWithFallback("lotmcraft.msg.convergence_command.no_active_hunt", "No active hunt."));
          return 0;
       } else {
          send((CommandSourceStack)ctx.getSource(), ConvergenceHunt.describe(player));
@@ -212,7 +212,7 @@ public final class ConvergenceCommand {
       ServerPlayer player = EntityArgument.getPlayer(ctx, "player");
       int ticks = (int)(DoubleArgumentType.getDouble(ctx, "minutes") * 20.0 * 60.0);
       ((BeyonderComponent)player.getData(ModAttachments.BEYONDER_COMPONENT)).setConvergenceTimer(ticks);
-      ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.literal("Convergence timer set to " + ConvergenceHunt.time(ticks)), true);
+      ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.convergence_command.convergence_timer_set_to", "Convergence timer set to %s", de.jakob.lotm.util.LotmText.comp(ConvergenceHunt.time(ticks))), true);
       return 1;
    }
 
@@ -228,10 +228,10 @@ public final class ConvergenceCommand {
             total++;
             if (shown < 50) {
                shown++;
-               String holder = "";
+               Component holder = Component.empty();
                if (entry.holder != null) {
                   ServerPlayer online = server.getPlayerList().getPlayer(entry.holder);
-                  holder = " holder " + (online != null ? online.getGameProfile().getName() : entry.holder.toString());
+                  holder = Component.translatableWithFallback("lotmcraft.msg.convergence_command.holder", " holder %s", online != null ? online.getGameProfile().getName() : entry.holder.toString());
                }
 
                String line = entry.kind
@@ -244,15 +244,15 @@ public final class ConvergenceCommand {
                   + " "
                   + entry.dimension.location()
                   + " "
-                  + entry.pos.toShortString()
-                  + holder;
-               ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.literal(line), false);
+                  + entry.pos.toShortString();
+               Component holderText = holder;
+               ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.literal(line).append(holderText), false);
             }
          }
       }
 
       int count = total;
-      ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.literal(count + " tracked source(s)" + (count > 50 ? ", first 50 shown" : "")), false);
+      ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> (count > 50 ? Component.translatableWithFallback("lotmcraft.msg.convergence_command.tracked_sources_first_50", "%s tracked source(s), first 50 shown", count) : Component.translatableWithFallback("lotmcraft.msg.convergence_command.tracked_sources", "%s tracked source(s)", count)), false);
       return total;
    }
 
@@ -265,7 +265,7 @@ public final class ConvergenceCommand {
          int total = BeyonderData.playerMap.count(pathway, sequence);
          boolean free = BeyonderData.playerMap.check(pathway, sequence);
          ((CommandSourceStack)ctx.getSource())
-            .sendSuccess(() -> Component.literal(pathway + " seq " + sequence + ": " + total + " counted, slot " + (free ? "free" : "full")), false);
+            .sendSuccess(() -> (free ? Component.translatableWithFallback("lotmcraft.msg.convergence_command.seq_counted_slot_free", "%s seq %s: %s counted, slot free", pathway, sequence, total) : Component.translatableWithFallback("lotmcraft.msg.convergence_command.seq_counted_slot_full", "%s seq %s: %s counted, slot full", pathway, sequence, total)), false);
          return total;
       }
    }
@@ -273,7 +273,7 @@ public final class ConvergenceCommand {
    private static int placeNpcs(CommandContext<CommandSourceStack> ctx) {
       int placed = SlotHolders.place(((CommandSourceStack)ctx.getSource()).getServer());
       ((CommandSourceStack)ctx.getSource())
-         .sendSuccess(() -> Component.literal("Placed " + placed + " slot holder(s). They appear when their chunk loads."), true);
+         .sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.convergence_command.placed_slot_holders", "Placed %s slot holder(s). They appear when their chunk loads.", placed), true);
       return placed;
    }
 
@@ -284,15 +284,15 @@ public final class ConvergenceCommand {
          String pathway = StringArgumentType.getString(ctx, "pathway");
          int sequence = IntegerArgumentType.getInteger(ctx, "sequence");
          if (!BeyonderData.implementedPathways.contains(pathway)) {
-            ((CommandSourceStack)ctx.getSource()).sendFailure(Component.literal("Unknown pathway: " + pathway));
+            ((CommandSourceStack)ctx.getSource()).sendFailure(Component.translatableWithFallback("lotmcraft.msg.apotheosis_preview_command.unknown_pathway_s", "Unknown pathway: %s", pathway));
             return 0;
          } else if (!BeyonderData.playerMap.check(pathway, sequence)) {
-            ((CommandSourceStack)ctx.getSource()).sendFailure(Component.literal(pathway + " seq " + sequence + ": slot full."));
+            ((CommandSourceStack)ctx.getSource()).sendFailure(Component.translatableWithFallback("lotmcraft.msg.convergence_command.seq_slot_full", "%s seq %s: slot full.", pathway, sequence));
             return 0;
          } else {
             BeyonderNPCEntity npc = SlotHolders.spawnAt(((CommandSourceStack)ctx.getSource()).getLevel(), pathway, sequence, pos);
             ((CommandSourceStack)ctx.getSource())
-               .sendSuccess(() -> Component.literal("Spawned slot holder " + pathway + " seq " + sequence + " at " + npc.blockPosition().toShortString()), true);
+               .sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.convergence_command.spawned_slot_holder", "Spawned slot holder %s seq %s at %s", pathway, sequence, npc.blockPosition().toShortString()), true);
             return 1;
          }
       }
@@ -312,7 +312,7 @@ public final class ConvergenceCommand {
 
       for (GameProfile profile : GameProfileArgument.getGameProfiles(ctx, "player")) {
          OfflinePenalty.setOffline(((CommandSourceStack)ctx.getSource()).getServer(), profile.getId(), days);
-         ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.literal(profile.getName() + " counts as offline for " + days + " day(s)."), true);
+         ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.convergence_command.counts_as_offline_for", "%s counts as offline for %s day(s).", profile.getName(), days), true);
       }
 
       return 1;
@@ -321,7 +321,7 @@ public final class ConvergenceCommand {
    private static int clear(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
       for (GameProfile profile : GameProfileArgument.getGameProfiles(ctx, "player")) {
          OfflinePenalty.clear(((CommandSourceStack)ctx.getSource()).getServer(), profile.getId());
-         ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.literal("Cleared offline penalty records of " + profile.getName() + "."), true);
+         ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.convergence_command.cleared_offline_penalty_records", "Cleared offline penalty records of %s.", profile.getName()), true);
       }
 
       return 1;
@@ -329,7 +329,7 @@ public final class ConvergenceCommand {
 
    private static int run(CommandContext<CommandSourceStack> ctx) {
       OfflinePenalty.evaluate(((CommandSourceStack)ctx.getSource()).getServer());
-      ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.literal("Offline penalty check done."), true);
+      ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.convergence_command.offline_penalty_check_done", "Offline penalty check done."), true);
       return 1;
    }
 }

@@ -57,7 +57,7 @@ public class SunMajorEffects implements CorruptionEffectProvider {
             if (!player.isAlive()) return;
         }
         if (expelLocking(player)) {
-            AbilityUtil.sendActionBar(player, Component.literal("The sun purifies you, and a foreign characteristic is cast out.").withColor(0xffad33));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.sun_major_effects.the_sun_purifies_you_and_a", "The sun purifies you, and a foreign characteristic is cast out.").withColor(0xffad33));
             return;
         }
         Integer sequence = ExtraCharacteristics.pick(player, true);
@@ -112,12 +112,12 @@ public class SunMajorEffects implements CorruptionEffectProvider {
         String target = highestOther(player);
         if (target == null) {
             CorruptionTier sun = CorruptionManager.get(player).getPermanent().getOrDefault("sun", CorruptionTier.NONE);
-            AbilityUtil.sendActionBar(player, (sun.level() > 0 ? Component.literal("The sun does not purify its own corruption.") : Component.translatableWithFallback("lotmcraft.msg.sun_major_effects.there_is_no_corruption_to_purify", "There is no corruption to purify.")).withColor(0xffad33));
+            AbilityUtil.sendActionBar(player, (sun.level() > 0 ? Component.translatableWithFallback("lotmcraft.msg.sun_major_effects.the_sun_does_not_purify_its", "The sun does not purify its own corruption.") : Component.translatableWithFallback("lotmcraft.msg.sun_major_effects.there_is_no_corruption_to_purify", "There is no corruption to purify.")).withColor(0xffad33));
             return;
         }
         if (expelLocking(player)) {
             TriggerTimers.forget(player.getUUID(), TIMER);
-            AbilityUtil.sendActionBar(player, Component.literal("You purify yourself, and a foreign characteristic is cast out.").withColor(0xffad33));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.sun_major_effects.you_purify_yourself_and_a_foreign", "You purify yourself, and a foreign characteristic is cast out.").withColor(0xffad33));
             return;
         }
         Integer sequence = ExtraCharacteristics.pick(player, true);

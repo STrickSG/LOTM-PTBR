@@ -72,7 +72,7 @@ public class SpawnBeyonderCommand {
                 return 0;
             }
             if (questId != null && QuestRegistry.getQuest(questId) == null) {
-                source.sendFailure(Component.literal("Unknown quest: " + questId));
+                source.sendFailure(Component.translatableWithFallback("lotmcraft.msg.spawn_beyonder_command.unknown_quest", "Unknown quest: %s", String.valueOf(questId)));
                 return 0;
             }
 
@@ -83,11 +83,11 @@ public class SpawnBeyonderCommand {
 
             String quest = beyonder.getQuestId();
             net.minecraft.network.chat.MutableComponent message = Component.translatableWithFallback("lotmcraft.text.spawned_beyonder_with_pathway_and_sequence", "Spawned Beyonder with pathway: %s and sequence: %s", String.valueOf(pathway), String.valueOf(sequence));
-            if (!quest.isEmpty()) message.append(", offering quest: ").append(quest);
-            if (beyonder.hasTrades()) message.append(", with trades");
+            if (!quest.isEmpty()) message.append(Component.translatableWithFallback("lotmcraft.msg.spawn_beyonder_command.offering_quest", ", offering quest: %s", quest));
+            if (beyonder.hasTrades()) message.append(Component.translatableWithFallback("lotmcraft.msg.spawn_beyonder_command.with_trades", ", with trades"));
             source.sendSuccess(() -> message, false);
             if (hasQuest && quest.isEmpty()) {
-                source.sendFailure(Component.literal("No quest can be given by a Sequence " + sequence + " " + pathway + " Beyonder; pass a quest id to force one."));
+                source.sendFailure(Component.translatableWithFallback("lotmcraft.msg.spawn_beyonder_command.no_quest_can_be_given", "No quest can be given by a Sequence %s %s Beyonder; pass a quest id to force one.", sequence, pathway));
             }
 
             return 1;

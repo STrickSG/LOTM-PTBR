@@ -210,7 +210,7 @@ public class DefinitionScreen extends Screen {
          boolean hoveredRow = mouseY >= rowY && mouseY < rowY + 20 - 2;
          String name = this.font.plainSubstrByWidth(label(row).getString(), 138);
          graphics.drawString(this.font, name, x + 8, rowY + 5, row.steps() == 0 ? 13421772 : 8969727);
-         String value = row.value().isEmpty() ? this.state(row) : row.value();
+         String value = row.value().isEmpty() ? this.state(row) : de.jakob.lotm.util.LotmText.decode(row.value());
          graphics.drawString(this.font, this.font.plainSubstrByWidth(value, 150), x + 152, rowY + 5, 12303291);
          if (row.steps() > row.min()) {
             this.button(graphics, this.minusX(), rowY, 16, "-", 16777215, hoveredRow && mouseX >= this.minusX() && mouseX < this.minusX() + 16);

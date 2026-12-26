@@ -19,6 +19,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -106,7 +107,7 @@ public final class TroubleInteractions {
          ServerLevel level = p.serverLevel();
          long var14 = level.getGameTime();
          if (target instanceof AbstractVillager && target.getPersistentData().getLong("lotm_shaken_until") > var14 && !p.isShiftKeyDown()) {
-            AbilityUtil.sendActionBar(p, Component.literal("They are too shaken to trade today.").withStyle(ChatFormatting.GRAY));
+            AbilityUtil.sendActionBar(p, Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.they_are_too_shaken", "They are too shaken to trade today.").withStyle(ChatFormatting.GRAY));
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
             return;
@@ -124,7 +125,7 @@ public final class TroubleInteractions {
             if (!handled && t != null && t.type == Trouble.Type.STRANDED && t.following == null) {
                t.following = p.getUUID();
                t.touch(p.getUUID(), "escort", var14);
-               AbilityUtil.sendActionBar(p, Component.literal("They follow you.").withStyle(ChatFormatting.GRAY));
+               AbilityUtil.sendActionBar(p, Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.they_follow_you", "They follow you.").withStyle(ChatFormatting.GRAY));
                handled = true;
             }
 
@@ -352,7 +353,7 @@ public final class TroubleInteractions {
          t.dreamEntered.add(p.getUUID());
          t.info.putUUID("dreamcure", p.getUUID());
          AbilityUtil.sendActionBar(
-            p, Component.literal("You weave them a healing dream. They will wake cured.").withStyle(ChatFormatting.LIGHT_PURPLE)
+            p, Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.you_weave_them_a_healing_dream", "You weave them a healing dream. They will wake cured.").withStyle(ChatFormatting.LIGHT_PURPLE)
          );
          return;
       }
@@ -444,10 +445,10 @@ public final class TroubleInteractions {
          }
 
          t.answers.putIfAbsent(p.getUUID(), how);
-         p.sendSystemMessage(Component.literal(answerText(level, s, t)).withStyle(new ChatFormatting[]{ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC}));
+         p.sendSystemMessage(answerText(level, s, t).withStyle(new ChatFormatting[]{ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC}));
          if (!how.equals("watch") && !how.equals("read")) {
             p.sendSystemMessage(
-               Component.literal(t.selfResolve ? "Left alone, this ends well." : "Left alone, this ends badly.")
+               (t.selfResolve ? Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.left_alone_this_ends_well", "Left alone, this ends well.") : Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.left_alone_this_ends_badly", "Left alone, this ends badly."))
                   .withStyle(new ChatFormatting[]{ChatFormatting.DARK_PURPLE, ChatFormatting.ITALIC})
             );
          }
@@ -472,35 +473,38 @@ public final class TroubleInteractions {
       }
    }
 
-   static String answerText(ServerLevel level, LivingEntity s, Trouble t) {
+   static MutableComponent answerText(ServerLevel level, LivingEntity s, Trouble t) {
       Vec3 to = Vec3.atCenterOf(t.answerPos).subtract(s.position());
-      String dir = direction(to);
+      Component dir = direction(to);
       int dist = (int)Math.round(Math.sqrt(to.x * to.x + to.z * to.z));
-      String item = t.item.isEmpty() ? "" : t.item.getHoverName().getString();
+      Component item = t.item.isEmpty() ? Component.empty() : t.item.getHoverName();
 
       return switch (t.type) {
-         case LOST -> "The " + item + " lies " + dist + " blocks to the " + dir + (t.info.getBoolean("buried") ? ", buried in a chest." : ", in a chest.");
-         case WANTING -> "They long for " + item + ".";
-         case SICK -> "Only " + item + " will cure them (or a healer's hand).";
+         case LOST -> t.info.getBoolean("buried")
+            ? Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.lost_buried", "The %s lies %s blocks to the %s, buried in a chest.", item, dist, dir)
+            : Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.lost_in_chest", "The %s lies %s blocks to the %s, in a chest.", item, dist, dir);
+         case WANTING -> Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.they_long_for", "They long for %s.", item);
+         case SICK -> Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.only_will_cure_them", "Only %s will cure them (or a healer's hand).", item);
          case THREATENED -> {
             long in = Math.max(0L, t.threatAt - level.getGameTime());
-            yield t.info.getInt("count")
-               + " "
-               + t.info.getString("mob")
-               + "s will come from the "
-               + dir
-               + (in > 0L ? " in about " + Math.max(1L, in / 1200L) + " minutes." : " - they are already here.");
+            String mob = t.info.getString("mob");
+            Component mobs = Component.translatableWithFallback("lotmcraft.text.trouble_interactions.mobs." + mob, mob + "s");
+            yield in > 0L
+               ? Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.threat_will_come", "%s %s will come from the %s in about %s minutes.", t.info.getInt("count"), mobs, dir, Math.max(1L, in / 1200L))
+               : Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.threat_already_here", "%s %s will come from the %s - they are already here.", t.info.getInt("count"), mobs, dir);
          }
-         case STRANDED -> "Home lies " + dist + " blocks to the " + dir + ".";
-         case DISPUTE -> ("subject".equals(t.info.getString("strong")) ? s.getName().getString() : "the other one") + " has the better claim.";
+         case STRANDED -> Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.home_lies", "Home lies %s blocks to the %s.", dist, dir);
+         case DISPUTE -> "subject".equals(t.info.getString("strong"))
+            ? Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.has_the_better_claim", "%s has the better claim.", s.getName())
+            : Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.the_other_one_has_the_better_claim", "the other one has the better claim.");
       };
    }
 
-   private static String direction(Vec3 v) {
+   private static Component direction(Vec3 v) {
       double a = Math.toDegrees(Math.atan2(-v.x, v.z));
       String[] dirs = new String[]{"south", "south-west", "west", "north-west", "north", "north-east", "east", "south-east"};
       int i = (int)Math.round((a % 360.0 + 360.0) % 360.0 / 45.0) % 8;
-      return dirs[i];
+      return Component.translatableWithFallback("lotm.hermit.direction." + dirs[i].replace('-', '_'), dirs[i]);
    }
 
    static void watchTick(ServerLevel level, LivingEntity s, Trouble t) {
@@ -509,13 +513,13 @@ public final class TroubleInteractions {
             if (!(p.distanceTo(s) > 16.0F) && !t.answers.containsKey(p.getUUID()) && lookedAt(p, 16.0) == s) {
                int w = t.watched.merge(p.getUUID(), 20, Integer::sum);
                if (w >= 1200) {
-                  p.sendSystemMessage(Component.literal("You've worked it out: they are " + switch (t.type) {
-                     case LOST -> "looking for something they lost.";
-                     case WANTING -> "wishing for " + t.item.getHoverName().getString() + ".";
-                     case SICK -> "ill.";
-                     case THREATENED -> "afraid of something coming tonight.";
-                     case STRANDED -> "lost, far from home.";
-                     case DISPUTE -> "quarrelling with a neighbour.";
+                  p.sendSystemMessage((switch (t.type) {
+                     case LOST -> Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.worked_out_lost", "You've worked it out: they are looking for something they lost.");
+                     case WANTING -> Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.worked_out_wanting", "You've worked it out: they are wishing for %s.", t.item.getHoverName());
+                     case SICK -> Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.worked_out_sick", "You've worked it out: they are ill.");
+                     case THREATENED -> Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.worked_out_threatened", "You've worked it out: they are afraid of something coming tonight.");
+                     case STRANDED -> Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.worked_out_stranded", "You've worked it out: they are lost, far from home.");
+                     case DISPUTE -> Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.worked_out_dispute", "You've worked it out: they are quarrelling with a neighbour.");
                   }).withStyle(new ChatFormatting[]{ChatFormatting.AQUA, ChatFormatting.ITALIC}));
                   t.answers.put(p.getUUID(), "watch");
                   ActingCtx ctx = new ActingCtx(p, "trouble_divined");
@@ -534,7 +538,7 @@ public final class TroubleInteractions {
       for (LivingEntity s : TroubleManager.activeNear(p.serverLevel(), p.position(), 16.0)) {
          Trouble t = TroubleManager.of(s);
          if (t != null && !t.answers.containsKey(p.getUUID())) {
-            p.sendSystemMessage(Component.literal("Between the lines you find what " + s.getName().getString() + " needs:").withStyle(ChatFormatting.AQUA));
+            p.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.trouble_interactions.between_the_lines_you_find", "Between the lines you find what %s needs:", s.getName()).withStyle(ChatFormatting.AQUA));
             reveal(p, s, t, "read", "");
             return;
          }

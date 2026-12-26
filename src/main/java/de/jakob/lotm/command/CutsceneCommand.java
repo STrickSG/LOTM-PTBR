@@ -110,7 +110,7 @@ public class CutsceneCommand {
       ResourceLocation id = resolve(ctx);
       CutsceneDefinition def = CutsceneManager.get(id);
       if (def == null) {
-         source.sendFailure(Component.literal("No cutscene " + id + " - is the file in data/<namespace>/cutscenes/ and did you /reload?"));
+         source.sendFailure(Component.translatableWithFallback("lotmcraft.msg.cutscene_command.no_cutscene_is_the_file_in", "No cutscene %s - is the file in data/<namespace>/cutscenes/ and did you /reload?", id.toString()));
          return 0;
       } else {
          CutsceneDefinition.Audience who = audience == null ? def.audience() : CutsceneDefinition.Audience.of(audience);
@@ -123,17 +123,8 @@ public class CutsceneCommand {
 
          int n = (int)shown.stream().distinct().count();
          source.sendSuccess(
-            () -> Component.literal(
-               "Playing "
-                  + id
-                  + " ("
-                  + def.duration()
-                  + " ticks, "
-                  + who.id()
-                  + (who == CutsceneDefinition.Audience.RADIUS ? " " + r : "")
-                  + ") for "
-                  + n
-                  + " player(s)"
+            () -> Component.translatableWithFallback("lotmcraft.msg.cutscene_command.playing_ticks_for_players", "Playing %s (%s ticks, %s) for %s player(s)",
+               id.toString(), def.duration(), who.id() + (who == CutsceneDefinition.Audience.RADIUS ? " " + r : ""), n
             ),
             false
          );
@@ -146,27 +137,27 @@ public class CutsceneCommand {
       ResourceLocation id = resolve(ctx);
       CutsceneDefinition def = CutsceneManager.get(id);
       if (def == null) {
-         source.sendFailure(Component.literal("No cutscene " + id));
+         source.sendFailure(Component.translatableWithFallback("lotmcraft.msg.cutscene_command.no_cutscene", "No cutscene %s", id.toString()));
          return 0;
       } else {
          Vec3 pos = Vec3Argument.getVec3(ctx, "pos");
          ServerPlayer subject = source.getPlayer();
          List<ServerPlayer> shown = CutsceneManager.play(id, def, source.getLevel(), pos, yaw, subject, def.audience(), def.radius());
-         source.sendSuccess(() -> Component.literal("Playing " + id + " at " + pos + " for " + shown.size() + " player(s)"), false);
+         source.sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.cutscene_command.playing_at_for_players", "Playing %s at %s for %s player(s)", id.toString(), String.valueOf(pos), shown.size()), false);
          return shown.size();
       }
    }
 
    private static int stop(CommandContext<CommandSourceStack> ctx, Collection<ServerPlayer> players) throws CommandSyntaxException {
       players.forEach(CutsceneManager::stop);
-      ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.literal("Stopped cutscenes for " + players.size() + " player(s)"), false);
+      ((CommandSourceStack)ctx.getSource()).sendSuccess(() -> Component.translatableWithFallback("lotmcraft.msg.cutscene_command.stopped_cutscenes_for_players", "Stopped cutscenes for %s player(s)", players.size()), false);
       return players.size();
    }
 
    private static int list(CommandContext<CommandSourceStack> ctx) {
       List<String> ids = CutsceneManager.ids().stream().<String>map(ResourceLocation::toString).sorted().toList();
       ((CommandSourceStack)ctx.getSource())
-         .sendSuccess(() -> Component.literal(ids.isEmpty() ? "No cutscenes loaded" : ids.size() + " cutscene(s): " + String.join(", ", ids)), false);
+         .sendSuccess(() -> (ids.isEmpty() ? Component.translatableWithFallback("lotmcraft.msg.cutscene_command.no_cutscenes_loaded", "No cutscenes loaded") : Component.translatableWithFallback("lotmcraft.msg.cutscene_command.cutscenes_list", "%s cutscene(s): %s", ids.size(), String.join(", ", ids))), false);
       return ids.size();
    }
 }

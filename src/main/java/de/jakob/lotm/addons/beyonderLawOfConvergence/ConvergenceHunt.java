@@ -25,6 +25,7 @@ import java.util.UUID;
 import java.util.Map.Entry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import de.jakob.lotm.util.LotmText;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -211,30 +212,30 @@ public final class ConvergenceHunt {
       List<String> lines = new ArrayList<>();
       ConvergenceHunt.Hunt hunt = CharacteristicTracker.get(player.server).hunts.get(player.getUUID());
       if (hunt == null) {
-         lines.add("No active hunt.");
+         lines.add(LotmText.k("lotmcraft.msg.convergence_hunt.no_active_hunt", "No active hunt."));
          return lines;
       } else {
-         lines.add("Target: " + hunt.target);
+         lines.add(LotmText.k("lotmcraft.msg.convergence_hunt.target", "Target: %s", hunt.target));
          if (hunt.target.startsWith("item:")) {
             CharacteristicTracker.Entry entry = CharacteristicTracker.get(player.server).entry(UUID.fromString(hunt.target.substring(5)));
             if (entry != null) {
-               lines.add("Source: " + entry.kind + " " + entry.pathway + " seq " + entry.sequence + " (" + entry.state + ")");
+               lines.add(LotmText.k("lotmcraft.msg.convergence_hunt.source", "Source: %s %s seq %s (%s)", entry.kind, entry.pathway, entry.sequence, entry.state));
             }
          }
 
          ConvergenceHunt.Location location = locate(player.server, hunt.target);
-         lines.add("Location: " + (location == null ? "unknown" : location.dimension().location() + " " + location.pos().toShortString()));
-         lines.add("Hunting for: " + time(hunt.ticks) + ", range after " + time(72000L));
-         lines.add("Range: " + (hunt.ranged ? "chunks x " + hunt.minX + ".." + hunt.maxX + ", z " + hunt.minZ + ".." + hunt.maxZ : "not yet"));
-         lines.add("Inside range for: " + time(hunt.inRange) + ", exact after " + time(24000L));
-         lines.add("Exact: " + hunt.exact);
+         lines.add(LotmText.k("lotmcraft.msg.convergence_hunt.location", "Location: %s", location == null ? LotmText.k("lotmcraft.msg.convergence_hunt.unknown", "unknown") : location.dimension().location() + " " + location.pos().toShortString()));
+         lines.add(LotmText.k("lotmcraft.msg.convergence_hunt.hunting_for", "Hunting for: %s, range after %s", time(hunt.ticks), time(72000L)));
+         lines.add(LotmText.k("lotmcraft.msg.convergence_hunt.range", "Range: %s", hunt.ranged ? LotmText.k("lotmcraft.msg.convergence_hunt.range_chunks", "chunks x %s..%s, z %s..%s", hunt.minX, hunt.maxX, hunt.minZ, hunt.maxZ) : LotmText.k("lotmcraft.msg.convergence_hunt.not_yet", "not yet")));
+         lines.add(LotmText.k("lotmcraft.msg.convergence_hunt.inside_range_for", "Inside range for: %s, exact after %s", time(hunt.inRange), time(24000L)));
+         lines.add(LotmText.k("lotmcraft.msg.convergence_hunt.exact", "Exact: %s", hunt.exact));
          ServerPlayer hunted = holder(player.server, hunt.target);
          if (hunted != null) {
-            lines.add("Holder " + hunted.getGameProfile().getName() + " divinable: " + divinable(player, hunted));
+            lines.add(LotmText.k("lotmcraft.msg.convergence_hunt.holder_divinable", "Holder %s divinable: %s", hunted.getGameProfile().getName(), divinable(player, hunted)));
          }
 
          if (location != null) {
-            lines.add("Hidden by domain/dimension: " + hidden(location));
+            lines.add(LotmText.k("lotmcraft.msg.convergence_hunt.hidden_by_domain_dimension", "Hidden by domain/dimension: %s", hidden(location)));
          }
 
          return lines;

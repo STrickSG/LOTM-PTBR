@@ -51,7 +51,7 @@ public class KnowledgeWhiteTowerCommand {
       float amount = FloatArgumentType.getFloat(context, "amount");
       List<String> pathways = "all".equals(pathway) ? BeyonderData.implementedPathways : List.of(pathway);
       if (!"all".equals(pathway) && !BeyonderData.implementedPathways.contains(pathway)) {
-         source.sendFailure(Component.literal("Unknown pathway: " + pathway));
+         source.sendFailure(Component.translatableWithFallback("lotmcraft.msg.apotheosis_preview_command.unknown_pathway_s", "Unknown pathway: %s", pathway));
          return 0;
       } else {
          for (ServerPlayer player : targets) {
@@ -65,9 +65,12 @@ public class KnowledgeWhiteTowerCommand {
             player.syncData(ModAttachments.KNOWLEDGE);
          }
 
-         String verb = set ? "Set" : "Added";
+         String amountText = String.format(Locale.ROOT, "%.1f", amount);
          source.sendSuccess(
-            () -> Component.literal(String.format(Locale.ROOT, "%s %.1f Knowledge of %s for %d player(s)", verb, amount, pathway, targets.size())), true
+            () -> set
+               ? Component.translatableWithFallback("lotmcraft.msg.knowledge_white_tower_command.set_knowledge", "Set %s Knowledge of %s for %s player(s)", amountText, pathway, targets.size())
+               : Component.translatableWithFallback("lotmcraft.msg.knowledge_white_tower_command.added_knowledge", "Added %s Knowledge of %s for %s player(s)", amountText, pathway, targets.size()),
+            true
          );
          return targets.size();
       }
