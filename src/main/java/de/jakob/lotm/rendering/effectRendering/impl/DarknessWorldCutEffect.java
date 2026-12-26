@@ -2,7 +2,7 @@ package de.jakob.lotm.rendering.effectRendering.impl;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import de.jakob.lotm.beyonders.abilities.darkness.SwordOfDarknessTiming;
+import de.jakob.lotm.beyonders.abilities.darkness.handlers.SwordOfDarknessTiming;
 import de.jakob.lotm.rendering.effectRendering.ActiveEffect;
 import de.jakob.lotm.util.data.Location;
 import net.minecraft.client.Minecraft;
@@ -35,7 +35,7 @@ public class DarknessWorldCutEffect extends ActiveEffect {
     private final Random rng = new Random();
     private final List<Mote> motes = new ArrayList<>();
     private boolean inited, landedSpawned;
-    private Vec3 start, end, dir, lateral;
+    private Vec3 start, end, dir, lateral, slashUp;
     private double travel;
     private float travelTicks;
     private float lastPartial;
@@ -54,6 +54,7 @@ public class DarknessWorldCutEffect extends ActiveEffect {
         dir = d.scale(1 / travel);
         Vec3 lat = dir.cross(new Vec3(0, 1, 0));
         lateral = lat.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : lat.normalize();
+        slashUp = lateral.cross(dir).normalize();
         travelTicks = (float) (travel / SwordOfDarknessTiming.SLASH_SPEED);
     }
 
@@ -74,7 +75,7 @@ public class DarknessWorldCutEffect extends ActiveEffect {
         if (t < travelTicks) {
             for (int i = 0; i < 3 && motes.size() < MAX_MOTES; i++) {
                 Mote m = new Mote();
-                m.pos = center.add(0, (rng.nextDouble() * 2 - 1) * hh, 0).add(lateral.scale(rng.nextGaussian() * 0.3));
+                m.pos = center.add(slashUp.scale((rng.nextDouble() * 2 - 1) * hh)).add(lateral.scale(rng.nextGaussian() * 0.3));
                 m.prev = m.pos;
                 m.vel = lateral.scale(rng.nextGaussian() * 0.04).add(0, rng.nextGaussian() * 0.012, 0).add(dir.scale(0.02));
                 m.size = 0.08f + rng.nextFloat() * 0.08f;
@@ -87,7 +88,7 @@ public class DarknessWorldCutEffect extends ActiveEffect {
             landedSpawned = true;
             for (int i = 0; i < 30 && motes.size() < MAX_MOTES + 20; i++) {
                 Mote m = new Mote();
-                m.pos = end.add(0, (rng.nextDouble() * 2 - 1) * hh * 0.9, 0);
+                m.pos = end.add(slashUp.scale((rng.nextDouble() * 2 - 1) * hh * 0.9));
                 m.prev = m.pos;
                 double ang = rng.nextDouble() * Math.PI * 2, sp = 0.04 + rng.nextDouble() * 0.09;
                 m.vel = new Vec3(Math.cos(ang) * sp, (rng.nextDouble() - 0.5) * 0.03, Math.sin(ang) * sp);
@@ -99,7 +100,7 @@ public class DarknessWorldCutEffect extends ActiveEffect {
             }
             for (int i = 0; i < 4; i++) {
                 Mote m = new Mote();
-                m.pos = end.add(lateral.scale((rng.nextDouble() - 0.5) * 1.2)).add(0, (rng.nextDouble() - 0.5) * 6, 0);
+                m.pos = end.add(lateral.scale((rng.nextDouble() - 0.5) * 1.2)).add(slashUp.scale((rng.nextDouble() - 0.5) * 6));
                 m.prev = m.pos;
                 m.vel = new Vec3(rng.nextGaussian() * 0.004, 0.012, rng.nextGaussian() * 0.004);
                 m.size = 0.2f;
@@ -141,7 +142,7 @@ public class DarknessWorldCutEffect extends ActiveEffect {
         double dist = Math.min(travel, SwordOfDarknessTiming.SLASH_SPEED * tick);
         boolean landed = tick >= travelTicks;
         float since = landed ? tick - travelTicks : -1;
-        Vec3 up = new Vec3(0, 1, 0);
+        Vec3 up = slashUp;
         int light = 0xF000F0;
         Vec3 n = up;
         float u = 0.5f / CELLS;
@@ -160,8 +161,8 @@ public class DarknessWorldCutEffect extends ActiveEffect {
                         0.01f, 0.01f, 0.03f, a, u, 0.5f, light, n);
             }
 
-            if (!glowPass) lens(dark, m, center, lateral, 1.5f * collapse, 0.01f, 0.01f, 0.03f, 0.95f, light, u);
-            if (glowPass) lens(glow, m, center, lateral, 0.5f * collapse, 0.72f, 0.66f, 1f, 0.85f, light, u);
+            if (!glowPass) lens(dark, m, center, lateral, slashUp, 1.5f * collapse, 0.01f, 0.01f, 0.03f, 0.95f, light, u);
+            if (glowPass) lens(glow, m, center, lateral, slashUp, 0.5f * collapse, 0.72f, 0.66f, 1f, 0.85f, light, u);
         }
 
         if (landed) {
@@ -170,10 +171,10 @@ public class DarknessWorldCutEffect extends ActiveEffect {
             float w = 2.2f * (1 - (1 - g) * (1 - g) * (1 - g)) * (1 - close) + 0.02f;
             float a = 1f - 0.7f * close;
             if (since < 40) {
-                if (!glowPass) lens(dark, m, end, lateral, w, 0.01f, 0.01f, 0.03f, 0.95f * a, light, u);
-                if (!glowPass) lens(dark, m, end, dir, w * 0.6f, 0.01f, 0.01f, 0.03f, 0.9f * a, light, u);
-                if (glowPass) lens(glow, m, end, lateral, w * 0.28f, 0.72f, 0.66f, 1f, 0.8f * a, light, u);
-                if (glowPass) lens(glow, m, end, dir, w * 0.2f, 0.72f, 0.66f, 1f, 0.7f * a, light, u);
+                if (!glowPass) lens(dark, m, end, lateral, slashUp, w, 0.01f, 0.01f, 0.03f, 0.95f * a, light, u);
+                if (!glowPass) lens(dark, m, end, dir, slashUp, w * 0.6f, 0.01f, 0.01f, 0.03f, 0.9f * a, light, u);
+                if (glowPass) lens(glow, m, end, lateral, slashUp, w * 0.28f, 0.72f, 0.66f, 1f, 0.8f * a, light, u);
+                if (glowPass) lens(glow, m, end, dir, slashUp, w * 0.2f, 0.72f, 0.66f, 1f, 0.7f * a, light, u);
             }
         }
 
@@ -197,17 +198,17 @@ public class DarknessWorldCutEffect extends ActiveEffect {
         buffers.endBatch(glowPass ? RenderType.entityTranslucentEmissive(ATLAS) : RenderType.entityTranslucent(ATLAS));
     }
 
-    private static void lens(VertexConsumer vc, Matrix4f m, Vec3 center, Vec3 across, float wmax,
+    private static void lens(VertexConsumer vc, Matrix4f m, Vec3 center, Vec3 across, Vec3 up, float wmax,
                              float r, float g, float b, float alpha, int light, float u) {
         if (wmax <= 0.001f || alpha <= 0.01f) return;
         double hh = SwordOfDarknessTiming.SLASH_HALF_HEIGHT;
-        Vec3 n = new Vec3(0, 1, 0);
+        Vec3 n = up;
         for (int j = 0; j < LENS_SECTIONS; j++) {
             double y0 = -hh + 2 * hh * j / LENS_SECTIONS, y1 = -hh + 2 * hh * (j + 1) / LENS_SECTIONS;
             double w0 = wmax * Math.pow(Math.max(0, 1 - (y0 / hh) * (y0 / hh)), 0.5);
             double w1 = wmax * Math.pow(Math.max(0, 1 - (y1 / hh) * (y1 / hh)), 0.5);
-            Vec3 a = center.add(across.scale(w0)).add(0, y0, 0), bb = center.subtract(across.scale(w0)).add(0, y0, 0);
-            Vec3 c = center.subtract(across.scale(w1)).add(0, y1, 0), d = center.add(across.scale(w1)).add(0, y1, 0);
+            Vec3 a = center.add(across.scale(w0)).add(up.scale(y0)), bb = center.subtract(across.scale(w0)).add(up.scale(y0));
+            Vec3 c = center.subtract(across.scale(w1)).add(up.scale(y1)), d = center.add(across.scale(w1)).add(up.scale(y1));
             BoneSwordsOfDarknessEffect.quad(vc, m, a, bb, c, d, r, g, b, alpha, u, 0.5f, light, n);
         }
     }

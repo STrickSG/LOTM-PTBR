@@ -30,9 +30,9 @@ public class UnshadowedSpearAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 2, 3, 4));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(5000f, 2500f, 1500f, 1000f, 970f));
+        dynamicSpirituality = new LinkedList<>(List.of(5000f, 1780f, 890f, 440f, 350f));
 
-        baseDamage = 12f;
+        baseDamage = 23.5f;
     }
 
     @Override

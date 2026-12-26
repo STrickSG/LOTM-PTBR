@@ -19,6 +19,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 import java.util.List;
+import java.util.Locale;
 
 @OnlyIn(Dist.CLIENT)
 public final class BrassUi {
@@ -68,6 +69,8 @@ public final class BrassUi {
     public static final int BRASS_RGB = 0xD9A94F;
 
     public static final int FRAME_BORDER = 12;
+
+    private static boolean renderingPortrait;
 
     public static void reset() {
         RenderSystem.setShaderColor(1f, 1f, 1f, 1f);
@@ -230,16 +233,29 @@ public final class BrassUi {
                 .append(" " + sequence);
     }
 
+    public static boolean isRenderingPortrait() {
+        return renderingPortrait;
+    }
+
     public static void portrait(GuiGraphics g, LivingEntity entity, int x1, int y1, int x2, int y2, float mouseX, float mouseY) {
         if (entity == null) return;
         float size = Math.max(entity.getBbHeight(), entity.getBbWidth() * 1.2f);
         int scale = (int) Mth.clamp((y2 - y1) * 0.78f / Math.max(0.3f, size), 4, 120);
-        InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, scale, 0.0625f, mouseX, mouseY, entity);
+        portraitAt(g, entity, x1, y1, x2, y2, scale, mouseX, mouseY);
+    }
+
+    public static void portraitAt(GuiGraphics g, LivingEntity entity, int x1, int y1, int x2, int y2, int scale, float mouseX, float mouseY) {
+        renderingPortrait = true;
+        try {
+            InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, scale, 0.0625f, mouseX, mouseY, entity);
+        } finally {
+            renderingPortrait = false;
+        }
     }
 
     public static void monogram(GuiGraphics g, Font font, String name, int x, int y, int w, int h, int rgb) {
         g.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0x30000000 | rgb);
-        String letter = name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase();
+        String letter = name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT);
         g.pose().pushPose();
         g.pose().translate(x + w / 2f, y + h / 2f, 0);
         g.pose().scale(2f, 2f, 1f);

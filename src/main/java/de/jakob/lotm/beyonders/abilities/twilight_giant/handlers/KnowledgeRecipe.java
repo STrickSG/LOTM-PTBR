@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.twilight_giant.handlers;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.addons.beyonderLawOfConvergence.CharacteristicTracker;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.KnowledgeAbility;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
@@ -110,7 +111,7 @@ public class KnowledgeRecipe extends CustomRecipe {
         PotionRecipe recipe = recipeItem.getRecipe();
         if (!matches(recipe, ingredients)) return ItemStack.EMPTY;
         BeyonderPotion expected = recipe.potion();
-        if (!BeyonderData.playerMap.check(expected.getPathway(), expected.getSequence())) return ItemStack.EMPTY;
+        if (!BeyonderData.playerMap.check(expected.getPathway(), expected.getSequence(), null, CharacteristicTracker.ids(ingredients))) return ItemStack.EMPTY;
         return new ItemStack(expected);
     }
 

@@ -7,6 +7,7 @@ import de.jakob.lotm.beyonders.abilities.abyss.contract.handler.NpcDesire;
 import de.jakob.lotm.beyonders.abilities.abyss.contract.registry.PendingReleaseRegistry;
 import de.jakob.lotm.beyonders.abilities.abyss.contract.registry.SoulOwnershipRegistry;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.network.chat.Component;
@@ -25,6 +26,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.ServerChatEvent;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
@@ -32,6 +34,7 @@ import java.util.UUID;
 public class ContractAbility extends SelectableAbility {
 
     public static final Map<UUID, PendingProposal> pendingProposals = new HashMap<>();
+    public static final String CONTRACT_BUILDER = "contract_builder";
 
     public record PendingProposal(UUID casterUUID, ContractData data) {}
     public ContractAbility(String id) {
@@ -63,6 +66,7 @@ public class ContractAbility extends SelectableAbility {
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
         if (abilityIndex == 0) {
             if (level.isClientSide) {ContractScreenHandler.open(entity.isShiftKeyDown());}
+            else if (entity instanceof ServerPlayer player) {PendingSelectionRequests.arm(player, CONTRACT_BUILDER, 12000);}
             return;
         }
         if (level.isClientSide || !(entity instanceof ServerPlayer player)) {return;}
@@ -90,7 +94,7 @@ public class ContractAbility extends SelectableAbility {
     public static void onChatMessage(ServerChatEvent event) {
         ServerPlayer player = event.getPlayer();
         if (!pendingProposals.containsKey(player.getUUID())) {return;}
-        String msg = event.getRawText().trim().toLowerCase();
+        String msg = event.getRawText().trim().toLowerCase(Locale.ROOT);
         if (msg.equals("accept")) {
             event.setCanceled(true);
             acceptProposal(player);

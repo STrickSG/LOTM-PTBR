@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.acting;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.boss.BossRegistry;
+import de.jakob.lotm.events.custom.ArtifactUsedEvent;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -19,6 +20,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -30,6 +33,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -45,9 +49,11 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class ActingEventHandler {
@@ -159,6 +165,15 @@ public class ActingEventHandler {
             MobEffects.WATER_BREATHING,"drink_water_breathing_potion"
     );
 
+    private static final Set<Item> REDSTONE_DEVICES = Set.of(
+            Items.REPEATER, Items.COMPARATOR, Items.PISTON, Items.STICKY_PISTON, Items.OBSERVER, Items.DISPENSER,
+            Items.DROPPER, Items.HOPPER, Items.REDSTONE_LAMP, Items.DAYLIGHT_DETECTOR, Items.TARGET, Items.CRAFTER
+    );
+
+    private static final Set<Item> METAL_BLOCKS = Set.of(Items.IRON_BLOCK, Items.GOLD_BLOCK, Items.COPPER_BLOCK, Items.NETHERITE_BLOCK);
+
+    private static final Map<UUID, Integer> SKY_WATCH = new ConcurrentHashMap<>();
+
     private static final Set<UUID> WATCHED_DUSK = new HashSet<>();
     private static final Set<UUID> SLEPT_TONIGHT = new HashSet<>();
 
@@ -176,6 +191,9 @@ public class ActingEventHandler {
             if (blockEvent != null) fire(player, blockEvent);
 
             if (block instanceof FlowerPotBlock) fire(player, "interact_flower_pot");
+
+            if (event.getLevel().getBlockEntity(event.getPos()) instanceof RandomizableContainerBlockEntity container && container.getLootTable() != null)
+                fire(player, "open_loot_chest");
 
             if (clickedBlock.is(Blocks.SWEET_BERRY_BUSH)
                     && clickedBlock.getValue(SweetBerryBushBlock.AGE) > 1
@@ -246,7 +264,7 @@ public class ActingEventHandler {
     public static void onAbilityUse(AbilityUsedEvent event) {
         if (!(event.getEntity() instanceof Player player) || event.getAbility() == null) return;
 
-        String id = String.valueOf(event.getAbility().getId()).toLowerCase();
+        String id = String.valueOf(event.getAbility().getId()).toLowerCase(Locale.ROOT);
         if (id.startsWith("use_")) id = id.substring(4);
 
         fire(player, "use_" + id);
@@ -301,6 +319,11 @@ public class ActingEventHandler {
         if (item.is(Items.BONE_MEAL))       act(player, "craft_bonemeal");
         if (item.is(Items.ENDER_EYE))       act(player, "craft_ender_eye");
         if (item.is(Items.ENDER_CHEST))     act(player, "craft_ender_chest");
+        if (item.is(Items.ENCHANTING_TABLE)) act(player, "craft_enchanting_table");
+        if (item.is(Items.LECTERN))         act(player, "craft_lectern");
+        if (item.is(Items.ANVIL))           act(player, "craft_anvil");
+        if (REDSTONE_DEVICES.contains(item.getItem())) act(player, "craft_redstone_device");
+        if (METAL_BLOCKS.contains(item.getItem()))     act(player, "craft_metal_block");
 
         if (item.getItem() instanceof ArmorItem armor) {
             if (armor.getMaterial() == ArmorMaterials.IRON)
@@ -338,6 +361,7 @@ public class ActingEventHandler {
         if (FLOWERS.contains(b))                      fire(player, "place_flower");
         if (placed.is(BlockTags.ALL_SIGNS))           fire(player, "place_sign");
         if (placed.is(BlockTags.BANNERS))             fire(player, "place_banner");
+        if (b == Blocks.BELL)                         fire(player, "found_village");
 
         if (b == Blocks.CHISELED_STONE_BRICKS || b == Blocks.CHISELED_NETHER_BRICKS
                 || b == Blocks.CHISELED_POLISHED_BLACKSTONE)
@@ -352,7 +376,7 @@ public class ActingEventHandler {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
         Level level = player.level();
-        if (level.isClientSide()) return;
+        if (level.isClientSide() || player.tickCount % 20 != 0) return;
 
         BlockPos pos = player.blockPosition();
 
@@ -375,6 +399,15 @@ public class ActingEventHandler {
         if (player.isOnFire())      act(player, "player_on_fire");
 
         if (player.getY() > 200)    act(player, "stand_at_high_altitude");
+
+        if (player.isScoping() && level.isNight() && player.getXRot() < -40 && level.canSeeSky(pos.above())) {
+            if (SKY_WATCH.merge(player.getUUID(), 1, Integer::sum) >= 10) {
+                SKY_WATCH.remove(player.getUUID());
+                act(player, "observe_night_sky");
+            }
+        } else {
+            SKY_WATCH.remove(player.getUUID());
+        }
 
         if (player.getY() < level.getMinBuildHeight() + 6)
             act(player, "stand_at_bedrock_level");
@@ -408,6 +441,7 @@ public class ActingEventHandler {
     public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         WATCHED_DUSK.remove(event.getEntity().getUUID());
         SLEPT_TONIGHT.remove(event.getEntity().getUUID());
+        SKY_WATCH.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent
@@ -498,6 +532,16 @@ public class ActingEventHandler {
 
         if (stack.is(Items.ROTTEN_FLESH))
             act(player, "pickup_rotten_flesh");
+
+        ItemEntity itemEntity = event.getItemEntity();
+        if (isEquipment(stack) && itemEntity.getOwner() != player)
+            act(player, "pickup_foreign_equipment");
+    }
+
+    private static boolean isEquipment(ItemStack stack) {
+        Item item = stack.getItem();
+        return item instanceof TieredItem || item instanceof ArmorItem || item instanceof ProjectileWeaponItem
+                || item instanceof TridentItem || item instanceof MaceItem || item instanceof ShieldItem;
     }
 
 
@@ -532,6 +576,9 @@ public class ActingEventHandler {
 
         if (event.getEntity().getType().is(EntityTypeTags.UNDEAD))
             fire(player, "kill_undead");
+
+        if (event.getEntity() instanceof EnderMan)
+            fire(player, "kill_enderman");
 
         if (isBoss(event.getEntity()))
             fire(player, "kill_boss");
@@ -589,6 +636,17 @@ public class ActingEventHandler {
         Item item = potion.getItem().getItem();
         if (item instanceof SplashPotionItem || item instanceof LingeringPotionItem)
             fire(player, "throw_splash_potion");
+    }
+
+    @SubscribeEvent
+    public static void onArtifactUsed(ArtifactUsedEvent event) {
+        if (event.getSourceEntity() instanceof Player player) act(player, "use_sealed_artifact");
+    }
+
+    @SubscribeEvent
+    public static void onEffectAdded(MobEffectEvent.Added event) {
+        if (event.getEntity() instanceof Player player && event.getEffectInstance().getEffect().equals(MobEffects.HERO_OF_THE_VILLAGE))
+            act(player, "become_hero_of_the_village");
     }
 
 

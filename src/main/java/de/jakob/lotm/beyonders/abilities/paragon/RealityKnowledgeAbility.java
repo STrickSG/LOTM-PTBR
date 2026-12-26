@@ -53,6 +53,7 @@ public class RealityKnowledgeAbility extends SelectableAbility {
         canBeCopied = false;
         canBeShared = false;
         canBeUsedByNPC = false;
+        canBeImitated = false;
     }
 
     @Override

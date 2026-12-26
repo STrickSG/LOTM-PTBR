@@ -98,7 +98,7 @@ public class WhispersAbility extends PassiveAbility {
                 .append(line.withStyle(ChatFormatting.ITALIC).withColor(0x9E86C8))
                 .append(Component.literal(" ").withStyle(ChatFormatting.DARK_PURPLE))
                 .append(Component.literal("xxxxxx").withStyle(ChatFormatting.OBFUSCATED, ChatFormatting.DARK_PURPLE));
-        player.displayClientMessage(text, false);
+        AbilityUtil.sendChat(player, text);
 
         SanityComponent sanity = player.getData(ModAttachments.SANITY_COMPONENT);
         float cost = (strong ? 0.03f : 0.012f) * (isActivelyListening(player) ? 1.5f : 1f);
@@ -119,7 +119,7 @@ public class WhispersAbility extends PassiveAbility {
             case 3 -> player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, duration * 3, 0));
             default -> BeyonderData.incrementSpirituality(player, BeyonderData.getMaxSpirituality(player) * 0.3f);
         }
-        player.displayClientMessage(Component.translatable("ability.lotmcraft.whispers.gift").withColor(0xC9A8FF), true);
+        AbilityUtil.sendChat(player, Component.translatable("ability.lotmcraft.whispers.gift").withColor(0xC9A8FF));
     }
 
     @Override

@@ -1,23 +1,31 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor;
 
+import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.AuthoritySupport;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -25,15 +33,27 @@ import java.util.Set;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
+@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class MajesticAuraAbility extends Ability {
 
-    private static final double AURA_RADIUS  = 10.0;
+    private static final double BASE_RADIUS  = 10.0;
+    private static final double WIDE_RADIUS  = 24.0;
+    private static final double ANGEL_RADIUS = 32.0;
+    private static final double CROWN_RADIUS = 40.0;
     private static final int    SUB_TICKS = 200;
+    private static final float  GAZE_DAMAGE = 4.0f;
+    private static final int    GAZE_COOLDOWN = 20;
     private static final String MAJESTY_TAG = "MAJESTY";
     private static final String SUB_TAG      = "MAJESTY_SUB";
     private static final RandomSource RANDOM       = RandomSource.create();
+    private static final Map<UUID, Long> GAZE_NEXT = new ConcurrentHashMap<>();
+
+    public static void clearServerState() {
+        GAZE_NEXT.clear();
+    }
 
     public MajesticAuraAbility(String id) {
         super(id, 0);
@@ -52,7 +72,8 @@ public class MajesticAuraAbility extends Ability {
         if (!(level instanceof ServerLevel serverLevel)) return;
         if (!(entity instanceof ServerPlayer player)) return;
 
-        spawnAuraWave(serverLevel, player);
+        double radius = auraRadius(entity);
+        spawnAuraWave(serverLevel, player, radius);
         player.getPersistentData().putBoolean(MAJESTY_TAG, true);
 
         long until = serverLevel.getGameTime()+SUB_TICKS;
@@ -60,9 +81,10 @@ public class MajesticAuraAbility extends Ability {
         // Per cast, so overlapping casts (or several Black Emperors) never release each other's subordinates
         List<LivingEntity> subordinates = new ArrayList<>();
         Set<LivingEntity> claimed = new HashSet<>();
-        for (Entity near : AbilityUtil.getAllNearbyEntities(entity, serverLevel, entity.position(), AURA_RADIUS)) {
+        for (Entity near : AbilityUtil.getAllNearbyEntities(entity, serverLevel, entity.position(), radius)) {
             if(!(near instanceof LivingEntity e)) continue;
             if(!isWeakerBy2(player, e)) continue;
+            if(claimedByOther(player, e)) continue;
             e.getPersistentData().putLong(SUB_TAG, until);
             subordinates.add(e);
             if(!(e instanceof ServerPlayer) && !SubordinateUtils.isSubordinate(e)
@@ -90,7 +112,81 @@ public class MajesticAuraAbility extends Ability {
                 if (sub instanceof Mob mob && mob.getTarget() instanceof Player) mob.setTarget(null);
                 if(isWeakerBy2(player, sub)) lowerHeadIfLooking(sub, player);
             }
+
+            gazePunish(serverLevel, player, radius);
         }, () -> player.getPersistentData().remove(MAJESTY_TAG), serverLevel);
+    }
+
+    @SubscribeEvent
+    public static void onAttackPlayer(LivingIncomingDamageEvent event) {
+        LivingEntity player = event.getEntity();
+        if (player.level().isClientSide()) return;
+        if (!player.getPersistentData().getBoolean(MAJESTY_TAG)) return;
+        if (!(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
+        if (attacker == player) return;
+        if (attacker.getPersistentData().getLong(SUB_TAG) <= player.level().getGameTime()) return;
+        event.setCanceled(true);
+        AuthoritySupport.brokenLaw(attacker, player);
+    }
+
+    private static double auraRadius(LivingEntity entity) {
+        int sequence = BeyonderData.isBeyonder(entity) ? BeyonderData.getSequence(entity) : 10;
+        if (sequence <= 0) return CROWN_RADIUS;
+        if (sequence <= 1) return ANGEL_RADIUS;
+        if (sequence <= 2) return WIDE_RADIUS;
+        return BASE_RADIUS;
+    }
+
+    private static void gazePunish(ServerLevel level, ServerPlayer emperor, double radius) {
+        int emperorSeq = BeyonderData.getSequence(emperor);
+        if (emperorSeq > 1) return;
+        long now = level.getGameTime();
+        AABB box = emperor.getBoundingBox().inflate(radius);
+        for (LivingEntity observer : level.getEntitiesOfClass(LivingEntity.class, box)) {
+            if (observer == emperor || !observer.isAlive()) continue;
+            if (observer.position().distanceToSqr(emperor.position()) > radius * radius) continue;
+            if (!punishable(emperorSeq, observer)) continue;
+            if (!lookingDirectly(observer, emperor)) continue;
+            Long next = GAZE_NEXT.get(observer.getUUID());
+            if (next != null && now < next) continue;
+            GAZE_NEXT.put(observer.getUUID(), now + GAZE_COOLDOWN);
+            observer.invulnerableTime = 0;
+            observer.hurt(level.damageSources().indirectMagic(observer, emperor), GAZE_DAMAGE);
+            observer.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 40, 0, false, false, true));
+            forceLookAway(observer);
+            FxHandler.playAtHead(level, "majesty_gaze", observer);
+            if (observer instanceof ServerPlayer sp) {
+                AuthoritySupport.bar(sp, "lotm.black_emperor.majestic.gaze_punished");
+            }
+        }
+    }
+
+    private static boolean punishable(int emperorSeq, LivingEntity observer) {
+        int observerSeq = BeyonderData.getSequence(observer);
+        if (emperorSeq <= 0) return observerSeq > 0;
+        return BeyonderData.isBeyonder(observer) && observerSeq >= emperorSeq + 2;
+    }
+
+    private static boolean lookingDirectly(LivingEntity observer, LivingEntity emperor) {
+        Vec3 eye = observer.getEyePosition();
+        Vec3 to = emperor.getEyePosition().subtract(eye);
+        if (to.lengthSqr() < 0.01) return false;
+        if (observer.getLookAngle().normalize().dot(to.normalize()) < 0.9) return false;
+        return observer.hasLineOfSight(emperor);
+    }
+
+    private static void forceLookAway(LivingEntity observer) {
+        if (observer instanceof ServerPlayer sp) {
+            sp.connection.teleport(sp.getX(), sp.getY(), sp.getZ(), sp.getYRot() + 90f, -30f);
+        } else if (observer instanceof Mob mob) {
+            mob.setYRot(mob.getYRot() + 90f);
+            mob.setXRot(-30f);
+        }
+    }
+
+    private static boolean claimedByOther(LivingEntity player, LivingEntity target) {
+        UUID controller = SubordinateUtils.getControllerUUID(target);
+        return controller != null && !controller.equals(player.getUUID());
     }
 
     private static boolean isWeakerBy2(LivingEntity player, LivingEntity target) {
@@ -118,42 +214,12 @@ public class MajesticAuraAbility extends Ability {
         }
     }
 
-    private static void spawnAuraWave(ServerLevel level, LivingEntity player) {
-        double cx = player.getX();
-        double cy = player.getY() + 1.0;
-        double cz = player.getZ();
-
+    private static void spawnAuraWave(ServerLevel level, LivingEntity player, double radius) {
         level.playSound(null, player.blockPosition(), SoundEvents.BELL_RESONATE, SoundSource.PLAYERS, 1.0F, 1.0F);
         level.playSound(null, player.blockPosition(), SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 1.0F, 1.0F);
 
-        int totalSteps = 20;
-        int[] step = { 0 };
-        AtomicBoolean cancelled = new AtomicBoolean(false);
-
-        ServerScheduler.scheduleUntil(level, () -> {
-            step[0]++;
-
-            if (step[0] > totalSteps || !player.isAlive()) {
-                cancelled.set(true);
-                return;
-            }
-
-            double radius = (AURA_RADIUS / totalSteps) * step[0];
-            int points = Math.max(8, (int) (radius * 4));
-
-            for (int i = 0; i < points; i++) {
-                double angle = (2.0 * Math.PI * i) / points;
-                double px = cx + Math.cos(angle) * radius;
-                double pz = cz + Math.sin(angle) * radius;
-                double py = cy + (RANDOM.nextDouble() - 0.5) * 0.4;
-
-                level.sendParticles(ParticleTypes.SQUID_INK, px, py, pz, 1, 0, 0, 0, 0);
-
-                if (i % 2 == 0) {
-                    level.sendParticles(ParticleTypes.INSTANT_EFFECT, px, py, pz, 1, 0, 0, 0, 0);
-                }
-            }
-        }, 1, null, cancelled);
+        FxHandler.playWide(level, "majesty_wave", player.position(), radius, 160.0);
+        FxHandler.playAtFeet(level, "majesty_crown", player);
     }
 
     @Override

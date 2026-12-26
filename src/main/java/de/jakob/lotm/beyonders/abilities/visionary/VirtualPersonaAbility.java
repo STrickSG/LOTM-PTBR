@@ -186,7 +186,7 @@ public class VirtualPersonaAbility extends SelectableAbility {
                 avatarsResult = avatarsBuilder.toString() + "\n\n";
             }
 
-            entity.sendSystemMessage(LotmText.comp(
+            AbilityUtil.sendActionBar(entity, LotmText.comp(
                        "\n\n" + info +
                             "\n\n" + affectsResult +
                             "\n\n" + affectedByResult +
@@ -232,7 +232,7 @@ public class VirtualPersonaAbility extends SelectableAbility {
             avatarsResult = avatarsBuilder.toString() + "\n\n";
         }
 
-        entity.sendSystemMessage(LotmText.comp(
+        AbilityUtil.sendActionBar(entity, LotmText.comp(
                         "\n\n" + info +
                                 "\n\n" + affectsResult +
                                 "\n\n" + affectedByResult +

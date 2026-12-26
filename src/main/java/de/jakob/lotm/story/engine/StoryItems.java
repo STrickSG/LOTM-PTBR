@@ -1,6 +1,7 @@
 package de.jakob.lotm.story.engine;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -101,8 +102,8 @@ public final class StoryItems {
         if (kept == null) return;
         data.setKeptItems(player.getUUID(), null);
         if (returnedPotion.remove(player.getUUID())) {
-            player.displayClientMessage(net.minecraft.network.chat.Component.translatable("story.lotmcraft.potion_returned")
-                    .withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC), false);
+            AbilityUtil.sendActionBar(player, net.minecraft.network.chat.Component.translatable("story.lotmcraft.potion_returned")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY, net.minecraft.ChatFormatting.ITALIC));
         }
         for (Tag t : kept) {
             ItemStack stack = ItemStack.parseOptional(player.registryAccess(), (CompoundTag) t);

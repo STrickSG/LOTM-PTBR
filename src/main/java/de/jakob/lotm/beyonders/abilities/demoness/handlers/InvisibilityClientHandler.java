@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.demoness.handlers;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.demoness.InvisibilityAbility;
+import de.jakob.lotm.beyonders.abilities.demoness.MirrorHideoutAbility;
 import de.jakob.lotm.beyonders.abilities.demoness.ShadowConcealmentAbility;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
@@ -17,7 +18,7 @@ public class InvisibilityClientHandler {
     @SubscribeEvent
     public static void onRenderPlayerPre(RenderPlayerEvent.Pre event) {
         Player player = event.getEntity();
-        if (ShadowConcealmentAbility.invisiblePlayers.contains(player.getUUID()) || InvisibilityAbility.invisiblePlayers.contains(player.getUUID())) {
+        if (ShadowConcealmentAbility.invisiblePlayers.contains(player.getUUID()) || InvisibilityAbility.invisiblePlayers.contains(player.getUUID()) || MirrorHideoutAbility.isHidden(player)) {
             event.setCanceled(true);
         }
     }
@@ -25,7 +26,7 @@ public class InvisibilityClientHandler {
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
         Player player = Minecraft.getInstance().player;
-        if (player != null && (ShadowConcealmentAbility.invisiblePlayers.contains(player.getUUID()) || InvisibilityAbility.invisiblePlayers.contains(player.getUUID()))) {
+        if (player != null && (ShadowConcealmentAbility.invisiblePlayers.contains(player.getUUID()) || InvisibilityAbility.invisiblePlayers.contains(player.getUUID()) || MirrorHideoutAbility.isHidden(player))) {
             event.setCanceled(true);
         }
     }

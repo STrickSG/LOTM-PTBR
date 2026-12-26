@@ -169,8 +169,8 @@ public class DeceptionTrapHandler {
         level.sendParticles(ParticleTypes.REVERSE_PORTAL, destination.x, destination.y + 1, destination.z, 30, 0.3, 0.6, 0.3, 0.05);
         level.playSound(null, entity.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.7f, 0.5f);
 
-        owner.displayClientMessage(Component.translatable("ability.lotmcraft.deceive_connection.redirected_" + direction, entity.getName())
-                .withStyle(ChatFormatting.DARK_PURPLE), true);
+        AbilityUtil.sendActionBar(owner, Component.translatable("ability.lotmcraft.deceive_connection.redirected_" + direction, entity.getName())
+                .withStyle(ChatFormatting.DARK_PURPLE));
     }
 
     private static void drawBorder(ServerLevel level, Vec3 center, double radius) {

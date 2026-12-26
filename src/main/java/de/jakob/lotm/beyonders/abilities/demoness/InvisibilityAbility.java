@@ -14,6 +14,7 @@ import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.server.level.ServerLevel;
@@ -37,7 +38,7 @@ public class InvisibilityAbility extends ToggleAbility {
     public static final HashSet<UUID> invisiblePlayers = new HashSet<>();
 
     private static final Map<UUID, Long> SPOKEN = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> EVADING = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> EVADING = EntityCleanup.track(new ConcurrentHashMap<>());
 
     public static boolean evadesSenses(LivingEntity entity) {
         Long until = EVADING.get(entity.getUUID());

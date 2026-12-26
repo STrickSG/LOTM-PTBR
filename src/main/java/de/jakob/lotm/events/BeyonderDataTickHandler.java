@@ -1,6 +1,9 @@
 package de.jakob.lotm.events;
 
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.DefinitionRules;
 import de.jakob.lotm.beyonders.abilities.demoness.common.PetrifyStacks;
+import de.jakob.lotm.beyonders.abilities.moon.MoonState;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.KnowledgeAddictionAbility;
 import de.jakob.lotm.beyonders.permanentWounds.Wounds;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
@@ -24,6 +27,7 @@ import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncOnHoldAbilityPacket;
 import de.jakob.lotm.network.packets.toClient.SyncToggleAbilityPacket;
+import de.jakob.lotm.network.packets.toClient.SyncTransformationPacket;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -54,6 +58,7 @@ public class BeyonderDataTickHandler {
 
     public static void invalidateCache(LivingEntity entity) {
         cachedAbilities.remove(entity.getUUID());
+        PassiveAbilityHandler.invalidate(entity);
         // each passive also caches shouldApplyTo for up to a second; a stale "yes" right after a pathway change
         // would let its tick re-apply effects (e.g. the Twilight Giant scale) that onPassiveAbilityRemoved just undid
         for (PassiveAbility ability : PassiveAbilityHandler.passiveAbilities) ability.invalidateOwnCache(entity);
@@ -92,6 +97,17 @@ public class BeyonderDataTickHandler {
         if(livingEntity.hasData(ModAttachments.COOLDOWN_COMPONENT)) {
             AbilityCooldownComponent component = livingEntity.getData(ModAttachments.COOLDOWN_COMPONENT);
             de.jakob.lotm.beyonders.abilities.error.handler.TimeHandler.tickCooldowns(livingEntity, component);
+        }
+
+        if(!(livingEntity instanceof Player) && !livingEntity.level().isClientSide
+                && livingEntity.hasData(ModAttachments.BEYONDER_COMPONENT) && BeyonderData.isBeyonder(livingEntity)) {
+            float amount = BeyonderData.getMaxSpirituality(BeyonderData.getPathway(livingEntity, true),
+                    BeyonderData.getSequence(livingEntity, false, true)) * 0.0006f * spiritualityMultiplier(livingEntity);
+            if(livingEntity.hasData(ModAttachments.REGEN_DISABLER) && livingEntity.getData(ModAttachments.REGEN_DISABLER.get()).isDisabled())
+                amount /= 2;
+            amount *= PetrifyStacks.regenFactor(livingEntity);
+            amount *= KnowledgeAddictionAbility.regenFactor(livingEntity);
+            BeyonderData.incrementSpirituality(livingEntity, amount, false);
         }
 
         if(livingEntity instanceof ServerPlayer player) {
@@ -174,31 +190,59 @@ public class BeyonderDataTickHandler {
                         return;
                     }
                     toggleAbility.prepareTick(livingEntity.level(), livingEntity);
-                    PacketHandler.sendToTrackingAndSelf(livingEntity, new SyncToggleAbilityPacket(livingEntity.getId(), toggleAbility.getId(), SyncToggleAbilityPacket.Action.TICK.getValue()));
+                    if(livingEntity instanceof ServerPlayer player && toggleAbility.clientTicks) {
+                        PacketHandler.sendToPlayer(player, new SyncToggleAbilityPacket(livingEntity.getId(), toggleAbility.getId(), SyncToggleAbilityPacket.Action.TICK.getValue()));
+                    }
                 });
             }
 
             // Only beyonders are re-synced; clearBeyonderData() tells clients when an entity stops being one
             if(entity.tickCount % 20 == 0 && !clientSide) {
-                BeyonderComponent beyonderComponent = entity.getData(ModAttachments.BEYONDER_COMPONENT);
-                SyncBeyonderDataPacket packet = new SyncBeyonderDataPacket(entity.getUUID(), BeyonderData.getPathway(livingEntity), BeyonderData.getSequence(livingEntity), beyonderComponent.getSpirituality(), false, 0.0f, beyonderComponent.getPathwayHistory(), beyonderComponent.getCharacteristicStack(), getMaxWormAmount(BeyonderData.getSequence(livingEntity)), BeyonderData.pledgedSefirot(livingEntity), BeyonderData.hasPlayerPatron(livingEntity));
-                if(entity instanceof ServerPlayer serverPlayer) {
-                    // Other players get the same data as before. The player's own client gets the full data instead:
-                    // this packet carries griefing=false / digestion=0, which overwrote their HUD values every second.
-                    PacketHandler.sendToTracking(serverPlayer, packet);
-                    PacketHandler.syncBeyonderDataToPlayer(serverPlayer);
-                }
-                else {
-                    PacketHandler.sendToTrackingAndSelf(entity, packet);
+                SyncBeyonderDataPacket packet = observerPacket(livingEntity);
+                int signature = signature(packet);
+                Integer last = lastObserverSync.put(entity.getUUID(), signature);
+                if(last == null || last != signature || entity.tickCount % 60 == 0) {
+                    PacketHandler.sendToTracking(entity, packet);
                 }
             }
         }
     }
 
+    private static final Map<UUID, Integer> lastObserverSync = new ConcurrentHashMap<>();
+
+    private static SyncBeyonderDataPacket observerPacket(LivingEntity entity) {
+        BeyonderComponent beyonderComponent = entity.getData(ModAttachments.BEYONDER_COMPONENT);
+        int sequence = BeyonderData.getSequence(entity);
+        return new SyncBeyonderDataPacket(entity.getUUID(), BeyonderData.getPathway(entity), sequence, beyonderComponent.getSpirituality(), false, 0.0f, beyonderComponent.getPathwayHistory(), beyonderComponent.getCharacteristicStack(), getMaxWormAmount(sequence), BeyonderData.pledgedSefirot(entity), BeyonderData.hasPlayerPatron(entity));
+    }
+
+    private static int signature(SyncBeyonderDataPacket packet) {
+        return Objects.hash(packet.pathway(), packet.sequence(), Arrays.hashCode(packet.pathwayHistory()),
+                Arrays.hashCode(packet.charStacks()), packet.pledgedSefirot(), packet.hasPlayerPatron());
+    }
+
+    @SubscribeEvent
+    public static void onStartTracking(PlayerEvent.StartTracking event) {
+        if(!(event.getEntity() instanceof ServerPlayer viewer) || !(event.getTarget() instanceof LivingEntity target)) {
+            return;
+        }
+
+        if(target.hasData(ModAttachments.TRANSFORMATION_COMPONENT) && target.getData(ModAttachments.TRANSFORMATION_COMPONENT).isTransformed()) {
+            TransformationComponent transformation = target.getData(ModAttachments.TRANSFORMATION_COMPONENT);
+            PacketHandler.sendToPlayer(viewer, new SyncTransformationPacket(target.getId(), true, transformation.getTransformationIndex(), transformation.getAdditionalData()));
+        }
+
+        if(BeyonderData.isBeyonder(target)) {
+            PacketHandler.sendToPlayer(viewer, observerPacket(target));
+        }
+    }
+
     private static float spiritualityMultiplier(LivingEntity entity) {
-        if (entity != null && entity.level().dimension().equals(ModDimensions.SPIRIT_WORLD_DIMENSION_KEY)) return 10f;
-        if (entity != null && "darkness".equals(BeyonderData.getPathway(entity)) && BeyonderData.getSequence(entity) == 0) return 1.5f;
-        return Math.max(0f, 1f + 0.5f * SpiritualityTideAbility.tide());
+        float multiplier;
+        if (entity != null && entity.level().dimension().equals(ModDimensions.SPIRIT_WORLD_DIMENSION_KEY)) multiplier = 10f;
+        else if (entity != null && "darkness".equals(BeyonderData.getPathway(entity)) && BeyonderData.getSequence(entity) == 0) multiplier = 1.5f;
+        else multiplier = Math.max(0f, 1f + 0.5f * SpiritualityTideAbility.tide());
+        return multiplier * DefinitionRules.regenFactor(entity);
     }
 
     @SubscribeEvent
@@ -243,6 +287,8 @@ public class BeyonderDataTickHandler {
             if(disabler.isDisabled())
                 amount /= 2;
             amount *= PetrifyStacks.regenFactor(player);
+            amount *= KnowledgeAddictionAbility.regenFactor(player);
+            amount *= MoonState.regenFactor(player);
 
             BeyonderData.incrementSpirituality(player, amount, player.tickCount % 10 == 0);
 
@@ -261,6 +307,7 @@ public class BeyonderDataTickHandler {
 
     @SubscribeEvent
     public static void onEntityLeave(EntityLeaveLevelEvent event) {
+        lastObserverSync.remove(event.getEntity().getUUID());
         if (event.getEntity() instanceof LivingEntity living && !(living instanceof Player)) invalidateCache(living);
     }
 

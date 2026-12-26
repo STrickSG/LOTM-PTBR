@@ -1,0 +1,21 @@
+{
+  "type": "secret_organization",
+  "pathways": [
+    "red_priest"
+  ],
+  "structures": [
+    "lotmcraft:red_priest_castle"
+  ],
+  "enemies": [
+    "church_of_combat",
+    "mi9",
+    "demoness_sect"
+  ],
+  "allies": [],
+  "head_trial": {
+    "target": "mi9",
+    "strongest": 3,
+    "weakest": 4,
+    "count": 2
+  }
+}

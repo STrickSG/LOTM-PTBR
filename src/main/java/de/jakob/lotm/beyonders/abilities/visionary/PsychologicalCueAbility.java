@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.visionary;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.IntentDistortion;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryLoosingControlHandler;
@@ -37,6 +38,7 @@ public class PsychologicalCueAbility extends ToggleAbility {
 
    public PsychologicalCueAbility(String id) {
         super(id);
+        clientTicks = false;
         canBeUsedByNPC = false;
         canBeCopied = false;
         canBeReplicated = false;
@@ -170,7 +172,13 @@ public class PsychologicalCueAbility extends ToggleAbility {
             return;
         }
 
-        BeyonderData.playerMap.addProphecy(trigger.getTarget(), new Prophecy(trigger.getTarget(), trigger, trigger.getType(), player.getUUID()));
+        if (IntentDistortion.distorts(target, player)) {
+            trigger = IntentDistortion.wrongCue(trigger, player.level().registryAccess(), player.getRandom());
+            IntentDistortion.feedback(target, player);
+        }
+
+        BeyonderData.playerMap.addProphecy(
+trigger.getTarget(), new Prophecy(trigger.getTarget(), trigger, trigger.getType(), player.getUUID()));
     }
 
     private static int getDistancePerSeq(int seq){

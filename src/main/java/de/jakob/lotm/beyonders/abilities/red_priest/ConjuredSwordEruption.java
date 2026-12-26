@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.red_priest;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.damage.Destruction;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.util.BeyonderData;
@@ -83,7 +84,7 @@ public final class ConjuredSwordEruption {
         AnimationUtil.playAnimation(player, "plant_sword");
         Vec3 center = player.position();
         float scale = (float) Math.min(1.6, BeyonderData.getMultiplier(player));
-        float damage = (10f + 5f * (4 - Math.min(4, seq))) * scale;
+        float damage = (26.5f + 5f * (4 - Math.min(4, seq))) * scale;
         boolean griefing = BeyonderData.isGriefingEnabled(player);
         String color = switch (PriestFlameVariants.byId(seq)) {
             case WHITE, WHITISH_RED -> "white";
@@ -102,7 +103,8 @@ public final class ConjuredSwordEruption {
                 level.playSound(null, BlockPos.containing(center), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.4f, 0.55f);
                 for (LivingEntity victim : AbilityUtil.getNearbyEntities(player, level, center, radius)) {
                     if (!struck.add(victim.getUUID())) continue;
-                    victim.hurt(ModDamageTypes.source(level, ModDamageTypes.FIRE, player), damage);
+                    victim.hurt(Destruction.source(level, ModDamageTypes.FIRE, player, victim), damage);
+
                     victim.igniteForSeconds(6);
                     Vec3 push = victim.position().subtract(center).multiply(1, 0, 1);
                     push = push.lengthSqr() < 1.0e-4 ? new Vec3(0, 0.7, 0) : push.normalize().scale(0.45).add(0, 0.65, 0);

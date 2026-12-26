@@ -2,6 +2,8 @@ package de.jakob.lotm.beyonders.abilities.red_priest;
 
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.FearResistanceAbility;
+import de.jakob.lotm.damage.Destruction;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.goals.NPCAI;
@@ -41,14 +43,15 @@ public class ConqueringAbility extends Ability {
         super(id, 40, "morale_boost");
         optimalDistance = 8.0f;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(16000f, 8000f));
+        dynamicSpirituality = new LinkedList<>(List.of(9600f, 3200f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(30, 40));
 
-        baseDamage = 18f;
+        baseDamage = 50.5f;
     }
 
     @Override
@@ -58,7 +61,7 @@ public class ConqueringAbility extends Ability {
 
     @Override
     protected float getSpiritualityCost() {
-        return 8000;
+        return 3200;
     }
 
     @Override
@@ -85,16 +88,16 @@ public class ConqueringAbility extends Ability {
 
     private void awe(ServerLevel level, LivingEntity caster, LivingEntity e, int casterSeq, int targetSeq) {
         boolean weaker = casterSeq < targetSeq;
-        e.addEffect(new MobEffectInstance(ModEffects.CONQUERED, weaker ? 20 * 15 : 20 * 4, weaker ? 11 : 5));
-        e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 10, 6, false, false, false));
-        e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 20 * 10, 4, false, false, false));
-        if (BeyonderData.isBeyonder(e)) BeyonderData.addModifier(e, "conquest", 0.7);
+        e.addEffect(FearResistanceAbility.weaken(e, new MobEffectInstance(ModEffects.CONQUERED, weaker ? 20 * 15 : 20 * 4, weaker ? 11 : 5)));
+        e.addEffect(FearResistanceAbility.weaken(e, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 10, 6, false, false, false)));
+        e.addEffect(FearResistanceAbility.weaken(e, new MobEffectInstance(MobEffects.WEAKNESS, 20 * 10, 4, false, false, false)));
+        if (BeyonderData.isBeyonder(e)) BeyonderData.addModifier(e, "conquest", FearResistanceAbility.modifier(e, 0.7));
 
-        e.hurt(ModDamageTypes.source(level, ModDamageTypes.AWE, caster), baseDamage / 2);
+        e.hurt(Destruction.source(level, ModDamageTypes.AWE, caster, e), baseDamage / 2);
         e.hurt(ModDamageTypes.source(level, ModDamageTypes.LOOSING_CONTROL, caster), baseDamage / 2);
         if (caster instanceof ServerPlayer player) FxHandler.playAtHeadFor(player, "awe_mark", e);
 
-        ServerScheduler.scheduleForDuration(0, 8, 20 * 5, () -> {
+        ServerScheduler.scheduleForDuration(0, 8, FearResistanceAbility.duration(e, 20 * 5), () -> {
             if (InteractionHandler.isInteractionPossibleForEntity(new Location(e.position(), e.level()), "morale_boost", casterSeq, e)) {
                 if (BeyonderData.isBeyonder(e)) BeyonderData.removeModifier(e, "conquest");
                 e.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
@@ -120,7 +123,8 @@ public class ConqueringAbility extends Ability {
 
     private boolean tryConquer(ServerLevel level, LivingEntity caster, LivingEntity e, int casterSeq, int targetSeq) {
         if (!(e instanceof Mob mob) || SubordinateUtils.isSubordinate(e)) return false;
-        if (random.nextFloat() >= conquestChance(e, casterSeq, targetSeq)) return false;
+        if (random.nextFloat() >= conquestChance(e, casterSeq, targetSeq) * FearResistanceAbility.factor(e)) return false;
+
         if (!SubordinateUtils.turnEntityIntoSubordinate(e, caster)) return false;
 
         mob.setTarget(null);

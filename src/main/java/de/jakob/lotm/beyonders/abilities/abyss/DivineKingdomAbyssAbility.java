@@ -80,6 +80,7 @@ public class DivineKingdomAbyssAbility extends Ability {
         canBeReplicated = false;
         canBeUsedInArtifact = false;
         cannotBeStolen = true;
+        canBeImitated = false;
         canBeShared = false;
     }
     @Override

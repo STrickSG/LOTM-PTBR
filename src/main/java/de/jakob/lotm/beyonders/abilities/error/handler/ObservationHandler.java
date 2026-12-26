@@ -30,7 +30,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.jetbrains.annotations.Nullable;
@@ -339,18 +338,14 @@ public class ObservationHandler {
     }
 
     @SubscribeEvent
-    public static void onItemToss(ItemTossEvent event) {
-        if (event.getPlayer().level().isClientSide) return;
-        ErrorUtil.markOwner(event.getEntity().getItem(), event.getPlayer());
-    }
-
-    @SubscribeEvent
     public static void onItemPickup(ItemEntityPickupEvent.Pre event) {
         ItemEntity itemEntity = event.getItemEntity();
         if (itemEntity.level().isClientSide) return;
         Entity owner = itemEntity.getOwner();
         if (owner instanceof LivingEntity living && living != event.getPlayer()) {
             ErrorUtil.markOwner(itemEntity.getItem(), living);
+        } else if (event.getPlayer().getUUID().equals(ErrorUtil.getMarkedOwner(itemEntity.getItem()))) {
+            ErrorUtil.clearOwner(itemEntity.getItem());
         }
     }
 

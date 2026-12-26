@@ -6,9 +6,11 @@ import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.HistoricalVoidComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.MultiplierModifierComponent;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.Definitions;
 import de.jakob.lotm.beyonders.abilities.fool.GraftingAbility;
 import de.jakob.lotm.beyonders.abilities.fool.HistoricalVoidSummoningAbility;
 import de.jakob.lotm.beyonders.abilities.justiciar.LawAbility;
+import de.jakob.lotm.beyonders.abilities.moon.life.MoonLifeBody;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.gamerule.ModGameRules;
@@ -66,7 +68,13 @@ public final class TwilightAging {
     private static final String RECOVER_AT = "lotmcraft_twilight_recover_at";
     private static final String CLEAR_AT = "lotmcraft_twilight_clear_at";
     private static final String FADING = "lotmcraft_twilight_fading";
-    private static final float[] YEAR_LIMITS = {6000f, 3000f, 1500f, 500f, 400f, 100f, 80f, 70f, 70f, 70f};
+    private static final float INFINITE = Float.POSITIVE_INFINITY;
+    private static final float[] COMBAT_YEARS = {6000f, 3000f, 2000f, 400f, 300f, 100f, 80f, 70f, 70f, 70f};
+    private static final float[] NORMAL_YEARS = {INFINITE, 3000f, 2000f, 400f, 300f, 100f, 80f, 70f, 70f, 70f};
+    private static final float[] MOON_YEARS = {INFINITE, INFINITE, 15000f, 3000f, 1200f, 800f, 600f, 300f, 70f, 70f};
+    private static final float[] DEATH_YEARS = {INFINITE, INFINITE, INFINITE, INFINITE, INFINITE, 100f, 80f, 70f, 70f, 70f};
+    private static final float[] DEMONESS_YEARS = {INFINITE, 100000f, 10000f, 2000f, 300f, 100f, 80f, 70f, 70f, 70f};
+    private static final float MAX_LONGEVITY_FACTOR = 2f;
     private static final float MASS_CLEAR_YEARS = 100f;
     private static final int RECOVER_TICKS = 20 * 60;
     private static final int CLEAR_TICKS = 20 * 300;
@@ -96,13 +104,14 @@ public final class TwilightAging {
     }
 
     public static void age(ServerLevel level, LivingEntity target, LivingEntity source, float years, boolean fade) {
-        years *= BodyModificationHandler.agingMultiplier(target);
+        years *= BodyModificationHandler.agingMultiplier(target) * Definitions.agingFactor(target);
         breakGraft(source, target);
         if (unaging(target)) return;
         if (!target.isAlive() || fading.contains(target.getUUID())) return;
         if (target instanceof Player player && (player.isCreative() || player.isSpectator())) return;
         if (immune(source, target)) return;
         float amount = years * resistance(source, target);
+        if (moonLongevity(target)) amount *= 0.6f;
         if (amount <= 0) return;
         float cap = yearCap(target);
         float current = target.getPersistentData().getFloat(YEARS);
@@ -115,7 +124,7 @@ public final class TwilightAging {
         syncAgingModifier(target, total);
         double width = target.getBbWidth() * 0.5;
         level.sendParticles(ASH_DUST, target.getX(), target.getY(0.5), target.getZ(), 6, width, target.getBbHeight() * 0.4, width, 0.01);
-        if (total >= yearLimit(target) && BeyonderData.getSequence(target) > 0) {
+        if (total >= yearLimit(target) && BeyonderData.getSequence(target) > 0 && !ageless(target)) {
             if (fade) fade(level, target, source);
             else dieOfOldAge(level, target, source);
         }
@@ -154,7 +163,7 @@ public final class TwilightAging {
         scheduleRecovery(entity, level.getGameTime());
         applyDebuffs(entity, years, years > before);
         syncAgingModifier(entity, years);
-        if (years >= yearLimit(entity) && BeyonderData.getSequence(entity) > 0) dieOfOldAge(level, entity, null);
+        if (years >= yearLimit(entity) && BeyonderData.getSequence(entity) > 0 && !ageless(entity)) dieOfOldAge(level, entity, null);
         return true;
     }
 
@@ -178,7 +187,7 @@ public final class TwilightAging {
         aged.add(entity.getUUID());
         syncAgingModifier(entity, years);
         applyDebuffs(entity, years, true);
-        if (years >= yearLimit(entity) && BeyonderData.getSequence(entity) > 0) dieOfOldAge(level, entity, null);
+        if (years >= yearLimit(entity) && BeyonderData.getSequence(entity) > 0 && !ageless(entity)) dieOfOldAge(level, entity, null);
     }
 
     private static void resetAge(LivingEntity entity) {
@@ -289,11 +298,40 @@ public final class TwilightAging {
         return Math.max(MIN_RESISTANCE, 1 + STRONGER_PENALTY_PER_SEQUENCE * difference);
     }
 
+    private static int yearIndex(LivingEntity target) {
+        return Math.clamp(BeyonderData.getSequence(target), 0, COMBAT_YEARS.length - 1);
+    }
+
+    public static float pathwayYearLimit(LivingEntity target) {
+        int index = yearIndex(target);
+        if (!BeyonderData.isBeyonder(target)) return NORMAL_YEARS[index];
+        return switch (BeyonderData.getPathway(target)) {
+            case "moon" -> MOON_YEARS[index];
+            case "death" -> DEATH_YEARS[index];
+            case "demoness" -> DEMONESS_YEARS[index];
+            default -> NORMAL_YEARS[index];
+        };
+    }
+
     private static float yearLimit(LivingEntity target) {
-        int sequence = BeyonderData.getSequence(target);
-        if (sequence <= 0) return YEAR_LIMITS[0];
-        if (sequence >= YEAR_LIMITS.length) return YEAR_LIMITS[YEAR_LIMITS.length - 1];
-        return YEAR_LIMITS[sequence];
+        int index = yearIndex(target);
+        float normal = NORMAL_YEARS[index];
+        float lore = pathwayYearLimit(target);
+        float factor = Float.isInfinite(normal) ? 1f : Float.isInfinite(lore) ? MAX_LONGEVITY_FACTOR : Math.clamp(lore / normal, 1f, MAX_LONGEVITY_FACTOR);
+        float limit = COMBAT_YEARS[index] * factor;
+        return MoonLifeBody.ateFruit(target) ? limit * 10f : limit;
+    }
+
+    public static float yearLimitOf(LivingEntity target) {
+        return yearLimit(target);
+    }
+
+    private static boolean moonLongevity(LivingEntity target) {
+        return "moon".equals(BeyonderData.getPathway(target)) && BeyonderData.isBeyonder(target) && BeyonderData.getSequence(target) <= 7;
+    }
+
+    private static boolean ageless(LivingEntity target) {
+        return Float.isInfinite(pathwayYearLimit(target));
     }
 
     private static float yearCap(LivingEntity target) {
@@ -458,12 +496,12 @@ public final class TwilightAging {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.level().isClientSide() || !player.isAlive() || unaging(player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) return;
+        if (player.level().isClientSide() || !player.isAlive() || unaging(player)) return;
         // an Error parasite hiding inside a host is a spectator, but still ages, only at half the speed
         boolean hiddenParasite = de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteApi.state(player).isHidden();
         if (player.isSpectator() && !hiddenParasite) return;
         if (!player.serverLevel().getGameRules().getBoolean(ModGameRules.PASSIVE_TWILIGHT_AGING)) return;
-        if (player.tickCount % 20 != 0) return;
         CompoundTag tag = player.getPersistentData();
         long played = tag.getLong(PASSIVE_TICKS) + (hiddenParasite ? 10 : 20);
         float passive = tag.getFloat(PASSIVE_YEARS);
@@ -490,7 +528,7 @@ public final class TwilightAging {
         }
         if (earned && BeyonderData.getSequence(player) > 0) applyDebuffs(player, tag.getFloat(YEARS), true);
         if (!gained || !(player.level() instanceof ServerLevel level)) return;
-        if (passive >= yearLimit(player) && BeyonderData.getSequence(player) > 0) dieOfOldAge(level, player, null);
+        if (passive >= yearLimit(player) && BeyonderData.getSequence(player) > 0 && !ageless(player)) dieOfOldAge(level, player, null);
     }
 
     private static float passiveYears(LivingEntity entity) {
@@ -563,6 +601,7 @@ public final class TwilightAging {
     }
 
     private static void tickSunsets(MinecraftServer server) {
+        if (domes.isEmpty() && deaths.isEmpty()) return;
         long now = server.getTickCount();
         for (UUID id : new ArrayList<>(domes.keySet())) {
             if (!deaths.containsKey(id)) dropDome(server, id);

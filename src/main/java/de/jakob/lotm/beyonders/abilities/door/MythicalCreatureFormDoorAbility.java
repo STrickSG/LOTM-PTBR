@@ -13,6 +13,7 @@ public class MythicalCreatureFormDoorAbility extends ToggleAbility {
     public MythicalCreatureFormDoorAbility(String id) {
         super(id);
         hasOptimalDistance = false;
+        canBeImitated = false;
     }
 
     @Override

@@ -20,6 +20,7 @@ public final class RitualResultRegistry {
         register("give_item", new RitualGiveItem());
         register("hermit_contract", new RitualHermitContract());
         register("hermit_veil", new RitualHermitVeil());
+        register("moon_ritual", new RitualMoon());
     }
 
     private RitualResultRegistry() {}

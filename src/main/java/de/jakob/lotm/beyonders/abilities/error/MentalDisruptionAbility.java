@@ -28,10 +28,10 @@ public class MentalDisruptionAbility extends Ability {
         optimalDistance = 10.0f;
 
         hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 1, 2, 2, 3, 3));
+        dynamicCooldown = new LinkedList<>(List.of(3, 3, 3, 3, 3, 3, 3, 3, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(3000f, 1400f, 1000f, 580f, 550f, 422f, 300f, 220f, 130f));
+        dynamicSpirituality = new LinkedList<>(List.of(2400f, 800f, 400f, 200f, 160f, 110f, 84f, 60f, 30f));
 
         baseDamage = 4;
     }
@@ -43,7 +43,7 @@ public class MentalDisruptionAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 40;
+        return 12;
     }
 
     private static final DustParticleOptions dust = new DustParticleOptions(

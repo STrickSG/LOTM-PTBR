@@ -111,7 +111,7 @@ public class EffectManager {
     }
 
     public static void updateEffectPosition(UUID effectId, double x, double y, double z, ServerLevel level) {
-        PacketHandler.sendToAllPlayersInSameLevel(new UpdateEffectPositionPacket(effectId, x, y, z), level);
+        PacketHandler.sendToNearbyPlayers(new UpdateEffectPositionPacket(effectId, x, y, z), level, new Vec3(x, y, z), 256);
     }
 
     public static void updateEffectPosition(UUID effectId, double x, double y, double z, ServerPlayer player) {

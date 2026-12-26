@@ -4,9 +4,11 @@ import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.item.ModItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -14,11 +16,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class PaperDaggerProjectileEntity extends AbstractArrow {
 
     private final Level level;
-    private final LivingEntity owner;
+    private LivingEntity owner;
     private final double damage;
 
     private int ticks = 0;
@@ -43,6 +46,14 @@ public class PaperDaggerProjectileEntity extends AbstractArrow {
 
     private void init() {
         this.setNoGravity(true);
+    }
+
+    @Override
+    public void setOwner(@Nullable Entity entity) {
+        super.setOwner(entity);
+        if (entity instanceof LivingEntity living) {
+            this.owner = living;
+        }
     }
 
     @Override
@@ -94,6 +105,11 @@ public class PaperDaggerProjectileEntity extends AbstractArrow {
     @Override
     protected @NotNull ItemStack getDefaultPickupItem() {
         return new ItemStack(ModItems.FOOL_Card.get());
+    }
+
+    @Override
+    protected boolean tryPickup(Player player) {
+        return false;
     }
 
     @Override

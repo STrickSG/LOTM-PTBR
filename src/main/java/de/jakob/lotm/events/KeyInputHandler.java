@@ -5,18 +5,22 @@ import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
+import de.jakob.lotm.cutscene.client.CutsceneClient;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.gui.custom.ability_wheel.AbilityWheelScreen;
+import de.jakob.lotm.gui.custom.reconstruction.ReconstructionReplayScreen;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
 import de.jakob.lotm.network.packets.toServer.*;
 import de.jakob.lotm.rendering.AbilityHotBarRenderer;
+import de.jakob.lotm.rendering.white_tower.ReconstructionRenderer;
 import de.jakob.lotm.util.ClientBeyonderCache;
 import de.jakob.lotm.util.data.AbilityWheelClientData;
-import de.jakob.lotm.util.helper.AbilityBarHelper;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
@@ -115,11 +119,51 @@ public class KeyInputHandler {
         return ticks;
     }
 
+    private static void castBarSlot(Minecraft mc, int index) {
+        String abilityId = AbilityHotBarRenderer.slotAbility(index);
+        if (abilityId == null || mc.player == null) return;
+        if (mc.player.getData(ModAttachments.COOLDOWN_COMPONENT).isOnCooldown(abilityId.split(":")[0])) return;
+        int slot = AbilityHotBarRenderer.slotIndex(index);
+        if (replayMenu(mc, abilityId)) return;
+        hold(LOTMCraft.castSlotKeys[index], holdTime(mc.player, abilityId), abilityId, () -> PacketHandler.sendToServer(new UseKeyboundAbilityPacket(slot)));
+    }
+
+    private static void swallowBarConflicts(Minecraft mc) {
+        if (!AbilityHotBarRenderer.isActive()) return;
+        for (KeyMapping other : mc.options.keyMappings) {
+            if (!"key.categories.beyonders".equals(other.getCategory()) || other.isUnbound()) continue;
+            for (KeyMapping cast : LOTMCraft.castSlotKeys) {
+                if (cast != null && cast != other && cast.getKey().equals(other.getKey())) {
+                    while (other.consumeClick()) {}
+                    break;
+                }
+            }
+        }
+    }
+
+    private static boolean replayMenu(Minecraft mc, String abilityId) {
+        if (abilityId == null || !ReconstructionRenderer.active() || !"reconstruction_ability".equals(abilityId.split(":")[0])) return false;
+        mc.setScreen(new ReconstructionReplayScreen());
+        return true;
+    }
+
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
 
+        if (CutsceneClient.isActive()) {
+            if (holdKey != null) {
+                if (holdAbility != null) PacketHandler.sendToServer(new HoldAbilityPacket(holdAbility, 0, holdStart));
+                holdKey = null;
+                holdCast = null;
+                ClientHandler.setHoldCharge(0, 0);
+            }
+            CutsceneClient.swallowModKeys();
+            return;
+        }
+
         tickHold(mc);
+        swallowBarConflicts(mc);
 
         if (LOTMCraft.toggleTickFreezeKey != null && LOTMCraft.toggleTickFreezeKey.consumeClick()
                 && mc.player != null && mc.level != null) {
@@ -132,6 +176,25 @@ public class KeyInputHandler {
             if (player != null) {
                 PacketHandler.sendToServer(new ToggleGriefingPacket());
             }
+        }
+
+        if(LOTMCraft.parryKey != null && LOTMCraft.parryKey.consumeClick()) {
+            PacketHandler.sendToServer(new ParryPacket());
+        }
+
+        if(LOTMCraft.dodgeKey != null && LOTMCraft.dodgeKey.consumeClick()) {
+            LocalPlayer player = Minecraft.getInstance().player;
+            if (player != null) {
+                PacketHandler.sendToServer(new DodgePacket(player.input.leftImpulse, player.input.forwardImpulse));
+            }
+        }
+
+        if(LOTMCraft.blockKey != null && LOTMCraft.blockKey.consumeClick()) {
+            PacketHandler.sendToServer(new BlockPacket());
+        }
+
+        if(LOTMCraft.factionHelpKey != null && LOTMCraft.factionHelpKey.consumeClick()) {
+            PacketHandler.sendToServer(new CallForHelpPacket());
         }
 
         if(LOTMCraft.pathwayInfosKey != null && LOTMCraft.pathwayInfosKey.consumeClick()) {
@@ -165,7 +228,7 @@ public class KeyInputHandler {
                         if(artifactAbility instanceof SelectableAbility artifactSelectableAbility) {
                             artifactSelectableAbility.nextAbility(player);
 
-                            player.displayClientMessage(Component.translatable(artifactSelectableAbility.getSelectedAbility(player)).withStyle(ChatFormatting.AQUA), true);
+                            AbilityUtil.sendActionBar(player, Component.translatable(artifactSelectableAbility.getSelectedAbility(player)).withStyle(ChatFormatting.AQUA));
                             return;
                         }
                     }
@@ -207,7 +270,7 @@ public class KeyInputHandler {
                         if(artifactAbility instanceof SelectableAbility artifactSelectableAbility) {
                             artifactSelectableAbility.previousAbility(player);
 
-                            player.displayClientMessage(Component.translatable(artifactSelectableAbility.getSelectedAbility(player)).withStyle(ChatFormatting.AQUA), true);
+                            AbilityUtil.sendActionBar(player, Component.translatable(artifactSelectableAbility.getSelectedAbility(player)).withStyle(ChatFormatting.AQUA));
                             return;
                         }
                     }
@@ -248,7 +311,23 @@ public class KeyInputHandler {
             List<String> wheel = AbilityWheelClientData.getAbilityWheelAbilities();
             int selected = AbilityWheelClientData.getSelectedAbility();
             String abilityId = selected >= 0 && selected < wheel.size() ? wheel.get(selected) : null;
-            hold(LOTMCraft.useSelectedAbilityKey, holdTime(mc.player, abilityId), abilityId, () -> PacketHandler.sendToServer(new UseSelectedAbilityPacket()));
+            if (!replayMenu(mc, abilityId)) {
+                hold(LOTMCraft.useSelectedAbilityKey, holdTime(mc.player, abilityId), abilityId, () -> PacketHandler.sendToServer(new UseSelectedAbilityPacket()));
+            }
+        }
+
+        for (int i = 0; i < LOTMCraft.castSlotKeys.length; i++) {
+            if (LOTMCraft.castSlotKeys[i] != null && LOTMCraft.castSlotKeys[i].consumeClick()) {
+                castBarSlot(mc, i);
+            }
+        }
+
+        if (LOTMCraft.nextBarSetKey != null && LOTMCraft.nextBarSetKey.consumeClick()) {
+            AbilityHotBarRenderer.cycleSet(1);
+        }
+
+        if (LOTMCraft.previousBarSetKey != null && LOTMCraft.previousBarSetKey.consumeClick()) {
+            AbilityHotBarRenderer.cycleSet(-1);
         }
 
         // Open shared ability wheel
@@ -277,8 +356,8 @@ public class KeyInputHandler {
                     Ability sharedAbility = LOTMCraft.abilityHandler.getById(sharedWheel.get(idx));
                     if (sharedAbility instanceof SelectableAbility selectableShared) {
                         selectableShared.nextAbility(player);
-                        player.displayClientMessage(
-                                Component.translatable(selectableShared.getSelectedAbility(player)).withStyle(ChatFormatting.AQUA), true);
+                        AbilityUtil.sendActionBar(player,
+                                Component.translatable(selectableShared.getSelectedAbility(player)).withStyle(ChatFormatting.AQUA));
                     }
                 }
             }
@@ -294,8 +373,8 @@ public class KeyInputHandler {
                     Ability sharedAbility = LOTMCraft.abilityHandler.getById(sharedWheel.get(idx));
                     if (sharedAbility instanceof SelectableAbility selectableShared) {
                         selectableShared.previousAbility(player);
-                        player.displayClientMessage(
-                                Component.translatable(selectableShared.getSelectedAbility(player)).withStyle(ChatFormatting.AQUA), true);
+                        AbilityUtil.sendActionBar(player,
+                                Component.translatable(selectableShared.getSelectedAbility(player)).withStyle(ChatFormatting.AQUA));
                     }
                 }
             }
@@ -307,16 +386,6 @@ public class KeyInputHandler {
 
         if (LOTMCraft.toggleAbilityHotbarKey != null && LOTMCraft.toggleAbilityHotbarKey.consumeClick()) {
             AbilityHotBarRenderer.toggle();
-        }
-
-        for (int i = 0; i < LOTMCraft.useAbilityBarKeys.length; i++) {
-            KeyMapping keyMapping = LOTMCraft.useAbilityBarKeys[i];
-            if (keyMapping != null && keyMapping.consumeClick()) {
-                int slot = i;
-                List<String> bar = mc.player != null ? AbilityBarHelper.getAbilities(mc.player) : List.of();
-                String abilityId = slot < bar.size() ? bar.get(slot) : null;
-                hold(keyMapping, holdTime(mc.player, abilityId), abilityId, () -> PacketHandler.sendToServer(new UseKeyboundAbilityPacket(slot)));
-            }
         }
 
 
@@ -411,15 +480,15 @@ public class KeyInputHandler {
         if (mc.player == null) return;
 
         if (!de.jakob.lotm.util.helper.ClientTeamData.hasTeam()) {
-            mc.player.displayClientMessage(
-                    Component.translatableWithFallback("lotmcraft.text.you_are_not_part_of_a", "You are not part of a Red Priest's team.").withStyle(ChatFormatting.RED), true);
+            AbilityUtil.sendActionBar(mc.player,
+                    Component.translatableWithFallback("lotmcraft.text.you_are_not_part_of_a", "You are not part of a Red Priest's team.").withStyle(ChatFormatting.RED));
             return;
         }
 
         List<String> sharedAbilities = AbilityWheelClientData.getSharedWheelAbilities();
         if (sharedAbilities.isEmpty()) {
-            mc.player.displayClientMessage(
-                    Component.translatableWithFallback("lotmcraft.text.no_abilities_have_been_added_to", "No abilities have been added to the shared wheel yet.").withStyle(ChatFormatting.YELLOW), true);
+            AbilityUtil.sendActionBar(mc.player,
+                    Component.translatableWithFallback("lotmcraft.text.no_abilities_have_been_added_to", "No abilities have been added to the shared wheel yet.").withStyle(ChatFormatting.YELLOW));
             return;
         }
 
@@ -430,7 +499,7 @@ public class KeyInputHandler {
     private static void openAbilityWheel() {
         Minecraft mc = Minecraft.getInstance();
         if (!AbilityWheelClientData.hasAnyAbilities()) {
-            mc.player.displayClientMessage(Component.translatable("lotm.ability_wheel.no_abilities"), true);
+            AbilityUtil.sendActionBar(mc.player, Component.translatable("lotm.ability_wheel.no_abilities"));
         } else {
             PacketHandler.sendToServer(new OpenAbilityWheelPacket());
         }

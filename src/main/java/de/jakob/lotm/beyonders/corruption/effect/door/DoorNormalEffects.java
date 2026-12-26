@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.corruption.effect.door;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffectProvider;
 import de.jakob.lotm.beyonders.corruption.effect.TriggerTimers;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -38,7 +39,7 @@ public class DoorNormalEffects implements CorruptionEffectProvider {
         player.teleportTo(spot.x, spot.y, spot.z);
         player.fallDistance = 0;
         player.serverLevel().playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.8f, 0.7f);
-        player.displayClientMessage(Component.translatableWithFallback("lotmcraft.msg.door_normal_effects.space_folds_around_you", "Space folds around you...").withStyle(ChatFormatting.DARK_PURPLE), true);
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.door_normal_effects.space_folds_around_you", "Space folds around you...").withStyle(ChatFormatting.DARK_PURPLE));
     }
     @Override
     public void reset(ServerPlayer player) {

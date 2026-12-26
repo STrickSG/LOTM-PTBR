@@ -21,21 +21,25 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+
+import java.util.Locale;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class AdvancementsEventHandler {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        // Only run the checks every 20 ticks to reduce performance impact
+        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 20 != 0) return;
 
         if (BeyonderData.isBeyonder(player)) {
             grantAdvancement(player, "become_beyonder");
 
             if (BeyonderData.pathwayInfos.get(BeyonderData.getPathway(player, true)) != null) {
                 String sequenceName = BeyonderData.pathwayInfos.get(BeyonderData.getPathway(player, true)).getRawSequenceName(BeyonderData.getSequence(player, false, true));
-                grantAdvancement(player, "become_" + sequenceName.toLowerCase());
+                grantAdvancement(player, "become_" + sequenceName.toLowerCase(Locale.ROOT));
             } else {
                 LOTMCraft.LOGGER.error("Advancement Error: Missing PathwayInfo for player '{}'. Pathway: '{}', Sequence: {}",
                         player.getName().getString(),
@@ -49,9 +53,6 @@ public class AdvancementsEventHandler {
             if (sequence <= 3) grantAdvancement(player, "reach_sequence_3");
             if (sequence <= 1) grantAdvancement(player, "reach_sequence_1");
         }
-
-        // Only run the heavier checks every 20 ticks to reduce performance impact
-        if (player.tickCount % 20 != 0) return;
 
         checkStructureAdvancements(player);
         checkItemAdvancements(player);
@@ -82,7 +83,7 @@ public class AdvancementsEventHandler {
     }
 
     @SubscribeEvent
-    public static void onPlayerJoin(PlayerTickEvent.Post event) {
+    public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             grantAdvancement(player, "root");
         }

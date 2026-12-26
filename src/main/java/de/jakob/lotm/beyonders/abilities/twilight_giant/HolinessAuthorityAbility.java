@@ -43,27 +43,33 @@ public class HolinessAuthorityAbility extends SelectableAbility {
     private static final int RADIANCE_TICKS = 20 * 30;
     private static final int RADIANCE_INTERVAL = 10;
     private static final double RADIANCE_RADIUS = 30.0D;
-    private static final int RADIANCE_DAMAGE = 5;
+    private static final int RADIANCE_DAMAGE = 13;
     private static final int RADIANCE_RINGS = 3;
     private static final int RADIANCE_RING_POINTS = 36;
     private static final int BEAM_RANGE = 50;
     private static final int BEAM_DURATION = 20 * 4;
     private static final int BEAM_AGE_INTERVAL = 5;
     private static final float BEAM_YEARS = 150f;
-    private static final int BEAM_DAMAGE = 3;
+    private static final int BEAM_DAMAGE = 5;
     private static final float BEAM_R = ((TwilightAging.TWILIGHT_TEXT >> 16) & 0xFF) / 255f;
     private static final float BEAM_G = ((TwilightAging.TWILIGHT_TEXT >> 8) & 0xFF) / 255f;
     private static final float BEAM_B = (TwilightAging.TWILIGHT_TEXT & 0xFF) / 255f;
     private static final int EVIL_MULTIPLIER = 2;
-    private static final int PURIFY_DAMAGE = 20;
+    private static final int PURIFY_DAMAGE = 53;
     private static final int[] SPIRITUALITY = {15000, 10000, 4000};
 
     private static final Map<UUID, Integer> radiant = new HashMap<>();
     private static final Set<UUID> holyCages = new HashSet<>();
 
+    public static void clearServerState() {
+        radiant.clear();
+        holyCages.clear();
+    }
+
     public HolinessAuthorityAbility(String id) {
         super(id, 18, "purification", "light_source");
         canBeUsedByNPC = false;
+        canBeImitated = false;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(6000f, 4000f, 2500f));
         hasDynamicCooldown = true;

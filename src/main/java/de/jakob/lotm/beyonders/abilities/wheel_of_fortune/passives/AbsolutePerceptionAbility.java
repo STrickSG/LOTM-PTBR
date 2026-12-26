@@ -96,7 +96,7 @@ public class AbsolutePerceptionAbility extends PassiveAbility {
         if (last != null && now - last < ANGEL_INTERVAL) return;
         angelWarned.put(player.getUUID(), now);
         String key = god != null ? "ability.lotmcraft.absolute_perception.god" : "ability.lotmcraft.absolute_perception.angel";
-        player.displayClientMessage(Component.translatable(key, nearest.getDisplayName()).withColor(0xFFc0f6fc), false);
+        AbilityUtil.sendActionBar(player, Component.translatable(key, nearest.getDisplayName()).withColor(0xFFc0f6fc));
     }
 
     private void closeVision(ServerLevel level, ServerPlayer player, java.util.List<LivingEntity> nearby, int sequence) {
@@ -123,7 +123,7 @@ public class AbsolutePerceptionAbility extends PassiveAbility {
         if (!vision.isActiveForEntity(player)) return;
         vision.onAbilityUse(level, player);
         visionShut.put(player.getUUID(), true);
-        player.displayClientMessage(Component.translatable("ability.lotmcraft.absolute_perception.vision").withColor(0xFFc0f6fc), false);
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.absolute_perception.vision").withColor(0xFFc0f6fc));
     }
 
     private void warnPlayers(ServerPlayer player, java.util.List<LivingEntity> nearby) {
@@ -150,7 +150,7 @@ public class AbsolutePerceptionAbility extends PassiveAbility {
         known.retainAll(keys);
         for (Notice notice : present) {
             if (!known.add(notice.key)) continue;
-            player.displayClientMessage(Component.translatable(notice.lang, notice.subject.getDisplayName()).withColor(0xFFc0f6fc), false);
+            AbilityUtil.sendActionBar(player, Component.translatable(notice.lang, notice.subject.getDisplayName()).withColor(0xFFc0f6fc));
             return;
         }
     }

@@ -19,6 +19,7 @@ public class EssenceOfWarAbility extends Ability {
         super(id, 180);
         hasOptimalDistance = false;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(15, 20, 25, 40));

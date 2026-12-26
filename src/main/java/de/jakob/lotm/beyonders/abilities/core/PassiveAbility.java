@@ -1,8 +1,11 @@
 package de.jakob.lotm.beyonders.abilities.core;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.common.PathwayAuthority;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazingHandler;
+import de.jakob.lotm.beyonders.abilities.white_tower.handlers.ImitationHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.ClientBeyonderCache;
 import net.minecraft.ChatFormatting;
@@ -29,10 +32,16 @@ public abstract class PassiveAbility {
     protected final Random random = new Random();
     private final String id;
 
+    public boolean canBeImitated = true;
+
     // Separate caches per logical side: in singleplayer the client and the integrated server
     // share these objects (and the player UUID), and run on different threads.
-    private final Map<UUID, Boolean> cachedServer = new ConcurrentHashMap<>();
-    private final Map<UUID, Boolean> cachedClient = new ConcurrentHashMap<>();
+    private final Map<UUID, Boolean> cached = new ConcurrentHashMap<>();
+    private final Map<UUID, Boolean> clientCached = new ConcurrentHashMap<>();
+
+    private Map<UUID, Boolean> cache(LivingEntity entity) {
+        return entity.level().isClientSide ? clientCached : cached;
+    }
 
     public PassiveAbility(String id) {
         this.id = id;
@@ -43,35 +52,21 @@ public abstract class PassiveAbility {
     public boolean meetsBloodlineRequirement(LivingEntity entity) {return true;}
 
     /**
-     * Drops the cached shouldApplyTo results of every passive ability for this entity,
-     * so the next check reflects pathway/sequence changes immediately.
-     */
-    public static void invalidateCache(LivingEntity entity) {
-        UUID uuid = entity.getUUID();
-        boolean clientSide = entity.level().isClientSide;
-        for (PassiveAbility ability : PassiveAbilityHandler.passiveAbilities) {
-            (clientSide ? ability.cachedClient : ability.cachedServer).remove(uuid);
-        }
-    }
-
-    /**
      * Client-side variant keyed by UUID: called when new beyonder data arrives for a player,
      * so the passives shown/applied on the client follow a pathway or sequence change right away.
      */
     public static void invalidateClientCache(UUID uuid) {
         for (PassiveAbility ability : PassiveAbilityHandler.passiveAbilities) {
-            ability.cachedClient.remove(uuid);
+            ability.clientCached.remove(uuid);
         }
     }
 
     public boolean shouldApplyTo(LivingEntity entity) {
         if (!meetsBloodlineRequirement(entity)) return false;
-        Map<UUID, Boolean> cached = entity.level().isClientSide ? cachedClient : cachedServer;
-        if(entity.tickCount % 20 != 0) {
-            Boolean cachedResult = cached.get(entity.getUUID());
-            if (cachedResult != null) {
-                return cachedResult;
-            }
+        if (entity.getData(ModAttachments.DISABLED_ABILITIES_COMPONENT).isSpecificAbilityDisabled(id)) return false;
+        Boolean known = entity.tickCount % 20 != 0 ? cache(entity).get(entity.getUUID()) : null;
+        if (known != null) {
+            return known;
         }
         // getRequirements() builds a new map on every call, so fetch it once
         Map<String, Integer> requirements = getRequirements();
@@ -86,19 +81,29 @@ public abstract class PassiveAbility {
                 if(requirements.containsKey(pathway)) {
                     Integer minSeq = requirements.get(pathway);
                     if (minSeq != null && sequence <= minSeq) {
-                        cached.put(entity.getUUID(), true);
+                        cache(entity).put(entity.getUUID(), true);
                         return true;
                     }
                 }
             }
             if(!ControllingUtils.canUseOwnAbilitiesWhileControlling(player)) {
-                cached.put(entity.getUUID(), false);
+                cache(entity).put(entity.getUUID(), false);
                 return false;
             }
             if(this instanceof PhysicalEnhancementsAbility) {
-                cached.put(entity.getUUID(), false);
+                cache(entity).put(entity.getUUID(), false);
                 return false;
             }
+        }
+
+        if (PathwayAuthority.blocked(entity, id)) {
+            cache(entity).put(entity.getUUID(), false);
+            return false;
+        }
+        Boolean shifted = PathwayAuthority.shiftedAccess(entity, id, requirements);
+        if (shifted != null) {
+            cache(entity).put(entity.getUUID(), shifted);
+            return shifted;
         }
 
         String pathway = BeyonderData.getPathway(entity);
@@ -107,7 +112,7 @@ public abstract class PassiveAbility {
         if(requirements.containsKey(pathway)) {
             Integer minSeq = requirements.get(pathway);
             if (minSeq != null && sequence <= minSeq) {
-                cached.put(entity.getUUID(), true);
+                cache(entity).put(entity.getUUID(), true);
                 return true;
             }
         }
@@ -119,30 +124,35 @@ public abstract class PassiveAbility {
                 if (histPathway == null || histPathway.isEmpty()) continue;
                 Integer minSeq = requirements.get(histPathway);
                 if (minSeq != null && i <= minSeq) {
-                    cached.put(entity.getUUID(), true);
+                    cache(entity).put(entity.getUUID(), true);
                     return true;
                 }
             }
         }
-        if (BeyonderData.hasNonAdjAbility(entity, getRequirements())) {
-            cached.put(entity.getUUID(), true);
+        if (!(this instanceof PhysicalEnhancementsAbility) && BeyonderData.hasNonAdjAbility(entity, requirements)) {
+            cache(entity).put(entity.getUUID(), true);
             return true;
         }
 
         if (GrazingHandler.grantsPassive(entity, this)
+                || ImitationHandler.grantsPassive(entity, this)
                 || de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteAbilityAccess.grantsPassive(entity, this)) {
-            cached.put(entity.getUUID(), true);
+            cache(entity).put(entity.getUUID(), true);
             return true;
         }
 
-        cached.put(entity.getUUID(), false);
+        cache(entity).put(entity.getUUID(), false);
         return false;
+    }
+
+    public void invalidateCache(LivingEntity entity) {
+        cache(entity).remove(entity.getUUID());
     }
 
     /** Drops only this ability's cached shouldApplyTo result for the entity (both sides). */
     public void invalidateOwnCache(LivingEntity entity) {
-        cachedServer.remove(entity.getUUID());
-        cachedClient.remove(entity.getUUID());
+        cached.remove(entity.getUUID());
+        clientCached.remove(entity.getUUID());
     }
 
     public ResourceLocation getTexture() {

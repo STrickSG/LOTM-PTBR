@@ -203,6 +203,22 @@ public class ServerScheduler {
         return true;
     }
 
+    public static boolean finishNow(UUID taskId) {
+        ScheduledTask task = tasks.remove(taskId);
+        if (task == null) return false;
+
+        if (task.linkedTaskId != null) {
+            ScheduledTask finishTask = tasks.remove(task.linkedTaskId);
+            if (finishTask != null) finishTask.runSafely(finishTask.task);
+        } else if (task.onFinish != null) {
+            task.runOnFinish();
+        } else if (task.maxExecutions == 1) {
+            task.runSafely(task.task);
+        }
+
+        return true;
+    }
+
     /** Check if a task is still scheduled. */
     public static boolean isScheduled(UUID taskId) {
         return tasks.containsKey(taskId);
@@ -327,6 +343,15 @@ public class ServerScheduler {
                 onFinish.run();
             } catch (Exception e) {
                 LOTMCraft.LOGGER.error("Error executing onFinish task", e);
+            }
+        }
+
+        private void runSafely(Runnable runnable) {
+            try {
+                runnable.run();
+            } catch (Exception e) {
+                System.err.println("Error executing scheduled task: " + e.getMessage());
+                e.printStackTrace();
             }
         }
 

@@ -12,6 +12,7 @@ public class GrazingAuthorityAbility extends PassiveAbility {
 
     public GrazingAuthorityAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

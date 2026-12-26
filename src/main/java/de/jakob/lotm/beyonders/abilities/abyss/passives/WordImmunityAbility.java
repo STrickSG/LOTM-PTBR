@@ -12,16 +12,18 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class WordImmunityAbility extends PassiveAbility {
 
-    public static final HashSet<LivingEntity> IMMUNE_ENTITIES = new HashSet<>();
+    public static final Set<LivingEntity> IMMUNE_ENTITIES = ConcurrentHashMap.newKeySet();
 
     public WordImmunityAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override
@@ -38,7 +40,9 @@ public class WordImmunityAbility extends PassiveAbility {
 
     @Override
     public void tick(Level level, LivingEntity entity) {
-        IMMUNE_ENTITIES.removeIf(e -> !this.shouldApplyTo(e));
+        if (entity.tickCount % 20 == 0) {
+            IMMUNE_ENTITIES.removeIf(e -> e.isRemoved() || !this.shouldApplyTo(e));
+        }
         IMMUNE_ENTITIES.add(entity);
         if (entity.hasEffect(MobEffects.CONFUSION)) {
             entity.removeEffect(MobEffects.CONFUSION);

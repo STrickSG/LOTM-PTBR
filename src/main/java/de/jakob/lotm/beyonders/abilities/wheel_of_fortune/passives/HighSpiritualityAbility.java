@@ -22,6 +22,7 @@ import java.util.Map;
 public class HighSpiritualityAbility extends PassiveAbility {
     public HighSpiritualityAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override
@@ -60,7 +61,8 @@ public class HighSpiritualityAbility extends PassiveAbility {
         if (!(source.level() instanceof ServerLevel level)) return;
         for (ServerPlayer soothsayer : level.players()) {
             if (!applies(soothsayer) || soothsayer.distanceTo(source) > 64) continue;
-            soothsayer.sendSystemMessage(Component.translatable(key).withColor(0xFFc0f6fc));
+            AbilityUtil.sendActionBar(soothsayer, Component.translatable(key).withColor(0xFFc0f6fc));
+
         }
     }
 

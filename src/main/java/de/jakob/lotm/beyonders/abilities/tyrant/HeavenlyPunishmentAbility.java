@@ -28,11 +28,13 @@ import java.util.Map;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class HeavenlyPunishmentAbility extends Ability {
+    private static final float GRIEF_EXPLOSION = 3f;
     private static final Map<UUID, Float> piercingAmounts = new ConcurrentHashMap<>();
     public HeavenlyPunishmentAbility(String id) {
         super(id, 8, "purification");
         optimalDistance = 15.0f;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(5, 8));
@@ -66,7 +68,8 @@ public class HeavenlyPunishmentAbility extends Ability {
                 targetLoc = targetLoc.subtract(0, 1, 0);
         }
 
-        GiantLightningEntity lightning = new GiantLightningEntity(level, entity, targetLoc, 50, 6, baseDamage, BeyonderData.isGriefingEnabled(entity), 0, 200* multiplier(entity), 0x6522a8);
+        boolean griefing = BeyonderData.isGriefingEnabled(entity);
+        GiantLightningEntity lightning = new GiantLightningEntity(level, entity, targetLoc, 50, 6, baseDamage, griefing, griefing ? GRIEF_EXPLOSION : 0, 200* multiplier(entity), 0x6522a8);
         lightning.setPiercing(true);
         level.addFreshEntity(lightning);
     }

@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.red_priest;
 
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.red_priest.hunt.WeakSpots;
+import de.jakob.lotm.damage.Destruction;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
@@ -39,9 +40,10 @@ public class DestructionAuthorityAbility extends Ability {
     public DestructionAuthorityAbility(String id) {
         super(id, 60, "destruction");
         canBeShared = false;
+        canBeImitated = false;
         optimalDistance = 30f;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(18000f));
+        dynamicSpirituality = new LinkedList<>(List.of(9600f));
         baseDamage = 30f;
     }
 
@@ -52,7 +54,7 @@ public class DestructionAuthorityAbility extends Ability {
 
     @Override
     protected float getSpiritualityCost() {
-        return 18000;
+        return 9600;
     }
 
     @Override
@@ -112,7 +114,8 @@ public class DestructionAuthorityAbility extends Ability {
                 if (Math.hypot(victim.getX() - center.x, victim.getZ() - center.z) > radius || victim.getY() > top + 4) continue;
                 victim.setDeltaMovement(victim.getDeltaMovement().x * 0.4, -1.4, victim.getDeltaMovement().z * 0.4);
                 victim.hurtMarked = true;
-                if (s % 3 == 0) victim.hurt(ModDamageTypes.source(level, ModDamageTypes.SPACE_DESTRUCTION, caster), damage);
+                if (s % 3 == 0) victim.hurt(Destruction.source(level, ModDamageTypes.SPACE_DESTRUCTION, caster, victim), damage);
+
             }
             if (griefing) crush(level, center, radius, plane, top);
         }, null, level);

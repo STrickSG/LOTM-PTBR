@@ -6,6 +6,7 @@ import de.jakob.lotm.beyonders.abilities.sun.notarization.contract.event.Contrac
 import de.jakob.lotm.beyonders.abilities.sun.notarization.net.Candidate;
 import de.jakob.lotm.gui.custom.notarization.ContractMenu;
 import de.jakob.lotm.network.packets.toServer.CreateContractPayload;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -37,14 +38,14 @@ public final class ContractManager {
     private static MutableComponent prefix() { return Component.literal("☀ ").withStyle(ChatFormatting.GOLD); }
 
     private static void fail(ServerPlayer p, String key) {
-        p.sendSystemMessage(prefix().append(Component.translatable(key).withStyle(ChatFormatting.RED)));
+        AbilityUtil.sendActionBar(p, prefix().append(Component.translatable(key).withStyle(ChatFormatting.RED)));
         p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.8f, 1f);
     }
 
     private static void tellAll(MinecraftServer s, Contract c, Component m) {
         for (UUID u : new LinkedHashSet<>(List.of(c.partyA, c.partyB, c.notary))) {
             ServerPlayer p = player(s, u);
-            if (p != null) p.sendSystemMessage(m);
+            if (p != null) AbilityUtil.sendActionBar(p, m);
         }
     }
 
@@ -208,7 +209,7 @@ public final class ContractManager {
                         boolean done = u.equals(c.partyA) ? c.confirmedA : c.confirmedB;
                         ServerPlayer p = player(s, u);
                         if (p != null && !done)
-                            p.displayClientMessage(Component.translatable("contractnotary.msg.confirm_bar", left).withStyle(ChatFormatting.GOLD), true);
+                            AbilityUtil.sendActionBar(p, Component.translatable("contractnotary.msg.confirm_bar", left).withStyle(ChatFormatting.GOLD));
                     }
                 }
             }
@@ -254,8 +255,8 @@ public final class ContractManager {
                 if (c.action.isDeadline() || left <= 60 || left % 10 == 0) {
                     Component bar = Component.translatable("contractnotary.msg.remaining", ContractRules.formatDuration(Math.max(1, left)))
                             .withStyle(ChatFormatting.GOLD);
-                    if (a != null) a.displayClientMessage(bar, true);
-                    if (c.action.bindsBoth() && b != null) b.displayClientMessage(bar, true);
+                    if (a != null) AbilityUtil.sendActionBar(a, bar);
+                    if (c.action.bindsBoth() && b != null) AbilityUtil.sendActionBar(b, bar);
                 }
             }
         }
@@ -271,7 +272,7 @@ public final class ContractManager {
             } else {
                 disabled.enableAbilityUsage(SEAL_CAUSE);
                 data.clearSeal(p.getUUID());
-                p.sendSystemMessage(prefix().append(Component.translatable("contractnotary.msg.unsealed").withStyle(ChatFormatting.GRAY)));
+                AbilityUtil.sendActionBar(p, prefix().append(Component.translatable("contractnotary.msg.unsealed").withStyle(ChatFormatting.GRAY)));
             }
         }
     }

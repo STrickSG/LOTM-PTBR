@@ -36,12 +36,9 @@ public record SyncArtifactAbilityWheel (int index) implements CustomPacketPayloa
                 stack = player.getItemInHand(InteractionHand.OFF_HAND);
             }
 
-            if (stack.has(ModDataComponents.SEALED_ARTIFACT_DATA)) {
-                SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
-                // Client-provided index: only store it if it points at an existing ability
-                if (data != null && packet.index() >= 0 && packet.index() < data.abilities().size()) {
-                    stack.set(ModDataComponents.SEALED_ARTIFACT_SELECTED, packet.index());
-                }
+            SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
+            if (data != null && !data.abilities().isEmpty()) {
+                stack.set(ModDataComponents.SEALED_ARTIFACT_SELECTED, Math.clamp(packet.index(), 0, data.abilities().size() - 1));
             }
         });
     }

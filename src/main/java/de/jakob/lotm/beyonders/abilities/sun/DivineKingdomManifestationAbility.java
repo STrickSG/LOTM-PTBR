@@ -24,14 +24,15 @@ public class DivineKingdomManifestationAbility extends Ability {
         cannotBeStolen = true;
         canBeUsedInArtifact = false;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(100, 360));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(25000f, 10000f));
+        dynamicSpirituality = new LinkedList<>(List.of(7500f, 3000f));
 
-        baseDamage = 3f;
+        baseDamage = 4.1f;
     }
 
     @Override
@@ -41,7 +42,7 @@ public class DivineKingdomManifestationAbility extends Ability {
 
     @Override
     protected float getSpiritualityCost() {
-        return 8000;
+        return 2400;
     }
 
     @Override

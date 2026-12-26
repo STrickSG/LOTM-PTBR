@@ -27,7 +27,7 @@ public class FleshServantsAbility extends Ability {
     public FleshServantsAbility(String id) {
         super(id, 12f, "flesh");
         hasOptimalDistance = false;
-        baseDamage = 11f;
+        baseDamage = 11.5f;
     }
 
     @Override

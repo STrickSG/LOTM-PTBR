@@ -2,10 +2,11 @@ package de.jakob.lotm.beyonders.abilities.core.interaction;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.DefilingSeedAbility;
+import de.jakob.lotm.beyonders.abilities.common.ImmaterialForm;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.door.passives.SealingAuthorityPassiveAbility;
-import de.jakob.lotm.beyonders.abilities.tyrant.TorrentialDownpourAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.CataclysmBeaconingAbility;
 import de.jakob.lotm.attachments.DoorAuthorityData;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
@@ -42,11 +43,11 @@ public class InteractionHandler {
 
     private static void handleFreezingInteractions(AbilityUsedEvent event) {
         // Freezing Torrential Downpour
-        TorrentialDownpourAbility.getActiveDownpours().stream()
+        CataclysmBeaconingAbility.getActiveDownpours().stream()
                 .filter(downpour -> downpour.loc().isInSameLevel(event.getLevel()))
                 .filter(downpour -> downpour.loc().getDistanceTo(event.getPosition()) < event.getInteractionRadius())
                 .filter(downpour -> isInteractionOfSameOrHigherSequence(event, downpour.sequence()))
-                .forEach(d -> TorrentialDownpourAbility.freezeDownpour(d.downpourId()));
+                .forEach(d -> CataclysmBeaconingAbility.freezeDownpour(d.downpourId()));
     }
 
 
@@ -61,11 +62,11 @@ public class InteractionHandler {
 
     private static void handleDroughtInteractions(AbilityUsedEvent event) {
         // Drought cancels Torrential Downpour
-        TorrentialDownpourAbility.getActiveDownpours().stream()
+        CataclysmBeaconingAbility.getActiveDownpours().stream()
                 .filter(downpour -> downpour.loc().isInSameLevel(event.getLevel()))
                 .filter(downpour -> downpour.loc().getDistanceTo(event.getPosition()) < event.getInteractionRadius())
                 .filter(downpour -> isInteractionOfSameOrHigherSequence(event, downpour.sequence()))
-                .forEach(d -> TorrentialDownpourAbility.cancelDownpour(d.downpourId()));
+                .forEach(d -> CataclysmBeaconingAbility.cancelDownpour(d.downpourId()));
     }
 
     private static boolean isInteractionOfSameOrHigherSequence(AbilityUsedEvent event, int sequenceToCompare) {
@@ -135,6 +136,7 @@ public class InteractionHandler {
      * should be freed).
      */
     public static boolean isInteractionPossibleForEntity(Location location, String interactionFlag, int sequence, LivingEntity caster, boolean requireSameOrHigherSequence, boolean ignoreLocation) {
+        if ((interactionFlag.equals("escape") || interactionFlag.equals("blink_escape")) && ImmaterialForm.escapes(caster)) return true;
         return recentInteractions.stream()
                 .filter(interaction -> interaction.event.getInteractionFlags().contains(interactionFlag))
                 .filter(interaction -> location.isInSameLevel(interaction.event.getLevel()))

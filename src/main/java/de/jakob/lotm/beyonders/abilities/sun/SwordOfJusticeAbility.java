@@ -22,15 +22,16 @@ public class SwordOfJusticeAbility extends Ability {
         super(id, 6f, "purification", "purification_holy", "light_source", "light_strong", "light_weak");
         optimalDistance = 12.0f;
         postsUsedAbilityEventManually = true;
+        canBeImitated = false;
         canBeShared = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 2, 3, 5));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(5000f, 2500f, 1500f, 1000f));
+        dynamicSpirituality = new LinkedList<>(List.of(5000f, 1780f, 890f, 440f));
 
-        baseDamage = 15f;
+        baseDamage = 24.9f;
     }
 
     @Override
@@ -40,7 +41,7 @@ public class SwordOfJusticeAbility extends Ability {
 
     @Override
     protected float getSpiritualityCost() {
-        return 1200;
+        return 440;
     }
 
     @Override

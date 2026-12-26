@@ -1,0 +1,17 @@
+{
+  "type": "lotmcraft:tiled_template",
+  "biomes": "#lotmcraft:has_structure/corpse_cathedral_biomes",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "template": "lotmcraft:contest/corpse_cathedral",
+  "size": [74, 121, 135],
+  "placement": "ground",
+  "ground_level": 0,
+  "max_terrain_height_difference": 14,
+  "boss": {
+    "entity": "lotmcraft:adam",
+    "pos": [37, 1, 38]
+  },
+  "avoid_forsaken_landmarks": true
+}

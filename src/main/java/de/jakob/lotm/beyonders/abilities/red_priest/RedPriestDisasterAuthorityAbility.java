@@ -9,6 +9,7 @@ public class RedPriestDisasterAuthorityAbility extends DisasterManifestationAbil
 
     public RedPriestDisasterAuthorityAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

@@ -4,6 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SealedDimensionData;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.SealUtil;
 import de.jakob.lotm.beyonders.abilities.darkness.NightmareAbility;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -65,6 +66,7 @@ public class SealingAuthorityAbility extends SelectableAbility {
     public SealingAuthorityAbility(String id) {
         super(id, 10);
         canBeUsedByNPC = false;
+        canBeImitated = false;
     }
 
     @Override
@@ -222,6 +224,7 @@ public class SealingAuthorityAbility extends SelectableAbility {
 
         DisabledAbilitiesComponent comp = target.getData(ModAttachments.DISABLED_ABILITIES_COMPONENT);
         AbilityUtil.sealAllTargetAbilities(entity, target, "sealed_sealing_authority", duration);
+        SealUtil.record(entity, target, "sealed_sealing_authority", duration);
 
         List<BlockPos> sphereBlocks = AbilityUtil.getBlocksInSphereRadius(level, targetLoc, radius, false, false, false);
         sealBlocksToRemove.clear();
@@ -229,6 +232,25 @@ public class SealingAuthorityAbility extends SelectableAbility {
 
         final UUID[] taskIdHolder = new UUID[1];
         taskIdHolder[0] = ServerScheduler.scheduleForDuration(0, 4, duration, () -> {
+            if (SealUtil.sealOn(target.getUUID()) == null) {
+                target.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+                comp.enableAbilityUsage("sealed_sealing_authority");
+                if(!(target instanceof Player) && !BeyonderData.isBeyonder(target) && target instanceof Mob mob) {
+                    mob.setNoAi(false);
+                }
+
+                sphereBlocks.forEach(b -> {
+                    if(level.getBlockState(b).is(Blocks.BARRIER)) {
+                        level.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState());
+                    }
+                });
+
+                sealBlocksToRemove.clear();
+
+                if(taskIdHolder[0] != null) ServerScheduler.cancel(taskIdHolder[0]);
+                return;
+            }
+
             Location sealLoc = new Location(targetLoc, level);
 
             if(InteractionHandler.isInteractionPossible(sealLoc, "explosion", entitySeq) || InteractionHandler.isInteractionPossible(sealLoc, "sealing_malfunction", entitySeq)) {

@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.red_priest;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.events.ConjuredWeaponHandler;
 import de.jakob.lotm.item.ModItems;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.AbilitySelectionPacket;
@@ -111,13 +112,14 @@ public class ConjureAbility extends SelectableAbility {
 
         if(BeyonderData.getSpirituality(entity) < SP_COST) return;
         if(!hasEmptyHotbarSlot(entity)) {
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(entity, Component.translatableWithFallback("lotmcraft.text.you_need_empty_slot_in_your", "You need empty slot in your hotbar").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(entity, Component.translatableWithFallback("lotmcraft.text.you_need_empty_slot_in_your", "You need empty slot in your hotbar").withStyle(ChatFormatting.RED));
             return;
         }
 
         ItemStack stack = new ItemStack((ItemLike) weapon);
 
         editModifiers(SWORD, stack, weapon);
+        ConjuredWeaponHandler.bind(stack, entity);
 
         int item = getNearestEmpty(entity);
         entity.getInventory().setItem(item, stack);
@@ -172,8 +174,8 @@ public class ConjureAbility extends SelectableAbility {
             ItemStack stack = drop.getItem();
             if(stack.getItem() instanceof TieredItem tieredItem) {
                 if(tieredItem.getTier() == ModItems.CONJURED_TOOL_TIER) {
-                    event.getDrops().remove(drop);
                     drops.remove();
+
                     sword = false;
                 }
             }

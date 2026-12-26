@@ -6,7 +6,9 @@ import de.jakob.lotm.beyonders.abilities.death.passives.AbsoluteDeathAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.justiciar.ImprisonAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.SwordOfDarknessAbility;
+import de.jakob.lotm.beyonders.abilities.moon.MoonUtil;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.TwilightSwordAbility;
+import de.jakob.lotm.beyonders.acting.method.FightTracker;
 import de.jakob.lotm.events.ProhibitionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.events.ProhibitionHandler;
@@ -20,6 +22,7 @@ import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -112,6 +115,7 @@ public class PaperFigurineSubstituteAbility extends Ability {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void takeDamage(LivingDamageEvent.Pre event) {
         if (!figurineNumbers.containsKey(event.getEntity().getUUID())) return;
+        if (SubstitutionHelper.bypassed(event.getEntity())) return;
 
         if (event.getSource().is(ModDamageTypes.LOOSING_CONTROL)) {
             return;
@@ -121,6 +125,7 @@ public class PaperFigurineSubstituteAbility extends Ability {
         LivingEntity entity = event.getEntity();
         if (entity.level() instanceof ServerLevel sl && ProhibitionHandler.isInStandInsZone(entity.position(), sl, BeyonderData.getSequence(entity))) return;
         if (AbsoluteDeathAbility.isEffectedByAbsoluteDeath(entity)) return;
+        if (MoonUtil.isMoon(entity) && MoonUtil.moonPowersSealed(entity)) return;
 
         int num = figurineNumbers.get(event.getEntity().getUUID());
 
@@ -133,6 +138,9 @@ public class PaperFigurineSubstituteAbility extends Ability {
 
         figurineNumbers.put(event.getEntity().getUUID(), num - 1);
         event.setNewDamage(0);
+        if (entity instanceof ServerPlayer serverPlayer) {
+            FightTracker.dodged(serverPlayer, "paper_figurine", event.getSource().getEntity());
+        }
 
         Vec3 pos = entity.position();
         Level level = entity.level();

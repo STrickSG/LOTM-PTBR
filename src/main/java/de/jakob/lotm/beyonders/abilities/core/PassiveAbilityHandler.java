@@ -25,6 +25,12 @@ import de.jakob.lotm.beyonders.abilities.black_emperor.passives.LastChanceEmpero
 import de.jakob.lotm.beyonders.abilities.black_emperor.passives.MentalResistanceEmperor;
 import de.jakob.lotm.beyonders.abilities.black_emperor.passives.PhysicalEnhancementsEmperorAbility;
 import de.jakob.lotm.beyonders.abilities.black_emperor.passives.StrataAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.EmperorCrownAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.EndlessDefinitionAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.FallFromGraceAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.RedefineTargetAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.ResurrectionAuthorityAbility;
+import de.jakob.lotm.beyonders.abilities.black_emperor.passives.ShadowOfOrderAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.passives.ConcealmentSenseAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.passives.DarknessRevivalAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.passives.NocturnalityAbility;
@@ -46,6 +52,15 @@ import de.jakob.lotm.beyonders.abilities.fool.passives.*;
 import de.jakob.lotm.beyonders.abilities.justiciar.passives.ChaosHuntingAbility;
 import de.jakob.lotm.beyonders.abilities.justiciar.passives.EnhancedMentalAttributesAbility;
 import de.jakob.lotm.beyonders.abilities.justiciar.passives.PhysicalEnhancementsJusticiarAbility;
+import de.jakob.lotm.beyonders.abilities.moon.passives.EmbodimentOfYinAbility;
+import de.jakob.lotm.beyonders.abilities.moon.passives.InnerMoonAbility;
+import de.jakob.lotm.beyonders.abilities.moon.passives.MoonLifeAbility;
+import de.jakob.lotm.beyonders.abilities.moon.passives.MoonPoisonResistanceAbility;
+import de.jakob.lotm.beyonders.abilities.moon.passives.NightmareResistanceAbility;
+import de.jakob.lotm.beyonders.abilities.moon.passives.PhysicalEnhancementsMoonAbility;
+import de.jakob.lotm.beyonders.abilities.moon.passives.RadiantBeautyAbility;
+import de.jakob.lotm.beyonders.abilities.moon.passives.SunlightSensitivityAbility;
+import de.jakob.lotm.beyonders.abilities.moon.passives.VampirismAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.passives.AdaptationAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.passives.AppraisalPassiveAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.passives.PhysicalEnhancementsParagonAbility;
@@ -60,6 +75,17 @@ import de.jakob.lotm.beyonders.abilities.tyrant.passives.LightningArrowAbility;
 import de.jakob.lotm.beyonders.abilities.tyrant.passives.PhysicalEnhancementsTyrantAbility;
 import de.jakob.lotm.beyonders.abilities.tyrant.passives.RiptideAbility;
 import de.jakob.lotm.beyonders.abilities.tyrant.passives.SeaCreaturesAffinityAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.AquaticAffinityAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.AquaticLifeAffinityAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.BalanceAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.DanceOfThunderAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.FearResistanceAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.GatheringOfTheStormAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.IllusoryScalesAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.MentalEnhancementsTyrantAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.SpiritualIntuitionTyrantAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.StormIncarnationAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.WrathPassiveAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.passives.MetaAwarenessAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.passives.PhysicalEnhancementsVisionaryAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.passives.PureIdealism;
@@ -75,16 +101,33 @@ import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassiveCalami
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassiveLuckAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PassiveLuckAccumulationAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.PhysicalEnhancementsWheelOfFortuneAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.AstralWorldLadderAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.EnhancedMemoryAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.KnowledgeAddictionAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.ObservationAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.OmniscientKnowledgeAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.PhysicalEnhancementsWhiteTowerAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.RitualisticMagicExpertAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.RitualisticMagicMasterAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.RitualisticMagicWhiteTowerAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.WeaponProficiencyAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.WiseChoiceAbility;
 import net.minecraft.world.entity.LivingEntity;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class PassiveAbilityHandler {
 
     public static HashSet<PassiveAbility> passiveAbilities = new HashSet<>();
+    private static volatile Map<String, PassiveAbility> byId = Map.of();
+    private static volatile int indexedSize = -1;
+    private static final Map<UUID, Applicable> SERVER_APPLICABLE = new ConcurrentHashMap<>();
+    private static final Map<UUID, Applicable> CLIENT_APPLICABLE = new ConcurrentHashMap<>();
 
     public PassiveAbilityHandler() {
         registerPassiveAbility();
@@ -123,6 +166,17 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.DepravedDependentsAbility("depraved_dependents_ability"));
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.LordOfShadowsAbility("lord_of_shadows_ability"));
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hanged_man.passives.GrazingAuthorityAbility("grazing_authority_ability"));
+        passiveAbilities.add(new EnhancedMemoryAbility("enhanced_memory_ability"));
+        passiveAbilities.add(new KnowledgeAddictionAbility("knowledge_addiction_ability"));
+        passiveAbilities.add(new RitualisticMagicWhiteTowerAbility("ritualistic_magic_white_tower_ability"));
+        passiveAbilities.add(new ObservationAbility("observation_ability"));
+        passiveAbilities.add(new RitualisticMagicExpertAbility("ritualistic_magic_expert_ability"));
+        passiveAbilities.add(new WeaponProficiencyAbility("weapon_proficiency_ability"));
+        passiveAbilities.add(new PhysicalEnhancementsWhiteTowerAbility("physical_enhancements_white_tower_ability"));
+        passiveAbilities.add(new RitualisticMagicMasterAbility("ritualistic_magic_master_ability"));
+        passiveAbilities.add(new WiseChoiceAbility("wise_choice_ability"));
+        passiveAbilities.add(new OmniscientKnowledgeAbility("omniscient_knowledge_ability"));
+        passiveAbilities.add(new AstralWorldLadderAbility("astral_world_ladder_ability"));
         passiveAbilities.add(new PhysicalEnhancementsVisionaryAbility("physical_enhancements_visionary_ability"));
         passiveAbilities.add(new PhysicalEnhancementsWheelOfFortuneAbility("physical_enhancements_wheel_of_fortune_ability"));
         passiveAbilities.add(new PhysicalEnhancementsJusticiarAbility("physical_enhancements_justiciar_ability"));
@@ -135,6 +189,9 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hermit.passives.CombatPryingAbility("combat_prying_ability"));
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hermit.passives.WitchcraftAbility("witchcraft_ability"));
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hermit.passives.SpiritualIntuitionAbility("spiritual_intuition_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.KnowledgeEmperorAbility("knowledge_emperor_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.AllFormulasAbility("all_formulas_ability"));
+        passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.hermit.high.SpiritWorldMentorAbility("spirit_world_mentor_ability"));
         passiveAbilities.add(new RecallAbility("recall_ability"));
         passiveAbilities.add(new AdaptationAbility("adaptation_ability"));
         passiveAbilities.add(new AppraisalPassiveAbility("appraisal_passive_ability"));
@@ -158,6 +215,12 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new MentalResistanceEmperor("mental_resistance_emperor_ability"));
         passiveAbilities.add(new LastChanceEmperorAbility("last_chance_emperor_ability"));
         passiveAbilities.add(new StrataAbility("strata_ability"));
+        passiveAbilities.add(new EmperorCrownAbility("emperor_crown_ability"));
+        passiveAbilities.add(new FallFromGraceAbility("fall_from_grace_ability"));
+        passiveAbilities.add(new EndlessDefinitionAbility("endless_definition_ability"));
+        passiveAbilities.add(new ResurrectionAuthorityAbility("resurrection_authority_ability"));
+        passiveAbilities.add(new ShadowOfOrderAbility("shadow_of_order_ability"));
+        passiveAbilities.add(new RedefineTargetAbility("redefine_target_ability"));
 
         // Red priest
         passiveAbilities.add(new FlamingHitAbility("flaming_hit_ability"));
@@ -236,9 +299,20 @@ public class PassiveAbilityHandler {
         passiveAbilities.add(new de.jakob.lotm.beyonders.abilities.demoness.passives.CharmAuthorityAbility("charm_authority_ability"));
 
         // Tyrant
+        passiveAbilities.add(new AquaticAffinityAbility("aquatic_affinity_ability"));
+        passiveAbilities.add(new IllusoryScalesAbility("illusory_scales_ability"));
+        passiveAbilities.add(new FearResistanceAbility("fear_resistance_ability"));
+        passiveAbilities.add(new BalanceAbility("balance_ability"));
+        passiveAbilities.add(new GatheringOfTheStormAbility("gathering_of_the_storm_ability"));
+        passiveAbilities.add(new WrathPassiveAbility("wrath_passive_ability"));
+        passiveAbilities.add(new MentalEnhancementsTyrantAbility("mental_enhancements_tyrant_ability"));
+        passiveAbilities.add(new AquaticLifeAffinityAbility("aquatic_life_affinity_ability"));
+        passiveAbilities.add(new SpiritualIntuitionTyrantAbility("spiritual_intuition_tyrant_ability"));
         passiveAbilities.add(new LightningArrowAbility("lightning_arrow_ability"));
         passiveAbilities.add(new RiptideAbility("riptide_ability"));
         passiveAbilities.add(new SeaCreaturesAffinityAbility("sea_creatures_affinity_ability"));
+        passiveAbilities.add(new StormIncarnationAbility("storm_incarnation_ability"));
+        passiveAbilities.add(new DanceOfThunderAbility("dance_of_thunder_ability"));
 
         // Death
         passiveAbilities.add(new UndeadIgnoranceAbility("undead_ignorance_ability"));
@@ -259,29 +333,50 @@ public class PassiveAbilityHandler {
         // Visionary
         passiveAbilities.add(new MetaAwarenessAbility("meta_awareness_ability"));
         passiveAbilities.add(new PureIdealism("pure_idealism_ability"));
+
+        // Moon
+        passiveAbilities.add(new MoonPoisonResistanceAbility("moon_poison_resistance_ability"));
+        passiveAbilities.add(new PhysicalEnhancementsMoonAbility("physical_enhancements_moon_ability"));
+        passiveAbilities.add(new SunlightSensitivityAbility("sunlight_sensitivity_ability"));
+        passiveAbilities.add(new VampirismAbility("vampirism_ability"));
+        passiveAbilities.add(new NightmareResistanceAbility("nightmare_resistance_ability"));
+        passiveAbilities.add(new InnerMoonAbility("inner_moon_ability"));
+        passiveAbilities.add(new MoonLifeAbility("moon_life_ability"));
+        passiveAbilities.add(new EmbodimentOfYinAbility("embodiment_of_yin_ability"));
+        passiveAbilities.add(new RadiantBeautyAbility("radiant_beauty_ability"));
     }
 
-    // Several passives look themselves up through getById from damage/tick event handlers
-    private static final Map<String, PassiveAbility> passiveAbilitiesById = new ConcurrentHashMap<>();
-
     public static PassiveAbility getById(String id) {
-        if (id == null) return null;
-        PassiveAbility indexed = passiveAbilitiesById.get(id);
-        if (indexed != null) {
-            return indexed;
-        }
-        for (PassiveAbility ability : passiveAbilities) {
-            if (ability.getId().equals(id)) {
-                passiveAbilitiesById.put(id, ability);
-                return ability;
+        if (indexedSize != passiveAbilities.size()) {
+            Map<String, PassiveAbility> index = new HashMap<>();
+            for (PassiveAbility ability : passiveAbilities) {
+                index.putIfAbsent(ability.getId(), ability);
             }
+            byId = index;
+            indexedSize = passiveAbilities.size();
         }
-        return null;
+        return byId.get(id);
+    }
+
+    public static void invalidate(LivingEntity entity) {
+        SERVER_APPLICABLE.remove(entity.getUUID());
+        CLIENT_APPLICABLE.remove(entity.getUUID());
     }
 
     public List<PassiveAbility> getPassiveAbilitiesForEntity(LivingEntity entity) {
-        return passiveAbilities.stream()
+        Map<UUID, Applicable> cache = entity.level().isClientSide ? CLIENT_APPLICABLE : SERVER_APPLICABLE;
+        int window = entity.tickCount / 20;
+        Applicable cached = cache.get(entity.getUUID());
+        if (cached != null && cached.window() == window) {
+            return cached.abilities();
+        }
+
+        List<PassiveAbility> abilities = passiveAbilities.stream()
                 .filter(ability -> ability.shouldApplyTo(entity))
                 .toList();
+        cache.put(entity.getUUID(), new Applicable(window, abilities));
+        return abilities;
     }
+
+    private record Applicable(int window, List<PassiveAbility> abilities) {}
 }

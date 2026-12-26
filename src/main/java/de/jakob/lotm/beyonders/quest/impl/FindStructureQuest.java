@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.quest.impl;
 
 import de.jakob.lotm.beyonders.quest.Quest;
 import de.jakob.lotm.beyonders.quest.QuestManager;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -36,7 +37,7 @@ public class FindStructureQuest extends Quest {
     @Override
     public void startQuest(ServerPlayer player) {
         String target = selectNewTargetStructure(player);
-        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.target_structure_selected", "Target structure selected: %s", String.valueOf(toDisplayName(target))));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.target_structure_selected", "Target structure selected: %s", String.valueOf(toDisplayName(target))));
     }
 
     @Override

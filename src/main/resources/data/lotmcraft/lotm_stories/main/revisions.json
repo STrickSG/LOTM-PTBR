@@ -946,9 +946,8 @@
                     "invert": true
                   },
                   {
-                    "type": "days_since",
-                    "name": "a3_archive_try",
-                    "min": 1
+                    "type": "var",
+                    "name": "a3_archive_away"
                   }
                 ]
               }
@@ -957,6 +956,11 @@
           "description": "Go back through No. 7 after dark",
           "waypoint": "city.hermit_door",
           "on_complete": [
+            {
+              "type": "set_var",
+              "name": "a3_archive_away",
+              "value": 0
+            },
             {
               "type": "fade",
               "out": true,
@@ -1151,6 +1155,100 @@
         "actions": [
           {
             "type": "if",
+            "_comment": "The door opens again once you've walked away from it (so leaving No. 7 doesn't pull you straight back in).",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "var",
+                  "name": "a3_archive_away",
+                  "invert": true
+                },
+                {
+                  "type": "dimension",
+                  "dimension": "minecraft:overworld"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "near",
+                    "location": "city.hermit_door",
+                    "radius": 8
+                  }
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_archive_away",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "type": "if",
+            "_comment": "Left the dream some other way (death, a teleport): No. 7 lets you back in where you left off.",
+            "condition": {
+              "type": "all",
+              "conditions": [
+                {
+                  "type": "objective_done",
+                  "quest": "act3_order_archive",
+                  "objective": 0
+                },
+                {
+                  "type": "var",
+                  "name": "a3_archive_away"
+                },
+                {
+                  "type": "near",
+                  "location": "city.hermit_door",
+                  "radius": 2.5
+                },
+                {
+                  "type": "is_night"
+                },
+                {
+                  "type": "not",
+                  "condition": {
+                    "type": "dimension",
+                    "dimension": "lotmcraft:hermit_realm"
+                  }
+                }
+              ]
+            },
+            "then": [
+              {
+                "type": "set_var",
+                "name": "a3_archive_away",
+                "value": 0
+              },
+              {
+                "type": "fade",
+                "out": true,
+                "seconds": 1.2
+              },
+              {
+                "type": "delay",
+                "ticks": 26,
+                "actions": [
+                  {
+                    "type": "teleport",
+                    "location": "hermit_realm.arrive",
+                    "yaw": 0
+                  },
+                  {
+                    "type": "fade",
+                    "out": false,
+                    "seconds": 2.5
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "if",
             "condition": {
               "type": "all",
               "conditions": [
@@ -1245,8 +1343,14 @@
           ]
         },
         {
-          "type": "store_day",
-          "name": "a3_archive_try"
+          "type": "set_var",
+          "name": "a3_archive_try",
+          "value": 1
+        },
+        {
+          "type": "set_var",
+          "name": "a3_archive_away",
+          "value": 0
         },
         {
           "type": "remove_entities",
@@ -1275,7 +1379,7 @@
               "type": "actionbar",
               "target": "all",
               "text": {
-                "text": "Try again another night.",
+                "text": "Give him time to settle. Walk away from the house, then try the door again after dark.",
                 "color": "gray",
                 "italic": true
               }
@@ -2885,8 +2989,9 @@
         {
           "type": "not",
           "condition": {
-            "type": "quest_active",
-            "quest": "act3_order_archive"
+            "type": "objective_done",
+            "quest": "act3_order_archive",
+            "objective": 0
           }
         }
       ],

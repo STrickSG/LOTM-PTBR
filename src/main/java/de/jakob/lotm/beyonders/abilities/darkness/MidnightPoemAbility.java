@@ -46,9 +46,9 @@ public class MidnightPoemAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(2, 3, 3, 4, 4, 5, 5, 6, 6));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(12000f, 5500f, 3200f, 1500f, 1000f, 825f, 700f, 580f, 220f));
+        dynamicSpirituality = new LinkedList<>(List.of(12000f, 5500f, 3200f, 1500f, 1000f, 660f, 420f, 270f, 70f));
 
-        baseDamage = 10;
+        baseDamage = 15;
     }
 
     @Override
@@ -104,7 +104,7 @@ public class MidnightPoemAbility extends SelectableAbility {
 
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
-        String[] names = entity instanceof Player ? getSequenceDependantAbilityNames(BeyonderData.getSequence(entity)) : getAllAbilityNames();
+        String[] names = entity instanceof Player ? getSequenceDependantAbilityNames(listSequence(entity)) : getAllAbilityNames();
         if (abilityIndex < 0 || abilityIndex >= names.length) return;
         switch (names[abilityIndex].substring(names[abilityIndex].lastIndexOf('.') + 1)) {
             case "lullaby" -> lullaby(level, entity);

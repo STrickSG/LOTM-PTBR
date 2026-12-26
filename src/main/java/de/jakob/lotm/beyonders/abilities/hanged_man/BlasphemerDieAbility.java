@@ -30,7 +30,8 @@ public class BlasphemerDieAbility extends Ability {
     public BlasphemerDieAbility(String id) {
         super(id, 40f, "words");
         optimalDistance = 6.0f;
-        baseDamage = 18f;
+        baseDamage = 27.3f;
+        canBeImitated = false;
     }
 
     @Override
@@ -49,7 +50,7 @@ public class BlasphemerDieAbility extends Ability {
         float damage = baseDamage;
         Component shout = Component.translatable("ability.lotmcraft.blasphemer_die.shout").withColor(0xC8243A);
         for (ServerPlayer listener : serverLevel.players()) {
-            if (listener.distanceToSqr(entity) < 48 * 48) listener.displayClientMessage(shout, false);
+            if (listener.distanceToSqr(entity) < 48 * 48) AbilityUtil.sendChat(listener, shout);
         }
         FxHandler.play(serverLevel, "blasphemer_die", entity.position(), 1);
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.WARDEN_SONIC_BOOM, SoundSource.PLAYERS, 2f, 0.4f);

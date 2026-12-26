@@ -1,0 +1,1035 @@
+{
+ "pathway": "moon",
+ "thread": "potions, beasts and blood under the moon: healing, taming and the vampire's thirst",
+ "sequences": {
+  "9": [
+   {
+    "id": "moon_9_surface",
+    "tier": "surface",
+    "name": "Apothecary - Surface",
+    "hint": "Do what the name Apothecary says, plainly. It has to do with everyday deeds.",
+    "rule": "Make potions (healing brews count double), harvest nether wart, drink or throw potions, use bone meal on plants\nHow: Brew a potion  OR  Brew a potion - of healing or regeneration  OR  Harvest ripe nether wart  OR  Drink a potion or throw a potion  OR  Use bone meal",
+    "realization": "So that is what a Apothecary does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:brew"
+      ],
+      "base": 1.0,
+      "text": "Make potions (healing brews count double), harvest nether wart, drink or throw potions, use bone meal on plants"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:brew",
+       "tag:healing"
+      ],
+      "base": 1.0,
+      "text": "Make potions (healing brews count double), harvest nether wart, drink or throw potions, use bone meal on plants"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:harvest_nether_wart"
+      ],
+      "base": 1.0,
+      "text": "Make potions (healing brews count double), harvest nether wart, drink or throw potions, use bone meal on plants"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:drink_potion|throw_potion"
+      ],
+      "base": 1.0,
+      "text": "Make potions (healing brews count double), harvest nether wart, drink or throw potions, use bone meal on plants"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:use_bonemeal"
+      ],
+      "base": 1.0,
+      "text": "Make potions (healing brews count double), harvest nether wart, drink or throw potions, use bone meal on plants"
+     }
+    ]
+   },
+   {
+    "id": "moon_9_deeper",
+    "tier": "deeper",
+    "name": "Apothecary - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Cure an Ally's poison or sickness with your own brew\nHow: Drop an item next to an ally or villager (a gift) - that you brewed yourself, the target is an ally (teammate, tamed or summoned creature)",
+    "realization": "A Apothecary does not just do it. A Apothecary does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:gift",
+       "tag:brewed",
+       "target:ally"
+      ],
+      "base": 1.0,
+      "text": "Cure an Ally's poison or sickness with your own brew"
+     }
+    ]
+   },
+   {
+    "id": "moon_9_core",
+    "tier": "core",
+    "name": "Apothecary - Core",
+    "hint": "What does it really mean to be a Apothecary? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head) or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - Resolve 3 Sick or Wanting Troubles with potions you brewed: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, solved through a potion, (every third time)\nReversed - Brew a poison and keep it for 7 days: Get through a whole in-game day - carrying fermented spider eye, pufferfish, splash potion or lingering potion, on 7 days in a row (then every further day)",
+    "realization": "Now I understand what the name means. I am a Apothecary.",
+    "readings": [
+     {
+      "name": "Upright: Resolve 3 Sick or Wanting Troubles with potions you brewed",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "credit_kind:potion",
+         "count:moon_potion_cures:3:repeat"
+        ],
+        "base": 1.0,
+        "text": "Resolve 3 Sick or Wanting Troubles with potions you brewed"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Brew a poison and keep it for 7 days",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "has_item:fermented_spider_eye|pufferfish|splash_potion|lingering_potion",
+         "streak:moon_poison:7"
+        ],
+        "base": 1.0,
+        "text": "Brew a poison and keep it for 7 days"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "moon_8_surface",
+    "tier": "surface",
+    "name": "Beast Tamer - Surface",
+    "hint": "Do what the name Beast Tamer says, plainly. It has to do with everyday deeds or how you kill.",
+    "rule": "Tame or breed animals, have your tamed beasts kill, make a beast into a Beyonder\nHow: Tame an animal or breed animals  OR  Kill something - through your tamed beast or through something you summoned  OR  Turn a beast into a beyonder",
+    "realization": "So that is what a Beast Tamer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:tame|breed"
+      ],
+      "base": 1.0,
+      "text": "Tame or breed animals, have your tamed beasts kill, make a beast into a Beyonder"
+     },
+     {
+      "trigger": "kill",
+      "when": [
+       "tag:by_beast|by_summon"
+      ],
+      "base": 1.0,
+      "text": "Tame or breed animals, have your tamed beasts kill, make a beast into a Beyonder"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:beast_beyonder"
+      ],
+      "base": 1.0,
+      "text": "Tame or breed animals, have your tamed beasts kill, make a beast into a Beyonder"
+     }
+    ]
+   },
+   {
+    "id": "moon_8_deeper",
+    "tier": "deeper",
+    "name": "Beast Tamer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Tamed beasts deal half the damage in a Fight you Win\nHow: Win a fight - with your allies, summons or marionettes dealing at least 50% of the damage",
+    "realization": "A Beast Tamer does not just do it. A Beast Tamer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_owned_share:0.5"
+      ],
+      "base": 1.0,
+      "text": "Tamed beasts deal half the damage in a Fight you Win"
+     }
+    ]
+   },
+   {
+    "id": "moon_8_core",
+    "tier": "core",
+    "name": "Beast Tamer - Core",
+    "hint": "What does it really mean to be a Beast Tamer? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Tame a beast that can't normally be tamed (new tame targets): Tame a special creature\nReversed - Release a tamed beast into the wild: Set your own creature free (shift + right-click it with an empty hand) - that you tamed",
+    "realization": "Now I understand what the name means. I am a Beast Tamer.",
+    "readings": [
+     {
+      "name": "Upright: Tame a beast that can't normally be tamed (new tame targets)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:tame_special"
+        ],
+        "base": 1.0,
+        "text": "Tame a beast that can't normally be tamed (new tame targets)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Release a tamed beast into the wild",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:release_owned",
+         "tag:tamed"
+        ],
+        "base": 1.0,
+        "text": "Release a tamed beast into the wild"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "moon_7_surface",
+    "tier": "surface",
+    "name": "Vampire - Surface",
+    "hint": "Do what the name Vampire says, plainly. It has to do with everyday deeds or how you kill.",
+    "rule": "Drink blood, create blood servants, kill undead or Moon Beyonders, witness the moonrise\nHow: Drink blood  OR  Create a blood servant  OR  Kill an undead  OR  Kill something - the target is a Moon Beyonder  OR  Watch the moon rise",
+    "realization": "So that is what a Vampire does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:drink_blood"
+      ],
+      "base": 1.0,
+      "text": "Drink blood, create blood servants, kill undead or Moon Beyonders, witness the moonrise"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:create_blood_servant"
+      ],
+      "base": 1.0,
+      "text": "Drink blood, create blood servants, kill undead or Moon Beyonders, witness the moonrise"
+     },
+     {
+      "trigger": "kill",
+      "when": [
+       "target:undead"
+      ],
+      "base": 1.0,
+      "text": "Drink blood, create blood servants, kill undead or Moon Beyonders, witness the moonrise"
+     },
+     {
+      "trigger": "kill",
+      "when": [
+       "target_pathway:moon"
+      ],
+      "base": 1.0,
+      "text": "Drink blood, create blood servants, kill undead or Moon Beyonders, witness the moonrise"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:witness_moonrise"
+      ],
+      "base": 1.0,
+      "text": "Drink blood, create blood servants, kill undead or Moon Beyonders, witness the moonrise"
+     }
+    ]
+   },
+   {
+    "id": "moon_7_deeper",
+    "tier": "deeper",
+    "name": "Vampire - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Drink a Stronger Beyonder's blood during a Fight\nHow: Drink blood - that is stronger than you, during a fight",
+    "realization": "A Vampire does not just do it. A Vampire does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:drink_blood",
+       "tag:stronger",
+       "fight"
+      ],
+      "base": 1.0,
+      "text": "Drink a Stronger Beyonder's blood during a Fight"
+     }
+    ]
+   },
+   {
+    "id": "moon_7_core",
+    "tier": "core",
+    "name": "Vampire - Core",
+    "hint": "What does it really mean to be a Vampire? Look past the name. It has to do with how you kill or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Feed only from hostile targets for 7 days: Kill a hostile mob or a monster - on 7 days in a row (then every further day)\nReversed - Feed from a Subject once: Hit a villager or friendly npc - at night, who survives the blow",
+    "realization": "Now I understand what the name means. I am a Vampire.",
+    "readings": [
+     {
+      "name": "Upright: Feed only from hostile targets for 7 days",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target:hostile|monster",
+         "streak:moon_hostile_feed:7"
+        ],
+        "base": 1.0,
+        "text": "Feed only from hostile targets for 7 days"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Feed from a Subject once",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:hit_subject",
+         "night",
+         "tag:survived"
+        ],
+        "base": 1.0,
+        "text": "Feed from a Subject once"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "moon_6_surface",
+    "tier": "surface",
+    "name": "Potions Professor - Surface",
+    "hint": "Do what the name Potions Professor says, plainly. It has to do with everyday deeds.",
+    "rule": "Make potions (healing brews count double), harvest nether wart, drink or throw potions, use bone meal on plants\nHow: Brew a potion  OR  Brew a potion - of healing or regeneration  OR  Harvest ripe nether wart  OR  Drink a potion or throw a potion  OR  Use bone meal",
+    "realization": "So that is what a Potions Professor does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:brew"
+      ],
+      "base": 1.0,
+      "text": "Make potions (healing brews count double), harvest nether wart, drink or throw potions, use bone meal on plants"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:brew",
+       "tag:healing"
+      ],
+      "base": 1.0,
+      "text": "Make potions (healing brews count double), harvest nether wart, drink or throw potions, use bone meal on plants"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:harvest_nether_wart"
+      ],
+      "base": 1.0,
+      "text": "Make potions (healing brews count double), harvest nether wart, drink or throw potions, use bone meal on plants"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:drink_potion|throw_potion"
+      ],
+      "base": 1.0,
+      "text": "Make potions (healing brews count double), harvest nether wart, drink or throw potions, use bone meal on plants"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:use_bonemeal"
+      ],
+      "base": 1.0,
+      "text": "Make potions (healing brews count double), harvest nether wart, drink or throw potions, use bone meal on plants"
+     }
+    ]
+   },
+   {
+    "id": "moon_6_deeper",
+    "tier": "deeper",
+    "name": "Potions Professor - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Throw a potion that turns a Fight (enemy flees or dies within 5 s)\nHow: Kill something - within 5 s after you threw a potion",
+    "realization": "A Potions Professor does not just do it. A Potions Professor does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "within:potion_thrown:100"
+      ],
+      "base": 1.0,
+      "text": "Throw a potion that turns a Fight (enemy flees or dies within 5 s)"
+     }
+    ]
+   },
+   {
+    "id": "moon_6_core",
+    "tier": "core",
+    "name": "Potions Professor - Core",
+    "hint": "What does it really mean to be a Potions Professor? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Give an Ally a recipe ([MP], or a story deed): Drop an item next to an ally or villager (a gift) - that you brewed yourself, the target is an ally (teammate, tamed or summoned creature)\nReversed - Brew a combination no recipe item lists: Brew a potion - (only with a new potion - one you have not done it with before), that is extended, strengthened, splash or lingering",
+    "realization": "Now I understand what the name means. I am a Potions Professor.",
+    "readings": [
+     {
+      "name": "Upright: Give an Ally a recipe ([MP], or a story deed)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:gift",
+         "tag:brewed",
+         "target:ally"
+        ],
+        "base": 1.0,
+        "text": "Give an Ally a recipe ([MP], or a story deed)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Brew a combination no recipe item lists",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:brew",
+         "first:moon_combos:potion",
+         "tag:complex"
+        ],
+        "base": 1.0,
+        "text": "Brew a combination no recipe item lists"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "moon_5_surface",
+    "tier": "surface",
+    "name": "Scarlet Scholar - Surface",
+    "hint": "Do what the name Scarlet Scholar says, plainly. It has to do with where you spend your time or everyday deeds.",
+    "rule": "Spend time under moonlight, use Moonlight Environment, look straight at the moon for 15 s, use a spyglass\nHow: Spend a minute - at night, under open sky, (every 5th time)  OR  Use moonlight environment  OR  Gaze at the moon for 15 s  OR  Look through a spyglass",
+    "realization": "So that is what a Scarlet Scholar does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "minute",
+      "when": [
+       "night",
+       "open_sky:3",
+       "count:moon_night_sky:5:repeat"
+      ],
+      "base": 1.0,
+      "text": "Spend time under moonlight, use Moonlight Environment, look straight at the moon for 15 s, use a spyglass"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:moon_environment"
+      ],
+      "base": 1.0,
+      "text": "Spend time under moonlight, use Moonlight Environment, look straight at the moon for 15 s, use a spyglass"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:moon_gaze"
+      ],
+      "base": 1.0,
+      "text": "Spend time under moonlight, use Moonlight Environment, look straight at the moon for 15 s, use a spyglass"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:use_spyglass"
+      ],
+      "base": 1.0,
+      "text": "Spend time under moonlight, use Moonlight Environment, look straight at the moon for 15 s, use a spyglass"
+     }
+    ]
+   },
+   {
+    "id": "moon_5_deeper",
+    "tier": "deeper",
+    "name": "Scarlet Scholar - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight under a full moon\nHow: Win a fight - under a full moon, starting at night",
+    "realization": "A Scarlet Scholar does not just do it. A Scarlet Scholar does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "full_moon",
+       "fight_at_night"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight under a full moon"
+     }
+    ]
+   },
+   {
+    "id": "moon_5_core",
+    "tier": "core",
+    "name": "Scarlet Scholar - Core",
+    "hint": "What does it really mean to be a Scarlet Scholar? Look past the name. It has to do with everyday deeds or where and how you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - Learn the moon's secret (lunar sites or story lore, story deed): Gaze at the moon for 15 s - under a full moon\nReversed - Spend a full-moon night indoors, resisting the pull: Stay in a small enclosed space for 7.5 min - under a full moon, at night",
+    "realization": "Now I understand what the name means. I am a Scarlet Scholar.",
+    "readings": [
+     {
+      "name": "Upright: Learn the moon's secret (lunar sites or story lore, story deed)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:moon_gaze",
+         "full_moon"
+        ],
+        "base": 1.0,
+        "text": "Learn the moon's secret (lunar sites or story lore, story deed)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Spend a full-moon night indoors, resisting the pull",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:enclosed:9000",
+         "full_moon",
+         "night"
+        ],
+        "base": 1.0,
+        "text": "Spend a full-moon night indoors, resisting the pull"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "moon_4_surface",
+    "tier": "surface",
+    "name": "Shaman King - Surface",
+    "hint": "Do what the name Shaman King says, plainly. It has to do with everyday deeds.",
+    "rule": "Harvest plants under moonlight, use Undead Conversion, curse creatures, look straight at the moon, heal others with potions\nHow: Harvest a ripe crop under moonlight  OR  Convert something into an undead  OR  Curse someone with the moon  OR  Gaze at the moon for 15 s  OR  Heal someone with a thrown healing potion",
+    "realization": "So that is what a Shaman King does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:moonlit_harvest"
+      ],
+      "base": 1.0,
+      "text": "Harvest plants under moonlight, use Undead Conversion, curse creatures, look straight at the moon, heal others with potions"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:undead_conversion"
+      ],
+      "base": 1.0,
+      "text": "Harvest plants under moonlight, use Undead Conversion, curse creatures, look straight at the moon, heal others with potions"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:moon_curse"
+      ],
+      "base": 1.0,
+      "text": "Harvest plants under moonlight, use Undead Conversion, curse creatures, look straight at the moon, heal others with potions"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:moon_gaze"
+      ],
+      "base": 1.0,
+      "text": "Harvest plants under moonlight, use Undead Conversion, curse creatures, look straight at the moon, heal others with potions"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:potion_heal_other"
+      ],
+      "base": 1.0,
+      "text": "Harvest plants under moonlight, use Undead Conversion, curse creatures, look straight at the moon, heal others with potions"
+     }
+    ]
+   },
+   {
+    "id": "moon_4_deeper",
+    "tier": "deeper",
+    "name": "Shaman King - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Lead spirits and beasts in a Fight you Win\nHow: Win a fight - with your allies, summons or marionettes dealing at least 30% of the damage, with an ally within 16 blocks",
+    "realization": "A Shaman King does not just do it. A Shaman King does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_owned_share:0.3",
+       "fight_allies_near"
+      ],
+      "base": 1.0,
+      "text": "Lead spirits and beasts in a Fight you Win"
+     }
+    ]
+   },
+   {
+    "id": "moon_4_core",
+    "tier": "core",
+    "name": "Shaman King - Core",
+    "hint": "What does it really mean to be a Shaman King? Look past the name. It has to do with how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Protect a Settlement through a raid alongside its golems and Subjects: Win a fight - against a raider, in a settlement, with an ally within 16 blocks\nReversed - Win a Fight against 10+ enemies Alone: Win a fight - with nobody (no player, ally or villager) within 32 blocks, against at least 10 enemies",
+    "realization": "Now I understand what the name means. I am a Shaman King.",
+    "readings": [
+     {
+      "name": "Upright: Protect a Settlement through a raid alongside its golems and Subjects",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_target:raider",
+         "in_settlement",
+         "fight_allies_near"
+        ],
+        "base": 1.0,
+        "text": "Protect a Settlement through a raid alongside its golems and Subjects"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Win a Fight against 10+ enemies Alone",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "alone",
+         "fight_enemies:10"
+        ],
+        "base": 1.0,
+        "text": "Win a Fight against 10+ enemies Alone"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "moon_3_surface",
+    "tier": "surface",
+    "name": "High Summoner - Surface",
+    "hint": "Do what the name High Summoner says, plainly. It has to do with everyday deeds.",
+    "rule": "Summon through the Doors of Summoning (stronger summons count more), create Withers, travel to the spirit world, perform a summoning ritual\nHow: Summon a being through a door of summoning  OR  Summon a being through a door of summoning - that is stronger than you  OR  Be nearby when a wither is created  OR  Enter the spirit world  OR  Perform a summoning ritual",
+    "realization": "So that is what a High Summoner does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:moon_summon"
+      ],
+      "base": 1.0,
+      "text": "Summon through the Doors of Summoning (stronger summons count more), create Withers, travel to the spirit world, perform a summoning ritual"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:moon_summon",
+       "tag:stronger"
+      ],
+      "base": 1.0,
+      "text": "Summon through the Doors of Summoning (stronger summons count more), create Withers, travel to the spirit world, perform a summoning ritual"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:create_wither"
+      ],
+      "base": 1.0,
+      "text": "Summon through the Doors of Summoning (stronger summons count more), create Withers, travel to the spirit world, perform a summoning ritual"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:enter_spirit_world"
+      ],
+      "base": 1.0,
+      "text": "Summon through the Doors of Summoning (stronger summons count more), create Withers, travel to the spirit world, perform a summoning ritual"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:summoning_ritual"
+      ],
+      "base": 1.0,
+      "text": "Summon through the Doors of Summoning (stronger summons count more), create Withers, travel to the spirit world, perform a summoning ritual"
+     }
+    ]
+   },
+   {
+    "id": "moon_3_deeper",
+    "tier": "deeper",
+    "name": "High Summoner - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "A summon kills a Stronger foe\nHow: Kill something - the target is stronger than you, through your tamed beast or through something you summoned",
+    "realization": "A High Summoner does not just do it. A High Summoner does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target_stronger",
+       "tag:by_beast|by_summon"
+      ],
+      "base": 1.0,
+      "text": "A summon kills a Stronger foe"
+     }
+    ]
+   },
+   {
+    "id": "moon_3_core",
+    "tier": "core",
+    "name": "High Summoner - Core",
+    "hint": "What does it really mean to be a High Summoner? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Bind a summon stronger than you: Tame a special creature - on someone stronger than you\nReversed - Release a summon you could keep: Set your own creature free (shift + right-click it with an empty hand)",
+    "realization": "Now I understand what the name means. I am a High Summoner.",
+    "readings": [
+     {
+      "name": "Upright: Bind a summon stronger than you",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:tame_special",
+         "stronger_than_me"
+        ],
+        "base": 1.0,
+        "text": "Bind a summon stronger than you"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Release a summon you could keep",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:release_owned"
+        ],
+        "base": 1.0,
+        "text": "Release a summon you could keep"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "moon_2_surface",
+    "tier": "surface",
+    "name": "Life-giver - Surface",
+    "hint": "Do what the name Life-giver says, plainly. It has to do with everyday deeds.",
+    "rule": "Grow plants, heal others, use and throw healing potions, breed animals, be near when a baby villager is born\nHow: Use bone meal or plant a crop  OR  Heal someone else (an ally, villager or animal) with an ability  OR  Drink a potion or throw a potion - of healing or regeneration  OR  Breed animals  OR  Be near when a villager is born",
+    "realization": "So that is what a Life-giver does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:use_bonemeal|plant_crop"
+      ],
+      "base": 1.0,
+      "text": "Grow plants, heal others, use and throw healing potions, breed animals, be near when a baby villager is born"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:heal_other"
+      ],
+      "base": 1.0,
+      "text": "Grow plants, heal others, use and throw healing potions, breed animals, be near when a baby villager is born"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:drink_potion|throw_potion",
+       "tag:healing"
+      ],
+      "base": 1.0,
+      "text": "Grow plants, heal others, use and throw healing potions, breed animals, be near when a baby villager is born"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:breed"
+      ],
+      "base": 1.0,
+      "text": "Grow plants, heal others, use and throw healing potions, breed animals, be near when a baby villager is born"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:villager_birth_near"
+      ],
+      "base": 1.0,
+      "text": "Grow plants, heal others, use and throw healing potions, breed animals, be near when a baby villager is born"
+     }
+    ]
+   },
+   {
+    "id": "moon_2_deeper",
+    "tier": "deeper",
+    "name": "Life-giver - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Revive an Ally or Subject\nHow: Heal someone else (an ally, villager or animal) with an ability - the healed one was below 10% health",
+    "realization": "A Life-giver does not just do it. A Life-giver does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:heal_other",
+       "num_below:health:0.1"
+      ],
+      "base": 1.0,
+      "text": "Revive an Ally or Subject"
+     }
+    ]
+   },
+   {
+    "id": "moon_2_core",
+    "tier": "core",
+    "name": "Life-giver - Core",
+    "hint": "What does it really mean to be a Life-giver? Look past the name. It has to do with everyday deeds or how you talk to troubled villagers (shift + right-click them).",
+    "rule": "Either reading counts until you realize it.\nUpright - Create new life (new: life-giving ability spawns a creature): Breed animals - that is rare\nReversed - Refuse a Subject's plea for life (new dialogue): Shift + right-click a troubled villager (marker over their head) and choose \"Refuse their plea\"",
+    "realization": "Now I understand what the name means. I am a Life-giver.",
+    "readings": [
+     {
+      "name": "Upright: Create new life (new: life-giving ability spawns a creature)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:breed",
+         "tag:rare"
+        ],
+        "base": 1.0,
+        "text": "Create new life (new: life-giving ability spawns a creature)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Refuse a Subject's plea for life (new dialogue)",
+      "deeds": [
+       {
+        "trigger": "dialogue",
+        "when": [
+         "value:option:refuse_plea"
+        ],
+        "base": 1.0,
+        "text": "Refuse a Subject's plea for life (new dialogue)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "moon_1_surface",
+    "tier": "surface",
+    "name": "Beauty Goddess - Surface",
+    "hint": "Do what the name Beauty Goddess says, plainly. It has to do with everyday deeds.",
+    "rule": "Use Beauty, tame animals, create blood servants, witness the moonrise\nHow: Use beauty  OR  Tame an animal  OR  Create a blood servant  OR  Watch the moon rise",
+    "realization": "So that is what a Beauty Goddess does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:use_beauty"
+      ],
+      "base": 1.0,
+      "text": "Use Beauty, tame animals, create blood servants, witness the moonrise"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:tame"
+      ],
+      "base": 1.0,
+      "text": "Use Beauty, tame animals, create blood servants, witness the moonrise"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:create_blood_servant"
+      ],
+      "base": 1.0,
+      "text": "Use Beauty, tame animals, create blood servants, witness the moonrise"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:witness_moonrise"
+      ],
+      "base": 1.0,
+      "text": "Use Beauty, tame animals, create blood servants, witness the moonrise"
+     }
+    ]
+   },
+   {
+    "id": "moon_1_deeper",
+    "tier": "deeper",
+    "name": "Beauty Goddess - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight without striking, through enthralment alone\nHow: Win a fight - without dealing any damage",
+    "realization": "A Beauty Goddess does not just do it. A Beauty Goddess does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_no_damage_dealt"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight without striking, through enthralment alone"
+     }
+    ]
+   },
+   {
+    "id": "moon_1_hold",
+    "tier": "hold",
+    "name": "Beauty Goddess - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Beauty Goddess from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "go a day without any Subject Seeing you\nHow: Get through a whole in-game day - having less than 1 s of time seen by villagers today",
+    "realization": "I hold the Beauty Goddess. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:seen_by_subjects:20"
+      ],
+      "base": 1.0,
+      "text": "go a day without any Subject Seeing you"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "moon_0_surface",
+    "tier": "surface",
+    "name": "Moon - Surface",
+    "hint": "Do what the name Moon says, plainly. It has to do with everyday deeds.",
+    "rule": "Sway the tides of life\nHow: Breed animals or feed an animal - (every 5th time)",
+    "realization": "So that is what a Moon does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:breed|feed_animal",
+       "count:moon_tides:5:repeat"
+      ],
+      "base": 1.0,
+      "text": "Sway the tides of life"
+     }
+    ]
+   },
+   {
+    "id": "moon_0_deeper",
+    "tier": "deeper",
+    "name": "Moon - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Sway every beast in an area\nHow: Tame an animal, breed animals or feed an animal - (once you have done it with 5 different targets in one day)",
+    "realization": "A Moon does not just do it. A Moon does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:tame|breed|feed_animal",
+       "daily_distinct:moon_sway:5:target"
+      ],
+      "base": 1.0,
+      "text": "Sway every beast in an area"
+     }
+    ]
+   },
+   {
+    "id": "moon_0_hold",
+    "tier": "hold",
+    "name": "Moon - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Moon from becoming only the role? It has to do with where you spend your time.",
+    "rule": "watch a sunrise outdoors\nHow: Spend a minute - at dawn, under open sky, (once per day)",
+    "realization": "I hold the Moon. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "minute",
+      "when": [
+       "dawn",
+       "open_sky:3",
+       "daily:moon_sunrise:1"
+      ],
+      "base": 1.0,
+      "text": "watch a sunrise outdoors"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "event",
+   "when": [
+    "event:gift",
+    "tag:brewed",
+    "target:ally|subject"
+   ],
+   "base": 1.0,
+   "text": "brew a potion and give it to an Ally or Subject, or sleep a full night without feeding."
+  },
+  {
+   "trigger": "event",
+   "when": [
+    "event:wake",
+    "day_num_below:kills:1"
+   ],
+   "base": 1.0,
+   "text": "brew a potion and give it to an Ally or Subject, or sleep a full night without feeding."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "The moon is so bright tonight.",
+   "Their pulse is loud. Warm.",
+   "Not now. Not here.",
+   "The beasts understand me better.",
+   "Sunlight itches."
+  ],
+  "effect": "sun_burn"
+ }
+}

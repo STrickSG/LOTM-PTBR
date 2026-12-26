@@ -23,7 +23,7 @@ public class ClientFoolingCache {
     @SubscribeEvent
     public static void onMovementInputUpdate(MovementInputUpdateEvent event) {
         if (!(event.getEntity() instanceof LocalPlayer player)) return;
-        if (!player.hasEffect(ModEffects.FOOLING) || !ClientCorruptionCache.isControlsInverted()) return;
+        if (!((player.hasEffect(ModEffects.FOOLING) && ClientCorruptionCache.isControlsInverted()) || ClientCorruptionCache.isControlsForcedInverted())) return;
 
         Input input = event.getInput();
 

@@ -36,6 +36,7 @@ import org.joml.Vector3f;
 
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.SequencedMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -348,7 +349,7 @@ public final class AscensionClient {
             int band = (int) (a * 120) << 24;
             g.fillGradient(0, (int) cy - 20, w, (int) cy + 8, 0, band);
             g.fillGradient(0, (int) cy + 8, w, (int) cy + 40, band, 0);
-            String lost = Component.translatable("lotm.ascension.lost_control").getString().toUpperCase();
+            String lost = Component.translatable("lotm.ascension.lost_control").getString().toUpperCase(Locale.ROOT);
             drawCentered(g, font, spaced(lost), w / 2f, cy, 2.4f, col);
             return;
         }
@@ -362,7 +363,7 @@ public final class AscensionClient {
         g.fill((int) (w / 2f - rule), (int) cy + 13, (int) (w / 2f + rule), (int) cy + 14, ruleCol);
         g.fill((int) (w / 2f - 2), (int) cy + 11, (int) (w / 2f + 2), (int) cy + 16, ruleCol);
 
-        String seqLine = Component.translatable("lotm.ascension.sequence", tc.sequence()).getString().toUpperCase();
+        String seqLine = Component.translatable("lotm.ascension.sequence", tc.sequence()).getString().toUpperCase(Locale.ROOT);
         drawCentered(g, font, spaced(seqLine), w / 2f, cy, 1f, white);
 
         String name = de.jakob.lotm.util.BeyonderData.getSequenceName(tc.pathway(), tc.sequence());
@@ -385,7 +386,7 @@ public final class AscensionClient {
             float ra = Mth.clamp((age - 25) / 15f, 0, 1) * out;
             if (ra > 0.02f) {
                 int rc = ((int) (ra * 255) << 24) | (col & 0xFFFFFF);
-                drawCentered(g, font, "— " + spaced(Component.translatable(rank).getString().toUpperCase()) + " —", w / 2f, subY + 16, 1.4f, rc);
+                drawCentered(g, font, "— " + spaced(Component.translatable(rank).getString().toUpperCase(Locale.ROOT)) + " —", w / 2f, subY + 16, 1.4f, rc);
             }
         }
     }

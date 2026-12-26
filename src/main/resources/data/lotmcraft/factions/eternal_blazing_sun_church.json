@@ -1,0 +1,24 @@
+{
+  "type": "orthodox_church",
+  "pathways": [
+    "sun"
+  ],
+  "structures": [
+    "lotmcraft:blazing_sun_church"
+  ],
+  "enemies": [
+    "blood_sanctify_sect",
+    "demoness_sect",
+    "abraham_family"
+  ],
+  "allies": [
+    "lord_of_storms_church"
+  ],
+  "head_trial": {
+    "target": "demoness_sect",
+    "pathway": "demoness",
+    "strongest": 3,
+    "weakest": 4,
+    "count": 2
+  }
+}

@@ -41,7 +41,7 @@ public class DevouringAbility extends Ability {
     public DevouringAbility(String id) {
         super(id, 14f, "flesh");
         optimalDistance = 3.0f;
-        baseDamage = 1.05f;
+        baseDamage = 7.6f;
     }
 
     public static boolean consumeDevoured(LivingEntity entity) {

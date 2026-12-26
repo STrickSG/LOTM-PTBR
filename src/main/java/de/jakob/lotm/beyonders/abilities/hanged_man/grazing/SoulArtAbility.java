@@ -43,7 +43,7 @@ public class SoulArtAbility extends Ability {
         cannotBeStolen = true;
         canBeUsedByNPC = false;
         doesNotIncreaseDigestion = true;
-        baseDamage = 6f;
+        baseDamage = 13.7f;
     }
 
     @Override

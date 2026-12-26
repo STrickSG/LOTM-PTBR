@@ -3714,6 +3714,14 @@
             "quest": "act4_departure"
           },
           {
+            "type": "not",
+            "condition": {
+              "type": "objective_done",
+              "quest": "act4_departure",
+              "objective": 1
+            }
+          },
+          {
             "type": "var",
             "name": "a4_path",
             "value": "order"
@@ -4017,6 +4025,14 @@
           {
             "type": "quest_active",
             "quest": "act4_departure"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "objective_done",
+              "quest": "act4_departure",
+              "objective": 1
+            }
           },
           {
             "type": "var",
@@ -4329,6 +4345,14 @@
             "quest": "act4_departure"
           },
           {
+            "type": "not",
+            "condition": {
+              "type": "objective_done",
+              "quest": "act4_departure",
+              "objective": 1
+            }
+          },
+          {
             "type": "var",
             "name": "a4_path",
             "value": "church"
@@ -4631,6 +4655,14 @@
           {
             "type": "quest_active",
             "quest": "act4_departure"
+          },
+          {
+            "type": "not",
+            "condition": {
+              "type": "objective_done",
+              "quest": "act4_departure",
+              "objective": 1
+            }
           },
           {
             "type": "var",

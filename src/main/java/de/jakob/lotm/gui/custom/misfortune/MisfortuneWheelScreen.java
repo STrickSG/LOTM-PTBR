@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class MisfortuneWheelScreen extends Screen {
     private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/gui/abilities/ability_wheel_background.png");
@@ -73,7 +74,7 @@ public class MisfortuneWheelScreen extends Screen {
         if (choice == MisfortuneGiftingAbility.EVENTS.length) return "Ul";
         if (choice > MisfortuneGiftingAbility.EVENTS.length) {
             String name = MisfortuneGiftingAbility.LUCK_EVENTS[choice - MisfortuneGiftingAbility.EVENTS.length - 1];
-            return name.substring(0, 1).toUpperCase() + name.substring(1, 2);
+            return name.substring(0, 1).toUpperCase(Locale.ROOT) + name.substring(1, 2);
         }
         return MARKS[choice];
     }

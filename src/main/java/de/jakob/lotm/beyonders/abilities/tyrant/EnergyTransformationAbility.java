@@ -4,6 +4,7 @@ import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.DisabledFlightComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
+import de.jakob.lotm.beyonders.abilities.common.ImmaterialForm;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.util.ClientBeyonderCache;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -66,6 +67,7 @@ public class EnergyTransformationAbility extends ToggleAbility {
         TransformationComponent transformationComponent = entity.getData(ModAttachments.TRANSFORMATION_COMPONENT);
         transformationComponent.setTransformedAndSync(true, entity);
         transformationComponent.setTransformationIndexAndSync(TransformationComponent.TransformationType.ENERGY, entity);
+        ImmaterialForm.enter(entity, ImmaterialForm.Form.LIGHT, getId());
 
     }
 
@@ -102,6 +104,8 @@ public class EnergyTransformationAbility extends ToggleAbility {
     public void stop(Level level, LivingEntity entity) {
         if(level.isClientSide)
             return;
+
+        ImmaterialForm.exit(entity);
 
         // Disable Flying
         if(entity instanceof Player player) {

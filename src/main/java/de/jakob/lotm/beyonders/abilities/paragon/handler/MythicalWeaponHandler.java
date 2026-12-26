@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.paragon.handler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.data.ModDataComponents;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -142,7 +143,7 @@ public final class MythicalWeaponHandler {
                     ? net.minecraft.world.item.alchemy.PotionContents.createItemStack(net.minecraft.world.item.Items.POTION, net.minecraft.world.item.alchemy.Potions.WATER)
                     : new ItemStack(net.minecraft.world.item.Items.BOOK);
             faded.setCount(mythical.getCount());
-            player.sendSystemMessage(Component.translatable("item.lotmcraft.mythical_weapon.faded", mythical.getHoverName()).withStyle(ChatFormatting.GRAY));
+            AbilityUtil.sendActionBar(player, Component.translatable("item.lotmcraft.mythical_weapon.faded", mythical.getHoverName()).withStyle(ChatFormatting.GRAY));
             player.getInventory().items.set(slot, faded);
         }
         for (ItemStack stack : player.getInventory().items) {
@@ -150,7 +151,7 @@ public final class MythicalWeaponHandler {
             Long expires = stack.get(ModDataComponents.MYTHICAL_EXPIRES);
             if (expires != null && now <= expires) continue;
             strip(stack);
-            player.sendSystemMessage(Component.translatable("item.lotmcraft.mythical_weapon.faded", stack.getHoverName()).withStyle(ChatFormatting.GRAY));
+            AbilityUtil.sendActionBar(player, Component.translatable("item.lotmcraft.mythical_weapon.faded", stack.getHoverName()).withStyle(ChatFormatting.GRAY));
         }
     }
 

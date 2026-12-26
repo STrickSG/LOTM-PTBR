@@ -1,6 +1,7 @@
 package de.jakob.lotm.util.playerMap;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.addons.beyonderLawOfConvergence.CharacteristicTracker;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.triggers.TriggerEnum;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateKeeperAbility;
@@ -181,7 +182,7 @@ public class PlayerMap extends SavedData {
         if(!(entity instanceof ServerPlayer player)) return;
 
         String pathway = BeyonderData.getPathway(entity, true);
-        int sequence = BeyonderData.getSequence(entity, false, true);
+        int sequence = BeyonderData.getTrueSequence(entity);
 
         UniquenessComponent uniquenessComponent = entity.getData(ModAttachments.UNIQUENESS_COMPONENT);
         String uniqueness = uniquenessComponent.hasUniqueness() ? uniquenessComponent.getUniquenessPathway() : "none";
@@ -295,7 +296,7 @@ public class PlayerMap extends SavedData {
         StoredData data = playerMap.get(entity).get();
 
         var pathway = BeyonderData.getPathway(entity, true);
-        var sequence = BeyonderData.getSequence(entity, false, true);
+        var sequence = BeyonderData.getTrueSequence(entity);
 
         return (!data.pathway().equals(pathway)
                 || !data.sequence().equals(sequence));
@@ -329,19 +330,31 @@ public class PlayerMap extends SavedData {
     }
 
     public int count(String path, int seq, @Nullable UUID exclude) {
+        return count(path, seq, exclude, Set.of());
+    }
+
+    public int count(String path, int seq, @Nullable UUID exclude, Set<UUID> excludedItems) {
         int res = 0;
         for (var obj : map.entrySet()) {
             if (obj.getKey().equals(exclude)) continue;
-            StoredData data = obj.getValue();
-            if (data.pathway().equals(path)) {
-                if (data.sequence() == seq) res++;
-                res += data.charStack()[seq];
-            }
-            if (data.nonAdjPathway().equals(path)) {
-                int stacked = data.nonAdjStacks()[seq];
-                if (data.pathway().equals(path) && data.sequence() == seq && stacked > 0) stacked--;
-                res += stacked;
-            }
+            res += contribution(obj.getValue(), path, seq);
+        }
+        if (server != null) {
+            res += CharacteristicTracker.get(server.getServer()).count(path, seq, exclude, excludedItems);
+        }
+        return res;
+    }
+
+    public static int contribution(StoredData data, String path, int seq) {
+        int res = 0;
+        if (data.pathway().equals(path)) {
+            if (data.sequence() == seq) res++;
+            res += data.charStack()[seq];
+        }
+        if (data.nonAdjPathway().equals(path)) {
+            int stacked = data.nonAdjStacks()[seq];
+            if (data.pathway().equals(path) && data.sequence() == seq && stacked > 0) stacked--;
+            res += stacked;
         }
         return res;
     }
@@ -352,15 +365,19 @@ public class PlayerMap extends SavedData {
 
     /** @param exclude a player whose own entry must not count against the limit, e.g. the one being (re)assigned */
     public boolean check(String path, int seq, @Nullable UUID exclude){
-        int seq_0 = count(path, 0, exclude),
-                seq_1 = count(path, 1, exclude),
-                seq_2 = count(path, 2, exclude),
-                seq_3 = count(path, 3, exclude),
-                seq_4 = count(path, 4, exclude),
-                seq_5 = count(path, 5, exclude),
-                seq_6 = count(path, 6, exclude),
-                seq_7 = count(path, 7, exclude),
-                seq_8 = count(path, 8, exclude)
+        return check(path, seq, exclude, Set.of());
+    }
+
+    public boolean check(String path, int seq, @Nullable UUID exclude, Set<UUID> excludedItems){
+        int seq_0 = count(path, 0, exclude, excludedItems),
+                seq_1 = count(path, 1, exclude, excludedItems),
+                seq_2 = count(path, 2, exclude, excludedItems),
+                seq_3 = count(path, 3, exclude, excludedItems),
+                seq_4 = count(path, 4, exclude, excludedItems),
+                seq_5 = count(path, 5, exclude, excludedItems),
+                seq_6 = count(path, 6, exclude, excludedItems),
+                seq_7 = count(path, 7, exclude, excludedItems),
+                seq_8 = count(path, 8, exclude, excludedItems)
         ;
 
         switch (seq) {

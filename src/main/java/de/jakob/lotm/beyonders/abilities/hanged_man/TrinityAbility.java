@@ -23,8 +23,10 @@ public class TrinityAbility extends ToggleAbility {
 
     public TrinityAbility(String id) {
         super(id);
+        clientTicks = false;
         hasOptimalDistance = false;
         canBeCopied = false;
+        canBeImitated = false;
     }
 
     public static boolean isActive(LivingEntity entity) {

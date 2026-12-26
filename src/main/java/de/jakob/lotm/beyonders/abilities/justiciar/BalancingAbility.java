@@ -5,7 +5,7 @@ import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.RingEffectManager;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -90,15 +90,14 @@ public class BalancingAbility extends Ability {
             ACTIVE_ZONES.remove(zone);
         }, serverLevel);
 
-        // Single ring that expands to the 60-block boundary and stays visible for the full zone duration
-        RingEffectManager.createRingForAll(center, (float) ZONE_RADIUS, ZONE_DURATION,
-                0.95f, 0.95f, 1.0f, 0.6f, 2f, 5f, 100f, false, false, serverLevel);
+        FxHandler.playWide(serverLevel, "balancing_rise", center, 1, ZONE_RADIUS * 2);
+        FxHandler.holdWide(serverLevel, "balancing_hold", center, 1, ZONE_RADIUS * 2, 60, ZONE_DURATION, zone::isActive);
 
         Component message = Component.translatable("ability.lotmcraft.balancing.declared")
                 .withStyle(ChatFormatting.GOLD);
         serverLevel.getServer().getPlayerList().getPlayers().forEach(p -> {
             if (p.level().equals(serverLevel) && p.distanceTo(entity) <= ZONE_RADIUS) {
-                p.sendSystemMessage(message);
+                AbilityUtil.sendActionBar(p, message);
             }
         });
 

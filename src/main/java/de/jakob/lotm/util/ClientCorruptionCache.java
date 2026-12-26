@@ -12,6 +12,7 @@ public final class ClientCorruptionCache {
     private record Data(Map<String, CorruptionTier> permanent, Map<String, Float> temporary, String beneficialPathway, boolean immune, boolean spiritVision, Map<String, Integer> nonAdjChars) { static final Data EMPTY = new Data(Map.of(), Map.of(), "", false, false, Map.of());}
     private static volatile Data data = Data.EMPTY;
     private static volatile long controlsInvertedUntilMs = 0;
+    private static volatile long forcedInvertedUntilMs = 0;
     private static volatile long inputDelayedUntilMs = 0;
 
     private ClientCorruptionCache() {}
@@ -52,6 +53,8 @@ public final class ClientCorruptionCache {
     public static void delayInputsFor(int ticks) {inputDelayedUntilMs = System.currentTimeMillis() + ticks * 50L;}
     public static boolean isInputDelayed() {return System.currentTimeMillis() < inputDelayedUntilMs;}
     public static boolean isControlsInverted() {return System.currentTimeMillis() < controlsInvertedUntilMs;}
+    public static void invertControlsForced(int ticks) {forcedInvertedUntilMs = System.currentTimeMillis() + ticks * 50L;}
+    public static boolean isControlsForcedInverted() {return System.currentTimeMillis() < forcedInvertedUntilMs;}
     public static Map<String, Integer> getNonAdjChars() {return data.nonAdjChars();}
     public static boolean isSpiritVisionActive() {return data.spiritVision();}
     public static boolean isImmune() {return data.immune();}

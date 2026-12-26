@@ -34,9 +34,11 @@ public class LastChanceEmperorAbility extends PassiveAbility {
     public void tick(Level level, LivingEntity entity) {
         if(!(entity instanceof ServerPlayer player)) return;
 
-        if(entity.getHealth() <= entity.getMaxHealth()*0.10 && !entity.getPersistentData().getBoolean(LAST_TAG)) {
+        double threshold = BeyonderData.getSequence(entity) <= 2 ? 0.20 : 0.10;
+        boolean spent = BeyonderData.getSequence(entity) <= 0 && BeyonderData.isBeyonder(entity) && BeyonderData.getSpirituality(entity) <= 0.5f;
+        if((entity.getHealth() <= entity.getMaxHealth()*threshold || spent) && !entity.getPersistentData().getBoolean(LAST_TAG)) {
             entity.getPersistentData().putBoolean(LAST_TAG, true);
-        } else if(entity.getHealth() >= entity.getMaxHealth()*0.3) {
+        } else if(entity.getHealth() >= entity.getMaxHealth()*Math.min(1.0, threshold + 0.2)) {
             entity.getPersistentData().putBoolean(LAST_TAG, false);
         }
     }
@@ -57,6 +59,7 @@ public class LastChanceEmperorAbility extends PassiveAbility {
             AbilityCooldownComponent component = player.getData(ModAttachments.COOLDOWN_COMPONENT.get());
             if(component.isOnCooldown(a.getId())) {
                 component.setCooldown(a.getId(), (int) (component.getRemainingCooldown(a.getId())*0.3));
+                AbilityCooldownComponent.syncToClient(player);
             }
         }
     }

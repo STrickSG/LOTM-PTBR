@@ -43,9 +43,9 @@ public class SpellsAbility extends SelectableAbility {
         autoClear = false;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(4500f, 2000f, 1200f, 750f, 680f, 570f, 400f, 290f, 150f));
+        dynamicSpirituality = new LinkedList<>(List.of(4500f, 1710f, 860f, 430f, 330f, 170f, 120f, 87f, 45f));
 
-        baseDamage = 5;
+        baseDamage = 5.8f;
     }
 
     @Override

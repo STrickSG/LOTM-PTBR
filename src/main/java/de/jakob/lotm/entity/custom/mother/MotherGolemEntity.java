@@ -52,6 +52,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 public class MotherGolemEntity extends IronGolem {
@@ -76,7 +77,7 @@ public class MotherGolemEntity extends IronGolem {
         }
 
         public String key() {
-            return name().toLowerCase();
+            return name().toLowerCase(Locale.ROOT);
         }
 
         public BlockState boulder() {

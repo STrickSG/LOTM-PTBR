@@ -4,6 +4,9 @@ import io.netty.buffer.ByteBuf;
 import java.util.List;
 import com.mojang.serialization.Codec;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.acting.method.ActingState;
+import de.jakob.lotm.beyonders.acting.method.trouble.TroubleHolder;
+import de.jakob.lotm.faction.FactionData;
 import de.jakob.lotm.util.helper.subordinates.SubordinateComponent;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -31,6 +34,21 @@ public class ModAttachments {
                     AttachmentType.builder(MarionetteComponent::new)
                             .serialize(MarionetteComponent.SERIALIZER)
                             .copyOnDeath()
+                            .build()
+            );
+
+    public static final Supplier<AttachmentType<ActingState>> ACTING_STATE =
+            ATTACHMENT_TYPES.register("acting_state", () ->
+                    AttachmentType.builder(ActingState::new)
+                            .serialize(ActingState.SERIALIZER)
+                            .copyOnDeath()
+                            .build()
+            );
+
+    public static final Supplier<AttachmentType<TroubleHolder>> TROUBLE =
+            ATTACHMENT_TYPES.register("acting_trouble", () ->
+                    AttachmentType.builder(TroubleHolder::new)
+                            .serialize(TroubleHolder.SERIALIZER)
                             .build()
             );
 
@@ -96,6 +114,12 @@ public class ModAttachments {
             () -> AttachmentType.<List<ItemStack>>builder(() -> List.of())
                     .serialize(ItemStack.CODEC.listOf())
                     .copyOnDeath()
+                    .build());
+
+    public static final Supplier<AttachmentType<List<String>>> WRATH_GRANTED_ABILITIES = ATTACHMENT_TYPES.register("wrath_granted_abilities",
+            () -> AttachmentType.<List<String>>builder(() -> List.of())
+                    .serialize(Codec.STRING.listOf())
+                    .sync(ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()))
                     .build());
 
     public static final Supplier<AttachmentType<List<String>>> INSTALLED_ABILITIES = ATTACHMENT_TYPES.register("installed_abilities",
@@ -352,6 +376,15 @@ public class ModAttachments {
                             .build()
             );
 
+    public static final Supplier<AttachmentType<FactionData>> FACTION_DATA =
+            ATTACHMENT_TYPES.register("faction_data", () ->
+                    AttachmentType.builder(FactionData::new)
+                            .serialize(FactionData.CODEC)
+                            .sync(FactionData.STREAM_CODEC)
+                            .copyOnDeath()
+                            .build()
+            );
+
     public static final Supplier<AttachmentType<KillCountComponent>> KILL_COUNT_COMPONENT =
             ATTACHMENT_TYPES.register("kill_count_component", () ->
                     AttachmentType.builder(KillCountComponent::new)
@@ -498,10 +531,25 @@ public class ModAttachments {
                             .build()
             );
 
+    public static final Supplier<AttachmentType<Integer>> AUTHORITY_PHASE =
+            ATTACHMENT_TYPES.register("authority_phase", () ->
+                    AttachmentType.builder(() -> 0)
+                            .sync(ByteBufCodecs.VAR_INT)
+                            .build()
+            );
+
     public static final Supplier<AttachmentType<GrazedSoulsComponent>> GRAZED_SOULS =
             ATTACHMENT_TYPES.register("grazed_souls", () ->
                     AttachmentType.serializable(GrazedSoulsComponent::new)
                             .sync((holder, to) -> holder == to, GrazedSoulsComponent.STREAM_CODEC)
+                            .copyOnDeath()
+                            .build()
+            );
+
+    public static final Supplier<AttachmentType<KnowledgeComponent>> KNOWLEDGE =
+            ATTACHMENT_TYPES.register("knowledge", () ->
+                    AttachmentType.serializable(KnowledgeComponent::new)
+                            .sync((holder, to) -> holder == to, KnowledgeComponent.STREAM_CODEC)
                             .copyOnDeath()
                             .build()
             );

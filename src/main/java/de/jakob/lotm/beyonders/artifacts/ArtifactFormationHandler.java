@@ -62,6 +62,7 @@ public final class ArtifactFormationHandler {
     }
 
     private static boolean isDecaying(ItemStack stack) {
+        if (Boolean.TRUE.equals(stack.get(ModDataComponents.NO_DECAY))) return false;
         return isFreeCharacteristic(stack) || stack.getItem() instanceof BeyonderPotion;
     }
 

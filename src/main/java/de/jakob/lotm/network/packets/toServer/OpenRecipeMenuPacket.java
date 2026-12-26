@@ -60,11 +60,21 @@ public record OpenRecipeMenuPacket(int sequence, String pathway, int view) imple
                 AdvancementRituals.Ritual ritual = packet.view() != VIEW_RECIPE ? AdvancementRituals.get(pathway, sequence) : null;
                 if (!showRecipe && ritual == null) return;
 
+                // 1.14.1: only open what the player is actually holding (recipe view: that potion recipe;
+                // ritual / card views: a ritual scroll, a complete formula or the Blasphemy Card)
+                if (packet.view() != VIEW_RECIPE && !holdsRitualSource(player)) {
+                    return;
+                }
+
                 List<ItemStack> ingredients = new ArrayList<>();
                 if (showRecipe) {
                     PotionRecipeItem potionRecipeItem = PotionRecipeItemHandler.selectRecipeOfPathwayAndSequence(pathway, sequence);
 
                     if(potionRecipeItem == null || potionRecipeItem.getRecipe() == null) {
+                        return;
+                    }
+
+                    if (packet.view() == VIEW_RECIPE && !player.getMainHandItem().is(potionRecipeItem) && !player.getOffhandItem().is(potionRecipeItem)) {
                         return;
                     }
 
@@ -82,6 +92,17 @@ public record OpenRecipeMenuPacket(int sequence, String pathway, int view) imple
                 player.openMenu(new RecipeMenuProvider(ingredients, materials, layout), layout::write);
             }
         });
+    }
+
+    private static boolean holdsRitualSource(ServerPlayer player) {
+        for (ItemStack stack : List.of(player.getMainHandItem(), player.getOffhandItem())) {
+            if (stack.getItem() instanceof de.jakob.lotm.beyonders.potions.RitualRecipeItem
+                    || stack.getItem() instanceof de.jakob.lotm.beyonders.potions.CompleteFormulaItem
+                    || stack.getItem() instanceof de.jakob.lotm.beyonders.blasphemy.BlasphemyCardItem) {
+                return true;
+            }
+        }
+        return false;
     }
 
 }

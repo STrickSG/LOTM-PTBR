@@ -1,0 +1,796 @@
+{
+ "pathway": "justiciar",
+ "thread": "order and law: judge, enforce, punish and keep the balance",
+ "sequences": {
+  "9": [
+   {
+    "id": "justiciar_9_surface",
+    "tier": "surface",
+    "name": "Arbiter - Surface",
+    "hint": "Do what the name Arbiter says, plainly. It has to do with how you kill or how you talk to troubled villagers (shift + right-click them).",
+    "rule": "Use authority on a mob or villager\nHow: Kill something - the target was attacking a villager or ally  OR  Shift + right-click a troubled villager (marker over their head) and choose \"Side with them, Side with the other, Rule on the exact wording or Split it\"",
+    "realization": "So that is what a Arbiter does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target_attacking_subject"
+      ],
+      "base": 1.0,
+      "text": "Use authority on a mob or villager"
+     },
+     {
+      "trigger": "dialogue",
+      "when": [
+       "value:option:rule_subject|rule_partner|rule_loophole|rule_split"
+      ],
+      "base": 1.0,
+      "text": "Use authority on a mob or villager"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_9_deeper",
+    "tier": "deeper",
+    "name": "Arbiter - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Settle a Dispute Trouble between two Subjects\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the Trouble is a dispute",
+    "realization": "A Arbiter does not just do it. A Arbiter does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "credit",
+       "trouble_type:dispute"
+      ],
+      "base": 1.0,
+      "text": "Settle a Dispute Trouble between two Subjects"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_9_core",
+    "tier": "core",
+    "name": "Arbiter - Core",
+    "hint": "What does it really mean to be a Arbiter? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Either reading counts until you realize it.\nUpright - Rule fairly against an Ally in a Dispute: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the Trouble is a dispute, ruling for the side that was right, ruling against someone you helped before\nReversed - Rule for the weaker side of a Dispute: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the Trouble is a dispute, ruling for the weaker side",
+    "realization": "Now I understand what the name means. I am a Arbiter.",
+    "readings": [
+     {
+      "name": "Upright: Rule fairly against an Ally in a Dispute",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "trouble_type:dispute",
+         "value:fair:true",
+         "value:against_ally:true"
+        ],
+        "base": 1.0,
+        "text": "Rule fairly against an Ally in a Dispute"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Rule for the weaker side of a Dispute",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "trouble_type:dispute",
+         "value:for_weak:true"
+        ],
+        "base": 1.0,
+        "text": "Rule for the weaker side of a Dispute"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "justiciar_8_surface",
+    "tier": "surface",
+    "name": "Sheriff - Surface",
+    "hint": "Do what the name Sheriff says, plainly. It has to do with how you live a whole day.",
+    "rule": "Patrol a Settlement (visit its meeting point, edges and gates in one trip)\nHow: Get through a whole in-game day - having at least 1 settlements visited today, having at least 5 min of time in settlements today",
+    "realization": "So that is what a Sheriff does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_set_at_least:settlements:1",
+       "day_num_at_least:in_settlement:6000"
+      ],
+      "base": 1.0,
+      "text": "Patrol a Settlement (visit its meeting point, edges and gates in one trip)"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_8_deeper",
+    "tier": "deeper",
+    "name": "Sheriff - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Stop a crime in progress (raid, theft, an attack on a villager)\nHow: Kill something - the target was attacking a villager or ally  OR  Kill a raider - in a settlement",
+    "realization": "A Sheriff does not just do it. A Sheriff does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target_attacking_subject"
+      ],
+      "base": 1.0,
+      "text": "Stop a crime in progress (raid, theft, an attack on a villager)"
+     },
+     {
+      "trigger": "kill",
+      "when": [
+       "target:raider",
+       "in_settlement"
+      ],
+      "base": 1.0,
+      "text": "Stop a crime in progress (raid, theft, an attack on a villager)"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_8_core",
+    "tier": "core",
+    "name": "Sheriff - Core",
+    "hint": "What does it really mean to be a Sheriff? Look past the name. It has to do with how you live a whole day or how you kill.",
+    "rule": "Either reading counts until you realize it.\nUpright - Keep one Settlement free of Subject deaths and thefts for 7 days: Get through a whole in-game day - having at least 2 min of time in settlements today, having no troubles that ended badly today, on 7 days in a row (then every further day)\nReversed - Let a small crime go to catch its leader (kill the raid captain or Beyonder NPC behind it): Kill a raid captain or a hostile Beyonder NPC - in a settlement",
+    "realization": "Now I understand what the name means. I am a Sheriff.",
+    "readings": [
+     {
+      "name": "Upright: Keep one Settlement free of Subject deaths and thefts for 7 days",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_at_least:in_settlement:2400",
+         "day_num_below:troubles_failed:1",
+         "streak:just_peace:7"
+        ],
+        "base": 1.0,
+        "text": "Keep one Settlement free of Subject deaths and thefts for 7 days"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Let a small crime go to catch its leader (kill the raid captain or Beyonder NPC behind it)",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target:raid_captain|hostile_npc",
+         "in_settlement"
+        ],
+        "base": 1.0,
+        "text": "Let a small crime go to catch its leader (kill the raid captain or Beyonder NPC behind it)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "justiciar_7_surface",
+    "tier": "surface",
+    "name": "Interrogator - Surface",
+    "hint": "Do what the name Interrogator says, plainly. It has to do with how you talk to troubled villagers (shift + right-click them).",
+    "rule": "Question a Subject or captured enemy (new dialogue)\nHow: Shift + right-click a villager and choose \"Question them\"",
+    "realization": "So that is what a Interrogator does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "dialogue",
+      "when": [
+       "value:option:question"
+      ],
+      "base": 1.0,
+      "text": "Question a Subject or captured enemy (new dialogue)"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_7_deeper",
+    "tier": "deeper",
+    "name": "Interrogator - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you talk to troubled villagers (shift + right-click them) or everyday deeds.",
+    "rule": "Get a story suspect's truth through interrogation (story deed)\nHow: Shift + right-click a villager and choose \"Question them\" - the target is a Beyonder NPC  OR  Name the right culprit in an informant case",
+    "realization": "A Interrogator does not just do it. A Interrogator does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "dialogue",
+      "when": [
+       "value:option:question",
+       "target:beyonder_npc"
+      ],
+      "base": 1.0,
+      "text": "Get a story suspect's truth through interrogation (story deed)"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:case_solved"
+      ],
+      "base": 1.0,
+      "text": "Get a story suspect's truth through interrogation (story deed)"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_7_core",
+    "tier": "core",
+    "name": "Interrogator - Core",
+    "hint": "What does it really mean to be a Interrogator? Look past the name. It has to do with how you talk to troubled villagers (shift + right-click them) or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Expose a lie no one else saw: an interrogation reveals a disguised or lying NPC: Shift + right-click a villager and choose \"Question them (and expose a hidden Beyonder)\"\nReversed - Interrogate yourself: keep sanity unchanged through a self-questioning ritual: Use Eye Of Order - with sanity above 80%",
+    "realization": "Now I understand what the name means. I am a Interrogator.",
+    "readings": [
+     {
+      "name": "Upright: Expose a lie no one else saw: an interrogation reveals a disguised or lying NPC",
+      "deeds": [
+       {
+        "trigger": "dialogue",
+        "when": [
+         "value:option:exposed"
+        ],
+        "base": 1.0,
+        "text": "Expose a lie no one else saw: an interrogation reveals a disguised or lying NPC"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Interrogate yourself: keep sanity unchanged through a self-questioning ritual",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:eye_of_order",
+         "sanity_above:80"
+        ],
+        "base": 1.0,
+        "text": "Interrogate yourself: keep sanity unchanged through a self-questioning ritual"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "justiciar_6_surface",
+    "tier": "surface",
+    "name": "Judge - Surface",
+    "hint": "Do what the name Judge says, plainly. It has to do with your powers.",
+    "rule": "Pass judgement or impose a prohibition\nHow: Use Prohibition, Verdict Exile, Imprison, Confinement or Authority",
+    "realization": "So that is what a Judge does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:prohibition|verdict_exile|imprison|confinement|authority"
+      ],
+      "base": 1.0,
+      "text": "Pass judgement or impose a prohibition"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_6_deeper",
+    "tier": "deeper",
+    "name": "Judge - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight by enforcing a prohibition on the enemy\nHow: Win a fight - using prohibition, imprison or confinement in the fight",
+    "realization": "A Judge does not just do it. A Judge does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_used:prohibition|imprison|confinement"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight by enforcing a prohibition on the enemy"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_6_core",
+    "tier": "core",
+    "name": "Judge - Core",
+    "hint": "What does it really mean to be a Judge? Look past the name. It has to do with how you win fights or walking away from fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Judge a Stronger Beyonder and make the sentence stick (it obeys the prohibition for its full duration): Win a fight - against someone stronger than you, using prohibition or imprison in the fight\nReversed - Suspend a sentence on a defeated foe: Escape a fight (they give up on you) without dealing any damage - using prohibition or imprison in the fight",
+    "realization": "Now I understand what the name means. I am a Judge.",
+    "readings": [
+     {
+      "name": "Upright: Judge a Stronger Beyonder and make the sentence stick (it obeys the prohibition for its full duration)",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_stronger",
+         "fight_used:prohibition|imprison"
+        ],
+        "base": 1.0,
+        "text": "Judge a Stronger Beyonder and make the sentence stick (it obeys the prohibition for its full duration)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Suspend a sentence on a defeated foe",
+      "deeds": [
+       {
+        "trigger": "escape",
+        "when": [
+         "fight_used:prohibition|imprison",
+         "fight_no_damage_dealt"
+        ],
+        "base": 1.0,
+        "text": "Suspend a sentence on a defeated foe"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "justiciar_5_surface",
+    "tier": "surface",
+    "name": "Disciplinary Paladin - Surface",
+    "hint": "Do what the name Disciplinary Paladin says, plainly. It has to do with your powers.",
+    "rule": "Punish a rule-breaker in combat\nHow: Use Punishment - the target is a monster or a hostile mob",
+    "realization": "So that is what a Disciplinary Paladin does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:punishment",
+       "target:monster|hostile"
+      ],
+      "base": 1.0,
+      "text": "Punish a rule-breaker in combat"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_5_deeper",
+    "tier": "deeper",
+    "name": "Disciplinary Paladin - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Hunt down a fleeing criminal (a story fugitive, a raid survivor, or an [MP] player who attacked a Subject)\nHow: Kill something - the target was fleeing, that had been hunting you",
+    "realization": "A Disciplinary Paladin does not just do it. A Disciplinary Paladin does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target_fleeing",
+       "tag:hunted_me"
+      ],
+      "base": 1.0,
+      "text": "Hunt down a fleeing criminal (a story fugitive, a raid survivor, or an [MP] player who attacked a Subject)"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_5_core",
+    "tier": "core",
+    "name": "Disciplinary Paladin - Core",
+    "hint": "What does it really mean to be a Disciplinary Paladin? Look past the name. It has to do with your powers or how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Discipline an Ally or your own faction fairly (story deed): Use Punishment - the target is a hostile Beyonder NPC, a player or a raider\nReversed - Spare a criminal who changed (story deed): Win a fight - against a hostile Beyonder NPC or a player, without killing anyone",
+    "realization": "Now I understand what the name means. I am a Disciplinary Paladin.",
+    "readings": [
+     {
+      "name": "Upright: Discipline an Ally or your own faction fairly (story deed)",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:punishment",
+         "target:hostile_npc|player|raider"
+        ],
+        "base": 1.0,
+        "text": "Discipline an Ally or your own faction fairly (story deed)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Spare a criminal who changed (story deed)",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_target:hostile_npc|player",
+         "!fight_kills:1"
+        ],
+        "base": 1.0,
+        "text": "Spare a criminal who changed (story deed)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "justiciar_4_surface",
+    "tier": "surface",
+    "name": "Imperative Mage - Surface",
+    "hint": "Do what the name Imperative Mage says, plainly. It has to do with your powers.",
+    "rule": "Give an imperative command\nHow: Use Law, Execution or Justice Language",
+    "realization": "So that is what a Imperative Mage does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:law|execution|justice_language"
+      ],
+      "base": 1.0,
+      "text": "Give an imperative command"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_4_deeper",
+    "tier": "deeper",
+    "name": "Imperative Mage - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with walking away from fights.",
+    "rule": "A single command turns a Fight (enemy stops attacking or flees)\nHow: Escape a fight (they give up on you) without dealing any damage - using law or justice language in the fight",
+    "realization": "A Imperative Mage does not just do it. A Imperative Mage does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "escape",
+      "when": [
+       "fight_used:law|justice_language"
+      ],
+      "base": 1.0,
+      "text": "A single command turns a Fight (enemy stops attacking or flees)"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_4_core",
+    "tier": "core",
+    "name": "Imperative Mage - Core",
+    "hint": "What does it really mean to be a Imperative Mage? Look past the name. It has to do with your powers or how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Command 5+ Subjects or mobs to stop a disaster (flee a blast, stop a fight): Use Law or Justice Language - at least 5 villagers or NPCs around\nReversed - Command yourself to stop: cancel your own cast to save an Ally: Win a fight - with an ally within 16 blocks, without area abilities",
+    "realization": "Now I understand what the name means. I am a Imperative Mage.",
+    "readings": [
+     {
+      "name": "Upright: Command 5+ Subjects or mobs to stop a disaster (flee a blast, stop a fight)",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:law|justice_language",
+         "num_at_least:affected:5"
+        ],
+        "base": 1.0,
+        "text": "Command 5+ Subjects or mobs to stop a disaster (flee a blast, stop a fight)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Command yourself to stop: cancel your own cast to save an Ally",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_allies_near",
+         "fight_no_area"
+        ],
+        "base": 1.0,
+        "text": "Command yourself to stop: cancel your own cast to save an Ally"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "justiciar_3_surface",
+    "tier": "surface",
+    "name": "Chaos Hunter - Surface",
+    "hint": "Do what the name Chaos Hunter says, plainly. It has to do with your powers.",
+    "rule": "Hunt agents of chaos\nHow: Use Sword Of Judgment or Delivering Judgment - the target is a Demoness, Black Emperor or Error Beyonder or an Abyss or Demoness Beyonder",
+    "realization": "So that is what a Chaos Hunter does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:sword_of_judgment|delivering_judgment",
+       "target:chaos|demonic"
+      ],
+      "base": 1.0,
+      "text": "Hunt agents of chaos"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_3_deeper",
+    "tier": "deeper",
+    "name": "Chaos Hunter - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Defeat a Demoness, Black Emperor or Error Beyonder\nHow: Kill something - the target is a Demoness, Black Emperor or Error Beyonder",
+    "realization": "A Chaos Hunter does not just do it. A Chaos Hunter does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target_pathway:demoness|black_emperor|error"
+      ],
+      "base": 1.0,
+      "text": "Defeat a Demoness, Black Emperor or Error Beyonder"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_3_core",
+    "tier": "core",
+    "name": "Chaos Hunter - Core",
+    "hint": "What does it really mean to be a Chaos Hunter? Look past the name. It has to do with how you win fights or walking away from fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Restore order to a Settlement in chaos (end a raid, corruption or catastrophe): Win a fight - against a raider, in a settlement\nReversed - Leave some chaos for balance: Escape a fight (they give up on you) without dealing any damage - against a raider, in a settlement",
+    "realization": "Now I understand what the name means. I am a Chaos Hunter.",
+    "readings": [
+     {
+      "name": "Upright: Restore order to a Settlement in chaos (end a raid, corruption or catastrophe)",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_target:raider",
+         "in_settlement"
+        ],
+        "base": 1.0,
+        "text": "Restore order to a Settlement in chaos (end a raid, corruption or catastrophe)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Leave some chaos for balance",
+      "deeds": [
+       {
+        "trigger": "escape",
+        "when": [
+         "fight_target:raider",
+         "fight_no_damage_dealt",
+         "in_settlement"
+        ],
+        "base": 1.0,
+        "text": "Leave some chaos for balance"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "justiciar_2_surface",
+    "tier": "surface",
+    "name": "Balancer - Surface",
+    "hint": "Do what the name Balancer says, plainly. It has to do with your powers.",
+    "rule": "Balance powers or factions\nHow: Use Balancing, Individual Balance or Exile Of Balance",
+    "realization": "So that is what a Balancer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:balancing|individual_balance|exile_of_balance"
+      ],
+      "base": 1.0,
+      "text": "Balance powers or factions"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_2_deeper",
+    "tier": "deeper",
+    "name": "Balancer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with walking away from fights.",
+    "rule": "Even out an unequal Fight (buff the weaker side) and it ends in a draw\nHow: Escape a fight (they give up on you) without dealing any damage - using balanc in the fight",
+    "realization": "A Balancer does not just do it. A Balancer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "escape",
+      "when": [
+       "fight_used:balanc",
+       "fight_no_damage_dealt"
+      ],
+      "base": 1.0,
+      "text": "Even out an unequal Fight (buff the weaker side) and it ends in a draw"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_2_core",
+    "tier": "core",
+    "name": "Balancer - Core",
+    "hint": "What does it really mean to be a Balancer? Look past the name. It has to do with how you live a whole day or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Keep two factions at peace through balance for 3 days: Get through a whole in-game day - having no fights today, having at least 2 min of time in settlements today, on 3 days in a row (then every further day)\nReversed - Tip the scale on purpose: Use Individual Balance - the target is an ally (teammate, tamed or summoned creature), during a fight",
+    "realization": "Now I understand what the name means. I am a Balancer.",
+    "readings": [
+     {
+      "name": "Upright: Keep two factions at peace through balance for 3 days",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_below:fights:1",
+         "day_num_at_least:in_settlement:2400",
+         "streak:just_balance:3"
+        ],
+        "base": 1.0,
+        "text": "Keep two factions at peace through balance for 3 days"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Tip the scale on purpose",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:individual_balance",
+         "target:ally",
+         "fight"
+        ],
+        "base": 1.0,
+        "text": "Tip the scale on purpose"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "justiciar_1_surface",
+    "tier": "surface",
+    "name": "Hand of Order - Surface",
+    "hint": "Do what the name Hand of Order says, plainly. It has to do with your powers.",
+    "rule": "Enforce order across a region\nHow: Use Order Proxy",
+    "realization": "So that is what a Hand of Order does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:order_proxy"
+      ],
+      "base": 1.0,
+      "text": "Enforce order across a region"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_1_deeper",
+    "tier": "deeper",
+    "name": "Hand of Order - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Impose order on a whole Settlement\nHow: Use Order Proxy or Law - in a settlement, at least 5 villagers or NPCs around",
+    "realization": "A Hand of Order does not just do it. A Hand of Order does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:order_proxy|law",
+       "in_settlement",
+       "num_at_least:affected:5"
+      ],
+      "base": 1.0,
+      "text": "Impose order on a whole Settlement"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_1_hold",
+    "tier": "hold",
+    "name": "Hand of Order - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Hand of Order from becoming only the role? It has to do with how you talk to troubled villagers (shift + right-click them).",
+    "rule": "let a rule be broken without punishment\nHow: Shift + right-click a troubled villager (marker over their head) and choose \"Split it\"",
+    "realization": "I hold the Hand of Order. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "dialogue",
+      "when": [
+       "value:option:rule_split"
+      ],
+      "base": 1.0,
+      "text": "let a rule be broken without punishment"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "justiciar_0_surface",
+    "tier": "surface",
+    "name": "Justiciar - Surface",
+    "hint": "Do what the name Justiciar says, plainly. It has to do with your powers.",
+    "rule": "Become order itself\nHow: Use Ancient Court or World Judgment",
+    "realization": "So that is what a Justiciar does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:ancient_court|world_judgment"
+      ],
+      "base": 1.0,
+      "text": "Become order itself"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_0_deeper",
+    "tier": "deeper",
+    "name": "Justiciar - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you live a whole day.",
+    "rule": "Keep the world's laws for 7 days with no crime in range\nHow: Get through a whole in-game day - having no kills today, having no troubles that ended badly today, on 7 days in a row (then every further day)",
+    "realization": "A Justiciar does not just do it. A Justiciar does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:kills:1",
+       "day_num_below:troubles_failed:1",
+       "streak:just_lawful:7"
+      ],
+      "base": 1.0,
+      "text": "Keep the world's laws for 7 days with no crime in range"
+     }
+    ]
+   },
+   {
+    "id": "justiciar_0_hold",
+    "tier": "hold",
+    "name": "Justiciar - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Justiciar from becoming only the role? It has to do with vows (/acting vow).",
+    "rule": "judge yourself by your own law (pay a self-imposed penalty)\nHow: Break a vow you swore",
+    "realization": "I hold the Justiciar. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "vow_broken",
+      "base": 1.0,
+      "text": "judge yourself by your own law (pay a self-imposed penalty)"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "dialogue",
+   "when": [
+    "value:option:rule_split"
+   ],
+   "base": 1.0,
+   "text": "forgive an Ally or Subject: let a Dispute or a theft against you go without punishment."
+  },
+  {
+   "trigger": "dialogue",
+   "when": [
+    "value:option:withhold"
+   ],
+   "base": 1.0,
+   "text": "forgive an Ally or Subject: let a Dispute or a theft against you go without punishment."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "That was against the rules.",
+   "Someone has to keep order. It may as well be me.",
+   "Guilty. They're all guilty of something.",
+   "The law is the law.",
+   "Mercy is a rule too. Isn't it?"
+  ],
+  "effect": "rule_drain"
+ }
+}

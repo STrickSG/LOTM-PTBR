@@ -19,9 +19,10 @@ public class WingsOfLightAbility extends ToggleAbility {
     public WingsOfLightAbility(String id) {
         super(id);
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(40f, 35f, 30f));
+        dynamicSpirituality = new LinkedList<>(List.of(15f, 15f, 15f));
     }
 
     @Override

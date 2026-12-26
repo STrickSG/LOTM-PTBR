@@ -43,7 +43,7 @@ public class ExcavatedAreaItem extends Item {
         String centerStr = itemStack.getOrDefault(ModDataComponents.EXCAVATION_CENTER, "");
 
         if (blockData.isEmpty() || centerStr.isEmpty()) {
-            player.displayClientMessage(Component.translatableWithFallback("lotmcraft.text.no_area_data_found", "No area data found!").withStyle(ChatFormatting.RED), true);
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.no_area_data_found", "No area data found!").withStyle(ChatFormatting.RED));
             return InteractionResultHolder.fail(itemStack);
         }
 

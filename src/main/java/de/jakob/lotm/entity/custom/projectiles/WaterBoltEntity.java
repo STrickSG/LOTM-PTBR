@@ -26,8 +26,10 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -37,15 +39,17 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 import java.util.ConcurrentModificationException;
 import java.util.List;
+import java.util.function.Consumer;
 
 public class WaterBoltEntity extends AbstractArrow {
 
     private final Level level;
-    private final LivingEntity owner;
+    private LivingEntity owner;
     private final double damage;
     private final boolean griefing;
 
@@ -57,6 +61,9 @@ public class WaterBoltEntity extends AbstractArrow {
     private int ticks = 0;
     private boolean destructive;
     private EntityEffectExecutor executor;
+    private double knockback;
+    private Consumer<LivingEntity> onHit;
+    private Consumer<Vec3> onImpact;
 
     public WaterBoltEntity(EntityType<? extends AbstractArrow> entityType, Level level) {
         super(entityType, level);
@@ -92,6 +99,18 @@ public class WaterBoltEntity extends AbstractArrow {
 
     private void init() {
         this.setNoGravity(true);
+    }
+
+    public void setKnockback(double knockback) {
+        this.knockback = knockback;
+    }
+
+    public void setOnHit(Consumer<LivingEntity> onHit) {
+        this.onHit = onHit;
+    }
+
+    public void setOnImpact(Consumer<Vec3> onImpact) {
+        this.onImpact = onImpact;
     }
 
     public void setDestructive(boolean destructive) {
@@ -165,6 +184,22 @@ public class WaterBoltEntity extends AbstractArrow {
     }
 
     @Override
+    public void lerpMotion(double x, double y, double z) {
+        super.lerpMotion(x, y, z);
+        if (executor != null && executor.getRuntime() != null && !(x * x + y * y + z * z < 1.0E-6)) {
+            executor.getRuntime().getRoot().updateRotation(FxHandler.pointing(new Vec3(x, y, z)));
+        }
+    }
+
+    @Override
+    public void setOwner(@Nullable Entity entity) {
+        super.setOwner(entity);
+        if (entity instanceof LivingEntity living) {
+            this.owner = living;
+        }
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if(level.isClientSide)
@@ -189,6 +224,7 @@ public class WaterBoltEntity extends AbstractArrow {
 
     @Override
     protected void onHitEntity(EntityHitResult result) {
+        if (onImpact != null && !level.isClientSide) onImpact.accept(result.getLocation());
         splash(result.getLocation());
         burst(result.getLocation());
         this.discard();
@@ -201,10 +237,18 @@ public class WaterBoltEntity extends AbstractArrow {
         } else {
             target.hurt(ModDamageTypes.source(level, ModDamageTypes.WATER), (float) damage);
         }
+
+        if (knockback > 0) {
+            Vec3 push = getDeltaMovement().multiply(1, 0, 1).normalize().scale(knockback);
+            target.setDeltaMovement(target.getDeltaMovement().add(push.x, 0.35, push.z));
+            target.hurtMarked = true;
+        }
+        if (onHit != null) onHit.accept(target);
     }
 
     @Override
     protected void onHitBlock(BlockHitResult result) {
+        if (onImpact != null && !level.isClientSide) onImpact.accept(result.getLocation());
         if (!level.isClientSide) splash(result.getLocation());
         burst(result.getLocation());
         this.discard();
@@ -236,6 +280,11 @@ public class WaterBoltEntity extends AbstractArrow {
     @Override
     protected @NotNull ItemStack getDefaultPickupItem() {
         return new ItemStack(ModItems.FOOL_Card.get());
+    }
+
+    @Override
+    protected boolean tryPickup(Player player) {
+        return false;
     }
 
     @Override

@@ -9,6 +9,7 @@ import de.jakob.lotm.util.helper.FxHandler;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
@@ -77,6 +78,7 @@ public class BloodSovereignAbility extends SelectableAbility {
         super(id, 12f, "blood", "corruption");
         optimalDistance = 8.0f;
         canBeUsedInArtifact = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(9, 10, 12));
@@ -84,7 +86,7 @@ public class BloodSovereignAbility extends SelectableAbility {
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(1200f, 710f, 500f));
 
-        baseDamage = 52f;
+        baseDamage = 53.3f;
     }
 
     @Override
@@ -315,11 +317,11 @@ public class BloodSovereignAbility extends SelectableAbility {
         if (target != null && canHit(entity, target, seq)) {
             int delay = spike.getFlightTicks();
             final Vec3 impact = to;
-            ServerScheduler.scheduleDelayed(delay, () -> {
+            TargetLock.drop(entity, target, ServerScheduler.scheduleDelayed(delay, () -> {
                 if (!target.isAlive()) return;
                 target.hurt(ModDamageTypes.source(level, ModDamageTypes.CORROSION, entity), SPIKE_DAMAGE);
                 level.sendParticles(ParticleTypes.DAMAGE_INDICATOR, impact.x, impact.y, impact.z, 10, 0.4, 0.3, 0.4, 0.05);
-            }, level);
+            }, level));
         }
     }
     private void domainSpikes(ServerLevel level, LivingEntity entity, BloodDomainAbility.Domain domain, int seq) {
@@ -403,7 +405,9 @@ public class BloodSovereignAbility extends SelectableAbility {
             // replace any existing bind (and its visual chains) on this target
             BINDS.stream().filter(b -> b.target().equals(t.getUUID())).toList().forEach(BloodSovereignAbility::endBind);
             List<UUID> chains = seal ? spawnDomainChains(level, domain, t) : List.of(spawnTetherChain(level, entity, t));
-            BINDS.add(new Bind(t.getUUID(), entity.getUUID(), level, end, seal, chains));
+            Bind bind = new Bind(t.getUUID(), entity.getUUID(), level, end, seal, chains);
+            BINDS.add(bind);
+            TargetLock.hold(entity, t, () -> BINDS.contains(bind), () -> endBind(bind));
             level.playSound(null, BlockPos.containing(t.position()),
                     SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 2f, 0.5f);
         }

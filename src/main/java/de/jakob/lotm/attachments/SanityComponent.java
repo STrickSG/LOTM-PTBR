@@ -4,7 +4,9 @@ import de.jakob.lotm.beyonders.abilities.darkness.handlers.NightmareWorld;
 import de.jakob.lotm.beyonders.abilities.paragon.EducationAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.BodyModificationHandler;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.MentalEnhancementsTyrantAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.MentalEnhancementsWheelOfFortuneAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.StabilizationArtAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.AbyssMentalResistanceAbility;
 import de.jakob.lotm.beyonders.permanentWounds.MentalHealth;
 import de.jakob.lotm.network.PacketHandler;
@@ -56,6 +58,7 @@ public class SanityComponent {
             if (BeyonderData.isBeyonder(entity)) {
                 amount *= (float) BeyonderData.getSanityDecreaseMultiplierForSequence(BeyonderData.getSequence(entity, false, true));
                 amount *= MentalEnhancementsWheelOfFortuneAbility.sanityDrain(entity);
+                amount *= MentalEnhancementsTyrantAbility.sanityDrain(entity);
                 amount *= de.jakob.lotm.beyonders.corruption.effect.CorruptionModifiers.sanityDamageMultiplier(entity);
             }
 
@@ -66,6 +69,7 @@ public class SanityComponent {
             if (de.jakob.lotm.beyonders.abilities.sun.notarization.decree.Decrees.isMindWarded(entity)) amount = 0;
             amount *= de.jakob.lotm.beyonders.abilities.error.handler.TimeHandler.getProcessMultiplier(entity);
             amount *= BodyModificationHandler.sanityDamageMultiplier(entity);
+            amount *= StabilizationArtAbility.factor(entity);
         }
 
         float before = this.sanity;
@@ -112,6 +116,7 @@ public class SanityComponent {
                 amount *= de.jakob.lotm.beyonders.corruption.effect.CorruptionModifiers.sanityDamageMultiplier(entity);
             }
             amount *= MentalEnhancementsWheelOfFortuneAbility.sanityDrain(entity);
+            amount *= MentalEnhancementsTyrantAbility.sanityDrain(entity);
         }
 
         amount *= getSanityDifferenceMultiplier(casterSequence, targetSequence);
@@ -126,6 +131,7 @@ public class SanityComponent {
             if (de.jakob.lotm.beyonders.abilities.sun.notarization.decree.Decrees.isMindWarded(entity)) amount = 0;
             amount *= de.jakob.lotm.beyonders.abilities.error.handler.TimeHandler.getProcessMultiplier(entity);
             amount *= BodyModificationHandler.sanityDamageMultiplier(entity);
+            amount *= StabilizationArtAbility.factor(entity);
         }
 
         float before = this.sanity;

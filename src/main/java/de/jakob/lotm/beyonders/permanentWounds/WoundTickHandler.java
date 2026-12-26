@@ -1,6 +1,8 @@
 package de.jakob.lotm.beyonders.permanentWounds;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.HealingBlock;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -89,6 +91,7 @@ public final class WoundTickHandler {
     }
 
     private static int regeneration(ServerPlayer player) {
+        if (HealingBlock.blocked(player)) return 0;
         int strength = 0;
         MobEffectInstance effect = player.getEffect(MobEffects.REGENERATION);
         if (effect != null) strength += effect.getAmplifier() + 1;
@@ -99,7 +102,8 @@ public final class WoundTickHandler {
     private static void updateCapacity(ServerPlayer player, WoundData data) {
         AttributeInstance maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
         if (maxHealth == null) return;
-        double lost = Wounds.enabled(player.level()) ? data.lostCapacity() : 0;
+        boolean exempt = BeyonderData.isBeyonder(player) && BeyonderData.getSequence(player) <= 2;
+        double lost = Wounds.enabled(player.level()) && !exempt ? data.lostCapacity() : 0;
         AttributeModifier existing = maxHealth.getModifier(CAPACITY_ID);
         if (lost <= 0) {
             if (existing != null) maxHealth.removeModifier(CAPACITY_ID);

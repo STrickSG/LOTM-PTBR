@@ -1,0 +1,20 @@
+{
+  "structures": [
+    {
+      "structure": "lotmcraft:unit_8",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "lotmcraft:satellite",
+    "salt": 739182651,
+    "frequency": 1.0,
+    "parent": {
+      "spacing": 38,
+      "separation": 12,
+      "salt": 41670986
+    },
+    "min_distance": 14,
+    "max_distance": 19
+  }
+}

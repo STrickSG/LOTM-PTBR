@@ -4,6 +4,7 @@ import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.attachments.DisabledFlightComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.TransformationComponent;
+import de.jakob.lotm.beyonders.abilities.common.ImmaterialForm;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.util.helper.ParticleUtil;
@@ -56,6 +57,7 @@ public class SymbolizationAbility extends ToggleAbility {
         TransformationComponent transformationComponent = entity.getData(ModAttachments.TRANSFORMATION_COMPONENT);
         transformationComponent.setTransformedAndSync(true, entity);
         transformationComponent.setTransformationIndexAndSync(TransformationComponent.TransformationType.CONCEPTUALIZATION, entity);
+        ImmaterialForm.enter(entity, ImmaterialForm.Form.SYMBOLIZATION, getId());
     }
 
     @Override
@@ -93,6 +95,8 @@ public class SymbolizationAbility extends ToggleAbility {
     public void stop(Level level, LivingEntity entity) {
         if(level.isClientSide)
             return;
+
+        ImmaterialForm.exit(entity);
 
         // Disable Flying
         if(entity instanceof Player player) {

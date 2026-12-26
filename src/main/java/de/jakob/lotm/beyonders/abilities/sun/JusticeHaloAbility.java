@@ -27,6 +27,7 @@ public class JusticeHaloAbility extends ToggleAbility {
         super(id, "light_source", "purification", "light_strong");
         hasOptimalDistance = false;
         tickRate = 10;
+        canBeImitated = false;
     }
 
     @Override

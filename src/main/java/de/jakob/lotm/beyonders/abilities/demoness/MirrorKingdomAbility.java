@@ -27,6 +27,7 @@ public class MirrorKingdomAbility extends Ability {
         super(id, 240);
         hasOptimalDistance = false;
         canBeCopied = false;
+        canBeImitated = false;
         canBeReplicated = false;
         canBeShared = false;
         canBeUsedInArtifact = false;

@@ -5,8 +5,11 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.VirtualPersonaComponent;
 import de.jakob.lotm.beyonders.abilities.abyss.AbyssSeeds.MaliceSeedAbility;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.abilities.moon.curses.SharedDestiny;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
+import de.jakob.lotm.beyonders.permanentWounds.WoundData;
+import de.jakob.lotm.beyonders.permanentWounds.Wounds;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -17,6 +20,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -96,6 +101,7 @@ public class PlacateAbility extends SelectableAbility {
         }
 
         List<Prophecy> all = new LinkedList<>(prophecies(targetPlayer));
+        SharedDestiny.liftProphecy(targetPlayer);
 
         List<Prophecy> matching = all.stream()
                 .filter(obj -> {
@@ -159,6 +165,33 @@ public class PlacateAbility extends SelectableAbility {
         };
     }
 
+    private static int getIllnessStepsPerSeq(int seq){
+        return switch (seq){
+            case 0 -> 5;
+            case 1, 2 -> 4;
+            case 3, 4 -> 3;
+            case 5, 6 -> 2;
+            case 7 -> 1;
+            default -> 0;
+        };
+    }
+
+    private static void treatMentalIllness(LivingEntity entity, int steps){
+        if(steps <= 0 || !Wounds.enabled(entity.level()) || Wounds.get(entity).mentalInjuries().isEmpty())
+            return;
+        Wounds.update(entity, wounds -> {
+            List<WoundData.MentalInjury> injuries = wounds.mentalInjuries();
+            for(int i = 0; i < steps && !injuries.isEmpty(); i++){
+                WoundData.MentalInjury worst = Collections.max(injuries, Comparator.comparingInt(injury -> injury.severity().ordinal()));
+                int index = injuries.indexOf(worst);
+                if(worst.severity() == WoundData.Severity.MINOR)
+                    injuries.remove(index);
+                else
+                    injuries.set(index, new WoundData.MentalInjury(worst.type(), WoundData.Severity.values()[worst.severity().ordinal() - 1]));
+            }
+        });
+    }
+
     private void checkCue(Level level, LivingEntity entity){
         if(level.isClientSide)
             return;
@@ -198,7 +231,7 @@ public class PlacateAbility extends SelectableAbility {
         }
 
         for (var obj : list){
-            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.trigger_action_set_by", "Trigger: %s, action: %s set by %s", String.valueOf(obj.trigger().getType()), String.valueOf(obj.trigger().getActionType()), String.valueOf(BeyonderData.playerMap.get(obj.casterId()).map(data -> data.trueName()).orElse("?"))));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.trigger_action_set_by", "Trigger: %s, action: %s set by %s", String.valueOf(obj.trigger().getType()), String.valueOf(obj.trigger().getActionType()), String.valueOf(BeyonderData.playerMap.get(obj.casterId()).map(data -> data.trueName()).orElse("?"))));
         }
     }
 
@@ -253,6 +286,9 @@ public class PlacateAbility extends SelectableAbility {
         }
         int casterEffSeq = AbilityUtil.getSeqWithArt(caster, this) + ("visionary".equals(BeyonderData.getPathway(caster)) ? 0 : 2);
         MaliceSeedAbility.purify(caster, entity, casterEffSeq, 1);
+        if("visionary".equals(BeyonderData.getPathway(caster)))
+            treatMentalIllness(entity, getIllnessStepsPerSeq(casterEffSeq));
+
 
 //        if(caster instanceof ServerPlayer player)
 //            RingEffectManager.createRingForPlayer(entity.getEyePosition().subtract(0, .4, 0), 2, 60, 255 / 255f, 211 / 255f, 92 / 255f, 1, .5f, .75f, (ServerLevel) caster.level(), player);

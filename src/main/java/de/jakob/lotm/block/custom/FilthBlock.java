@@ -3,6 +3,7 @@ package de.jakob.lotm.block.custom;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.ClientBeyonderCache;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -23,6 +24,10 @@ import javax.annotation.Nullable;
 
 public class FilthBlock extends Block implements LiquidBlockContainer {
     public FilthBlock(Properties properties) {super(properties);}
+    @Override
+    protected boolean skipRendering(BlockState state, BlockState adjacent, Direction direction) {
+        return adjacent.is(this) || super.skipRendering(state, adjacent, direction);
+    }
     @Override
     public boolean canPlaceLiquid(@Nullable Player player, BlockGetter level, BlockPos pos, BlockState state, Fluid fluid) {return false;}
     @Override

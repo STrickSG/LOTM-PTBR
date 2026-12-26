@@ -4,6 +4,7 @@ import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.events.WorldJudgmentHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -25,6 +26,7 @@ public class WorldJudgmentAbility extends Ability {
         canBeUsedByNPC = false;
         canBeReplicated = false;
         canBeShared = false;
+        canBeImitated = false;
         cannotBeStolen = true;
     }
 
@@ -50,12 +52,13 @@ public class WorldJudgmentAbility extends Ability {
             WorldJudgmentHandler.JUDGMENT_TIER.remove(targetUUID);
 
             if (entity instanceof ServerPlayer sp) {
-                de.jakob.lotm.util.helper.MessageUtil.actionBar(sp, Component.translatable("ability.lotmcraft.world_judgment.released")
+                AbilityUtil.sendActionBar(sp, Component.translatable("ability.lotmcraft.world_judgment.released")
                         .withStyle(ChatFormatting.GOLD));
             }
             LivingEntity target = serverLevel.getEntity(targetUUID) instanceof LivingEntity le ? le : null;
+            if (target != null) FxHandler.playAtFeet(serverLevel, "world_judgment_release", target);
             if (target instanceof ServerPlayer tsp) {
-                de.jakob.lotm.util.helper.MessageUtil.actionBar(tsp, Component.translatable("ability.lotmcraft.world_judgment.target_released")
+                AbilityUtil.sendActionBar(tsp, Component.translatable("ability.lotmcraft.world_judgment.target_released")
                         .withStyle(ChatFormatting.GOLD));
             }
             return;
@@ -70,15 +73,16 @@ public class WorldJudgmentAbility extends Ability {
 
         WorldJudgmentHandler.JUDGED_BY_CASTER.put(casterUUID, target.getUUID());
         WorldJudgmentHandler.JUDGMENT_TIER.put(target.getUUID(), 0);
+        FxHandler.playAtFeet(serverLevel, "world_judgment_mark", target);
 
         if (entity instanceof ServerPlayer sp) {
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(sp, Component.translatable("ability.lotmcraft.world_judgment.designated_prefix")
+            AbilityUtil.sendActionBar(sp, Component.translatable("ability.lotmcraft.world_judgment.designated_prefix")
                     .withStyle(ChatFormatting.GOLD)
                     .append(Component.literal(target.getName().getString()).withStyle(ChatFormatting.WHITE))
                     .append(Component.translatable("ability.lotmcraft.world_judgment.designated_suffix").withStyle(ChatFormatting.GOLD)));
         }
         if (target instanceof ServerPlayer tsp) {
-            tsp.sendSystemMessage(Component.translatable("ability.lotmcraft.world_judgment.target_designated")
+            AbilityUtil.sendActionBar(tsp, Component.translatable("ability.lotmcraft.world_judgment.target_designated")
                     .withStyle(ChatFormatting.DARK_RED));
         }
     }

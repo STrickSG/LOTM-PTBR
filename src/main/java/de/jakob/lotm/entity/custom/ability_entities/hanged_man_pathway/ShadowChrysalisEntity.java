@@ -1,5 +1,6 @@
 package de.jakob.lotm.entity.custom.ability_entities.hanged_man_pathway;
 
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -21,7 +22,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-public class ShadowChrysalisEntity extends Entity {
+public class ShadowChrysalisEntity extends Entity implements TargetLock.Grip {
 
     private static final Map<UUID, UUID> HELD = new ConcurrentHashMap<>();
 
@@ -29,6 +30,7 @@ public class ShadowChrysalisEntity extends Entity {
     private static final EntityDataAccessor<Integer> DURATION = SynchedEntityData.defineId(ShadowChrysalisEntity.class, EntityDataSerializers.INT);
 
     private UUID targetUUID;
+    private UUID casterUUID;
     private Vec3 anchor;
 
     public ShadowChrysalisEntity(EntityType<?> type, Level level) {
@@ -36,8 +38,9 @@ public class ShadowChrysalisEntity extends Entity {
         noPhysics = true;
     }
 
-    public ShadowChrysalisEntity(EntityType<?> type, Level level, LivingEntity target, int duration) {
+    public ShadowChrysalisEntity(EntityType<?> type, Level level, LivingEntity caster, LivingEntity target, int duration) {
         this(type, level);
+        this.casterUUID = caster.getUUID();
         this.targetUUID = target.getUUID();
         this.anchor = target.position();
         setPos(anchor);
@@ -84,6 +87,21 @@ public class ShadowChrysalisEntity extends Entity {
         if (tickCount % 12 == 0 && getStruggle(0) > 0.1f) {
             serverLevel.playSound(null, blockPosition(), SoundEvents.SCULK_BLOCK_SPREAD, SoundSource.HOSTILE, 0.7f, 0.5f + getStruggle(0) * 0.5f);
         }
+    }
+
+    @Override
+    public boolean isHolding(Entity entity) {
+        return entity.getUUID().equals(targetUUID);
+    }
+
+    @Override
+    public UUID holderId() {
+        return casterUUID;
+    }
+
+    @Override
+    public void letGo() {
+        if (level() instanceof ServerLevel serverLevel) release(serverLevel);
     }
 
     private void release(ServerLevel level) {

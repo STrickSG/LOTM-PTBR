@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.abyss.passives;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import de.jakob.lotm.util.helper.SanityCapHelper;
 import net.minecraft.core.component.DataComponents;
@@ -175,7 +176,7 @@ public class UnshackledDesireAbility extends PassiveAbility {
                 result[0] = new Desire(Type.EAT, food, null, deadline, 0).messages(
                         Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.eat_success", "You finally taste the %s, but it turns to ash on your tongue and the craving is gone.", foodName),
                         Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.eat_fail", "You never ate the %s. It was only food, but the thought gnaws at your mind.", foodName));
-                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.the_thought_of_s_will_not", "The thought of %s will not leave you. You have to eat it. You have %s minutes to satisfy this desire.", String.valueOf(foodName), String.valueOf(minutes)));
+                AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.the_thought_of_s_will_not", "The thought of %s will not leave you. You have to eat it. You have %s minutes to satisfy this desire.", String.valueOf(foodName), String.valueOf(minutes)));
             });
         }
         for (Player other : others) {
@@ -188,7 +189,7 @@ public class UnshackledDesireAbility extends PassiveAbility {
                         result[0] = new Desire(Type.STEAL, s.getItem(), other.getUUID(), deadline, holdTicks).messages(
                                 Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.steal_success", "You have gotten %s's %s, but you have grown bored and no longer care about it.", otherName, itemName),
                                 Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.steal_fail", "You don't have %s's %s. It was just a worthless trinket, but the thought of not getting it hurts your mind.", otherName, itemName));
-                        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.you_have_seen_s_with_s", "You have seen %s with %s before. Now you want it one way or the other. Obtain it within %s minutes and keep it for %s minutes.", String.valueOf(otherName), String.valueOf(itemName), String.valueOf(minutes), String.valueOf(holdMinutes)));
+                        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.you_have_seen_s_with_s", "You have seen %s with %s before. Now you want it one way or the other. Obtain it within %s minutes and keep it for %s minutes.", String.valueOf(otherName), String.valueOf(itemName), String.valueOf(minutes), String.valueOf(holdMinutes)));
                     });
                 }
             }
@@ -198,7 +199,7 @@ public class UnshackledDesireAbility extends PassiveAbility {
                     result[0] = new Desire(Type.KILL, null, other.getUUID(), deadline, 0).messages(
                             Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.kill_success", "%s is dead, and you feel nothing at all. The urge is gone.", otherName),
                             Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.kill_fail", "%s still draws breath. The rage festers in your mind.", otherName));
-                    player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.s_brushed_against_you_and_something", "%s brushed against you, and something inside you snapped. You have an urge to kill them. You have %s minutes to satisfy this desire.", String.valueOf(otherName), String.valueOf(minutes)));
+                    AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.s_brushed_against_you_and_something", "%s brushed against you, and something inside you snapped. You have an urge to kill them. You have %s minutes to satisfy this desire.", String.valueOf(otherName), String.valueOf(minutes)));
                 });
             }
         }
@@ -209,7 +210,7 @@ public class UnshackledDesireAbility extends PassiveAbility {
                 result[0] = new Desire(Type.PRIDE, null, null, deadline, 0).messages(
                         Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.pride_success", "Your name has been spoken aloud, and the thrill of it already fades."),
                         Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.pride_fail", "No one spoke your name. The slight festers in your mind."));
-                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.your_pride_demands_to_be_recognized", "Your pride demands to be recognized. Make a nearby player say your full name, %s, in chat. You have %s minutes to satisfy this desire.", String.valueOf(myName), String.valueOf(minutes)));
+                AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.your_pride_demands_to_be_recognized", "Your pride demands to be recognized. Make a nearby player say your full name, %s, in chat. You have %s minutes to satisfy this desire.", String.valueOf(myName), String.valueOf(minutes)));
             });
         }
         // Sloth
@@ -220,7 +221,7 @@ public class UnshackledDesireAbility extends PassiveAbility {
                     Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.sloth_fail", "You could not find rest. The restlessness frays your mind."));
             d.stillTicks = stillSeconds * 20L;
             result[0] = d;
-            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.a_heavy_laziness_settles_over_you", "A heavy laziness settles over you. Stand completely still for %s seconds. You have %s minutes to satisfy this desire.", String.valueOf(stillSeconds), String.valueOf(minutes)));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.a_heavy_laziness_settles_over_you", "A heavy laziness settles over you. Stand completely still for %s seconds. You have %s minutes to satisfy this desire.", String.valueOf(stillSeconds), String.valueOf(minutes)));
         });
         options.get(player.getRandom().nextInt(options.size())).run();
         return result[0];
@@ -245,12 +246,12 @@ public class UnshackledDesireAbility extends PassiveAbility {
     private static void complete(ServerPlayer player) {
         Desire d = current.remove(player.getUUID());
         SanityCapHelper.remove(player);
-        player.sendSystemMessage(d != null ? d.successMsg : Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.satisfied", "Your desire has been satisfied."));
+        AbilityUtil.sendActionBar(player, d != null ? d.successMsg : Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.satisfied", "Your desire has been satisfied."));
     }
     private static void fail(ServerPlayer player, int seq) {
         Desire d = current.remove(player.getUUID());
         SanityCapHelper.add(player, PENALTY.get(seq));
-        player.sendSystemMessage(d != null ? d.failMsg : Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.failed", "You failed to satisfy your desire. Your mind frays."));
+        AbilityUtil.sendActionBar(player, d != null ? d.failMsg : Component.translatableWithFallback("lotmcraft.msg.unshackled_desire_ability.failed", "You failed to satisfy your desire. Your mind frays."));
     }
     //Events
     @SubscribeEvent

@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.NeoForge;
@@ -30,8 +31,8 @@ public abstract class SolarAuraAbility extends ToggleAbility {
         super(id, "purification", "light_weak", "morale_boost");
         hasOptimalDistance = false;
         canBeCopied = false;
-        canBeReplicated = false;
         tickRate = 10;
+        canBeImitated = false;
     }
 
     protected abstract SunCombat.State state();
@@ -67,10 +68,18 @@ public abstract class SolarAuraAbility extends ToggleAbility {
         level.playSound(null, entity.blockPosition(), SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 2f, .9f);
     }
 
+    private void applyBuff(LivingEntity target, Buff b) {
+        if (b.effect.equals(MobEffects.REGENERATION)) {
+            AbilityUtil.refreshRegeneration(target, BUFF_TICKS, b.amplifier, true, false, false, tickRate);
+        } else {
+            target.addEffect(new MobEffectInstance(b.effect, BUFF_TICKS, b.amplifier, true, false, false));
+        }
+    }
+
     @Override
     public void tick(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel)) return;
-        for (Buff b : selfBuffs()) entity.addEffect(new MobEffectInstance(b.effect, BUFF_TICKS, b.amplifier, true, false, false));
+        for (Buff b : selfBuffs()) applyBuff(entity, b);
         SunPurity.purify(entity, entity, BUFF_TICKS);
         SunPurity.grantMorale(entity, BUFF_TICKS, 1);
 
@@ -78,7 +87,7 @@ public abstract class SolarAuraAbility extends ToggleAbility {
         float damage = fieldDamage(entity);
         for (LivingEntity e : AbilityUtil.getNearbyEntities(entity, serverLevel, entity.position(), r, false, true)) {
             if (AllyUtil.areAllies(entity, e)) {
-                for (Buff b : allyBuffs()) e.addEffect(new MobEffectInstance(b.effect, BUFF_TICKS, b.amplifier, true, false, false));
+                for (Buff b : allyBuffs()) applyBuff(e, b);
                 SunPurity.purify(e, entity, BUFF_TICKS);
                 SunPurity.grantMorale(e, BUFF_TICKS, 1);
             } else {

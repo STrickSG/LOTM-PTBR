@@ -45,8 +45,9 @@ public class MutationAbility extends SelectableAbility {
 
     public MutationAbility(String id) {
         super(id, 20f, "degeneration");
-        baseDamage = 14f;
+        baseDamage = 39.2f;
         optimalDistance = 14f;
+        canBeImitated = false;
     }
 
     @Override
@@ -114,7 +115,7 @@ public class MutationAbility extends SelectableAbility {
         AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.mutation.mutated", target.getDisplayName(),
                 Component.translatable("ability.lotmcraft.mutation.kind_" + mutation)).withColor(0xC8243A));
         if (target instanceof Player player) {
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.mutation.victim_" + mutation).withColor(0x8A1A2A), true);
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.mutation.victim_" + mutation).withColor(0x8A1A2A));
         }
         tick(level, target, data);
     }

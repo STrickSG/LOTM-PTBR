@@ -16,6 +16,7 @@ import java.util.UUID;
 public class DisorderAuthorityPassiveAbility extends PassiveAbility {
     public DisorderAuthorityPassiveAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

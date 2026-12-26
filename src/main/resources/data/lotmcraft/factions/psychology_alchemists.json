@@ -1,0 +1,19 @@
+{
+  "type": "secret_organization",
+  "pathways": [
+    "visionary"
+  ],
+  "structures": [],
+  "enemies": [
+    "demoness_sect",
+    "blood_sanctify_sect"
+  ],
+  "allies": [],
+  "head_trial": {
+    "target": "demoness_sect",
+    "pathway": "demoness",
+    "strongest": 3,
+    "weakest": 4,
+    "count": 2
+  }
+}

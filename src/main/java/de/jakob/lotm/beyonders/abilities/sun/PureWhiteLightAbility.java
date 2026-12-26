@@ -27,9 +27,9 @@ public class PureWhiteLightAbility extends SelectableAbility {
         optimalDistance = 25f;
         canBeCopied = false;
         canBeReplicated = false;
-        baseDamage = 30f;
+        baseDamage = 44.8f;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(9000f, 6000f));
+        dynamicSpirituality = new LinkedList<>(List.of(5330f, 1800f));
     }
 
     @Override
@@ -39,7 +39,7 @@ public class PureWhiteLightAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 6000;
+        return 1800;
     }
 
     @Override

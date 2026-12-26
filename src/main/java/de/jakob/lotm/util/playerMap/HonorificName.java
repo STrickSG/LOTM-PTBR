@@ -35,7 +35,7 @@ public record HonorificName(LinkedList<String> lines) {
                     case "paragon" -> List.of("Technology", "Logic", "Machinery", "Physics", "Civilizations", "Structure", "Essence", "Education", "Enlightenment");
                     case "wheel_of_fortune" -> List.of("Fate", "Luck", "Lucky", "Misfortune", "Fortune", "River", "Calamities", "Probability", "Madness", "Chaos");
                     case "mother" -> List.of("Earth", "Fertility", "Reproduction", "Desolation", "Nature", "Origin", "Life", "Harvest", "Bounty");
-                    case "moon" -> List.of("Moon", "Fertility", "Reproduction", "Spirituality", "Beauty", "Proliferation", "Moonlight", "Silver", "Crimson");
+                    case "moon" -> List.of("Life", "Spirituality", "Moonlight", "Moon", "Blood", "Summoning", "Crimson", "Proliferation", "Animals", "Beauty");
                     case "abyss" -> List.of("Devils", "Evil", "Desires", "Corruption", "Blood", "Malice", "Blathers", "Corrosion", "Filth");
                     case "chained" -> List.of("Chains", "Temperance", "Deviants", "Restraint", "Indulgence", "Unity", "Binding", "Curses", "Thorns");
                     case "black_emperor" -> List.of("Disorder", "Distortion", "Exploitation", "Entropy", "Abolition", "Frenzy", "Domination", "Black", "Shadow");

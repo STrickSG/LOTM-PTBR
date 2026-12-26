@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.mother;
 
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.ability_entities.TendrilEntity;
 import de.jakob.lotm.entity.goals.NPCAI;
@@ -38,9 +39,9 @@ public class NatureSpellsAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(3500f, 1500f, 1000f, 700f, 500f, 300f));
+        dynamicSpirituality = new LinkedList<>(List.of(3500f, 1330f, 670f, 330f, 260f, 130f));
 
-        baseDamage = 2;
+        baseDamage = 9.1f;
     }
 
     @Override
@@ -50,7 +51,7 @@ public class NatureSpellsAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 350;
+        return 130;
     }
 
     @Override
@@ -115,15 +116,16 @@ public class NatureSpellsAbility extends SelectableAbility {
         level.playSound(null, target.blockPosition(), SoundEvents.ROOTED_DIRT_BREAK, SoundSource.PLAYERS, 1.8f, 0.5f);
         level.playSound(null, target.blockPosition(), SoundEvents.AZALEA_LEAVES_BREAK, SoundSource.PLAYERS, 1.6f, 0.6f);
 
+        List<TendrilEntity> vines = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
             double angle = i * Math.PI / 2 + random.nextDouble(-.4, .4);
             Vec3 root = groundBelow(level, target.position().add(Math.cos(angle) * 1.6, 1, Math.sin(angle) * 1.6));
-            TendrilEntity.spawn(level, TendrilEntity.Kind.VINE, root, target, root, random.nextInt(8, 14), WRATH_TICKS + 10, 10,
-                    (float) random.nextDouble(1.0, 1.6), (float) random.nextDouble(.06, .085));
+            vines.add(TendrilEntity.spawn(level, TendrilEntity.Kind.VINE, root, target, root, random.nextInt(8, 14), WRATH_TICKS + 10, 10,
+                    (float) random.nextDouble(1.0, 1.6), (float) random.nextDouble(.06, .085)));
         }
 
         int[] tick = {0};
-        ServerScheduler.scheduleForDuration(0, 2, WRATH_TICKS, () -> {
+        TargetLock.hold(entity, target, ServerScheduler.scheduleForDuration(0, 2, WRATH_TICKS, () -> {
             tick[0]++;
             if (!target.isAlive()) return;
             if (random.nextInt(8) == 0) {
@@ -136,7 +138,8 @@ public class NatureSpellsAbility extends SelectableAbility {
         }, () -> {
             affectedByNatureWrath.remove(target.getUUID());
             FxHandler.cancelOnEntity(level, wrathFx);
-        }, level, () -> AbilityUtil.getTimeInArea(entity, new Location(target.position(), level)));
+            vines.forEach(TendrilEntity::release);
+        }, level, () -> AbilityUtil.getTimeInArea(entity, new Location(target.position(), level))));
     }
 
     private void lash(ServerLevel level, LivingEntity caster, LivingEntity target, float damage) {
@@ -148,12 +151,12 @@ public class NatureSpellsAbility extends SelectableAbility {
         TendrilEntity.spawn(level, TendrilEntity.Kind.VINE, root, null, hit, reach, reach + 10, 6, 0, .1f);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(BlockPos.containing(root).below())),
                 root.x, root.y + .1, root.z, 8, .25, .05, .25, .05);
-        ServerScheduler.scheduleDelayed(reach, () -> {
+        TargetLock.drop(caster, target, ServerScheduler.scheduleDelayed(reach, () -> {
             if (!target.isAlive()) return;
             FxHandler.play(level, "plant_lash", hit, 1);
             level.playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS, 1f, .6f);
             target.hurt(ModDamageTypes.source(level, ModDamageTypes.NATURE_WRATH, caster), damage);
-        }, level, () -> AbilityUtil.getTimeInArea(caster, new Location(hit, level)));
+        }, level, () -> AbilityUtil.getTimeInArea(caster, new Location(hit, level))));
     }
 
     private static Vec3 groundBelow(Level level, Vec3 pos) {

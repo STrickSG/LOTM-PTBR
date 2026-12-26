@@ -65,11 +65,11 @@ public final class ParasiteRules {
 
     public static int maxAvatars(int seq) {
         return switch (seq) {
-            case 4 -> 3;
-            case 3 -> 6;
-            case 2 -> 10;
-            case 1 -> 20;
-            default -> seq <= 0 ? 40 : 0;
+            case 4 -> 40;
+            case 3 -> 100;
+            case 2 -> 250;
+            case 1 -> 500;
+            default -> seq <= 0 ? 1024 : 0;
         };
     }
 
@@ -85,9 +85,12 @@ public final class ParasiteRules {
 
     public static boolean avatarsUnlocked(Player player) {
         if (!BeyonderData.isBeyonder(player)) return false;
-        int seq = BeyonderData.getSequence(player);
+        return avatarsUnlocked(player, BeyonderData.getSequence(player));
+    }
+
+    public static boolean avatarsUnlocked(Player player, int seq) {
         if (seq <= 3) return true;
-        return seq == 4 && BeyonderData.getDigestionProgress(player) >= 0.999f;
+        return seq == 4 && seq == BeyonderData.getSequence(player) && BeyonderData.getDigestionProgress(player) >= 0.999f;
     }
 
     public static boolean isAnimal(LivingEntity entity) {

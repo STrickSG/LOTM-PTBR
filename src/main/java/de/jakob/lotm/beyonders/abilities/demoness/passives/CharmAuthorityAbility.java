@@ -17,6 +17,7 @@ public class CharmAuthorityAbility extends PassiveAbility {
 
     public CharmAuthorityAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

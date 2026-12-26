@@ -14,11 +14,14 @@ import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
 import de.jakob.lotm.beyonders.abilities.demoness.common.PetrifyStacks;
 import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
+import de.jakob.lotm.combat.ReflectableShot;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.ability_entities.TendrilEntity;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.helper.VectorUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
@@ -52,7 +55,7 @@ public class ThreadManipulationAbility extends SelectableAbility {
     private static final HashSet<UUID> inCocoon = new HashSet<>();
     private static final double THREAD_RANGE = 16;
     private static final int STRAND_LIFE = 20 * 120;
-    private static final HashMap<UUID, Long> lastBarrage = new HashMap<>();
+    private static final HashMap<UUID, Long> lastBarrage = EntityCleanup.track(new HashMap<>());
 
     public ThreadManipulationAbility(String id) {
         super(id, 1.5f);
@@ -63,9 +66,9 @@ public class ThreadManipulationAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(2500f, 1000f, 750f, 360f, 280f, 200f, 150f));
+        dynamicSpirituality = new LinkedList<>(List.of(2500f, 1000f, 670f, 330f, 260f, 130f, 80f));
 
-        baseDamage = 7f;
+        baseDamage = 15.2f;
         isHoldable(1, 2);
         hideHoldBar(2);
     }
@@ -208,17 +211,19 @@ public class ThreadManipulationAbility extends SelectableAbility {
 
         level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.SNOWBALL_THROW, entity.getSoundSource(), 1.0f, 1.0f);
 
-        ServerScheduler.scheduleForDuration(0, 1, 20 * 20, () -> {
+        ReflectableShot shot = new ReflectableShot(entity, direction);
+        ServerScheduler.scheduleForDuration(0, 1, 20 * 20, () -> withScaledDamage(entity, shot.during(() -> {
             if(hasHit.get())
                 return;
 
             Vec3 pos = currentPos.get();
+            shot.tryReflect(level, pos, 2.5);
 
             if(AbilityUtil.damageNearbyEntities(level, entity, 2.5f, ModDamageTypes.THREAD, baseDamage, pos, true, false, true,0)) {
                 hasHit.set(true);
                 AbilityUtil.addPotionEffectToNearbyEntities(level, entity, 2.5, pos, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20 * 8, 4, false, false, false));
                 if (sequence <= 4) {
-                    for (LivingEntity hit : AbilityUtil.getNearbyEntities(entity, level, pos, 2.5)) PetrifyStacks.add(entity, hit, sequence, 1f);
+                    for (LivingEntity hit : AbilityUtil.getNearbyEntities(entity, level, pos, 2.5)) PetrifyStacks.add(shot.holder(), hit, sequence, 1f);
                 }
                 thread.moveEnd(pos);
                 thread.release();
@@ -227,9 +232,9 @@ public class ThreadManipulationAbility extends SelectableAbility {
             }
 
             if(!level.getBlockState(BlockPos.containing(pos.x, pos.y, pos.z)).isAir()) {
-                Vec3 surface = pos.subtract(direction.scale(.5));
+                Vec3 surface = pos.subtract(shot.direction().scale(.5));
                 if(BeyonderData.isGriefingEnabled(entity)) {
-                    pos = pos.subtract(direction);
+                    pos = pos.subtract(shot.direction());
                     level.setBlockAndUpdate(BlockPos.containing(pos.x, pos.y, pos.z), Blocks.FIRE.defaultBlockState());
                 }
                 hasHit.set(true);
@@ -240,8 +245,8 @@ public class ThreadManipulationAbility extends SelectableAbility {
             }
 
             thread.moveEnd(pos);
-            currentPos.set(pos.add(direction));
-        }, () -> {
+            currentPos.set(pos.add(shot.direction()));
+        })), () -> {
             thread.release();
             clearArtifactScaling(entity);
         }, level);
@@ -317,7 +322,7 @@ public class ThreadManipulationAbility extends SelectableAbility {
         });
 
         AtomicReference<UUID> taskIdRef = new AtomicReference<>();
-        UUID taskId = ServerScheduler.scheduleForDuration(0, 5, finalDuration, () -> {
+        UUID taskId = TargetLock.hold(entity, targetEntity, ServerScheduler.scheduleForDuration(0, 5, finalDuration, () -> {
             // Burn Binding
             if(InteractionHandler.isInteractionPossible(loc, "burning")) {
                 ServerScheduler.cancel(taskIdRef.get());
@@ -362,10 +367,10 @@ public class ThreadManipulationAbility extends SelectableAbility {
         }, () -> {
             release.run();
             clearArtifactScaling(entity);
-        }, level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
+        }, level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level))));
         taskIdRef.set(taskId);
 
-        ServerScheduler.scheduleDelayed(duration, () -> boundEntities.remove(targetEntity.getUUID()));
+        TargetLock.hold(entity, targetEntity, ServerScheduler.scheduleDelayed(duration, () -> boundEntities.remove(targetEntity.getUUID())));
     }
 
     private void burst(ServerLevel level, LivingEntity entity, boolean soft) {

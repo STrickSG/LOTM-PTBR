@@ -25,6 +25,7 @@ public class SpiritualCullAbility extends Ability {
     public SpiritualCullAbility(String id) {
         super(id, 20f, "words");
         optimalDistance = 6.0f;
+        canBeImitated = false;
     }
 
     @Override

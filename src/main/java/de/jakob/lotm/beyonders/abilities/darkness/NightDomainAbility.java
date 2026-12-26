@@ -20,6 +20,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.AbilityCooldownComponent;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.darkness.bloodline.DarknessBloodline;
+import de.jakob.lotm.beyonders.abilities.darkness.passives.NocturnalityAbility;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.damage.ModDamageTypes;
@@ -55,7 +56,7 @@ public class NightDomainAbility extends SelectableAbility {
         dynamicSpirituality = new LinkedList<>(List.of(15000f, 5500f, 3000f, 2150f, 1800f));
 
 
-        baseDamage = 3;
+        baseDamage = 30;
     }
 
     @Override
@@ -95,6 +96,10 @@ public class NightDomainAbility extends SelectableAbility {
         SURGES.put(player.getUUID(), FxHandler.playAtFeet((ServerLevel) level, "shadow_body_wisps", player, 1.3));
         level.playSound(null, player.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.PLAYERS, 0.8f, 0.6f);
         AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.night_domain.surge_on").withColor(0xFF3300b5));
+    }
+
+    public static boolean surging(LivingEntity entity) {
+        return SURGES.containsKey(entity.getUUID());
     }
 
     private static boolean stopSurge(ServerPlayer player) {
@@ -146,7 +151,9 @@ public class NightDomainAbility extends SelectableAbility {
         }
 
         UUID fxId = FxHandler.playCancellable(serverLevel, "night_domain", startPos, 1);
+        NocturnalityAbility.Shroud shroud = NocturnalityAbility.shroud(serverLevel, startPos, 35, 20 * 10);
         float multiplier = multiplier(entity);
+        float damage = baseDamage / 10f;
         final UUID[] taskIdHolder = new UUID[1];
         int seq = AbilityUtil.getSeqWithArt(entity, this);
 
@@ -156,6 +163,7 @@ public class NightDomainAbility extends SelectableAbility {
             // Night Domain is completely cancelled by light_strong if the caster is at least 1 sequence higher
             if(InteractionHandler.isInteractionPossibleStrictlyHigher(currentLoc, "light_strong", seq, 1)) {
                 FxHandler.cancel(serverLevel, fxId);
+                NocturnalityAbility.lift(shroud);
                 if(taskIdHolder[0] != null) ServerScheduler.cancel(taskIdHolder[0]);
                 return;
             }
@@ -170,7 +178,7 @@ public class NightDomainAbility extends SelectableAbility {
 
             AbilityUtil.addPotionEffectToNearbyEntities(serverLevel, entity, 35, startPos, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, purified ? 1 : 5, false, false, false));
 
-            AbilityUtil.damageNearbyEntities(serverLevel, entity, 35, baseDamage,
+            AbilityUtil.damageNearbyEntities(serverLevel, entity, 35, damage,
                     startPos, true, false,
                     ModDamageTypes.source(level, ModDamageTypes.DARKNESS, entity));
 
@@ -193,6 +201,7 @@ public class NightDomainAbility extends SelectableAbility {
             entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20 * 2, 2, false, false, false));
         }, () -> {
             FxHandler.cancel(serverLevel, fxId);
+            NocturnalityAbility.lift(shroud);
             this.clearArtifactScaling(entity);
         }, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(startPos, level)));
     }

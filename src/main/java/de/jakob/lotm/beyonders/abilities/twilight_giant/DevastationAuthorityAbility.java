@@ -43,9 +43,18 @@ public class DevastationAuthorityAbility extends SelectableAbility {
     private static final SetArmed humanity = new SetArmed();
     private static final Map<UUID, Integer> humanityToken = new HashMap<>();
 
+    public static void clearServerState() {
+        charges.clear();
+        followUntil.clear();
+        stripTick.clear();
+        stripTarget.clear();
+        humanityToken.clear();
+    }
+
     public DevastationAuthorityAbility(String id) {
         super(id, 60);
         canBeUsedByNPC = false;
+        canBeImitated = false;
     }
 
     @Override

@@ -6,7 +6,9 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;
 import net.minecraft.network.chat.Component;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.FearResistanceAbility;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
+import de.jakob.lotm.damage.Destruction;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -38,7 +40,7 @@ public class ProvokingAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 1, 2, 2, 3, 4));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(1600f, 640f, 400f, 200f, 200f, 125f, 100f, 90f, 50f));
+        dynamicSpirituality = new LinkedList<>(List.of(1600f, 640f, 400f, 200f, 200f, 125f, 100f, 62f, 16f));
 
         baseDamage = 7f;
     }
@@ -65,9 +67,9 @@ public class ProvokingAbility extends Ability {
                 if(e instanceof Mob mob)
                     mob.setTarget(entity);
 
-                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, (int) (20 * 6* multiplier(entity)), 1, false, false, false));
-                e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, (int) (20 * 6* multiplier(entity)), 1, false, false, false));
-                e.hurt(ModDamageTypes.source(level, ModDamageTypes.PROVOCATION, entity), baseDamage);
+                e.addEffect(FearResistanceAbility.weaken(e, new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, (int) (20 * 6* multiplier(entity)), 1, false, false, false)));
+                e.addEffect(FearResistanceAbility.weaken(e, new MobEffectInstance(MobEffects.WEAKNESS, (int) (20 * 6* multiplier(entity)), 1, false, false, false)));
+                e.hurt(Destruction.source(level, ModDamageTypes.PROVOCATION, entity, e), baseDamage);
                 attackSanity(entity, e);
             });
 
@@ -95,7 +97,8 @@ public class ProvokingAbility extends Ability {
         SanityComponent sanity = target.getData(ModAttachments.SANITY_COMPONENT);
         if (sanity.getSanity() >= SANITY_THRESHOLD) return;
         int casterSeq = AbilityUtil.getSeqWithArt(caster, this);
-        sanity.decreaseSanityWithSequenceDifference(SANITY_DAMAGE * multiplier(caster), target, casterSeq, BeyonderData.getSequence(target));
+        sanity.decreaseSanityWithSequenceDifference(SANITY_DAMAGE * multiplier(caster) * FearResistanceAbility.factor(target), target,
+ casterSeq, BeyonderData.getSequence(target));
         if (target instanceof ServerPlayer player) {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.provoking_ability.mind_frays").withColor(0xFFc0392b));
         }

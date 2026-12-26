@@ -23,6 +23,7 @@ public class TunnelEffectAbility extends ToggleAbility {
         super(id);
         canBeShared = false;
         canBeUsedByNPC = false;
+        canBeImitated = false;
         tickRate = 20;
     }
 

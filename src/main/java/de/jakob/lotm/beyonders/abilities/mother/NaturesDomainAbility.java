@@ -42,11 +42,11 @@ public class NaturesDomainAbility extends Ability {
         super(id, 75);
         hasOptimalDistance = false;
         canBeCopied = false;
-        canBeReplicated = false;
         canBeShared = false;
         cannotBeStolen = true;
         canBeUsedInArtifact = false;
         canBeUsedByNPC = false;
+        canBeImitated = false;
 
         isHoldable(100000);
         hideHoldBar();

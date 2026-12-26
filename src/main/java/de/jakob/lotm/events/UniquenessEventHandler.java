@@ -3,6 +3,7 @@ package de.jakob.lotm.events;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.UniquenessComponent;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.MausoleumState;
 import de.jakob.lotm.entity.custom.uniqueness.UniquenessEntity;
 import de.jakob.lotm.gamerule.ModGameRules;
 import de.jakob.lotm.network.PacketHandler;
@@ -31,6 +32,8 @@ public class UniquenessEventHandler {
         if (!(entity.level() instanceof ServerLevel serverLevel)) return;
 
         if (entity instanceof Player player) {
+            if (MausoleumState.returning(player)) return;
+
             UniquenessComponent comp = player.getData(ModAttachments.UNIQUENESS_COMPONENT);
             if (comp.hasUniqueness()) {
                 serverLevel.getServer().execute(() -> {

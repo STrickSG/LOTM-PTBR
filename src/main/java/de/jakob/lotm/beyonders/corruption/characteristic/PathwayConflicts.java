@@ -206,7 +206,7 @@ public final class PathwayConflicts {
         CorruptionManager.sync(player);
         BeyonderData.playerMap.syncNonAdjCharacteristics(player);
     }
-    private static int topNonAdjSeq(CorruptionComponent c) {
+    public static int topNonAdjSeq(CorruptionComponent c) {
         int[] s = c.getNonAdjStacks();
         for (int i = 0; s != null && i < Math.min(s.length, 10); i++) if (s[i] > 0) return i;
         return -1;

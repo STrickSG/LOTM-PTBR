@@ -10,6 +10,7 @@ import java.util.Map;
 public class ConcealmentSenseAbility extends PassiveAbility {
     public ConcealmentSenseAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

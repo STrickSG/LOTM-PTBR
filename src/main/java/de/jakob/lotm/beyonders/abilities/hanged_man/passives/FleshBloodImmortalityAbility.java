@@ -35,6 +35,7 @@ public class FleshBloodImmortalityAbility extends PassiveAbility {
 
     public FleshBloodImmortalityAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

@@ -2,10 +2,12 @@ package de.jakob.lotm.entity.custom;
 
 import de.jakob.lotm.beyonders.abilities.error.parasitism.AvatarManager;
 import de.jakob.lotm.beyonders.abilities.error.parasitism.ParasiteState;
+import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -104,6 +106,14 @@ public class ParasiteWormEntity extends Projectile {
         }
     }
 
+    public boolean isChasing(Entity entity) {
+        return this.entityData.get(TARGET) == entity.getId();
+    }
+
+    public void repel() {
+        if (!resolved) fail();
+    }
+
     private void fail() {
         resolved = true;
         refund();
@@ -120,7 +130,12 @@ public class ParasiteWormEntity extends Projectile {
     public void onRemovedFromLevel() {
         if (!level().isClientSide && !resolved) {
             resolved = true;
-            refund();
+            RemovalReason reason = getRemovalReason();
+            if ((reason == null || !reason.shouldDestroy()) && level() instanceof ServerLevel serverLevel) {
+                ServerScheduler.scheduleDelayed(1, this::refund, serverLevel);
+            } else {
+                refund();
+            }
         }
         super.onRemovedFromLevel();
     }

@@ -56,6 +56,7 @@ public class BloodDodgeAbility extends ToggleAbility {
         canBeCopied = false;
         canBeUsedInArtifact = false;
         canBeShared = false;
+        canBeImitated = false;
     }
     @Override
     public Map<String, Integer> getRequirements() {

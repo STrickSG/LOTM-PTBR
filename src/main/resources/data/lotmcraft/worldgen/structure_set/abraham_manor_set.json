@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "lotmcraft:abraham_manor",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 604417295,
+    "spacing": 52,
+    "separation": 18,
+    "exclusion_zone": {
+      "other_set": "lotmcraft:victorian_city_set",
+      "chunk_count": 12
+    }
+  }
+}

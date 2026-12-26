@@ -19,6 +19,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.RequestAbilityBarPacket;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
 import java.util.HashMap;
@@ -47,7 +48,11 @@ public class AbilityHotBarRenderer{
 
     private static final int HOTBAR_WIDTH = 182;
     private static final int HOTBAR_HEIGHT = 22;
-    private static final int SLOTS_PER_ROW = 9;
+    private static final int SLOTS_PER_ROW = 10;
+    private static final int SLOTS_PER_SET = 5;
+    private static final int SETS_PER_ROW = 2;
+    private static final int SET_GAP = 4;
+    private static final int BAR_WIDTH = 206;
     private static final int ICON_SIZE = 16;
 
     // Height of the second row; vanilla status bars move up by this much while the bar is shown
@@ -71,14 +76,16 @@ public class AbilityHotBarRenderer{
     private static final int RAIL_HEIGHT = 48;
     private static final Map<String, ResourceLocation> RAILS = new HashMap<>();
     static {
-        String[] pathways = {"abyss", "darkness", "death", "demoness", "door", "error", "fool", "justiciar",
-                "mother", "red_priest", "sun", "twilight_giant", "tyrant", "visionary", "wheel_of_fortune"};
+        String[] pathways = {"abyss", "black_emperor", "darkness", "death", "demoness", "door", "error", "fool", "hanged_man",
+                "hermit", "justiciar", "moon", "paragon", "mother", "red_priest", "sun", "twilight_giant", "tyrant", "visionary",
+                "wheel_of_fortune", "white_tower"};
         for (String pathway : pathways) {
             RAILS.put(pathway, ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/gui/rails/" + pathway + ".png"));
         }
     }
 
     private static boolean enabled = false;
+    private static int selected = 0;
 
     public static void toggle(){
         enabled = !enabled;
@@ -95,13 +102,70 @@ public class AbilityHotBarRenderer{
     public static int getSideOffset() {
         if (!isActive()) return 0;
         String pathway = ClientBeyonderCache.getPathway(Minecraft.getInstance().player.getUUID());
-        return RAILS.containsKey(pathway) ? RAIL_WIDTH : 0;
+        return (BAR_WIDTH - HOTBAR_WIDTH) / 2 + (RAILS.containsKey(pathway) ? RAIL_WIDTH : 0);
+    }
+
+    public static int getSelected() {
+        return selected;
+    }
+
+    private static int activeSet() {
+        return Math.min(selected, Math.max(0, AbilityBarHelper.getSize(Minecraft.getInstance().player) / SLOTS_PER_SET - 1));
+    }
+
+    public static int slotIndex(int index) {
+        return activeSet() * SLOTS_PER_SET + index;
+    }
+
+    public static String slotAbility(int index) {
+        if (!isActive()) return null;
+        List<String> abilities = AbilityBarHelper.getAbilities(Minecraft.getInstance().player);
+        int slot = slotIndex(index);
+        if (slot >= AbilityBarHelper.getSize(Minecraft.getInstance().player) || slot >= abilities.size() || abilities.get(slot).isEmpty()) return null;
+        return abilities.get(slot);
+    }
+
+    private static boolean setHasAbilities(List<String> abilities, int set) {
+        for (int slot = set * SLOTS_PER_SET; slot < Math.min(abilities.size(), (set + 1) * SLOTS_PER_SET); slot++) {
+            if (!abilities.get(slot).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    @SubscribeEvent
+    public static void onMouseScroll(InputEvent.MouseScrollingEvent event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen != null || !isActive()) return;
+
+        event.setCanceled(true);
+        if (event.getScrollDeltaY() != 0) {
+            cycleSet(-(int) Math.signum(event.getScrollDeltaY()));
+        }
+    }
+
+    public static void cycleSet(int step) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!isActive()) return;
+
+        List<String> abilities = AbilityBarHelper.getAbilities(mc.player);
+        if (abilities.isEmpty()) return;
+
+        int sets = AbilityBarHelper.getSize(mc.player) / SLOTS_PER_SET;
+        int set = activeSet();
+        for (int i = 0; i < sets; i++) {
+            set = Math.floorMod(set + step, sets);
+            if (setHasAbilities(abilities, set)) {
+                selected = set;
+                return;
+            }
+        }
     }
 
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) 
     { 
         enabled = false;
+        selected = 0;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -139,23 +203,27 @@ public class AbilityHotBarRenderer{
 
         int screenW = mc.getWindow().getGuiScaledWidth();
         int screenH = mc.getWindow().getGuiScaledHeight();
-        int left = (screenW - HOTBAR_WIDTH) / 2;
+        int left = (screenW - BAR_WIDTH) / 2;
 
         List<String> abilities = AbilityBarHelper.getAbilities(mc.player);
-        int rows = AbilityBarHelper.MAX_SLOTS / SLOTS_PER_ROW;
+        int rows = 2;
+        int size = AbilityBarHelper.getSize(mc.player);
+        int active = activeSet();
+        int page = active / (rows * SETS_PER_ROW);
         RenderSystem.enableBlend();
         renderRails(g, mc, left, screenH);
-        g.blitSprite(DRAWER_SPRITE, left, screenH - HOTBAR_HEIGHT * rows, HOTBAR_WIDTH, HOTBAR_HEIGHT * rows);
+        g.blitSprite(DRAWER_SPRITE, left, screenH - HOTBAR_HEIGHT * rows, BAR_WIDTH, HOTBAR_HEIGHT * rows);
 
         for (int row = 0; row < rows; row++) {
             int top = screenH - HOTBAR_HEIGHT * (rows - row);
 
             for (int col = 0; col < SLOTS_PER_ROW; col++) {
-                int slot = row * SLOTS_PER_ROW + col;
-                int x = left + 3 + col * 20;
+                int slot = page * rows * SLOTS_PER_ROW + row * SLOTS_PER_ROW + col;
+                if (slot >= size) continue;
+                int x = slotX(left, col);
                 int y = top + 3;
 
-                String abilityId = slot < abilities.size() ? abilities.get(slot) : null;
+                String abilityId = slot < abilities.size() && !abilities.get(slot).isEmpty() ? abilities.get(slot) : null;
                 ResourceLocation slotSprite = abilityId == null ? SLOT_EMPTY_SPRITE
                         : AbilityId.parse(abilityId).copied() ? SLOT_COPIED_SPRITE : SLOT_SPRITE;
                 g.blitSprite(slotSprite, x - 1, y - 1, SLOT_SIZE, SLOT_SIZE);
@@ -165,7 +233,26 @@ public class AbilityHotBarRenderer{
                 }
             }
         }
+
+        int setCol = (active % SETS_PER_ROW) * SLOTS_PER_SET;
+        int setTop = screenH - HOTBAR_HEIGHT * (rows - (active % (rows * SETS_PER_ROW)) / SETS_PER_ROW);
+        renderSelection(g, slotX(left, setCol), slotX(left, setCol + SLOTS_PER_SET - 1) + ICON_SIZE, setTop + 3);
         RenderSystem.disableBlend();
+    }
+
+    private static int slotX(int left, int col) {
+        return left + 3 + col * 20 + (col >= SLOTS_PER_SET ? SET_GAP : 0);
+    }
+
+    private static void renderSelection(GuiGraphics g, int x, int right, int y) {
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 200);
+        int color = 0xFFFFFFFF;
+        g.fill(x - 2, y - 2, right + 2, y - 1, color);
+        g.fill(x - 2, y + ICON_SIZE + 1, right + 2, y + ICON_SIZE + 2, color);
+        g.fill(x - 2, y - 1, x - 1, y + ICON_SIZE + 1, color);
+        g.fill(right + 1, y - 1, right + 2, y + ICON_SIZE + 1, color);
+        g.pose().popPose();
     }
 
     private static void renderRails(GuiGraphics g, Minecraft mc, int left, int screenH) {
@@ -175,7 +262,7 @@ public class AbilityHotBarRenderer{
 
         int y = screenH - RAIL_HEIGHT;
         g.blit(rail, left - RAIL_WIDTH, y, 0, 0, RAIL_WIDTH, RAIL_HEIGHT, RAIL_WIDTH, RAIL_HEIGHT);
-        g.blit(rail, left + HOTBAR_WIDTH, y, RAIL_WIDTH, RAIL_HEIGHT, RAIL_WIDTH, 0, -RAIL_WIDTH, RAIL_HEIGHT, RAIL_WIDTH, RAIL_HEIGHT);
+        g.blit(rail, left + BAR_WIDTH, y, RAIL_WIDTH, RAIL_HEIGHT, RAIL_WIDTH, 0, -RAIL_WIDTH, RAIL_HEIGHT, RAIL_WIDTH, RAIL_HEIGHT);
     }
 
      private static void renderAbility(GuiGraphics g, Minecraft mc, String abilityId, int x, int y) {

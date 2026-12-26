@@ -2,6 +2,7 @@ package de.jakob.lotm.network.packets.toServer;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.darkness.SpiritCommandingAbility;
+import de.jakob.lotm.gui.custom.spirit_command.SpiritCommandMenu;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -23,7 +24,8 @@ public record UseSpiritPowerPacket(int index) implements CustomPacketPayload {
 
     public static void handle(UseSpiritPowerPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer player) {
+            if (context.player() instanceof ServerPlayer player && player.containerMenu instanceof SpiritCommandMenu) {
+                player.closeContainer();
                 SpiritCommandingAbility.castPower(player, packet.index());
             }
         });

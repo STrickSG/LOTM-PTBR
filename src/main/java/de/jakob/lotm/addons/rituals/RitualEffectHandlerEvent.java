@@ -2,6 +2,7 @@ package de.jakob.lotm.addons.rituals;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,7 +38,7 @@ public class RitualEffectHandlerEvent {
 
                 timestamp.put(player.getUUID(), System.currentTimeMillis());
 
-                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.you_have_completed_the_ritual",
+                AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.you_have_completed_the_ritual",
                                 "You have completed the ritual!\nYou have %s seconds to drink the potion.\n", String.valueOf(FAIL_TIME))
                         .withStyle(ChatFormatting.GREEN));
             }
@@ -45,7 +46,7 @@ public class RitualEffectHandlerEvent {
                 var saved = timestamp.get(player.getUUID());
 
                 if(System.currentTimeMillis() >= saved + (FAIL_TIME*1000)){
-                    de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.the_effect_of_ritual_has_faded", "The effect of ritual has faded!")
+                    AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.the_effect_of_ritual_has_faded", "The effect of ritual has faded!")
                             .withStyle(ChatFormatting.RED));
 
                     timestamp.remove(player.getUUID());
@@ -68,7 +69,7 @@ public class RitualEffectHandlerEvent {
     public static void removeRitualWithMessage(ServerPlayer player){
         var component = player.getData(ModAttachments.RITUALS.get());
 
-        de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.the_effect_of_ritual_has_faded", "The effect of ritual has faded!")
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.the_effect_of_ritual_has_faded", "The effect of ritual has faded!")
                 .withStyle(ChatFormatting.RED));
 
         component.setCompleted(false);

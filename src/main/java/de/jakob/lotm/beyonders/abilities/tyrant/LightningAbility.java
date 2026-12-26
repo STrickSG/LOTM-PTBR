@@ -1,17 +1,30 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.attachments.AbilityCooldownComponent;
+import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.abilities.sun.SunPurity;
 import de.jakob.lotm.beyonders.abilities.tyrant.handler.LightningInfusion;
+import de.jakob.lotm.beyonders.abilities.tyrant.handler.RageHandler;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.WrathPassiveAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.passives.WeaponMasteryAbility;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.LightningEntity;
+import de.jakob.lotm.util.AuthorityResistanceManager;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,18 +47,31 @@ import java.util.Map;
 
 public class LightningAbility extends SelectableAbility {
     private static final int ROD_RADIUS = 20;
-    private static final double HIT_RADIUS = 2.0;
-    private static final double SPLASH_RADIUS = 6.0;
-    private static final int STRIKE_DELAY = 4;
-    private static final int STUN_TICKS = 20;
     private static final int COLOR = 0x11A8DD;
     private static final float THUNDER_BONUS = 1.5f;
     private static final int CHAIN_RANGE = 28;
     private static final double CHAIN_JUMP = 12;
-    private static final int CHAIN_TARGETS = 4;
+    private static final int CHAIN_PRIMARY = 3;
+    private static final double CHAIN_CONE = 0.8;
+    private static final int CHAIN_PER_THRESHOLD = 2;
+    private static final float CHAIN_FACTOR = 1.5f;
     private static final float CHAIN_FALLOFF = 0.75f;
     private static final int CHAIN_DELAY = 4;
-    private static final int CHAIN_STUN = 15;
+    private static final int CHAIN_STUN = 20;
+    private static final int STRIKE_COOLDOWN = 20 * 8;
+    private static final float STRIKE_BONUS = 2f;
+    private static final double STRIKE_RADIUS = 2.5;
+    private static final int STRIKE_STUN = 40;
+    private static final int PURIFY_TICKS = 100;
+    private static final float WRATH_EXPLOSION_CHANCE = 0.2f;
+    private static final int WRATH_EXPLOSIONS = 4;
+    private static final double EXPLOSION_SPREAD = 4;
+    private static final double EXPLOSION_RADIUS = 2.5;
+    private static final float EXPLOSION_FACTOR = 0.5f;
+    private static final double PURIFICATION_RADIUS = 6;
+    private static final float PURIFICATION_FACTOR = 0.5f;
+    private static final int PURIFICATION_STUN = 20;
+    private static final List<ResourceKey<DamageType>> STRIKE_TYPES = List.of(ModDamageTypes.LIGHTNING, ModDamageTypes.HOLY_BASED, ModDamageTypes.PURIFICATION);
 
     public LightningAbility(String id) {
         super(id, 2f, "purification");
@@ -55,7 +81,7 @@ public class LightningAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(3500f, 1500f, 1000f, 700f, 500f, 300f));
+        dynamicSpirituality = new LinkedList<>(List.of(3500f, 1330f, 670f, 330f, 260f, 130f));
 
         baseDamage = 13f;
     }
@@ -75,13 +101,14 @@ public class LightningAbility extends SelectableAbility {
         return new String[]{
                 "ability.lotmcraft.lightning_manipulation.strike",
                 "ability.lotmcraft.lightning_manipulation.enchant",
+                "ability.lotmcraft.lightning_manipulation.purification",
                 "ability.lotmcraft.lightning_manipulation.chain_lightning"
         };
     }
 
     @Override
     public String[] getSequenceDependantAbilityNames(int sequence) {
-        if (sequence > 4) return Arrays.copyOf(getAllAbilityNames(), 2);
+        if (sequence > 4) return Arrays.copyOf(getAllAbilityNames(), 3);
         String[] names = getAllAbilityNames().clone();
         names[0] = "ability.lotmcraft.lightning_manipulation.thunder_strike";
         return names;
@@ -90,44 +117,133 @@ public class LightningAbility extends SelectableAbility {
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
         if (!(level instanceof ServerLevel serverLevel)) return;
-        if (!(entity instanceof Player) && abilityIndex == 1) abilityIndex = 0;
+        if (!(entity instanceof Player) && (abilityIndex == 1 || abilityIndex == 2)) abilityIndex = 0;
         switch (abilityIndex) {
             case 0 -> strike(serverLevel, entity);
             case 1 -> enchant(serverLevel, entity);
-            case 2 -> chainLightning(serverLevel, entity);
+            case 2 -> purificationLightning(serverLevel, entity);
+            case 3 -> chainLightning(serverLevel, entity);
+        }
+    }
+
+    private static boolean doubled(LivingEntity target) {
+        return target.getType().is(EntityTypeTags.UNDEAD) || (BeyonderData.isBeyonder(target) && "moon".equals(BeyonderData.getPathway(target)));
+    }
+
+    private static DamageSource weakestSource(ServerLevel level, LivingEntity caster, LivingEntity target) {
+        DamageSource best = null;
+        float bestFactor = -1;
+        for (ResourceKey<DamageType> type : STRIKE_TYPES) {
+            DamageSource source = ModDamageTypes.source(level, type, caster);
+            float factor = BeyonderData.isBeyonder(target) ? AuthorityResistanceManager.getResistance(target, source, BeyonderData.getPathway(target), BeyonderData.getSequence(target)) : 1;
+            if (factor > bestFactor) {
+                bestFactor = factor;
+                best = source;
+            }
+        }
+        return best;
+    }
+
+    public static void smite(ServerLevel level, LivingEntity caster, LivingEntity target, float damage) {
+        target.hurt(weakestSource(level, caster, target), doubled(target) ? damage * 2 : damage);
+        SunPurity.purify(target, caster, PURIFY_TICKS);
+    }
+
+    public static void pillar(ServerLevel level, Vec3 at) {
+        level.addFreshEntity(new LightningEntity(level, null, at, 50, 6, 0, false, 0, 200, COLOR));
+    }
+
+    private void purificationLightning(ServerLevel level, LivingEntity entity) {
+        Vec3 at = entity.position();
+        pillar(level, at);
+        float damage = baseDamage * PURIFICATION_FACTOR;
+        for (LivingEntity target : AbilityUtil.getNearbyEntities(null, level, at, PURIFICATION_RADIUS, false, true)) {
+            smite(level, entity, target, damage);
+            if (AbilityUtil.mayDamage(entity, target)) stun(target, PURIFICATION_STUN);
+        }
+        level.playSound(null, entity.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, entity.getSoundSource(), 2f, 1.4f);
+        level.playSound(null, entity.blockPosition(), SoundEvents.BEACON_POWER_SELECT, entity.getSoundSource(), 1.5f, 1.6f);
+    }
+
+    private void wrathExplosions(ServerLevel level, LivingEntity entity, Vec3 center, float damage) {
+        for (int i = 0; i < WRATH_EXPLOSIONS; i++) {
+            Vec3 at = center.add((random.nextDouble() - 0.5) * 2 * EXPLOSION_SPREAD, 0, (random.nextDouble() - 0.5) * 2 * EXPLOSION_SPREAD);
+            ServerScheduler.scheduleDelayed((i + 1) * CHAIN_DELAY, () -> {
+                FxHandler.play(level, "lightning_explosion", at, 1);
+                level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.5, at.z, 2, 0.5, 0.5, 0.5, 0);
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + 0.5, at.z, 30, 1, 1, 1, 0.3);
+                level.playSound(null, BlockPos.containing(at), SoundEvents.LIGHTNING_BOLT_IMPACT, entity.getSoundSource(), 1.5f, 1.5f);
+                for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, level, at, EXPLOSION_RADIUS)) {
+                    if (!AbilityUtil.mayDamage(entity, target)) continue;
+                    target.invulnerableTime = 0;
+                    smite(level, entity, target, damage);
+                }
+            }, level);
         }
     }
 
     private void chainLightning(ServerLevel level, LivingEntity entity) {
-        LivingEntity first = AbilityUtil.getTargetEntity(entity, CHAIN_RANGE, 2f);
-        if (first == null) return;
-        List<LivingEntity> chain = new ArrayList<>();
-        chain.add(first);
-        while (chain.size() < CHAIN_TARGETS) {
-            LivingEntity from = chain.get(chain.size() - 1);
-            LivingEntity next = AbilityUtil.getNearbyEntities(entity, level, from.position(), CHAIN_JUMP).stream()
-                    .filter(candidate -> !chain.contains(candidate) && AbilityUtil.mayDamage(entity, candidate))
-                    .min(Comparator.comparingDouble(candidate -> candidate.distanceToSqr(from)))
-                    .orElse(null);
-            if (next == null) break;
-            chain.add(next);
-        }
-        float damage = baseDamage;
-        for (int i = 0; i < chain.size(); i++) {
-            LivingEntity target = chain.get(i);
-            Vec3 start = i == 0 ? entity.getEyePosition() : chain.get(i - 1).position().add(0, chain.get(i - 1).getBbHeight() * 0.6, 0);
-            float hopDamage = damage * (float) Math.pow(CHAIN_FALLOFF, i);
-            ServerScheduler.scheduleDelayed(i * CHAIN_DELAY, () -> {
+        Vec3 look = entity.getLookAngle().multiply(1, 0, 1);
+        if (look.lengthSqr() < 1.0E-4) look = new Vec3(0, 0, 1);
+        Vec3 forward = look.normalize();
+        List<LivingEntity> primary = AbilityUtil.getNearbyEntities(entity, level, entity.position(), CHAIN_RANGE).stream()
+                .filter(target -> AbilityUtil.mayDamage(entity, target))
+                .filter(target -> {
+                    Vec3 to = target.position().subtract(entity.position()).multiply(1, 0, 1);
+                    return to.lengthSqr() > 1.0E-4 && to.normalize().dot(forward) > CHAIN_CONE;
+                })
+                .sorted(Comparator.comparingDouble(target -> target.distanceToSqr(entity)))
+                .limit(CHAIN_PRIMARY)
+                .toList();
+        if (primary.isEmpty()) return;
+        float damage = baseDamage * CHAIN_FACTOR;
+        for (int i = 0; i < primary.size(); i++) {
+            LivingEntity target = primary.get(i);
+            LivingEntity previous = i == 0 ? null : primary.get(i - 1);
+            TargetLock.drop(entity, target, ServerScheduler.scheduleDelayed(i * CHAIN_DELAY, () -> {
                 if (!target.isAlive()) return;
-                Vec3 end = target.position().add(0, target.getBbHeight() * 0.6, 0);
-                Vec3 direction = end.subtract(start);
-                level.addFreshEntity(new LightningEntity(level, entity, start, 0, 2, (float) direction.length(), direction.normalize(), COLOR));
-                target.hurt(ModDamageTypes.source(level, ModDamageTypes.LIGHTNING, entity), hopDamage);
-                target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, CHAIN_STUN, 9, false, true, true));
-                target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
-                target.hurtMarked = true;
+                Vec3 start = previous == null ? entity.getEyePosition() : previous.position().add(0, previous.getBbHeight() * 0.6, 0);
+                Vec3 direction = target.position().add(0, target.getBbHeight() * 0.6, 0).subtract(start);
+                level.addFreshEntity(new LightningEntity(level, entity, start, 0, 0, (float) direction.length(), direction.normalize(), COLOR));
+                smite(level, entity, target, damage);
+                stun(target, CHAIN_STUN);
                 level.playSound(null, target.blockPosition(), SoundEvents.LIGHTNING_BOLT_IMPACT, entity.getSoundSource(), 1.5f, 1.3f);
-            }, level);
+            }, level));
+        }
+
+        if (!WrathPassiveAbility.active(entity)) return;
+        int budget = CHAIN_PER_THRESHOLD * RageHandler.reachedThresholds(entity);
+        List<LivingEntity> struck = new ArrayList<>(primary);
+        List<LivingEntity> heads = new ArrayList<>(primary);
+        int[] hops = new int[heads.size()];
+        boolean progressed = true;
+        int order = 0;
+        while (budget > 0 && progressed) {
+            progressed = false;
+            for (int h = 0; h < heads.size() && budget > 0; h++) {
+                LivingEntity from = heads.get(h);
+                LivingEntity next = AbilityUtil.getNearbyEntities(entity, level, from.position(), CHAIN_JUMP).stream()
+                        .filter(candidate -> !struck.contains(candidate) && AbilityUtil.mayDamage(entity, candidate))
+                        .min(Comparator.comparingDouble(candidate -> candidate.distanceToSqr(from)))
+                        .orElse(null);
+                if (next == null) continue;
+                struck.add(next);
+                heads.set(h, next);
+                hops[h]++;
+                budget--;
+                progressed = true;
+                order++;
+                float hopDamage = damage * (float) Math.pow(CHAIN_FALLOFF, hops[h]);
+                TargetLock.drop(entity, next, ServerScheduler.scheduleDelayed(primary.size() * CHAIN_DELAY + order * CHAIN_DELAY, () -> {
+                    if (!next.isAlive()) return;
+                    Vec3 start = from.position().add(0, from.getBbHeight() * 0.6, 0);
+                    Vec3 direction = next.position().add(0, next.getBbHeight() * 0.6, 0).subtract(start);
+                    level.addFreshEntity(new LightningEntity(level, entity, start, 0, 0, (float) direction.length(), direction.normalize(), COLOR));
+                    smite(level, entity, next, hopDamage);
+                    stun(next, CHAIN_STUN);
+                    level.playSound(null, next.blockPosition(), SoundEvents.LIGHTNING_BOLT_IMPACT, entity.getSoundSource(), 1.5f, 1.3f);
+                }, level));
+            }
         }
     }
 
@@ -142,24 +258,28 @@ public class LightningAbility extends SelectableAbility {
         BlockPos rod = thunder ? null : nearestRod(level, BlockPos.containing(targetLoc));
         Vec3 strikeAt = rod != null ? Vec3.atBottomCenterOf(rod.above()) : targetLoc;
 
-        boolean griefing = BeyonderData.isGriefingEnabled(entity);
-        float damage = thunder ? baseDamage * THUNDER_BONUS : baseDamage;
-        level.addFreshEntity(new LightningEntity(level, entity, strikeAt, 50, 6, damage, griefing, 0, 200 * multiplier(entity), COLOR));
+        float damage = baseDamage * STRIKE_BONUS * (thunder ? THUNDER_BONUS : 1);
+        pillar(level, strikeAt);
+        for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, level, strikeAt, STRIKE_RADIUS)) {
+            if (!AbilityUtil.mayDamage(entity, target)) continue;
+            smite(level, entity, target, damage);
+            stun(target, STRIKE_STUN);
+        }
 
-        ServerScheduler.scheduleDelayed(STRIKE_DELAY, () -> {
-            for (LivingEntity target : AbilityUtil.getNearbyEntities(entity, level, strikeAt, SPLASH_RADIUS)) {
-                if (!AbilityUtil.mayDamage(entity, target)) continue;
-                stun(target);
-                if (target.position().distanceTo(strikeAt) <= HIT_RADIUS) continue;
-                level.addFreshEntity(new LightningEntity(level, entity, target.position(), 20, 2, damage / 2, false, 0, 40, COLOR));
-            }
-            level.playSound(null, BlockPos.containing(strikeAt), SoundEvents.LIGHTNING_BOLT_IMPACT, entity.getSoundSource(), 2f, 1.2f);
-        }, level);
+        if (WrathPassiveAbility.active(entity) && random.nextFloat() < WRATH_EXPLOSION_CHANCE * RageHandler.reachedThresholds(entity)) {
+            RageHandler.add(entity, -RageHandler.THRESHOLD);
+            wrathExplosions(level, entity, strikeAt, damage * EXPLOSION_FACTOR);
+        }
+
+        entity.getData(ModAttachments.COOLDOWN_COMPONENT).setCooldown(getId(), STRIKE_COOLDOWN);
+        AbilityCooldownComponent.syncToClient(entity);
+        level.playSound(null, BlockPos.containing(strikeAt), SoundEvents.LIGHTNING_BOLT_THUNDER, entity.getSoundSource(), 2.5f, 1.1f);
+        level.playSound(null, BlockPos.containing(strikeAt), SoundEvents.LIGHTNING_BOLT_IMPACT, entity.getSoundSource(), 2f, 1.2f);
     }
 
-    private static void stun(LivingEntity target) {
-        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, STUN_TICKS, 9, false, true, true));
-        target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, STUN_TICKS, 4, false, true, true));
+    public static void stun(LivingEntity target, int ticks) {
+        target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ticks, 9, false, true, true));
+        target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, ticks, 4, false, true, true));
         target.setDeltaMovement(0, Math.min(0, target.getDeltaMovement().y), 0);
         target.hurtMarked = true;
     }
@@ -192,6 +312,7 @@ public class LightningAbility extends SelectableAbility {
 
     @Override
     public int getNPCSelectedAbility(LivingEntity entity, Level level) {
-        return NPCAI.attack(entity, NPCAI.castRange(entity)) ? 0 : -1;
+        if (!NPCAI.attack(entity, NPCAI.castRange(entity))) return -1;
+        return 0;
     }
 }

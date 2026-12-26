@@ -78,6 +78,6 @@ public class HangedManRiteResult implements RitualResultHandler {
     }
 
     private static void message(ServerPlayer player, String rite) {
-        player.displayClientMessage(Component.translatable("ritual.lotmcraft.result." + rite).withColor(0xB98CFF), false);
+        AbilityUtil.sendActionBar(player, Component.translatable("ritual.lotmcraft.result." + rite).withColor(0xB98CFF));
     }
 }

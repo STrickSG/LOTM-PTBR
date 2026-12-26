@@ -2,6 +2,7 @@ package de.jakob.lotm.network.packets.toServer;
 
 import de.jakob.lotm.beyonders.abilities.paragon.handler.CivilizationHandler;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeSpiritHandler;
+import de.jakob.lotm.beyonders.abilities.tyrant.handler.NaturalCalamities;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.network.packets.handlers.PendingTeleportRequests;
 import de.jakob.lotm.network.packets.handlers.TeleportUse;
@@ -58,6 +59,11 @@ public record TeleportToCoordinatesPacket(TeleportUse use, int x, int y, int z) 
 
             if (packet.use() == TeleportUse.FALSE_INFORMATION) {
                 KnowledgeSpiritHandler.submitFalseInformation(player, target);
+                return;
+            }
+
+            if (packet.use() == TeleportUse.CALAMITY_INFUSION) {
+                NaturalCalamities.infuse(player, target);
                 return;
             }
 

@@ -26,7 +26,6 @@ public class StarrySeaShuttleAbility extends ToggleAbility {
         super(id);
         tickRate = 1;
         canBeCopied = false;
-        canBeReplicated = false;
         canBeUsedInCharm = false;
         canBeUsedInArtifact = false;
         canBeUsedByNPC = false;

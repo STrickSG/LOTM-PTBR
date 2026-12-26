@@ -2,6 +2,7 @@ package de.jakob.lotm.story.npc.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.gui.custom.brass.BrassUi;
 import de.jakob.lotm.story.npc.StoryNpcEntity;
 import de.jakob.lotm.story.npc.StoryNpcs;
 import net.minecraft.client.model.HumanoidArmorModel;
@@ -81,6 +82,7 @@ public class StoryNpcRenderer extends LivingEntityRenderer<StoryNpcEntity, Story
 
     @Override
     protected boolean shouldShowName(StoryNpcEntity npc) {
+        if (BrassUi.isRenderingPortrait()) return false;
         if (!npc.hasCustomName() || !npc.isCustomNameVisible()) return false;
         if (npc.nameThroughWalls()) return true;
         var viewer = net.minecraft.client.Minecraft.getInstance().player;

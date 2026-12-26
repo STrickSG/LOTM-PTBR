@@ -1,0 +1,27 @@
+{
+  "type": "orthodox_church",
+  "pathways": [
+    "darkness"
+  ],
+  "structures": [
+    "lotmcraft:evernight_church",
+    "lotmcraft:big_evernight_church"
+  ],
+  "enemies": [
+    "numinous_episcopate",
+    "blood_sanctify_sect",
+    "demoness_sect",
+    "secret_order"
+  ],
+  "allies": [
+    "church_of_combat",
+    "earth_mother_church"
+  ],
+  "head_trial": {
+    "target": "secret_order",
+    "pathway": "fool",
+    "strongest": 3,
+    "weakest": 4,
+    "count": 2
+  }
+}

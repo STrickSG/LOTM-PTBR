@@ -21,6 +21,7 @@ public class DivineManufacturingAbility extends Ability {
         canBeShared = false;
         canBeUsedByNPC = false;
         canBeUsedInArtifact = false;
+        canBeImitated = false;
         cannotBeStolen = true;
         doesNotIncreaseDigestion = true;
     }

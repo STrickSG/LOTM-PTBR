@@ -20,6 +20,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ShieldItem;
 import de.jakob.lotm.beyonders.artifacts.ArtifactGenerator;
 import de.jakob.lotm.beyonders.artifacts.ArtifactAbilityType;
 import de.jakob.lotm.beyonders.artifacts.ArtifactInfluenceHandler;
@@ -28,6 +29,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
 
@@ -97,6 +99,8 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
         if (base.isEmpty() || characteristicStack.isEmpty()) return false;
         if (!(characteristicStack.getItem() instanceof BeyonderCharacteristicItem characteristic)) return false;
 
+        if (base.getItem() instanceof ShieldItem) return abilityPool(characteristic).isEmpty();
+
         // Weapons and armor are allowed regardless of grade
         if (SealedArtifactHandler.isTypedBaseItem(base.getItem())) return false;
 
@@ -117,7 +121,7 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
         }
         ArtifactAbilityType bondedType = bondedType();
         List<Ability> typed = pool.stream().filter(ability -> ability.getArtifactType() == bondedType).toList();
-        if (!typed.isEmpty()) pool = new ArrayList<>(typed);
+        if (!typed.isEmpty() || main().getItem() instanceof ShieldItem) pool = new ArrayList<>(typed);
         pool.sort(Comparator.comparingInt((Ability ability) -> ability.getRequirements().get(characteristic.getPathway())).thenComparing(Ability::getId));
         return pool;
     }
@@ -161,7 +165,7 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
             pendingActions.add("");
             costs.add(0f);
             for (NegativeEffect.NegativeEffectType type : NegativeEffect.availableEffects(characteristic.getPathway(), characteristic.getSequence())) {
-                options.add("N:" + type.name().toLowerCase() + (pickedNegatives.contains(type) ? ";*" : ""));
+                options.add("N:" + type.name().toLowerCase(Locale.ROOT) + (pickedNegatives.contains(type) ? ";*" : ""));
                 pendingActions.add("N:" + type.name());
                 costs.add(0f);
             }
@@ -201,7 +205,7 @@ public class ArtifactManufacturingMenu extends ManufacturingMenu {
                         requiredNegatives(characteristic.getSequence(), extra > 0), new Random(seed + i * OPTION_SALT + 1));
                 pendingNegatives.add(negatives);
                 option.append("S:backlash_design");
-                for (NegativeEffect negative : negatives) option.append(";N:").append(negative.getType().name().toLowerCase());
+                for (NegativeEffect negative : negatives) option.append(";N:").append(negative.getType().name().toLowerCase(Locale.ROOT));
                 costs.add(0f);
             }
             else {

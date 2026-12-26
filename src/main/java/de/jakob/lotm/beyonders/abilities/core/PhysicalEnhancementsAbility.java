@@ -3,10 +3,13 @@ package de.jakob.lotm.beyonders.abilities.core;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DomainOfBodyAbility;
+import de.jakob.lotm.beyonders.abilities.common.RegenerationControlAbility;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.gamerule.ModGameRules;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.BeyonderRegeneration;
+import de.jakob.lotm.util.HealingBlock;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -38,7 +41,7 @@ public abstract class PhysicalEnhancementsAbility extends PassiveAbility {
     private static final Map<EnhancementType, ResourceLocation> PERMANENT_MODIFIER_IDS = new EnumMap<>(EnhancementType.class);
     static {
         for (EnhancementType type : EnhancementType.values()) {
-            PERMANENT_MODIFIER_IDS.put(type, ResourceLocation.parse(BASE_MODIFIER_ID + "_" + type.name().toLowerCase()));
+            PERMANENT_MODIFIER_IDS.put(type, ResourceLocation.parse(BASE_MODIFIER_ID + "_" + type.name().toLowerCase(Locale.ROOT)));
         }
     }
 
@@ -108,6 +111,10 @@ public abstract class PhysicalEnhancementsAbility extends PassiveAbility {
                 pe.recalculateEnhancements(entity, true);
             }
         }
+    }
+
+    protected static void refresh(LivingEntity entity) {
+        lastKnownSequence.remove(entity.getUUID());
     }
 
     private void recalculateEnhancements(LivingEntity entity) {
@@ -376,10 +383,44 @@ public abstract class PhysicalEnhancementsAbility extends PassiveAbility {
         }
     }
 
+    public static int regenerationLevel(LivingEntity entity) {
+        UUID uuid = entity.getUUID();
+        return regenerationLevel(entityEnhancements.get(uuid), temporaryEnhancements.get(uuid), enhancementBoosts.get(uuid));
+    }
+
     private void applyRegeneration(LivingEntity entity,
                                    Map<EnhancementType, Integer> enhancements,
                                    Map<String, TemporaryEnhancement> temps,
                                    Map<String, EnhancementBoost> boosts) {
+        int regenLevel = regenerationLevel(enhancements, temps, boosts);
+
+        if (regenLevel <= 0) return;
+
+        if (BeyonderData.getSequence(entity) <= 4) {
+            BeyonderRegeneration.heal(entity, regenLevel);
+        }
+
+        if (RegenerationControlAbility.suppressed(entity)) return;
+
+        if(entity.getData(ModAttachments.REGEN_DISABLER.get()).isDisabled()
+                && !de.jakob.lotm.beyonders.abilities.mother.passives.NaturesEmbodimentAbility.has(entity)) return;
+
+        if (reducedRegen.containsKey(entity.getUUID())) {
+            long expiryTime = reducedRegen.get(entity.getUUID());
+            if (System.currentTimeMillis() >= expiryTime) {
+                reducedRegen.remove(entity.getUUID());
+            } else {
+                regenLevel = regenLevel - 5;
+                if (regenLevel <= 0) return;
+            }
+        }
+
+        entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 300, regenLevel - 1, false, false, false));
+    }
+
+    private static int regenerationLevel(Map<EnhancementType, Integer> enhancements,
+                                         Map<String, TemporaryEnhancement> temps,
+                                         Map<String, EnhancementBoost> boosts) {
         int regenLevel = 0;
 
         if (enhancements != null && enhancements.containsKey(EnhancementType.REGENERATION)) {
@@ -402,22 +443,7 @@ public abstract class PhysicalEnhancementsAbility extends PassiveAbility {
             }
         }
 
-        if (regenLevel <= 0) return;
-
-        if(entity.getData(ModAttachments.REGEN_DISABLER.get()).isDisabled()
-                && !de.jakob.lotm.beyonders.abilities.mother.passives.NaturesEmbodimentAbility.has(entity)) return;
-
-        if (reducedRegen.containsKey(entity.getUUID())) {
-            long expiryTime = reducedRegen.get(entity.getUUID());
-            if (System.currentTimeMillis() >= expiryTime) {
-                reducedRegen.remove(entity.getUUID());
-            } else {
-                regenLevel = regenLevel - 5;
-                if (regenLevel <= 0) return;
-            }
-        }
-
-        entity.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 300, regenLevel - 1, false, false, false));
+        return regenLevel;
     }
 
     @Override
@@ -463,6 +489,7 @@ public abstract class PhysicalEnhancementsAbility extends PassiveAbility {
         temporaryEnhancements.remove(entity.getUUID());
         enhancementBoosts.remove(entity.getUUID());
         reducedRegen.remove(entity.getUUID());
+        BeyonderRegeneration.clear(entity);
         lastKnownSequence.remove(entity.getUUID());
     }
 
@@ -680,7 +707,7 @@ public abstract class PhysicalEnhancementsAbility extends PassiveAbility {
 
         @SubscribeEvent
         public static void onLivingHeal(LivingHealEvent event) {
-            if (DomainOfBodyAbility.isDomainHeal(event.getEntity())) return;
+            if (DomainOfBodyAbility.isDomainHeal(event.getEntity()) || BeyonderRegeneration.isRegenHeal(event.getEntity()) || HealingBlock.immune(event.getEntity())) return;
             UUID uuid = event.getEntity().getUUID();
             Long expiry = reducedRegen.get(uuid);
             if (expiry == null) return;
@@ -750,7 +777,7 @@ public abstract class PhysicalEnhancementsAbility extends PassiveAbility {
     public enum EnhancementType {
         STRENGTH(Attributes.ATTACK_DAMAGE, AttributeModifier.Operation.ADD_VALUE, 3.0),
         SPEED(Attributes.MOVEMENT_SPEED, AttributeModifier.Operation.ADD_VALUE, 0.02),
-        HEALTH(Attributes.MAX_HEALTH, AttributeModifier.Operation.ADD_VALUE, 4.0),
+        HEALTH(Attributes.MAX_HEALTH, AttributeModifier.Operation.ADD_VALUE, 12.0),
         MINING_EFFICIENCY(Attributes.MINING_EFFICIENCY, AttributeModifier.Operation.ADD_VALUE, 1.0),
         KNOCKBACK_RESISTANCE(Attributes.KNOCKBACK_RESISTANCE, AttributeModifier.Operation.ADD_VALUE, 0.05),
         ATTACK_SPEED(Attributes.ATTACK_SPEED, AttributeModifier.Operation.ADD_MULTIPLIED_BASE, 0.05),

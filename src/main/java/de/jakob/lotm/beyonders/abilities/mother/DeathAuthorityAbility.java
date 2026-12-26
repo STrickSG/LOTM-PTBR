@@ -20,11 +20,11 @@ public class DeathAuthorityAbility extends ToggleAbility {
         super(id);
         tickRate = 20;
         canBeCopied = false;
-        canBeReplicated = false;
         canBeShared = false;
         cannotBeStolen = true;
         canBeUsedInArtifact = false;
         hasOptimalDistance = false;
+        canBeImitated = false;
     }
 
     @Override

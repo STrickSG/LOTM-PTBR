@@ -7,12 +7,9 @@ import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.beyonders.abilities.visionary.passives.MetaAwarenessAbility;
 import de.jakob.lotm.util.BeyonderData;
-import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,7 +20,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
-import org.joml.Vector3f;
 
 import java.util.*;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -33,8 +29,6 @@ import de.jakob.lotm.util.LotmText;
 public class JurisdictionAbility extends Ability {
 
     public static final List<JurisdictionZone> ACTIVE_ZONES = new CopyOnWriteArrayList<>();
-
-    private static final DustParticleOptions GOLD_DUST = new DustParticleOptions(new Vector3f(1.0f, 0.75f, 0.0f), 1.2f);
 
     public JurisdictionAbility(String id) {
         super(id, 0f, "jurisdiction");
@@ -95,23 +89,16 @@ public class JurisdictionAbility extends Ability {
     }
 
     private void startZoneTasks(JurisdictionZone zone, LivingEntity owner) {
-        Location ownerLoc = new Location(owner.position(), zone.level);
-
         ServerScheduler.scheduleRepeating(
-                0, 10, -1,
+                0, 40, -1,
                 () -> {
                     if (!zone.active) return;
-                    double y = owner.getY();
-                    double time = System.currentTimeMillis() * 0.003;
-                    for (int deg = 0; deg < 360; deg += 5) {
-                        double rad = Math.toRadians(deg);
-                        double x = zone.centerX + zone.radius * Math.cos(rad);
-                        double z = zone.centerZ + zone.radius * Math.sin(rad);
-                        double yOff = Math.sin(time + Math.toRadians(deg)) * 0.3;
-                        zone.level.sendParticles(GOLD_DUST, x, y + yOff, z, 1, 0, 0.05, 0, 0);
-                        if (deg % 30 == 0) {
-                            zone.level.sendParticles(ParticleTypes.ENCHANT, x, y + 0.5, z, 1, 0, 0.3, 0, 0.02);
-                        }
+                    double reach = zone.radius + 160;
+                    for (ServerPlayer viewer : zone.level.players()) {
+                        double dx = viewer.getX() - zone.centerX;
+                        double dz = viewer.getZ() - zone.centerZ;
+                        if (dx * dx + dz * dz > reach * reach) continue;
+                        FxHandler.playWideFor(viewer, "jurisdiction_border", new Vec3(zone.centerX, viewer.getY(), zone.centerZ), zone.radius);
                     }
                 },
                 zone.level,
@@ -142,7 +129,7 @@ public class JurisdictionAbility extends Ability {
 
                         if (inside && !zone.inside.contains(id)) {
                             zone.inside.add(id);
-                            de.jakob.lotm.util.helper.MessageUtil.actionBar(owner, Component.translatableWithFallback("lotmcraft.text.has_entered_your_jurisdiction", "§6⚖ §e%s §fhas entered your §eJurisdiction §6⚖", String.valueOf(e.getName().getString())));
+                            AbilityUtil.sendActionBar(owner, Component.translatableWithFallback("lotmcraft.text.has_entered_your_jurisdiction", "§6⚖ §e%s §fhas entered your §eJurisdiction §6⚖", String.valueOf(e.getName().getString())));
                             zone.level.playSound(null, owner.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.4f, 1.5f);
 
                             if(owner instanceof ServerPlayer ownerServer && e instanceof ServerPlayer eServer)
@@ -151,7 +138,7 @@ public class JurisdictionAbility extends Ability {
 
                         if (!inside && zone.inside.contains(id)) {
                             zone.inside.remove(id);
-                            de.jakob.lotm.util.helper.MessageUtil.actionBar(owner, Component.translatableWithFallback("lotmcraft.text.has_left_your_jurisdiction", "§6⚖ §e%s §fhas left your §eJurisdiction §6⚖", String.valueOf(e.getName().getString())));
+                            AbilityUtil.sendActionBar(owner, Component.translatableWithFallback("lotmcraft.text.has_left_your_jurisdiction", "§6⚖ §e%s §fhas left your §eJurisdiction §6⚖", String.valueOf(e.getName().getString())));
                             zone.level.playSound(null, owner.blockPosition(), SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.4f, 0.8f);
 
                             if(owner instanceof ServerPlayer ownerServer && e instanceof ServerPlayer eServer)

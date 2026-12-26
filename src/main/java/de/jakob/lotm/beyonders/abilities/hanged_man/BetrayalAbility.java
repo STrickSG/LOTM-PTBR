@@ -29,6 +29,7 @@ public class BetrayalAbility extends Ability {
     public BetrayalAbility(String id) {
         super(id, 30f, "degeneration");
         optimalDistance = 12.0f;
+        canBeImitated = false;
     }
 
     @Override

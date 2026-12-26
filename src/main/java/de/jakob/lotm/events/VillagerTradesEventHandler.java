@@ -66,45 +66,6 @@ public class VillagerTradesEventHandler {
                 }
             }
         }
-
-        if (event.getType() == ModVillagers.EVERNIGHT_PROFESSION.value()) {
-            populateVillagerWithPathwayProfession(event.getTrades(), "darkness");
-
-        }
-        if (event.getType() == ModVillagers.BLAZING_SUN_PROFESSION.value()) {
-            populateVillagerWithPathwayProfession(event.getTrades(), "sun");
-        }
-    }
-
-    private static void populateVillagerWithPathwayProfession(Int2ObjectMap<List<VillagerTrades.ItemListing>> trades, String pathway) {
-        HashMap<Item, Integer> tradeableItems = new HashMap<>();
-        ModIngredients.getAllOfPathway(pathway).forEach(i -> tradeableItems.put(i, costsPerSequenceForIngredients[i.getSequence()]));
-        BeyonderCharacteristicItemHandler.selectAllOfPathway(pathway).forEach(r -> tradeableItems.put(r, costsPerSequenceForRecipes[r.getSequence()]));
-
-        for(Map.Entry<Item, Integer> entry : tradeableItems.entrySet()) {
-            int level = getLevelForItem(entry.getKey());
-            int sequence = getSequenceForItem(entry.getKey());
-
-            if(sequence >= 6) {
-                boolean isCharacteristic = entry.getKey() instanceof BeyonderCharacteristicItem;
-
-                trades.get(level).add((entity, randomSource) -> {
-                    Random random = new Random();
-                    int diamondAmount = Math.max(1, random.nextInt(entry.getValue() - 4, entry.getValue() + 5));
-                    ItemCost diamondCost = new ItemCost(ModItems.ONE_POUND, diamondAmount);
-                    java.util.Optional<ItemCost> additionalCost = getAdditionalCostForSequence(sequence, random);
-
-                    return new MerchantOffer(
-                            diamondCost,
-                            additionalCost,
-                            new ItemStack(entry.getKey(), 1),
-                            random.nextInt(1, 2),
-                            30 * level,
-                            isCharacteristic ? 0.0005f : 0.005f
-                    );
-                });
-            }
-        }
     }
 
     private static java.util.Optional<ItemCost> getAdditionalCostForSequence(int sequence, Random random) {

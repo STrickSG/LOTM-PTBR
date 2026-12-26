@@ -39,10 +39,11 @@ public class BlackFlameCleanseAbility extends SelectableAbility {
         super(id, 14, "cleansing");
         hasOptimalDistance = false;
         hasDynamicCooldown = true;
+        canBeImitated = false;
         dynamicCooldown = new LinkedList<>(List.of(4, 6, 8, 10, 12));
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(1400f, 900f, 520f, 300f, 240f));
-        baseDamage = 6f;
+        baseDamage = 15.1f;
     }
 
     @Override

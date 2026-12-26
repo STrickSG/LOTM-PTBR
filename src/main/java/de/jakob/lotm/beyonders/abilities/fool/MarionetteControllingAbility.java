@@ -19,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Phantom;
@@ -109,11 +110,11 @@ public class MarionetteControllingAbility extends SelectableAbility {
         if(component.hasWorm()) {
             component.setHasWorm(false);
             BeyonderData.incrementWormAmount(player, 1);
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatable("ability.lotmcraft.marionette_controlling.removed_worm").withColor(getColorForPathway("fool")));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.marionette_controlling.removed_worm").withColor(getColorForPathway("fool")));
         } else {
             component.setHasWorm(true);
             BeyonderData.incrementWormAmount(player, -1);
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatable("ability.lotmcraft.marionette_controlling.added_worm").withColor(getColorForPathway("fool")));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.marionette_controlling.added_worm").withColor(getColorForPathway("fool")));
             player.hurt(player.damageSources().generic(), 1.0F);
         }
     }
@@ -149,10 +150,11 @@ public class MarionetteControllingAbility extends SelectableAbility {
 
         //Load chunks
         ChunkPos playerChunkPos = new ChunkPos(player.blockPosition());
-        level.setChunkForced(playerChunkPos.x, playerChunkPos.z, true);
+        level.getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, playerChunkPos, 1, marionette.getId());
 
         ChunkPos marionetteChunkPos = new ChunkPos(marionette.blockPosition());
-        marionetteServerLevel.setChunkForced(marionetteChunkPos.x, marionetteChunkPos.z, true);
+        marionetteServerLevel.getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, marionetteChunkPos, 1, player.getId());
+
 
         marionette.teleportTo(level, playerPos.x, playerPos.y, playerPos.z, Set.of(), marionette.getYRot(), marionette.getXRot());
 
@@ -179,10 +181,10 @@ public class MarionetteControllingAbility extends SelectableAbility {
     private void toggleAutoSwap(ServerPlayer player) {
         if(swapOnDamageIsActive.contains(player.getUUID())) {
             swapOnDamageIsActive.remove(player.getUUID());
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatable("ability.lotmcraft.marionette_controlling.auto_swap").append(Component.literal(": ")).append(Component.translatable("lotm.off")).withColor(0xFFa742f5));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.marionette_controlling.auto_swap").append(Component.literal(": ")).append(Component.translatable("lotm.off")).withColor(0xFFa742f5));
         } else {
             swapOnDamageIsActive.add(player.getUUID());
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatable("ability.lotmcraft.marionette_controlling.auto_swap").append(Component.literal(": ")).append(Component.translatable("lotm.on")).withColor(0xFFa742f5));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.marionette_controlling.auto_swap").append(Component.literal(": ")).append(Component.translatable("lotm.on")).withColor(0xFFa742f5));
         }
     }
 

@@ -48,10 +48,12 @@ public class TheCorroderAbility extends ToggleAbility {
 
     public TheCorroderAbility(String id) {
         super(id);
+        clientTicks = false;
         hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated = false;
         canBeUsedInArtifact = false;
+        canBeImitated = false;
         cannotBeStolen = true;
         canBeShared = false;
     }

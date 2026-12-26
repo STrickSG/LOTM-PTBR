@@ -34,9 +34,9 @@ public class NightmareSpectatorAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(3, 3, 5, 7, 8, 10, 10, 10, 10, 10));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(5000f, 3000f, 1000f, 500f, 350f, 250f, 150f, 100f, 40f, 40f));
+        dynamicSpirituality = new LinkedList<>(List.of(1710f, 900f, 300f, 150f, 110f, 75f, 45f, 30f, 12f, 12f));
 
-        baseDamage = 9f;
+        baseDamage = 9.1f;
     }
 
     @Override
@@ -46,7 +46,8 @@ public class NightmareSpectatorAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 110;
+        return 54;
+
     }
 
     private final DustParticleOptions dust = new DustParticleOptions(

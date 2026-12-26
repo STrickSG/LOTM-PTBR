@@ -1,7 +1,10 @@
 package de.jakob.lotm.beyonders.abilities.tyrant.handler;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.sun.SunPurity;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.ArsenalOfDawnAbility;
+import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -30,6 +33,8 @@ public final class LightningInfusion {
     private static final int DURATION = 20 * 60 * 3;
     private static final float CHANCE = 0.3f;
     private static final int EXPIRY_CHECK_INTERVAL = 100;
+    private static final int PURIFY_TICKS = 100;
+    private static final float BOLT_DAMAGE = 6f;
 
     private LightningInfusion() {
     }
@@ -64,6 +69,7 @@ public final class LightningInfusion {
 
     @SubscribeEvent
     public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        if (event.getSource().is(ModDamageTypes.HOLY_BASED)) return;
         if (!ArsenalOfDawnAbility.isMeleeHit(event) || !(event.getSource().getEntity() instanceof LivingEntity attacker)) return;
         if (!(attacker.level() instanceof ServerLevel level)) return;
         ItemStack weapon = attacker.getMainHandItem();
@@ -72,13 +78,22 @@ public final class LightningInfusion {
             clear(weapon);
             return;
         }
+        LivingEntity target = event.getEntity();
+        ArsenalOfDawnAbility.purify(event, attacker, level);
+        SunPurity.purify(target, attacker, PURIFY_TICKS);
         if (attacker.getRandom().nextFloat() >= CHANCE) return;
         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
         if (bolt == null) return;
-        bolt.moveTo(event.getEntity().position());
+        bolt.moveTo(target.position());
         bolt.addTag(BOLT_TAG);
+        bolt.setVisualOnly(true);
         if (attacker instanceof ServerPlayer player) bolt.setCause(player);
         level.addFreshEntity(bolt);
+        ServerScheduler.scheduleDelayed(1, () -> {
+            if (!target.isAlive()) return;
+            target.invulnerableTime = 0;
+            target.hurt(ModDamageTypes.source(level, ModDamageTypes.HOLY_BASED, attacker), BOLT_DAMAGE);
+        }, level);
     }
 
     @SubscribeEvent

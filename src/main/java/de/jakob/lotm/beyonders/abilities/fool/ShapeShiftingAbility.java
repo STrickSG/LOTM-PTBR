@@ -5,6 +5,7 @@ import de.jakob.lotm.attachments.MemorisedEntities;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.ShapeShiftComponent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
 import de.jakob.lotm.network.packets.toClient.OpenShapeShiftingScreenPacket;
 import de.jakob.lotm.util.shapeShifting.ShapeShiftingUtil;
 import net.minecraft.server.level.ServerPlayer;
@@ -65,6 +66,8 @@ public class ShapeShiftingAbility extends SelectableAbility {
     public void changeShape(ServerPlayer player) {
         MemorisedEntities memorisedEntities = player.getData(ModAttachments.MEMORISED_ENTITIES);
         List<String> entityTypes = memorisedEntities.getMemorisedEntityTypes();
+        PendingSelectionRequests.arm(player, "shape_shift_screen", 2400, entityTypes);
+
         PacketDistributor.sendToPlayer(
                 player,
                 new OpenShapeShiftingScreenPacket(entityTypes)

@@ -2,6 +2,7 @@ package de.jakob.lotm.story.engine;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -39,7 +40,7 @@ public final class StoryDialogueGrace {
 
     private static final Map<UUID, Integer> sent = new HashMap<>();
     private static final Map<UUID, Integer> readingSince = new HashMap<>();
-    private static final Set<UUID> held = new HashSet<>();
+    private static final Set<UUID> held = EntityCleanup.track(new HashSet<>());
     private static final Set<UUID> sheltered = new HashSet<>();
     /** A hit taken or dealt this recently means the player was already in combat; no shelter then. */
     private static final int COMBAT_WINDOW = 20 * 8;

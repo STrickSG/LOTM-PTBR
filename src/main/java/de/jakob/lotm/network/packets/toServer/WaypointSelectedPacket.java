@@ -56,7 +56,9 @@ public record WaypointSelectedPacket(WaypointComponent.ClientWaypoint waypoint, 
         context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
 
-            if(!LOTMCraft.abilityHandler.getById("waypoint_ability").hasAbility(player, false)) {
+            boolean door = LOTMCraft.abilityHandler.getById("waypoint_ability").hasAbility(player, false);
+            boolean emperor = LOTMCraft.abilityHandler.getById("distortion_authority_ability").hasAbility(player, false);
+            if(!door && !emperor) {
                 return;
             }
 
@@ -75,7 +77,8 @@ public record WaypointSelectedPacket(WaypointComponent.ClientWaypoint waypoint, 
 
                 serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1, 1);
                 EffectManager.playEffect(EffectIds.WAYPOINT, player.getX(), player.getY() + 1, player.getZ(), serverLevel);
-                player.teleportTo(destinationLevel, waypoint.x(), waypoint.y(), waypoint.z(), Set.of(), player.getYRot(), player.getXRot());
+                BlockPos landing = safeLanding(destinationLevel, waypoint.x(), waypoint.y(), waypoint.z());
+                player.teleportTo(destinationLevel, landing.getX() + 0.5, landing.getY(), landing.getZ() + 0.5, Set.of(), player.getYRot(), player.getXRot());
                 destinationLevel.playSound(null, waypoint.x(), waypoint.y(), waypoint.z(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.BLOCKS, 1, 1);
                 EffectManager.playEffect(EffectIds.WAYPOINT, waypoint.x(), waypoint.y() + 1, waypoint.z(), destinationLevel);
             }
@@ -91,6 +94,32 @@ public record WaypointSelectedPacket(WaypointComponent.ClientWaypoint waypoint, 
                 AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.waypoint.deleted").withColor(0x91f6ff));
             }
         });
+    }
+
+    private static BlockPos safeLanding(ServerLevel level, double x, double y, double z) {
+        BlockPos pos = BlockPos.containing(x, y, z);
+        int top = Math.min(level.getMaxBuildHeight() - 1, pos.getY() + 8);
+        int bottom = level.getMinBuildHeight();
+
+        for (int yy = pos.getY(); yy <= top; yy++) {
+            BlockPos feet = new BlockPos(pos.getX(), yy, pos.getZ());
+            if (isClear(level, feet) && isClear(level, feet.above())) {
+                return feet;
+            }
+        }
+
+        for (int yy = pos.getY() - 1; yy >= bottom; yy--) {
+            BlockPos feet = new BlockPos(pos.getX(), yy, pos.getZ());
+            if (isClear(level, feet) && isClear(level, feet.above()) && !level.getBlockState(feet.below()).getCollisionShape(level, feet.below()).isEmpty()) {
+                return feet;
+            }
+        }
+
+        return pos;
+    }
+
+    private static boolean isClear(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
     }
 
     public static ServerLevel resolveLevel(String levelKey, MinecraftServer server) {

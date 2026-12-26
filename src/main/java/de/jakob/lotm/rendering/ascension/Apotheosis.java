@@ -24,6 +24,7 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import static de.jakob.lotm.rendering.ascension.AscensionDraw.*;
 
@@ -331,7 +332,7 @@ public class Apotheosis {
 
     private void onPhase(Phase p) {
         // Divinity passes without a title
-        if (p != Phase.DIVINITY) ApotheosisClient.subtitle(this, "lotm.apotheosis.subtitle." + p.name().toLowerCase(), false);
+        if (p != Phase.DIVINITY) ApotheosisClient.subtitle(this, "lotm.apotheosis.subtitle." + p.name().toLowerCase(Locale.ROOT), false);
         switch (p) {
             case CONVERGENCE -> globalSound(SoundEvents.END_PORTAL_FRAME_FILL, 1f, 0.5f, 0.1f);
             case DIVINITY -> {

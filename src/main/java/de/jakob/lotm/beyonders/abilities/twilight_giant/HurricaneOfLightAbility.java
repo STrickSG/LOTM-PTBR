@@ -70,7 +70,7 @@ public class HurricaneOfLightAbility extends ToggleAbility {
         interactionRadius = RADIUS;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(80f, 60f, 50f, 40f, 30f, 25f, 20f));
-        baseDamage = 6;
+        baseDamage = 13;
     }
 
     @Override

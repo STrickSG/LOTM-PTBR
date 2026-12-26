@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.mother;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.ability_entities.TendrilEntity;
 import de.jakob.lotm.util.BeyonderData;
@@ -40,9 +41,9 @@ public class PlantControllingAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3, 4, 5));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(3500f, 1500f, 1000f, 700f, 500f, 300f, 240f, 195f));
+        dynamicSpirituality = new LinkedList<>(List.of(3500f, 1330f, 670f, 330f, 260f, 130f, 80f, 58f));
 
-        baseDamage = 15;
+        baseDamage = 15.3f;
     }
 
     private static final float[] LASH_DAMAGE = {60f, 45f, 35f, 27.5f, 20f, 15f, 11f, 7.5f, 7.5f, 7.5f};
@@ -117,7 +118,7 @@ public class PlantControllingAbility extends SelectableAbility {
         Location loc = new Location(targetEntity.position(), targetEntity.level());
 
         AtomicReference<UUID> taskIdRef = new AtomicReference<>();
-        UUID taskId = ServerScheduler.scheduleForDuration(0, 5, duration, () -> {
+        UUID taskId = TargetLock.hold(entity, targetEntity, ServerScheduler.scheduleForDuration(0, 5, duration, () -> {
             boolean escape = InteractionHandler.isInteractionPossibleForEntity(loc, "escape", entitySeq, targetEntity);
             boolean burning = InteractionHandler.isInteractionPossibleForEntity(loc, "burning", entitySeq, targetEntity);
 
@@ -154,10 +155,10 @@ public class PlantControllingAbility extends SelectableAbility {
 
             loc.setLevel(targetEntity.level());
             loc.setPosition(targetEntity.position());
-        });
+        }), () -> vines.forEach(TendrilEntity::release));
         taskIdRef.set(taskId);
 
-        ServerScheduler.scheduleDelayed(duration, () -> boundEntities.remove(targetEntity.getUUID()));
+        TargetLock.hold(entity, targetEntity, ServerScheduler.scheduleDelayed(duration, () -> boundEntities.remove(targetEntity.getUUID())));
     }
 
     @Override

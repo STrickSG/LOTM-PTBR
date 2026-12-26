@@ -22,6 +22,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +37,7 @@ public class SpaceTimeStormAbility extends SelectableAbility {
         interactionRadius = 60;
         interactionCacheTicks = 20 * 12;
         canBeShared = false;
+        canBeImitated = false;
         postsUsedAbilityEventManually = true;
 
         baseDamage = 1f; //needed to hook into multiplier
@@ -48,7 +50,7 @@ public class SpaceTimeStormAbility extends SelectableAbility {
 
     @Override
     public float getSpiritualityCost() {
-        return 50000;
+        return 15000;
     }
 
     @Override
@@ -119,6 +121,13 @@ public class SpaceTimeStormAbility extends SelectableAbility {
         final float damage = baseDamage * 3f;
 
         List<BlockPos> blocks = AbilityUtil.getBlocksInSphereRadius(serverLevel, center, 65, true, true, false);
+        List<List<BlockPos>> groups = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            groups.add(new ArrayList<>());
+        }
+        for (BlockPos b : blocks) {
+            groups.get(Math.floorMod((b.getX() >> 4) * 7 + (b.getY() >> 4) * 3 + (b.getZ() >> 4), 10)).add(b);
+        }
         ServerScheduler.scheduleForDuration(0, 2, 20 * 25, () -> {
             ticks.addAndGet(1);
 
@@ -127,8 +136,9 @@ public class SpaceTimeStormAbility extends SelectableAbility {
             }
 
             if(griefing) {
-                blocks.stream().filter(b -> random.nextInt(175) == 0 && !serverLevel.getBlockState(b).is(ModBlocks.VOID.get())).forEach(b -> serverLevel.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState()));
-                blocks.stream().filter(b -> random.nextInt(60) == 0 && !serverLevel.getBlockState(b).isAir()).forEach(b -> serverLevel.setBlockAndUpdate(b, ModBlocks.VOID.get().defaultBlockState()));
+                List<BlockPos> group = groups.get(ticks.get() % 10);
+                group.stream().filter(b -> random.nextInt(175) < 10 && !serverLevel.getBlockState(b).is(ModBlocks.VOID.get())).forEach(b -> serverLevel.setBlockAndUpdate(b, Blocks.AIR.defaultBlockState()));
+                group.stream().filter(b -> random.nextInt(60) < 10 && !serverLevel.getBlockState(b).isAir()).forEach(b -> serverLevel.setBlockAndUpdate(b, ModBlocks.VOID.get().defaultBlockState()));
             }
         }, null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(center, serverLevel)));
     }

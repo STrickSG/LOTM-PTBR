@@ -1,7 +1,6 @@
 package de.jakob.lotm.beyonders.abilities.black_emperor.handlers;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -21,6 +20,11 @@ public final class SealRegistry {
     public static void add(SealedRegion region) {
         BY_OWNER.put(region.owner, region);
         BY_DIM.computeIfAbsent(region.dimension, k -> ConcurrentHashMap.newKeySet()).add(region);
+    }
+
+    public static void clear() {
+        BY_OWNER.clear();
+        BY_DIM.clear();
     }
 
     public static SealedRegion getByOwner(UUID owner) { return BY_OWNER.get(owner); }
@@ -52,7 +56,6 @@ public final class SealRegistry {
     public static boolean isBreached(ServerLevel level, SealedRegion region) {
         for (var entry : region.originalBoundaryBlocks.entrySet()) {
             var now = level.getBlockState(entry.getKey()).getBlock();
-            if(now == Blocks.AIR) level.getServer().sendSystemMessage(Component.literal(now + " " + entry.getValue()));
             if (now == Blocks.AIR && entry.getValue() != Blocks.AIR) return true;
         }
         return false;

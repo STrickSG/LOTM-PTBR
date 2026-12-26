@@ -183,7 +183,7 @@ public class MentalPlagueAbility extends SelectableAbility {
             var component = obj.getData(ModAttachments.MENTAL_PLAGUE.get());
 
             if(component.hasMentalPlague() && component.isOwner(player)){
-                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.has_mental_plague_of_stage", "%s has mental plague of stage %s", String.valueOf(obj.getName().getString()), String.valueOf(component.getStage())).withColor(0xFFff124d));
+                AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.has_mental_plague_of_stage", "%s has mental plague of stage %s", String.valueOf(obj.getName().getString()), String.valueOf(component.getStage())).withColor(0xFFff124d));
             }
         }
     }
@@ -261,6 +261,8 @@ public class MentalPlagueAbility extends SelectableAbility {
         else{
             if(component.getInfected() >= MentalPlagueComponent.MAX_INFECTED) return;
             if(component.getStage() < 2) return;
+            if(livingEntity.tickCount % 20 != 0) return;
+
 
             var nearBy = AbilityUtil.getNearbyEntities(livingEntity, level, livingEntity.position(), 20);
             for(var e : nearBy){

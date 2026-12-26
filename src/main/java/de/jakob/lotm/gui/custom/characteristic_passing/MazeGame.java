@@ -1,5 +1,6 @@
 package de.jakob.lotm.gui.custom.characteristic_passing;
 
+import de.jakob.lotm.beyonders.characteristic_passing.DuelGames;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -9,11 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.Deque;
 import java.util.List;
 import java.util.Random;
 
@@ -23,10 +20,11 @@ public class MazeGame {
     public static final int CELL = 14;
     private static final long INTRO = 1000L;
     private static final long LIMIT = 45000L;
-    private static final int[][] DIRECTIONS = {{0, -1}, {1, 0}, {0, 1}, {-1, 0}};
+    private static final int[][] DIRECTIONS = DuelGames.DIRECTIONS;
 
-    private final boolean[][] walls = new boolean[COLUMNS * ROWS][4];
-    private final int[] distance = new int[COLUMNS * ROWS];
+    private final boolean[][] walls;
+    private final int[] distance;
+    private final List<Integer> inputs = new ArrayList<>();
     private final long start;
     private int x = 0;
     private int y = 0;
@@ -34,46 +32,8 @@ public class MazeGame {
     private long solvedIn = -1L;
 
     public MazeGame(Random random) {
-        for (boolean[] cell : walls) Arrays.fill(cell, true);
-        boolean[] visited = new boolean[COLUMNS * ROWS];
-        Deque<Integer> stack = new ArrayDeque<>();
-        stack.push(0);
-        visited[0] = true;
-        while (!stack.isEmpty()) {
-            int current = stack.peek();
-            List<Integer> options = new ArrayList<>();
-            for (int d = 0; d < 4; d++) {
-                int nx = current % COLUMNS + DIRECTIONS[d][0];
-                int ny = current / COLUMNS + DIRECTIONS[d][1];
-                if (nx >= 0 && ny >= 0 && nx < COLUMNS && ny < ROWS && !visited[ny * COLUMNS + nx]) options.add(d);
-            }
-            if (options.isEmpty()) {
-                stack.pop();
-                continue;
-            }
-            Collections.shuffle(options, random);
-            int d = options.get(0);
-            int next = (current / COLUMNS + DIRECTIONS[d][1]) * COLUMNS + current % COLUMNS + DIRECTIONS[d][0];
-            walls[current][d] = false;
-            walls[next][(d + 2) % 4] = false;
-            visited[next] = true;
-            stack.push(next);
-        }
-        Arrays.fill(distance, -1);
-        Deque<Integer> queue = new ArrayDeque<>();
-        int exit = COLUMNS * ROWS - 1;
-        distance[exit] = 0;
-        queue.add(exit);
-        while (!queue.isEmpty()) {
-            int current = queue.poll();
-            for (int d = 0; d < 4; d++) {
-                if (walls[current][d]) continue;
-                int next = (current / COLUMNS + DIRECTIONS[d][1]) * COLUMNS + current % COLUMNS + DIRECTIONS[d][0];
-                if (distance[next] >= 0) continue;
-                distance[next] = distance[current] + 1;
-                queue.add(next);
-            }
-        }
+        walls = DuelGames.mazeWalls(random);
+        distance = DuelGames.mazeDistance(walls);
         start = Util.getMillis();
     }
 
@@ -104,6 +64,10 @@ public class MazeGame {
         return 0.4f * (1f - distance[y * COLUMNS + x] / (float) total);
     }
 
+    public int[] inputs() {
+        return inputs.stream().mapToInt(Integer::intValue).toArray();
+    }
+
     public void key(int keyCode) {
         if (endedAt >= 0 || elapsed() < 0) return;
         int d = switch (keyCode) {
@@ -114,6 +78,8 @@ public class MazeGame {
             default -> -1;
         };
         if (d < 0 || walls[y * COLUMNS + x][d]) return;
+        inputs.add(d);
+        inputs.add((int) elapsed());
         x += DIRECTIONS[d][0];
         y += DIRECTIONS[d][1];
         if (x == COLUMNS - 1 && y == ROWS - 1) {

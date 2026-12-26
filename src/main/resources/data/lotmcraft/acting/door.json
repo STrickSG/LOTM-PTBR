@@ -1,0 +1,851 @@
+{
+ "pathway": "door",
+ "thread": "passage, records and the stars: every wall is a door to someone who knows how",
+ "sequences": {
+  "9": [
+   {
+    "id": "door_9_surface",
+    "tier": "surface",
+    "name": "Apprentice - Surface",
+    "hint": "Do what the name Apprentice says, plainly. It has to do with your powers or everyday deeds.",
+    "rule": "Use Door Opening through a wall; use a lectern or enchanting table\nHow: Use Door Opening  OR  Use a lectern or use an enchanting table",
+    "realization": "So that is what a Apprentice does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:door_opening"
+      ],
+      "base": 1.0,
+      "text": "Use Door Opening through a wall; use a lectern or enchanting table"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:use_lectern|use_enchanting_table"
+      ],
+      "base": 1.0,
+      "text": "Use Door Opening through a wall; use a lectern or enchanting table"
+     }
+    ]
+   },
+   {
+    "id": "door_9_deeper",
+    "tier": "deeper",
+    "name": "Apprentice - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Door-Open into a structure interior you have never entered\nHow: Enter or walk through a place - by entering a structure, (only with a new structure - one you have not done it with before), within 10 s after you used door opening",
+    "realization": "A Apprentice does not just do it. A Apprentice does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:visit",
+       "tag:entered_structure",
+       "first:door_interiors:structure",
+       "within:ability_door_opening_ability:200"
+      ],
+      "base": 1.0,
+      "text": "Door-Open into a structure interior you have never entered"
+     }
+    ]
+   },
+   {
+    "id": "door_9_core",
+    "tier": "core",
+    "name": "Apprentice - Core",
+    "hint": "What does it really mean to be a Apprentice? Look past the name. It has to do with how you win fights or walking away from fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Fight alongside a Stronger Door Beyonder (NPC or [MP]), or a story deed at a mentor scene: Win a fight - with an ally within 16 blocks, against a Beyonder\nReversed - Use 3 different Door abilities within 10 s and escape the Fight: Escape a fight (they give up on you) without dealing any damage - using at least 3 different abilities, using door in the fight",
+    "realization": "Now I understand what the name means. I am a Apprentice.",
+    "readings": [
+     {
+      "name": "Upright: Fight alongside a Stronger Door Beyonder (NPC or [MP]), or a story deed at a mentor scene",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_allies_near",
+         "fight_target:beyonder"
+        ],
+        "base": 1.0,
+        "text": "Fight alongside a Stronger Door Beyonder (NPC or [MP]), or a story deed at a mentor scene"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Use 3 different Door abilities within 10 s and escape the Fight",
+      "deeds": [
+       {
+        "trigger": "escape",
+        "when": [
+         "fight_abilities:3",
+         "fight_used:door"
+        ],
+        "base": 1.0,
+        "text": "Use 3 different Door abilities within 10 s and escape the Fight"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "door_8_surface",
+    "tier": "surface",
+    "name": "Trickmaster - Surface",
+    "hint": "Do what the name Trickmaster says, plainly. It has to do with your powers.",
+    "rule": "Use a trick ability\nHow: Use any Door ability of Sequence 8",
+    "realization": "So that is what a Trickmaster does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_of:door:8"
+      ],
+      "base": 1.0,
+      "text": "Use a trick ability"
+     }
+    ]
+   },
+   {
+    "id": "door_8_deeper",
+    "tier": "deeper",
+    "name": "Trickmaster - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with walking away from fights.",
+    "rule": "Leave a Fight (enemy drops target) having dealt no damage, using only tricks\nHow: Escape a fight (they give up on you) without dealing any damage",
+    "realization": "A Trickmaster does not just do it. A Trickmaster does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "escape",
+      "when": [
+       "fight_no_damage_dealt"
+      ],
+      "base": 1.0,
+      "text": "Leave a Fight (enemy drops target) having dealt no damage, using only tricks"
+     }
+    ]
+   },
+   {
+    "id": "door_8_core",
+    "tier": "core",
+    "name": "Trickmaster - Core",
+    "hint": "What does it really mean to be a Trickmaster? Look past the name. It has to do with how you kill or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - A trick makes the enemy miss or lose target and you kill it within 5 s: Kill something - within 5 s after you used spells\nReversed - Use a harmless trick on 3+ Subjects and none turns hostile: Use Spells - at least 3 villagers or NPCs around",
+    "realization": "Now I understand what the name means. I am a Trickmaster.",
+    "readings": [
+     {
+      "name": "Upright: A trick makes the enemy miss or lose target and you kill it within 5 s",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "within:ability_spells_ability:100"
+        ],
+        "base": 1.0,
+        "text": "A trick makes the enemy miss or lose target and you kill it within 5 s"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Use a harmless trick on 3+ Subjects and none turns hostile",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:spells",
+         "num_at_least:affected:3",
+         "count:door_harmless:1:repeat"
+        ],
+        "base": 1.0,
+        "text": "Use a harmless trick on 3+ Subjects and none turns hostile"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "door_7_surface",
+    "tier": "surface",
+    "name": "Astrologer - Surface",
+    "hint": "Do what the name Astrologer says, plainly. It has to do with everyday deeds.",
+    "rule": "Use a spyglass at night above Y 100, a clock or a compass\nHow: Look through a spyglass - at night, above Y 100  OR  Use a clock or use a compass",
+    "realization": "So that is what a Astrologer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:use_spyglass",
+       "night",
+       "high_altitude:100"
+      ],
+      "base": 1.0,
+      "text": "Use a spyglass at night above Y 100, a clock or a compass"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:use_clock|use_compass"
+      ],
+      "base": 1.0,
+      "text": "Use a spyglass at night above Y 100, a clock or a compass"
+     }
+    ]
+   },
+   {
+    "id": "door_7_deeper",
+    "tier": "deeper",
+    "name": "Astrologer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Make an astrology Prediction (weather, moon, raid) that comes true that day\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, you predicted its outcome by divining it first, it ended the way your divination predicted",
+    "realization": "A Astrologer does not just do it. A Astrologer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "prediction",
+       "predicted_true"
+      ],
+      "base": 1.0,
+      "text": "Make an astrology Prediction (weather, moon, raid) that comes true that day"
+     }
+    ]
+   },
+   {
+    "id": "door_7_core",
+    "tier": "core",
+    "name": "Astrologer - Core",
+    "hint": "What does it really mean to be a Astrologer? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Either reading counts until you realize it.\nUpright - A Threatened Trouble with your Prediction ends Success after you placed a Clue at its Subject: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the Trouble is a threat, you predicted its outcome by divining it first, you left a clue (sign, item frame, lectern or dropped map/book) near it\nReversed - Make 3 Predictions in a week that all come true without your interference: Have a villager's Trouble (the marker over their head) end - it ended the way your divination predicted, you did not touch it and were within 48 blocks, (every third time)",
+    "realization": "Now I understand what the name means. I am a Astrologer.",
+    "readings": [
+     {
+      "name": "Upright: A Threatened Trouble with your Prediction ends Success after you placed a Clue at its Subject",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "trouble_type:threatened",
+         "prediction",
+         "clue_by_me"
+        ],
+        "base": 1.0,
+        "text": "A Threatened Trouble with your Prediction ends Success after you placed a Clue at its Subject"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Make 3 Predictions in a week that all come true without your interference",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "predicted_true",
+         "no_interference",
+         "count:door_true_predictions:3:repeat"
+        ],
+        "base": 1.0,
+        "text": "Make 3 Predictions in a week that all come true without your interference"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "door_6_surface",
+    "tier": "surface",
+    "name": "Scribe - Surface",
+    "hint": "Do what the name Scribe says, plainly. It has to do with your powers.",
+    "rule": "Record an ability\nHow: Use Recording",
+    "realization": "So that is what a Scribe does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:recording"
+      ],
+      "base": 1.0,
+      "text": "Record an ability"
+     }
+    ]
+   },
+   {
+    "id": "door_6_deeper",
+    "tier": "deeper",
+    "name": "Scribe - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight using a recorded ability\nHow: Win a fight - using recording in the fight",
+    "realization": "A Scribe does not just do it. A Scribe does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_used:recording"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight using a recorded ability"
+     }
+    ]
+   },
+   {
+    "id": "door_6_core",
+    "tier": "core",
+    "name": "Scribe - Core",
+    "hint": "What does it really mean to be a Scribe? Look past the name. It has to do with how you win fights or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Record from a Stronger Beyonder and use it on them: Win a fight - against someone stronger than you, using recording in the fight\nReversed - Hold recordings from 5 different pathways: Use Recording - (counts once you have done it with 5 different pathways, then for each new one)",
+    "realization": "Now I understand what the name means. I am a Scribe.",
+    "readings": [
+     {
+      "name": "Upright: Record from a Stronger Beyonder and use it on them",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_stronger",
+         "fight_used:recording"
+        ],
+        "base": 1.0,
+        "text": "Record from a Stronger Beyonder and use it on them"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Hold recordings from 5 different pathways",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:recording",
+         "distinct:door_recorded:5:pathway"
+        ],
+        "base": 1.0,
+        "text": "Hold recordings from 5 different pathways"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "door_5_surface",
+    "tier": "surface",
+    "name": "Traveler - Surface",
+    "hint": "Do what the name Traveler says, plainly. It has to do with your powers or everyday deeds.",
+    "rule": "Use Traveler's Door; ride a boat or minecart\nHow: Use Travelers Door or Blink  OR  Ride a boat or ride a minecart",
+    "realization": "So that is what a Traveler does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:travelers_door|blink"
+      ],
+      "base": 1.0,
+      "text": "Use Traveler's Door; ride a boat or minecart"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:ride_boat|ride_minecart"
+      ],
+      "base": 1.0,
+      "text": "Use Traveler's Door; ride a boat or minecart"
+     }
+    ]
+   },
+   {
+    "id": "door_5_deeper",
+    "tier": "deeper",
+    "name": "Traveler - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds or where you spend your time.",
+    "rule": "Enter a biome, dimension or structure type you have never visited (once per day)\nHow: Enter or walk through a place - (only with a new structure - one you have not done it with before), (once per day)  OR  Spend a minute - (only with a new biome - one you have not done it with before), (once per day)",
+    "realization": "A Traveler does not just do it. A Traveler does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:visit",
+       "first:door_places:structure",
+       "daily:door_new_place:1"
+      ],
+      "base": 1.0,
+      "text": "Enter a biome, dimension or structure type you have never visited (once per day)"
+     },
+     {
+      "trigger": "minute",
+      "when": [
+       "first:door_biomes:biome",
+       "daily:door_new_biome:1"
+      ],
+      "base": 1.0,
+      "text": "Enter a biome, dimension or structure type you have never visited (once per day)"
+     }
+    ]
+   },
+   {
+    "id": "door_5_core",
+    "tier": "core",
+    "name": "Traveler - Core",
+    "hint": "What does it really mean to be a Traveler? Look past the name. It has to do with where you spend your time or everyday deeds or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - Visit every major region (each story city, Forsaken Land, hermit realm, Nether, End): Spend a minute - (counts once you have done it with 4 different dimensions, then for each new one)  OR  Enter or walk through a place - (counts once you have done it with 6 different structures, then for each new one)\nReversed - Travel 5,000 blocks in one in-game day without sleeping or setting a spawn: Get through a whole in-game day - having at least 5000 blocks travelled today, having no times slept today",
+    "realization": "Now I understand what the name means. I am a Traveler.",
+    "readings": [
+     {
+      "name": "Upright: Visit every major region (each story city, Forsaken Land, hermit realm, Nether, End)",
+      "deeds": [
+       {
+        "trigger": "minute",
+        "when": [
+         "distinct:door_dims:4:dimension"
+        ],
+        "base": 1.0,
+        "text": "Visit every major region (each story city, Forsaken Land, hermit realm, Nether, End)"
+       },
+       {
+        "trigger": "event",
+        "when": [
+         "event:visit",
+         "distinct:door_regions:6:structure"
+        ],
+        "base": 1.0,
+        "text": "Visit every major region (each story city, Forsaken Land, hermit realm, Nether, End)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Travel 5,000 blocks in one in-game day without sleeping or setting a spawn",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_at_least:travel:5000",
+         "day_num_below:slept:1"
+        ],
+        "base": 1.0,
+        "text": "Travel 5,000 blocks in one in-game day without sleeping or setting a spawn"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "door_4_surface",
+    "tier": "surface",
+    "name": "Secrets Sorcerer - Surface",
+    "hint": "Do what the name Secrets Sorcerer says, plainly. It has to do with your powers.",
+    "rule": "Create a hidden space or secret door\nHow: Use Space Concealment, Secret Keeping, Concealed Bundle or Door Substitution",
+    "realization": "So that is what a Secrets Sorcerer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:space_concealment|secret_keeping|concealed_bundle|door_substitution"
+      ],
+      "base": 1.0,
+      "text": "Create a hidden space or secret door"
+     }
+    ]
+   },
+   {
+    "id": "door_4_deeper",
+    "tier": "deeper",
+    "name": "Secrets Sorcerer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with walking away from fights.",
+    "rule": "Escape a Fight by stepping into a hidden space; the enemy loses target\nHow: Escape a fight (they give up on you) without dealing any damage - within 10 s after you used space concealment",
+    "realization": "A Secrets Sorcerer does not just do it. A Secrets Sorcerer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "escape",
+      "when": [
+       "within:ability_space_concealment_ability:200"
+      ],
+      "base": 1.0,
+      "text": "Escape a Fight by stepping into a hidden space; the enemy loses target"
+     }
+    ]
+   },
+   {
+    "id": "door_4_core",
+    "tier": "core",
+    "name": "Secrets Sorcerer - Core",
+    "hint": "What does it really mean to be a Secrets Sorcerer? Look past the name. It has to do with everyday deeds or walking away from fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Find a hidden story room or [MP] a player's hidden base: Enter or walk through a place - by entering a structure, (only with a new structure - one you have not done it with before), within 60 s after you used space concealment or secret keeping\nReversed - Stay hidden while a hostile Beyonder NPC searches within 16 blocks for 60 s and gives up: Escape a fight (they give up on you) without dealing any damage - against a hostile Beyonder NPC, without any enemy seeing you, lasting at least 60 s",
+    "realization": "Now I understand what the name means. I am a Secrets Sorcerer.",
+    "readings": [
+     {
+      "name": "Upright: Find a hidden story room or [MP] a player's hidden base",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:visit",
+         "tag:entered_structure",
+         "first:door_hidden:structure",
+         "within:ability_space_concealment_ability|ability_secret_keeping_ability:1200"
+        ],
+        "base": 1.0,
+        "text": "Find a hidden story room or [MP] a player's hidden base"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Stay hidden while a hostile Beyonder NPC searches within 16 blocks for 60 s and gives up",
+      "deeds": [
+       {
+        "trigger": "escape",
+        "when": [
+         "fight_target:hostile_npc",
+         "fight_unseen",
+         "fight_duration:1200"
+        ],
+        "base": 1.0,
+        "text": "Stay hidden while a hostile Beyonder NPC searches within 16 blocks for 60 s and gives up"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "door_3_surface",
+    "tier": "surface",
+    "name": "Wanderer - Surface",
+    "hint": "Do what the name Wanderer says, plainly. It has to do with where and how you spend your time or your powers.",
+    "rule": "Enter the spirit world\nHow: Stay in the spirit world for 1 s  OR  Use Wandering, Waypoint or Space Tearing",
+    "realization": "So that is what a Wanderer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:spirit_world:20"
+      ],
+      "base": 1.0,
+      "text": "Enter the spirit world"
+     },
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:wandering|waypoint|space_tearing"
+      ],
+      "base": 1.0,
+      "text": "Enter the spirit world"
+     }
+    ]
+   },
+   {
+    "id": "door_3_deeper",
+    "tier": "deeper",
+    "name": "Wanderer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with where and how you spend your time or your powers.",
+    "rule": "Bring an Ally (tamed animal or [MP] player) through the spirit world and out\nHow: Stay in the spirit world for 10 s - with an ally within 8 blocks  OR  Use Wandering or Waypoint - with an ally within 8 blocks",
+    "realization": "A Wanderer does not just do it. A Wanderer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:spirit_world:200",
+       "allies_near:1:8"
+      ],
+      "base": 1.0,
+      "text": "Bring an Ally (tamed animal or [MP] player) through the spirit world and out"
+     },
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:wandering|waypoint",
+       "allies_near:1:8"
+      ],
+      "base": 1.0,
+      "text": "Bring an Ally (tamed animal or [MP] player) through the spirit world and out"
+     }
+    ]
+   },
+   {
+    "id": "door_3_core",
+    "tier": "core",
+    "name": "Wanderer - Core",
+    "hint": "What does it really mean to be a Wanderer? Look past the name. It has to do with where and how you spend your time or where you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - Spend 10 minutes in the spirit world in one trip and leave above 50% health: Stay in the spirit world for 10 min - at or above 50% health  OR  Spend a minute - in the nether, the end, abyss, deep space or spirit world, at or above 50% health, (once per day)\nReversed - Enter without a return point and come back on foot: Stay in the spirit world for 5 min - within 20 min after you used waypoint  OR  Spend a minute - in the end, abyss or deep space, within 20 min after you used waypoint, (once per day)",
+    "realization": "Now I understand what the name means. I am a Wanderer.",
+    "readings": [
+     {
+      "name": "Upright: Spend 10 minutes in the spirit world in one trip and leave above 50% health",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:spirit_world:12000",
+         "!low_health:0.5"
+        ],
+        "base": 1.0,
+        "text": "Spend 10 minutes in the spirit world in one trip and leave above 50% health"
+       },
+       {
+        "trigger": "minute",
+        "when": [
+         "in_dimension:the_nether|the_end|abyss|deep_space|spirit_world",
+         "!low_health:0.5",
+         "daily:door_far_realm:1"
+        ],
+        "base": 1.0,
+        "text": "Spend 10 minutes in the spirit world in one trip and leave above 50% health"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Enter without a return point and come back on foot",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:spirit_world:6000",
+         "!within:ability_waypoint_ability:24000"
+        ],
+        "base": 1.0,
+        "text": "Enter without a return point and come back on foot"
+       },
+       {
+        "trigger": "minute",
+        "when": [
+         "in_dimension:the_end|abyss|deep_space",
+         "!within:ability_waypoint_ability:24000",
+         "daily:door_no_anchor:1"
+        ],
+        "base": 1.0,
+        "text": "Enter without a return point and come back on foot"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "door_2_surface",
+    "tier": "surface",
+    "name": "Planeswalker - Surface",
+    "hint": "Do what the name Planeswalker says, plainly. It has to do with your powers.",
+    "rule": "Open a door between dimensions\nHow: Use Teleportation, Pocket Dimension, Dimension Sight or Space Tearing",
+    "realization": "So that is what a Planeswalker does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:teleportation|pocket_dimension|dimension_sight|space_tearing"
+      ],
+      "base": 1.0,
+      "text": "Open a door between dimensions"
+     }
+    ]
+   },
+   {
+    "id": "door_2_deeper",
+    "tier": "deeper",
+    "name": "Planeswalker - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with where you spend your time.",
+    "rule": "Take an Ally to another dimension and back\nHow: Spend a minute - with an ally within 8 blocks, (counts once you have done it with 2 different dimensions, then for each new one)",
+    "realization": "A Planeswalker does not just do it. A Planeswalker does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "minute",
+      "when": [
+       "allies_near:1:8",
+       "distinct:door_ally_dims:2:dimension"
+      ],
+      "base": 1.0,
+      "text": "Take an Ally to another dimension and back"
+     }
+    ]
+   },
+   {
+    "id": "door_2_core",
+    "tier": "core",
+    "name": "Planeswalker - Core",
+    "hint": "What does it really mean to be a Planeswalker? Look past the name. It has to do with where you spend your time or where and how you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - Enter a sealed realm (hermit realm, Forsaken Land) and return: Spend a minute - in hermit realm, abyss, deep space or story world, (once per day)\nReversed - Leave a door open and an Ally uses it: Stay near an ally for 10 s - within 2 min after you used teleportation authority",
+    "realization": "Now I understand what the name means. I am a Planeswalker.",
+    "readings": [
+     {
+      "name": "Upright: Enter a sealed realm (hermit realm, Forsaken Land) and return",
+      "deeds": [
+       {
+        "trigger": "minute",
+        "when": [
+         "in_dimension:hermit_realm|abyss|deep_space|story_world",
+         "daily:door_sealed:1"
+        ],
+        "base": 1.0,
+        "text": "Enter a sealed realm (hermit realm, Forsaken Land) and return"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Leave a door open and an Ally uses it",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:near_ally:200",
+         "within:ability_teleportation_authority_ability:2400"
+        ],
+        "base": 1.0,
+        "text": "Leave a door open and an Ally uses it"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "door_1_surface",
+    "tier": "surface",
+    "name": "Key of Stars - Surface",
+    "hint": "Do what the name Key of Stars says, plainly. It has to do with your powers.",
+    "rule": "Open a star-travel door or mark a travel point\nHow: Use Player Teleportation, Waypoint or Space Time",
+    "realization": "So that is what a Key of Stars does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:player_teleportation|waypoint|space_time"
+      ],
+      "base": 1.0,
+      "text": "Open a star-travel door or mark a travel point"
+     }
+    ]
+   },
+   {
+    "id": "door_1_deeper",
+    "tier": "deeper",
+    "name": "Key of Stars - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with where and how you spend your time.",
+    "rule": "An Ally or Subject travels through a door you opened\nHow: Stay near an ally for 10 s - within 60 s after you used player teleportation",
+    "realization": "A Key of Stars does not just do it. A Key of Stars does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:near_ally:200",
+       "within:ability_player_teleportation_ability:1200"
+      ],
+      "base": 1.0,
+      "text": "An Ally or Subject travels through a door you opened"
+     }
+    ]
+   },
+   {
+    "id": "door_1_hold",
+    "tier": "hold",
+    "name": "Key of Stars - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Key of Stars from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "stay in one dimension for a full in-game day without opening a door\nHow: Get through a whole in-game day - having no dimension changes today, having no Door abilities used today",
+    "realization": "I hold the Key of Stars. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:dimension_changes:1",
+       "day_num_below:cat_door:1"
+      ],
+      "base": 1.0,
+      "text": "stay in one dimension for a full in-game day without opening a door"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "door_0_surface",
+    "tier": "surface",
+    "name": "Door - Surface",
+    "hint": "Do what the name Door says, plainly. It has to do with your powers.",
+    "rule": "Reach a place using door abilities only\nHow: Use any Door ability",
+    "realization": "So that is what a Door does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_of:door:-1",
+       "ability_cat:travel"
+      ],
+      "base": 1.0,
+      "text": "Reach a place using door abilities only"
+     }
+    ]
+   },
+   {
+    "id": "door_0_deeper",
+    "tier": "deeper",
+    "name": "Door - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Open a door at a story branch point (story deed)\nHow: Use any Door ability - with an ally within 8 blocks",
+    "realization": "A Door does not just do it. A Door does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_of:door:-1",
+       "ability_cat:travel",
+       "allies_near:1:8"
+      ],
+      "base": 1.0,
+      "text": "Open a door at a story branch point (story deed)"
+     }
+    ]
+   },
+   {
+    "id": "door_0_hold",
+    "tier": "hold",
+    "name": "Door - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Door from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "walk to a destination 500+ blocks away without any travel ability\nHow: Get through a whole in-game day - having at least 500 blocks travelled today, having no travel abilities used today, having no Door abilities used today",
+    "realization": "I hold the Door. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_at_least:travel:500",
+       "day_num_below:cat_travel:1",
+       "day_num_below:cat_door:1"
+      ],
+      "base": 1.0,
+      "text": "walk to a destination 500+ blocks away without any travel ability"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "event",
+   "when": [
+    "event:wake",
+    "tag:own_bed",
+    "day_num_at_least:travel:1000"
+   ],
+   "base": 1.0,
+   "text": "sleep in a bed you placed after being 1,000+ blocks from it during the last day."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "What's behind that wall? Only one way to find out.",
+   "Staying put feels like a cage.",
+   "Every place is a door to the next one.",
+   "I've seen this room before. Time to go.",
+   "The horizon is calling again."
+  ],
+  "effect": "restless"
+ }
+}

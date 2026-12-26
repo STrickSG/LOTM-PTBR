@@ -6,6 +6,7 @@ import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.hermit.HermitUtil;
 import de.jakob.lotm.beyonders.abilities.hermit.MartialArtsAbility;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -38,8 +39,9 @@ public class CombatPryingAbility extends PassiveAbility {
     public static final int MAX_INSIGHT = 20;
     private static final ResourceLocation BLADE_SPEED = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "hermit_blade_study");
 
-    private static final Map<UUID, Integer> HIT_COUNTER = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> THROW_COOLDOWN = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> HIT_COUNTER = EntityCleanup.track(new ConcurrentHashMap<>());
+    private static final Map<UUID, Long> THROW_COOLDOWN = EntityCleanup.track(new ConcurrentHashMap<>());
+
 
     public CombatPryingAbility(String id) {
         super(id);

@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.permanentWounds;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.common.ImmaterialForm;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
@@ -141,7 +142,7 @@ public final class BodyPartDamageHandler {
         if (!isPhysical(event.getSource())) return;
         Targeted targeted = TARGETED.get();
         WoundData data = Wounds.get(player);
-        List<WoundData.BodyPart> parts = targeted != null ? targeted.parts() : route(player, event.getSource(), data);
+        List<WoundData.BodyPart> parts = ImmaterialForm.escapes(player) ? List.of(WoundData.BodyPart.values()) : (targeted != null ? targeted.parts() : route(player, event.getSource(), data));
         float perPart = event.getNewDamage() / parts.size();
         float maxHealth = player.getMaxHealth();
         boolean torsoHit = parts.contains(WoundData.BodyPart.TORSO);
@@ -158,16 +159,18 @@ public final class BodyPartDamageHandler {
             for (WoundData.BodyPart part : parts) {
                 wounds.setHealth(part, wounds.health(part) - perPart / (maxHealth * part.share));
             }
-            wounds.injuries().addAll(rolled);
+            for (WoundData.Injury injury : rolled) addInjury(wounds, injury);
             wounds.clampHealth();
         });
-        // 5% chance to sever each part that was just reduced to 0 by this hit (forced hits always sever)
         boolean force = targeted != null && targeted.destroys();
         WoundData after = Wounds.get(player);
         for (WoundData.BodyPart part : parts) {
             if (part == WoundData.BodyPart.TORSO) continue;
             boolean justDestroyed = before.get(part) > 0f && after.health(part) <= 0f;
-            if (justDestroyed && (force || player.getRandom().nextFloat() < SEVER_CHANCE)) WoundLimbs.allowSever(player, part);
+            if (justDestroyed) {
+                WoundLimbs.allowSever(player, part);
+                if (!part.vital) sever(player, part);
+            }
         }
         DiseaseHandler.onInjuries(player, rolled);
         boolean torsoDestroyed = torsoHit && torsoBefore > 0f && Wounds.get(player).health(WoundData.BodyPart.TORSO) <= 0f;
@@ -177,6 +180,30 @@ public final class BodyPartDamageHandler {
         }
         boolean oneHit = torsoDestroyed && perPart / (maxHealth * WoundData.BodyPart.TORSO.share) >= 1f;
         checkVitals(player, event.getSource(), targeted != null && targeted.destroys(), oneHit);
+    }
+
+    private static void addInjury(WoundData wounds, WoundData.Injury injury) {
+        if (injury.kind() != InjuryType.FRACTURE && injury.kind() != InjuryType.SEVERED) {
+            wounds.injuries().add(injury);
+            return;
+        }
+        for (int i = 0; i < wounds.injuries().size(); i++) {
+            WoundData.Injury existing = wounds.injuries().get(i);
+            if (existing.part() == injury.part() && existing.type().equals(injury.type())) {
+                if (injury.severity().ordinal() > existing.severity().ordinal()) wounds.injuries().set(i, injury);
+                return;
+            }
+        }
+        wounds.injuries().add(injury);
+    }
+
+    private static void sever(ServerPlayer player, WoundData.BodyPart part) {
+        Wounds.update(player, wounds -> {
+            if (wounds.severed(part)) return;
+            wounds.injuries().removeIf(injury -> injury.part() == part);
+            wounds.injuries().add(WoundData.Injury.create(InjuryType.SEVERED.id(), part, null, WoundData.Severity.CRITICAL));
+            wounds.clampHealth();
+        });
     }
 
     private static boolean protectedPart(LivingEntity entity, WoundData.BodyPart part) {

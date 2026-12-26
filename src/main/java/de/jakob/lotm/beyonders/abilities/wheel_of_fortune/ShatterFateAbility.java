@@ -29,8 +29,9 @@ public class ShatterFateAbility extends Ability {
         optimalDistance = 12.0f;
         canBeShared = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(12000f, 10000f, 5200f, 2400f));
+        dynamicSpirituality = new LinkedList<>(List.of(12000f, 8500f, 4800f, 2400f));
         hasDynamicCooldown = true;
+        canBeImitated = false;
         dynamicCooldown = new LinkedList<>(List.of(8, 10, 12, 16));
     }
 

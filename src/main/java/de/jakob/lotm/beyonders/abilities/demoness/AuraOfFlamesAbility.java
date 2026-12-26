@@ -28,7 +28,8 @@ public class AuraOfFlamesAbility extends ToggleAbility {
         tickRate = 20;
         hasOptimalDistance = true;
         optimalDistance = 2;
-        baseDamage = 2.5f;
+        canBeImitated = false;
+        baseDamage = 5.2f;
     }
 
     @Override

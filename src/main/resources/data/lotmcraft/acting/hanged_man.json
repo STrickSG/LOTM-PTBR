@@ -1,0 +1,777 @@
+{
+ "pathway": "hanged_man",
+ "thread": "secrets, depravity and sacrifice: listen to what whispers in the dark and pay its price",
+ "sequences": {
+  "9": [
+   {
+    "id": "hanged_man_9_surface",
+    "tier": "surface",
+    "name": "Secrets Supplicant - Surface",
+    "hint": "Do what the name Secrets Supplicant says, plainly. It has to do with your powers or everyday deeds.",
+    "rule": "Pray (supplication ability or ritual) In darkness\nHow: Use Divination or Aura Sensing - in darkness  OR  Ignore a whisper or refuse a whisper - in darkness",
+    "realization": "So that is what a Secrets Supplicant does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:divination|aura_sensing",
+       "in_darkness"
+      ],
+      "base": 1.0,
+      "text": "Pray (supplication ability or ritual) In darkness"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:whisper_ignored|whisper_refused",
+       "in_darkness"
+      ],
+      "base": 1.0,
+      "text": "Pray (supplication ability or ritual) In darkness"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_9_deeper",
+    "tier": "deeper",
+    "name": "Secrets Supplicant - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people.",
+    "rule": "A prayer gives a Trouble's Answer or a story secret\nHow: Find out what a troubled villager needs - through prayer",
+    "realization": "A Secrets Supplicant does not just do it. A Secrets Supplicant does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_divined",
+      "when": [
+       "tag:prayer"
+      ],
+      "base": 1.0,
+      "text": "A prayer gives a Trouble's Answer or a story secret"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_9_core",
+    "tier": "core",
+    "name": "Secrets Supplicant - Core",
+    "hint": "What does it really mean to be a Secrets Supplicant? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Pray at a dangerous altar or sealed site and keep sanity above 50%: Enter or walk through a place - in a dangerous place (dangerous structure, the Abyss or Forsaken Land), with sanity above 50%\nReversed - Refuse a whisper's offer (new choice prompt): Refuse a whisper",
+    "realization": "Now I understand what the name means. I am a Secrets Supplicant.",
+    "readings": [
+     {
+      "name": "Upright: Pray at a dangerous altar or sealed site and keep sanity above 50%",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:visit",
+         "in_dangerous",
+         "sanity_above:50"
+        ],
+        "base": 1.0,
+        "text": "Pray at a dangerous altar or sealed site and keep sanity above 50%"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Refuse a whisper's offer (new choice prompt)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:whisper_refused"
+        ],
+        "base": 1.0,
+        "text": "Refuse a whisper's offer (new choice prompt)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "hanged_man_8_surface",
+    "tier": "surface",
+    "name": "Listener - Surface",
+    "hint": "Do what the name Listener says, plainly. It has to do with where and how you spend your time.",
+    "rule": "Stand Silent and still for 60 s near mobs or ruins\nHow: Stand still and silent near monsters or inside a structure for 60 s",
+    "realization": "So that is what a Listener does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:silent_still:1200"
+      ],
+      "base": 1.0,
+      "text": "Stand Silent and still for 60 s near mobs or ruins"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_8_deeper",
+    "tier": "deeper",
+    "name": "Listener - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Use a listening ability to learn an enemy's position before it attacks, then strike first\nHow: Kill something - that had only hit villagers once, within 30 s after you used listening",
+    "realization": "A Listener does not just do it. A Listener does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "tag:first_hit_only",
+       "within:ability_listening_ability:600"
+      ],
+      "base": 1.0,
+      "text": "Use a listening ability to learn an enemy's position before it attacks, then strike first"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_8_core",
+    "tier": "core",
+    "name": "Listener - Core",
+    "hint": "What does it really mean to be a Listener? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Act on a whisper: go where it points and find what it promised: Dig up what a whisper pointed you to\nReversed - Ignore 3 whispers in a row: Ignore a whisper - at least 3 times in a row",
+    "realization": "Now I understand what the name means. I am a Listener.",
+    "readings": [
+     {
+      "name": "Upright: Act on a whisper: go where it points and find what it promised",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:whisper_found"
+        ],
+        "base": 1.0,
+        "text": "Act on a whisper: go where it points and find what it promised"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Ignore 3 whispers in a row",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:whisper_ignored",
+         "num_at_least:streak:3"
+        ],
+        "base": 1.0,
+        "text": "Ignore 3 whispers in a row"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "hanged_man_7_surface",
+    "tier": "surface",
+    "name": "Shadow Ascetic - Surface",
+    "hint": "Do what the name Shadow Ascetic says, plainly. It has to do with your powers or where and how you spend your time.",
+    "rule": "Hide in darkness; go 5 minutes with an empty hunger bar\nHow: Use Shadow - in darkness  OR  Stay starving (empty food bar) for 5 min",
+    "realization": "So that is what a Shadow Ascetic does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:shadow",
+       "in_darkness"
+      ],
+      "base": 1.0,
+      "text": "Hide in darkness; go 5 minutes with an empty hunger bar"
+     },
+     {
+      "trigger": "state",
+      "when": [
+       "held:starving:6000"
+      ],
+      "base": 1.0,
+      "text": "Hide in darkness; go 5 minutes with an empty hunger bar"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_7_deeper",
+    "tier": "deeper",
+    "name": "Shadow Ascetic - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight while starving (hunger bar empty)\nHow: Win a fight - while starving",
+    "realization": "A Shadow Ascetic does not just do it. A Shadow Ascetic does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "starving"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight while starving (hunger bar empty)"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_7_core",
+    "tier": "core",
+    "name": "Shadow Ascetic - Core",
+    "hint": "What does it really mean to be a Shadow Ascetic? Look past the name. It has to do with how you live a whole day or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Eat nothing for a full in-game day: Get through a whole in-game day - having no meals today\nReversed - Eat a feast (5 different foods in 60 s) once, after a fast: Eat something - at least 5 different foods within a minute, after having starved within the last in-game day",
+    "realization": "Now I understand what the name means. I am a Shadow Ascetic.",
+    "readings": [
+     {
+      "name": "Upright: Eat nothing for a full in-game day",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_below:ate:1"
+        ],
+        "base": 1.0,
+        "text": "Eat nothing for a full in-game day"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Eat a feast (5 different foods in 60 s) once, after a fast",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:eat",
+         "num_at_least:feast:5",
+         "tag:after_fast"
+        ],
+        "base": 1.0,
+        "text": "Eat a feast (5 different foods in 60 s) once, after a fast"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "hanged_man_6_surface",
+    "tier": "surface",
+    "name": "Rose Bishop - Surface",
+    "hint": "Do what the name Rose Bishop says, plainly. It has to do with your powers.",
+    "rule": "Use a blood or flesh ability\nHow: Use Flesh or Blood",
+    "realization": "So that is what a Rose Bishop does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:flesh|blood"
+      ],
+      "base": 1.0,
+      "text": "Use a blood or flesh ability"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_6_deeper",
+    "tier": "deeper",
+    "name": "Rose Bishop - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight while below 50% health using your blood abilities\nHow: Win a fight - dropping below 50% health, using flesh or blood in the fight",
+    "realization": "A Rose Bishop does not just do it. A Rose Bishop does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_min_health:0.5",
+       "fight_used:flesh|blood"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight while below 50% health using your blood abilities"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_6_core",
+    "tier": "core",
+    "name": "Rose Bishop - Core",
+    "hint": "What does it really mean to be a Rose Bishop? Look past the name. It has to do with how you win fights or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Bind an Ally's life to yours and keep them alive through a Fight: Win a fight - with an ally within 16 blocks, using flesh blood fusion in the fight\nReversed - Drain a Stronger foe's vitality to full health: Use Devouring or Flesh Blood - on someone stronger than you",
+    "realization": "Now I understand what the name means. I am a Rose Bishop.",
+    "readings": [
+     {
+      "name": "Upright: Bind an Ally's life to yours and keep them alive through a Fight",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_allies_near",
+         "fight_used:flesh_blood_fusion"
+        ],
+        "base": 1.0,
+        "text": "Bind an Ally's life to yours and keep them alive through a Fight"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Drain a Stronger foe's vitality to full health",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:devouring|flesh_blood",
+         "stronger_than_me"
+        ],
+        "base": 1.0,
+        "text": "Drain a Stronger foe's vitality to full health"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "hanged_man_5_surface",
+    "tier": "surface",
+    "name": "Shepherd - Surface",
+    "hint": "Do what the name Shepherd says, plainly. It has to do with your powers.",
+    "rule": "Graze a defeated foe's soul\nHow: Use Grazing",
+    "realization": "So that is what a Shepherd does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:grazing"
+      ],
+      "base": 1.0,
+      "text": "Graze a defeated foe's soul"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_5_deeper",
+    "tier": "deeper",
+    "name": "Shepherd - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Use a grazed soul's ability to Win a Fight\nHow: Win a fight - using soul in the fight",
+    "realization": "A Shepherd does not just do it. A Shepherd does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_used:soul_"
+      ],
+      "base": 1.0,
+      "text": "Use a grazed soul's ability to Win a Fight"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_5_core",
+    "tier": "core",
+    "name": "Shepherd - Core",
+    "hint": "What does it really mean to be a Shepherd? Look past the name. It has to do with your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Graze a Stronger Beyonder: Use Grazing - on someone stronger than you\nReversed - Release a grazed soul you could have kept: Use Soul Release",
+    "realization": "Now I understand what the name means. I am a Shepherd.",
+    "readings": [
+     {
+      "name": "Upright: Graze a Stronger Beyonder",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:grazing",
+         "stronger_than_me"
+        ],
+        "base": 1.0,
+        "text": "Graze a Stronger Beyonder"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Release a grazed soul you could have kept",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:soul_release"
+        ],
+        "base": 1.0,
+        "text": "Release a grazed soul you could have kept"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "hanged_man_4_surface",
+    "tier": "surface",
+    "name": "Black Knight - Surface",
+    "hint": "Do what the name Black Knight says, plainly. It has to do with your powers or how you win fights.",
+    "rule": "Fight with grazed souls or darkness\nHow: Use Black Armor, Shadow Of Depravation or Commandeering Shadows  OR  Win a fight - using soul or shadow in the fight",
+    "realization": "So that is what a Black Knight does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:black_armor|shadow_of_depravation|commandeering_shadows"
+      ],
+      "base": 1.0,
+      "text": "Fight with grazed souls or darkness"
+     },
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_used:soul_|shadow"
+      ],
+      "base": 1.0,
+      "text": "Fight with grazed souls or darkness"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_4_deeper",
+    "tier": "deeper",
+    "name": "Black Knight - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Grazed souls deal half the damage in a Fight you Win\nHow: Win a fight - with your allies, summons or marionettes dealing at least 50% of the damage",
+    "realization": "A Black Knight does not just do it. A Black Knight does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_owned_share:0.5"
+      ],
+      "base": 1.0,
+      "text": "Grazed souls deal half the damage in a Fight you Win"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_4_core",
+    "tier": "core",
+    "name": "Black Knight - Core",
+    "hint": "What does it really mean to be a Black Knight? Look past the name. It has to do with how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Keep every Ally and Subject alive through a raid or siege: Win a fight - against a raider, killing at least 5, in a settlement\nReversed - Win a Fight Alone against 10+ enemies: Win a fight - with nobody (no player, ally or villager) within 32 blocks, against at least 10 enemies",
+    "realization": "Now I understand what the name means. I am a Black Knight.",
+    "readings": [
+     {
+      "name": "Upright: Keep every Ally and Subject alive through a raid or siege",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_target:raider",
+         "fight_kills:5",
+         "in_settlement"
+        ],
+        "base": 1.0,
+        "text": "Keep every Ally and Subject alive through a raid or siege"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Win a Fight Alone against 10+ enemies",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "alone",
+         "fight_enemies:10"
+        ],
+        "base": 1.0,
+        "text": "Win a Fight Alone against 10+ enemies"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "hanged_man_3_surface",
+    "tier": "surface",
+    "name": "Trinity Templar - Surface",
+    "hint": "Do what the name Trinity Templar says, plainly. It has to do with your powers.",
+    "rule": "Use your three aspects\nHow: Use Trinity",
+    "realization": "So that is what a Trinity Templar does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:trinity"
+      ],
+      "base": 1.0,
+      "text": "Use your three aspects"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_3_deeper",
+    "tier": "deeper",
+    "name": "Trinity Templar - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Use all three aspects within one Fight and Win\nHow: Win a fight - using at least 3 different abilities, using trinity in the fight",
+    "realization": "A Trinity Templar does not just do it. A Trinity Templar does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_abilities:3",
+       "fight_used:trinity"
+      ],
+      "base": 1.0,
+      "text": "Use all three aspects within one Fight and Win"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_3_core",
+    "tier": "core",
+    "name": "Trinity Templar - Core",
+    "hint": "What does it really mean to be a Trinity Templar? Look past the name. It has to do with how you win fights or how you kill.",
+    "rule": "Either reading counts until you realize it.\nUpright - Defend a church, temple or cathedral structure from attackers: Win a fight - inside a church\nReversed - Profane one: defeat its guardians: Kill an iron golem or a Beyonder NPC - inside a church",
+    "realization": "Now I understand what the name means. I am a Trinity Templar.",
+    "readings": [
+     {
+      "name": "Upright: Defend a church, temple or cathedral structure from attackers",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "in_church"
+        ],
+        "base": 1.0,
+        "text": "Defend a church, temple or cathedral structure from attackers"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Profane one: defeat its guardians",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "in_church",
+         "target:golem|beyonder_npc"
+        ],
+        "base": 1.0,
+        "text": "Profane one: defeat its guardians"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "hanged_man_2_surface",
+    "tier": "surface",
+    "name": "Profane Presbyter - Surface",
+    "hint": "Do what the name Profane Presbyter says, plainly. It has to do with your powers.",
+    "rule": "Corrupt or degenerate a target\nHow: Use Profane or Spiritual Cull",
+    "realization": "So that is what a Profane Presbyter does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:profane|spiritual_cull"
+      ],
+      "base": 1.0,
+      "text": "Corrupt or degenerate a target"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_2_deeper",
+    "tier": "deeper",
+    "name": "Profane Presbyter - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Twisted creatures you made kill an enemy\nHow: Kill something - through something you summoned or that you created or control",
+    "realization": "A Profane Presbyter does not just do it. A Profane Presbyter does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "tag:by_summon|owned"
+      ],
+      "base": 1.0,
+      "text": "Twisted creatures you made kill an enemy"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_2_core",
+    "tier": "core",
+    "name": "Profane Presbyter - Core",
+    "hint": "What does it really mean to be a Profane Presbyter? Look past the name. It has to do with where and how you spend your time or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Gather 5 followers (corrupted Subjects or Beyonder NPCs) who fight for you: Keep a creature you control within 16 blocks for 60 s\nReversed - Corrupt a Subject, then cure it: Use Spiritual Cull or Profane - the target is a Beyonder, a hostile Beyonder NPC or a player",
+    "realization": "Now I understand what the name means. I am a Profane Presbyter.",
+    "readings": [
+     {
+      "name": "Upright: Gather 5 followers (corrupted Subjects or Beyonder NPCs) who fight for you",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:owned_near:1200"
+        ],
+        "base": 1.0,
+        "text": "Gather 5 followers (corrupted Subjects or Beyonder NPCs) who fight for you"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Corrupt a Subject, then cure it",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:spiritual_cull|profane",
+         "target:beyonder|hostile_npc|player"
+        ],
+        "base": 1.0,
+        "text": "Corrupt a Subject, then cure it"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "hanged_man_1_surface",
+    "tier": "surface",
+    "name": "Dark Angel - Surface",
+    "hint": "Do what the name Dark Angel says, plainly. It has to do with your powers.",
+    "rule": "Command darkness and fallen things\nHow: Use Shadow World, Ocean Of Darkness or Betrayal",
+    "realization": "So that is what a Dark Angel does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:shadow_world|ocean_of_darkness|betrayal"
+      ],
+      "base": 1.0,
+      "text": "Command darkness and fallen things"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_1_deeper",
+    "tier": "deeper",
+    "name": "Dark Angel - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with where and how you spend your time.",
+    "rule": "Shroud a Settlement in your influence for a night\nHow: Stay in darkness (light 4 or less) for 10 min - in a settlement",
+    "realization": "A Dark Angel does not just do it. A Dark Angel does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:in_darkness:12000",
+       "in_settlement"
+      ],
+      "base": 1.0,
+      "text": "Shroud a Settlement in your influence for a night"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_1_hold",
+    "tier": "hold",
+    "name": "Dark Angel - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Dark Angel from becoming only the role? It has to do with everyday deeds.",
+    "rule": "hear a whisper and don't follow it\nHow: Ignore a whisper or refuse a whisper",
+    "realization": "I hold the Dark Angel. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:whisper_ignored|whisper_refused"
+      ],
+      "base": 1.0,
+      "text": "hear a whisper and don't follow it"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "hanged_man_0_surface",
+    "tier": "surface",
+    "name": "Hanged Man - Surface",
+    "hint": "Do what the name Hanged Man says, plainly. It has to do with your powers.",
+    "rule": "Take on a sacrifice\nHow: Use Sacrifice or Sin Bearing",
+    "realization": "So that is what a Hanged Man does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:sacrifice|sin_bearing"
+      ],
+      "base": 1.0,
+      "text": "Take on a sacrifice"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_0_deeper",
+    "tier": "deeper",
+    "name": "Hanged Man - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Take damage meant for an Ally (redirect ability)\nHow: Take a hit from a mob that was attacking someone else - the target is an ally (teammate, tamed or summoned creature)",
+    "realization": "A Hanged Man does not just do it. A Hanged Man does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:took_hit_for",
+       "target:ally"
+      ],
+      "base": 1.0,
+      "text": "Take damage meant for an Ally (redirect ability)"
+     }
+    ]
+   },
+   {
+    "id": "hanged_man_0_hold",
+    "tier": "hold",
+    "name": "Hanged Man - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Hanged Man from becoming only the role? It has to do with everyday deeds.",
+    "rule": "refuse a sacrifice the game offers you\nHow: Refuse the offered sacrifice",
+    "realization": "I hold the Hanged Man. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:sacrifice_refused"
+      ],
+      "base": 1.0,
+      "text": "refuse a sacrifice the game offers you"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "event",
+   "when": [
+    "event:gift",
+    "tag:rare_food",
+    "target:ally|subject"
+   ],
+   "base": 1.0,
+   "text": "drop a rare food item (golden food, cake) for an Ally or Subject instead of eating it."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "I'm so hungry. Not for food.",
+   "Listen. Can you hear it? It knows your name.",
+   "A little blood is a small price.",
+   "The shadows are warm tonight.",
+   "Someone has to carry it. Why not me?"
+  ],
+  "effect": "hunger"
+ }
+}

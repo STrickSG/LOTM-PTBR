@@ -1,0 +1,22 @@
+{
+  "type": "evil_sect",
+  "pathways": [
+    "demoness"
+  ],
+  "structures": [],
+  "enemies": [
+    "#orthodox_church",
+    "psychology_alchemists",
+    "iron_and_blood_cross_order"
+  ],
+  "allies": [
+    "blood_sanctify_sect"
+  ],
+  "head_trial": {
+    "target": "psychology_alchemists",
+    "pathway": "visionary",
+    "strongest": 3,
+    "weakest": 4,
+    "count": 2
+  }
+}

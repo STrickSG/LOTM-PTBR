@@ -28,6 +28,7 @@ public class SinBearingAbility extends ToggleAbility {
     public SinBearingAbility(String id) {
         super(id, "shadow");
         hasOptimalDistance = false;
+        canBeImitated = false;
     }
 
     @Override

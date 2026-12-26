@@ -7,6 +7,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public record  RitualRecipe(
@@ -38,7 +39,7 @@ public record  RitualRecipe(
 
     /** Compara sem maiúsculas, acentos, vírgulas e pontos */
     private static List<String> normalized(List<String> lines) {
-        return lines.stream().map(s -> java.text.Normalizer.normalize(s.toLowerCase().strip(), java.text.Normalizer.Form.NFD)
+        return lines.stream().map(s -> java.text.Normalizer.normalize(s.toLowerCase(Locale.ROOT).strip(), java.text.Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "").replace(",", "").replace(".", "").replaceAll("\\s+", " ")).toList();
     }
 

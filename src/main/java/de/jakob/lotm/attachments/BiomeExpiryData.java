@@ -31,6 +31,7 @@ public class BiomeExpiryData extends SavedData {
     private record Entry(long expireAt, List<String> palette, int[] cells) {}
 
     private final Map<ChunkPos, Entry> expiries = new HashMap<>();
+    private final Set<ChunkPos> resend = new LinkedHashSet<>();
 
     public static final SavedData.Factory<BiomeExpiryData> FACTORY =
             new SavedData.Factory<>(BiomeExpiryData::new, BiomeExpiryData::load, null);
@@ -57,7 +58,7 @@ public class BiomeExpiryData extends SavedData {
             changed.add(chunk);
         }
         if (!changed.isEmpty()) {
-            level.getChunkSource().chunkMap.resendBiomesForChunks(changed);
+            queue(changed);
             setDirty();
         }
         return changed.size();
@@ -67,10 +68,25 @@ public class BiomeExpiryData extends SavedData {
         if (entry == null) return;
         List<ChunkAccess> changed = new ArrayList<>();
         restore(level, pos, entry, changed);
-        level.getChunkSource().chunkMap.resendBiomesForChunks(changed);
+        queue(changed);
         setDirty();
     }
+    private void queue(List<ChunkAccess> changed) {
+        for (ChunkAccess chunk : changed) resend.add(chunk.getPos());
+    }
+    private void resend(ServerLevel level) {
+        List<ChunkAccess> batch = new ArrayList<>();
+        Iterator<ChunkPos> iterator = resend.iterator();
+        while (iterator.hasNext() && batch.size() < 6) {
+            ChunkPos pos = iterator.next();
+            iterator.remove();
+            LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
+            if (chunk != null) batch.add(chunk);
+        }
+        if (!batch.isEmpty()) level.getChunkSource().chunkMap.resendBiomesForChunks(batch);
+    }
     public void tick(ServerLevel level) {
+        if (!resend.isEmpty()) resend(level);
         if (expiries.isEmpty() || level.getGameTime() % CHECK_INTERVAL_TICKS != 0) return;
         long now = level.getGameTime();
         List<ChunkPos> due = new ArrayList<>();
@@ -80,7 +96,7 @@ public class BiomeExpiryData extends SavedData {
         if (due.isEmpty()) return;
         List<ChunkAccess> changed = new ArrayList<>();
         for (ChunkPos pos : due) restore(level, pos, expiries.remove(pos), changed);
-        level.getChunkSource().chunkMap.resendBiomesForChunks(changed);
+        queue(changed);
         setDirty();
     }
     private static Entry capture(LevelChunk chunk, long expireAt) {

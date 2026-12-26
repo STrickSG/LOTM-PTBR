@@ -22,12 +22,12 @@ public class SpaceTearingAbility extends Ability {
         canBeShared = false;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(22500f, 12000f, 7500f, 5000f));
+        dynamicSpirituality = new LinkedList<>(List.of(6750f, 3600f, 2250f, 1500f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(3, 5, 7, 10));
 
-        baseDamage = 2.5f;
+        baseDamage = 25.6f;
     }
 
     @Override
@@ -37,7 +37,7 @@ public class SpaceTearingAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 1500;
+        return 450;
     }
 
     @Override

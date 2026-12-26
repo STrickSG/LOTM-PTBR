@@ -10,13 +10,14 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class UndeadIgnoranceAbility extends PassiveAbility {
 
-    public static final HashSet<LivingEntity> ignoredByUndead = new HashSet<>();
+    public static final Set<LivingEntity> ignoredByUndead = ConcurrentHashMap.newKeySet();
 
     public UndeadIgnoranceAbility(String id) {
         super(id);
@@ -29,7 +30,9 @@ public class UndeadIgnoranceAbility extends PassiveAbility {
 
     @Override
     public void tick(Level level, LivingEntity entity) {
-        ignoredByUndead.removeIf(e -> !this.shouldApplyTo(e));
+        if (entity.tickCount % 20 == 0) {
+            ignoredByUndead.removeIf(e -> e.isRemoved() || !this.shouldApplyTo(e));
+        }
         ignoredByUndead.add(entity);
     }
 

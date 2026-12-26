@@ -1,5 +1,6 @@
 package de.jakob.lotm.beyonders.corruption;
 
+import java.util.Locale;
 
 public enum CorruptionTier {
     NONE(0),
@@ -37,7 +38,7 @@ public enum CorruptionTier {
     }
 
     public String translationKey() {
-        return "lotm.corruption.tier." + name().toLowerCase();
+        return "lotm.corruption.tier." + name().toLowerCase(Locale.ROOT);
     }
 
     public static CorruptionTier fromLevel(int level) {

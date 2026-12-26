@@ -10,6 +10,7 @@ import de.jakob.lotm.beyonders.abilities.core.AbilityUseEvent;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.FearResistanceAbility;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.FearAuraDelayPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -70,6 +71,7 @@ public class FearAuraAbility extends ToggleAbility {
         canBeCopied = false;
         canBeUsedInArtifact = true;
         canBeShared = false;
+        canBeImitated = false;
         tickRate = TICK_RATE;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(150f, 100f, 50f));
@@ -127,7 +129,7 @@ public class FearAuraAbility extends ToggleAbility {
             if (isImmune(entity, e, casterSeq)) continue;
             if (hasMoraleProtection(serverLevel, e, casterSeq)) continue;
             int targetSeq = BeyonderData.isBeyonder(e) ? BeyonderData.getSequence(e) : 10;
-            int delay = Math.min(MAX_DELAY_TICKS, BASE_DELAY_TICKS + DELAY_PER_SEQ_GAP * (targetSeq - casterSeq - 1));
+            int delay = FearResistanceAbility.duration(e, Math.min(MAX_DELAY_TICKS, BASE_DELAY_TICKS + DELAY_PER_SEQ_GAP * (targetSeq - casterSeq - 1)));
             // Ability input delay
             affected.merge(e.getUUID(), new Affect(delay, expireAt), (a, b) -> a.delay() >= b.delay() ? new Affect(a.delay(), expireAt) : b);
             if (e instanceof ServerPlayer sp) {
@@ -137,8 +139,8 @@ public class FearAuraAbility extends ToggleAbility {
             }
             boolean looking = AbilityUtil.getTargetEntity(e, LOOK_RANGE, 5f, true) == entity;
             if (looking) {
-                e.addEffect(new MobEffectInstance(ModEffects.FEAR, FEAR_TICKS, 5, false, false, false));
-                e.getData(ModAttachments.SANITY_COMPONENT.get()).decreaseSanityWithSequenceDifference(SANITY_PER_CHECK * multiplier(entity), e, targetSeq, casterSeq);
+                e.addEffect(FearResistanceAbility.weaken(e, new MobEffectInstance(ModEffects.FEAR, FEAR_TICKS, 5, false, false, false)));
+                e.getData(ModAttachments.SANITY_COMPONENT.get()).decreaseSanityWithSequenceDifference(SANITY_PER_CHECK * multiplier(entity) * FearResistanceAbility.factor(e), e, targetSeq, casterSeq);
             }
         }
 

@@ -10,9 +10,8 @@ import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
-import de.jakob.lotm.beyonders.acting.ActingHelper;
-import de.jakob.lotm.beyonders.acting.ActingTask;
-import de.jakob.lotm.beyonders.acting.ActingTaskRegistry;
+import de.jakob.lotm.beyonders.abilities.hermit.HermitUtil;
+import de.jakob.lotm.beyonders.acting.method.client.ClientActingState;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.handlers.ClientHandler;
@@ -33,6 +32,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -46,6 +48,7 @@ import de.jakob.lotm.gamerule.ClientGameruleCache;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -177,6 +180,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private boolean showQuests = false;
 
     private boolean showActing = false;
+    private int actingScrollOffset = 0;
+    private int maxActingScroll = 0;
+    private int actingListTop = 0;
 
     private boolean showAllies = false;
     private boolean showAnchors = false;
@@ -186,9 +192,13 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private boolean showWounds = false;
     private final WoundsTabPanel woundsPanel = new WoundsTabPanel();
     private final CorruptionTabPanel corruptionPanel = new CorruptionTabPanel();
+    private boolean showCodex = false;
+    private final CodexTabPanel codexPanel = new CodexTabPanel();
+    private boolean showFaction = false;
+    private final FactionTabPanel factionPanel = new FactionTabPanel();
     private float displayCorruption = 0f;
 
-    private enum SidePanel {ABILITIES, QUESTS, ACTING, ALLIES, CORRUPTION, WOUNDS, ANCHORS, CHARACTERISTICS}
+    private enum SidePanel {ABILITIES, QUESTS, ACTING, ALLIES, CORRUPTION, WOUNDS, ANCHORS, CHARACTERISTICS, CODEX, FACTION}
 
     private enum Tab {
         ABILITY_WHEEL,
@@ -219,6 +229,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private final List<Integer> abilityBarSubIndexes = new ArrayList<>();
     private final List<String> sharedWheelSlots = new ArrayList<>();
     private int abilityWheelIndex;
+    private int abilityBarPage;
     private int abilityWheelCount = 1;
     private int draggedFromSharedWheelIndex = -1;
     private int draggedFromSharedPoolIndex = -1;
@@ -236,10 +247,11 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private static final int ABILITIES_PANEL_HEIGHT = 115;
     private static final int ABILITY_WHEEL_HEIGHT = 100;
     // Ability bar: 2 rows x 5 columns (the old single row overlapped its own icons)
-    private static final int BAR_COLS = 6;
-    private static final int BAR_CELL_W = 18;
-    private static final int BAR_CELL_H = 28;
+    private static final int BAR_COLS = 5;
+    private static final int BAR_CELL_W = 22;
+    private static final int BAR_CELL_H = 18;
     private static final int ABILITY_BAR_HEIGHT = 100;
+    private static final int BAR_PAGE_SLOTS = 20;
     private static final int ABILITY_ICON_SIZE = 16;
     private static final int ABILITY_WHEEL_MAX = 24;
     private static final int ABILITY_BAR_MAX = AbilityBarHelper.MAX_SLOTS;
@@ -254,9 +266,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private static final int ACTIVE_QUEST_HEIGHT = 140;
     private static final int QUEST_ITEM_SIZE = 16;
 
-    private static final int ACTING_PANEL_WIDTH = 140;
-    private static final int ACTING_PANEL_HEIGHT = 120;
-    private static final int MISSED_PANEL_HEIGHT = 110;
+    private static final int ACTING_PANEL_WIDTH = 170;
+    private static final int ACTING_PANEL_HEIGHT = 190;
 
     private static final int ALLY_PANEL_WIDTH = 140;
     private static final int ALLY_PANEL_HEIGHT = 200;
@@ -645,12 +656,53 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         this.abilityBarIsCopied.clear();
         for (String id : abilityIds) {
             AbilityId parsed = AbilityId.parse(id);
-            Ability ability = LOTMCraft.abilityHandler.getById(parsed.baseId());
-            if (ability != null) {
-                this.abilityBarSlots.add(ability);
-                this.abilityBarSubIndexes.add(parsed.subIndex());
-                this.abilityBarIsCopied.add(parsed.copied());
-            }
+            Ability ability = id.isEmpty() ? null : LOTMCraft.abilityHandler.getById(parsed.baseId());
+            this.abilityBarSlots.add(ability);
+            this.abilityBarSubIndexes.add(ability != null ? parsed.subIndex() : 0);
+            this.abilityBarIsCopied.add(ability != null && parsed.copied());
+        }
+        trimBar();
+    }
+
+    private void placeBar(int slot, Ability ability, int subIndex, boolean copied) {
+        while (abilityBarSlots.size() <= slot) {
+            abilityBarSlots.add(null);
+            abilityBarSubIndexes.add(0);
+            abilityBarIsCopied.add(false);
+        }
+        abilityBarSlots.set(slot, ability);
+        abilityBarSubIndexes.set(slot, subIndex);
+        abilityBarIsCopied.set(slot, copied);
+        trimBar();
+    }
+
+    private void clearBar(int slot) {
+        if (slot < 0 || slot >= abilityBarSlots.size()) return;
+        abilityBarSlots.set(slot, null);
+        abilityBarSubIndexes.set(slot, 0);
+        abilityBarIsCopied.set(slot, false);
+        trimBar();
+    }
+
+    private void swapBar(int from, int to) {
+        if (from < 0 || from >= abilityBarSlots.size()) return;
+        Ability ability = abilityBarSlots.get(from);
+        int subIndex = abilityBarSubIndexes.get(from);
+        boolean copied = abilityBarIsCopied.get(from);
+        boolean filled = to < abilityBarSlots.size() && abilityBarSlots.get(to) != null;
+        if (filled) {
+            placeBar(from, abilityBarSlots.get(to), abilityBarSubIndexes.get(to), abilityBarIsCopied.get(to));
+        } else {
+            clearBar(from);
+        }
+        placeBar(to, ability, subIndex, copied);
+    }
+
+    private void trimBar() {
+        for (int last = abilityBarSlots.size() - 1; last >= 0 && abilityBarSlots.get(last) == null; last--) {
+            abilityBarSlots.remove(last);
+            abilityBarSubIndexes.remove(last);
+            abilityBarIsCopied.remove(last);
         }
     }
 
@@ -665,7 +717,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     private ArrayList<String> barSlotsToIdList() {
         ArrayList<String> ids = new ArrayList<>();
         for (int i = 0; i < abilityBarSlots.size(); i++) {
-            ids.add(AbilityId.of(abilityBarSlots.get(i), abilityBarSubIndexes.get(i), abilityBarIsCopied.get(i)).toString());
+            ids.add(abilityBarSlots.get(i) == null
+                    ? ""
+                    : AbilityId.of(abilityBarSlots.get(i), abilityBarSubIndexes.get(i), abilityBarIsCopied.get(i)).toString());
         }
         return ids;
     }
@@ -705,16 +759,9 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         sharedWheelSlots.clear();
         sharedWheelSlots.addAll(AbilityWheelClientData.getSharedWheelAbilities());
 
-        for (int i = 0; i < KEYBIND_LABELS.length && i < LOTMCraft.useAbilityBarKeys.length; i++) {
-            KeyMapping keyMapping = LOTMCraft.useAbilityBarKeys[i];
-            // slots 10-18 share the number keys with 1-9 but need a modifier, so show it ("^1" = Ctrl+1)
-            String modifier = switch (keyMapping.getKeyModifier()) {
-                case CONTROL -> "^";
-                case SHIFT -> "S";
-                case ALT -> "A";
-                default -> "";
-            };
-            KEYBIND_LABELS[i] = modifier + keyMapping.getKey().getDisplayName().getString();
+        for (int i = 0; i < KEYBIND_LABELS.length; i++) {
+            KeyMapping key = LOTMCraft.castSlotKeys[i % LOTMCraft.castSlotKeys.length];
+            KEYBIND_LABELS[i] = key == null ? String.valueOf(i % LOTMCraft.castSlotKeys.length + 1) : key.getTranslatedKeyMessage().getString();
         }
 
         int panelX = this.leftPos + this.imageWidth + 5;
@@ -753,6 +800,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             case WOUNDS -> showWounds;
             case ANCHORS -> showAnchors;
             case CHARACTERISTICS -> showCharacteristics;
+            case CODEX -> showCodex;
+            case FACTION -> showFaction;
         };
 
         showAbilities = false;
@@ -763,6 +812,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         showWounds = false;
         showAnchors = false;
         showCharacteristics = false;
+        showCodex = false;
+        showFaction = false;
         allyNameInput.setFocused(false);
 
         if (!wasOpen) {
@@ -775,9 +826,16 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 case WOUNDS -> showWounds = true;
                 case ANCHORS -> showAnchors = true;
                 case CHARACTERISTICS -> showCharacteristics = true;
+                case CODEX -> showCodex = true;
+                case FACTION -> showFaction = true;
             }
         }
         updateButtonPositions();
+    }
+
+    private boolean isWhiteTower() {
+        return this.minecraft != null && this.minecraft.player != null
+                && "white_tower".equals(ClientBeyonderCache.getPathway(this.minecraft.player.getUUID()));
     }
 
     private void addSideTab(String label, ResourceLocation icon, int yOffset, boolean selected, Button.OnPress press) {
@@ -790,20 +848,48 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         this.addRenderableWidget(b);
     }
 
+    private int openDrawerWidth() {
+        if (showAbilities) return ABILITIES_PANEL_WIDTH;
+        if (showQuests) return QUESTS_PANEL_WIDTH;
+        if (showActing) return ACTING_PANEL_WIDTH;
+        if (showAllies) return ALLY_PANEL_WIDTH;
+        if (showCorruption) return CorruptionTabPanel.WIDTH;
+        if (showWounds) return WoundsTabPanel.WIDTH;
+        if (showAnchors) return ACTING_PANEL_WIDTH;
+        if (showCharacteristics) return characteristicsPanelWidth();
+        if (showCodex) return CodexTabPanel.WIDTH;
+        return showFaction ? FactionTabPanel.WIDTH : 0;
+    }
+
+    private void fitOpenDrawer() {
+        // centraliza tudo (abas + moldura + painéis), como no nosso init(); a 1.14.1 centralizava só a moldura
+        int centered = (this.width - (CONTENT_LEFT + CONTENT_RIGHT)) / 2 + CONTENT_LEFT;
+        int drawer = openDrawerWidth();
+        int left = centered;
+        if (drawer > 0) {
+            int maxLeft = this.width - 4 - drawer - 5 - this.imageWidth;
+            int minLeft = 84;
+            left = Math.max(Math.min(centered, maxLeft), Math.min(minLeft, centered));
+        }
+        this.leftPos = left;
+    }
+
     private void updateButtonPositions() {
         this.clearWidgets();
         allyWidgets.clear();
         allyWidgetSignature = null;
+        fitOpenDrawer();
 
         int baseLeftPos = this.leftPos;
 
+        allyNameInput.setX(this.leftPos + this.imageWidth + 10);
         this.addRenderableWidget(allyNameInput);
         allyNameInput.setVisible(showAllies);
         allyNameInput.setEditable(showAllies);
 
         addSideTab(de.jakob.lotm.util.LotmText.t("lotmcraft.introspect.tab.abilities", "Abilities"), ICON_ABILITIES, 10, showAbilities, b -> togglePanel(SidePanel.ABILITIES));
         addSideTab(de.jakob.lotm.util.LotmText.t("lotmcraft.introspect.tab.quests", "Quests"), ICON_QUESTS, 35, showQuests, b -> togglePanel(SidePanel.QUESTS));
-        addSideTab(de.jakob.lotm.util.LotmText.t("lotmcraft.introspect.tab.acting", "Acting"), ICON_ACTING, 60, showActing, b -> togglePanel(SidePanel.ACTING));
+        addSideTab(de.jakob.lotm.util.LotmText.t("lotmcraft.introspect.tab.acting", "Role Journal"), ICON_ACTING, 60, showActing, b -> togglePanel(SidePanel.ACTING));
         addSideTab(de.jakob.lotm.util.LotmText.t("lotmcraft.introspect.tab.corruption", "Corruption"), ICON_CORRUPTION, 85, showCorruption, b -> togglePanel(SidePanel.CORRUPTION));
         // a nossa aba: as características do corpo e a Unicidade
         addSideTab(Component.translatable("lotm.characteristics").getString(), ICON_CHARACTERISTICS, 110, showCharacteristics, b -> togglePanel(SidePanel.CHARACTERISTICS));
@@ -847,6 +933,22 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         // Âncoras (fiéis): só quem pode ter fiéis, Sequência 3 ou maior
         if (menu.getSequence() <= de.jakob.lotm.addons.rituals.Believers.MAX_SEQUENCE) {
             addSideTab(de.jakob.lotm.util.LotmText.t("lotmcraft.introspect.tab.anchors", "Anchors"), ICON_ANCHORS, 185, showAnchors, b -> togglePanel(SidePanel.ANCHORS));
+        }
+        // abas da 1.14.1 (Facção, Códex): nos primeiros espaços livres depois das nossas
+        // (Sequência < 4: Honorífico 210, Apoteose 235, alavanca 260; senão 185/210 ficam livres)
+        boolean apotheosisShown = ClientUniquenessCache.hasUniqueness() && menu.getSequence() == 1;
+        int[] extraTabSlots = menu.getSequence() < 4
+                ? (apotheosisShown ? new int[]{285, 310} : new int[]{235, 285})
+                : new int[]{185, 210};
+        int extraTab = 0;
+        if (FactionTabPanel.available()) {
+            addSideTab("Faction", ICON_ALLIES, extraTabSlots[extraTab++], showFaction, b -> togglePanel(SidePanel.FACTION));
+        } else {
+            showFaction = false;
+        }
+
+        if (isWhiteTower()) {
+            addSideTab("Codex", ICON_QUESTS, extraTabSlots[extraTab++], showCodex, b -> togglePanel(SidePanel.CODEX));
         }
 
         if (showAbilities) {
@@ -962,9 +1064,13 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
         if (currentTab == Tab.ABILITY_WHEEL) {
             clearButtonY = this.topPos + 15 + ABILITIES_PANEL_HEIGHT + 5 + ABILITY_WHEEL_HEIGHT + 5;
-            addWheelSwitchButtons(clearButtonX, clearButtonY);
-            this.addRenderableWidget(new BrassButton(clearButtonX, clearButtonY + 22, ABILITIES_PANEL_WIDTH, 20,
-                    Component.translatableWithFallback("lotmcraft.text.clear_wheel", "Clear Wheel").withStyle(ChatFormatting.RED), null,
+            boolean compact = clearButtonY + 42 > this.height;
+            addWheelSwitchButtons(clearButtonX, clearButtonY, compact ? 100 : ABILITIES_PANEL_WIDTH);
+            this.addRenderableWidget(new BrassButton(
+                    compact ? clearButtonX + ABILITIES_PANEL_WIDTH - 18 : clearButtonX,
+                    compact ? clearButtonY : clearButtonY + 22,
+                    compact ? 18 : ABILITIES_PANEL_WIDTH, 20,
+                    (compact ? Component.literal("X") : Component.translatableWithFallback("lotmcraft.text.clear_wheel", "Clear Wheel")).withStyle(ChatFormatting.RED), null,
                     button -> {
                         abilityWheelSlots.clear();
                         abilityWheelSubIndexes.clear();
@@ -973,7 +1079,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                     }));
         } else if (currentTab == Tab.ABILITY_BAR) {
             clearButtonY = this.topPos + 15 + ABILITIES_PANEL_HEIGHT + 5 + ABILITY_BAR_HEIGHT + 5;
-            this.addRenderableWidget(new BrassButton(clearButtonX, clearButtonY, ABILITIES_PANEL_WIDTH, 20,
+            boolean compact = clearButtonY + 42 > this.height;
+            this.addRenderableWidget(new BrassButton(clearButtonX, clearButtonY, compact ? 64 : ABILITIES_PANEL_WIDTH, 20,
                     Component.translatableWithFallback("lotmcraft.text.clear_bar", "Clear Bar").withStyle(ChatFormatting.RED), null,
                     button -> {
                         abilityBarSlots.clear();
@@ -981,11 +1088,19 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                         abilityBarIsCopied.clear();
                         PacketHandler.sendToServer(new SyncAbilityBarAbilitiesPacket(new ArrayList<>()));
                     }));
+            int sizeY = compact ? clearButtonY : clearButtonY + 22;
+            int sizeW = compact ? 26 : 59;
+            this.addRenderableWidget(new BrassButton(compact ? clearButtonX + ABILITIES_PANEL_WIDTH - 54 : clearButtonX, sizeY, sizeW, 20,
+                    Component.literal(compact ? "-5" : "- 5"), null,
+                    button -> resizeBar(barSize() - 5)));
+            this.addRenderableWidget(new BrassButton(clearButtonX + ABILITIES_PANEL_WIDTH - sizeW, sizeY, sizeW, 20,
+                    Component.literal(compact ? "+5" : "+ 5"), null,
+                    button -> resizeBar(barSize() + 5)));
         }
         // Copied tabs: clear button for the wheel drop zone
         else if (isCopiedTab(currentTab)) {
             clearButtonY = this.topPos + 15 + COPIED_PANEL_HEIGHT + 5 + ABILITY_WHEEL_HEIGHT + 5;
-            addWheelSwitchButtons(clearButtonX, clearButtonY);
+            addWheelSwitchButtons(clearButtonX, clearButtonY, ABILITIES_PANEL_WIDTH);
             clearButtonY += 22;
             this.addRenderableWidget(new BrassButton(clearButtonX, clearButtonY, ABILITIES_PANEL_WIDTH / 2 - 1, 20,
                     Component.translatableWithFallback("lotmcraft.text.clear_wheel", "Clear Wheel").withStyle(ChatFormatting.RED), null,
@@ -998,17 +1113,17 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
     }
 
-    private void addWheelSwitchButtons(int x, int y) {
+    private void addWheelSwitchButtons(int x, int y, int width) {
         int mini = 18;
-        this.addRenderableWidget(new BrassButton(x, y, ABILITIES_PANEL_WIDTH - mini * 2 - 4, 20,
+        this.addRenderableWidget(new BrassButton(x, y, width - mini * 2 - 4, 20,
                 Component.translatableWithFallback("lotmcraft.text.wheel_3", "Wheel %s/%s", String.valueOf((abilityWheelIndex + 1)), String.valueOf(abilityWheelCount)), null,
                 button -> PacketHandler.sendToServer(new SwitchAbilityWheelPacket(0))));
-        BrassButton remove = new BrassButton(x + ABILITIES_PANEL_WIDTH - mini * 2 - 2, y, mini, 20,
+        BrassButton remove = new BrassButton(x + width - mini * 2 - 2, y, mini, 20,
                 Component.literal("−").withStyle(ChatFormatting.RED), null,
                 button -> PacketHandler.sendToServer(new SwitchAbilityWheelPacket(2)));
         remove.active = abilityWheelCount > 1;
         this.addRenderableWidget(remove);
-        BrassButton add = new BrassButton(x + ABILITIES_PANEL_WIDTH - mini, y, mini, 20,
+        BrassButton add = new BrassButton(x + width - mini, y, mini, 20,
                 Component.literal("+"), null,
                 button -> PacketHandler.sendToServer(new SwitchAbilityWheelPacket(1)));
         add.active = abilityWheelCount < AbilityWheelComponent.MAX_WHEELS;
@@ -1042,6 +1157,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     }
 
     private int killCount = 0;
+    private int knowledgeX;
+    private int knowledgeW;
 
     public void updateKillCount(int killCount) {
         this.killCount = killCount;
@@ -1115,9 +1232,16 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         if (showWounds && ClientGameruleCache.isPermanentWoundsEnabled) {
             woundsPanel.render(guiGraphics, this.font, this.leftPos + this.imageWidth + 5, this.topPos, mouseX, mouseY);
         }
+        if (showFaction && FactionTabPanel.available()) {
+            factionPanel.render(guiGraphics, this.font, this.leftPos + this.imageWidth + 5, this.topPos, mouseX, mouseY);
+        }
+        if (showCodex && isWhiteTower()) {
+            codexPanel.render(guiGraphics, this.font, this.leftPos + this.imageWidth + 5, this.topPos, mouseX, mouseY);
+        }
 
         renderPassiveTooltip(guiGraphics, mouseX, mouseY);
         renderCorruptionMeterTooltip(guiGraphics, mouseX, mouseY);
+        renderKnowledgeTooltip(guiGraphics, mouseX, mouseY);
     }
 
     @Override
@@ -1148,7 +1272,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         if (showAbilities) renderAbilitiesPanel(guiGraphics, mouseX, mouseY);
         if (showActing) {
             renderActingPanel(guiGraphics);
-            renderMissedActingPanel(guiGraphics, this.topPos + ACTING_PANEL_HEIGHT + 5);
         }
         if (showAllies) renderAlliesPanel(guiGraphics);
         if (showAnchors) renderAnchorsPanel(guiGraphics);
@@ -1229,6 +1352,44 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
         drawCounter(g, x + PAD_X + TUBE_W + 4, y + TUBE_Y + 1, 30, 14,
                 (int) (Mth.clamp(progress, 0f, 1f) * 100) + "%", TEXT_NORMAL);
+
+        renderKnowledge(g, x, y);
+    }
+
+    private boolean showsKnowledge() {
+        return "hermit".equals(menu.getPathway()) && this.minecraft != null && this.minecraft.player != null;
+    }
+
+    private void renderKnowledge(GuiGraphics g, int x, int y) {
+        knowledgeW = 0;
+        if (!showsKnowledge()) return;
+        int knowledge = this.minecraft.player.getData(ModAttachments.HERMIT_COMPONENT).knowledge();
+        int cap = HermitUtil.knowledgeCap(menu.getSequence());
+        Component label = Component.translatable("lotm.hermit.knowledge.label");
+        String value = String.valueOf(knowledge);
+        int valueColor = knowledge >= cap ? TEXT_GOLD : 0xFFD2B8FF;
+        int lw = this.font.width(label);
+        int vw = this.font.width(value);
+        knowledgeW = lw + 4 + vw;
+        knowledgeX = x + PAD_X + CONTENT_W - knowledgeW;
+        g.drawString(this.font, label, knowledgeX, y + DIGEST_LABEL_Y, TEXT_HEADING, true);
+        g.drawString(this.font, value, knowledgeX + lw + 4, y + DIGEST_LABEL_Y, valueColor, true);
+    }
+
+    private void renderKnowledgeTooltip(GuiGraphics g, int mouseX, int mouseY) {
+        if (knowledgeW <= 0 || !showsKnowledge()) return;
+        int ty = this.topPos + DIGEST_LABEL_Y;
+        if (mouseX < knowledgeX || mouseX > knowledgeX + knowledgeW || mouseY < ty - 1 || mouseY > ty + this.font.lineHeight) return;
+        int knowledge = this.minecraft.player.getData(ModAttachments.HERMIT_COMPONENT).knowledge();
+        int cap = HermitUtil.knowledgeCap(menu.getSequence());
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.translatable("lotm.hermit.knowledge.label").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.BOLD));
+        lines.add(Component.translatable("lotm.hermit.knowledge.tooltip.amount", knowledge).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("lotm.hermit.knowledge.tooltip.cap", cap)
+                .withStyle(knowledge >= cap ? ChatFormatting.GOLD : ChatFormatting.GRAY));
+        lines.add(Component.translatable("lotm.hermit.knowledge.tooltip.power").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        lines.add(Component.translatable("lotm.hermit.knowledge.tooltip.gain").withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
+        g.renderComponentTooltip(this.font, lines, mouseX, mouseY);
     }
 
     private void renderSanity(GuiGraphics g, int x, int y, float t) {
@@ -1384,55 +1545,138 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     // -------------------------------------------------------------- Acting drawer
 
     private void renderActingPanel(GuiGraphics guiGraphics) {
-        int baseLeftPos = this.leftPos;
-        int panelX = baseLeftPos + this.imageWidth + 5;
+        int panelX = this.leftPos + this.imageWidth + 5;
         int panelY = this.topPos;
+        CompoundTag view = ClientActingState.view;
 
         drawDrawer(guiGraphics, panelX, panelY, ACTING_PANEL_WIDTH, ACTING_PANEL_HEIGHT);
-        heading(guiGraphics, Component.translatableWithFallback("lotmcraft.text.acting", "Acting"), panelX + 5, panelY + 5);
+        heading(guiGraphics, Component.translatableWithFallback("lotmcraft.text.acting", "Role Journal"), panelX + 5, panelY + 5);
         drawTitleRule(guiGraphics, panelX, panelY, ACTING_PANEL_WIDTH);
 
-        int listY = panelY + 15;
-        int listHeight = COMPLETED_QUESTS_HEIGHT - 20;
+        int x = panelX + 6;
+        int y = panelY + 17;
+        int w = ACTING_PANEL_WIDTH - 12;
+        int maxY = panelY + ACTING_PANEL_HEIGHT - 4;
 
-        List<ActingTask> actingRequirements = new ArrayList<>(ActingTaskRegistry.getTasksFor(menu.getPathway(), menu.getSequence()));
-        int skipLineAmount = 0;
-        int lineHeight = this.font.lineHeight + 2;
+        float immersion = view.getFloat("immersion");
+        guiGraphics.drawString(this.font, Component.literal("Immersion " + Math.round(immersion * 100) + "%"), x, y, TEXT_BODY, false);
+        y += this.font.lineHeight + 1;
+        guiGraphics.fill(x, y, x + w, y + 4, 0xFF2A2620);
+        int fillColor = immersion >= 0.95f ? 0xFFE34A4A : immersion >= 0.75f ? 0xFFE39A4A : immersion >= 0.5f ? 0xFFB98AE0 : 0xFF8A8AE0;
+        guiGraphics.fill(x, y, x + Math.round(w * Math.min(1f, immersion)), y + 4, fillColor);
+        for (float t : new float[]{0.5f, 0.75f, 0.95f}) {
+            int tx = x + Math.round(w * t);
+            guiGraphics.fill(tx, y - 1, tx + 1, y + 5, TEXT_BODY);
+        }
+        y += 7;
 
-        int startIndex = 0;
-        int endIndex = Math.min(actingRequirements.size(), startIndex + (listHeight / lineHeight));
+        if (view.contains("tierCap")) {
+            guiGraphics.drawString(this.font, Component.literal(view.getBoolean("hold")
+                    ? "Hold the band: 60-80%"
+                    : "Digestion cap: " + Math.round(view.getFloat("tierCap") * 100) + "%"), x, y, TEXT_DIM, false);
+            y += this.font.lineHeight + 3;
+        }
 
-        for (int i = startIndex; i < endIndex; i++) {
-            String questId = actingRequirements.get(i).getId();
-            MutableComponent actingName = getActingTaskName(questId);
-            if (!ActingHelper.isTriggerUnlocked(menu.getPathway(), menu.getSequence(), minecraft.player, questId)) {
-                actingName = actingName.withStyle(ChatFormatting.OBFUSCATED);
+        ListTag principles = view.getList("principles", Tag.TAG_COMPOUND);
+        if (principles.isEmpty()) {
+            Component none = Component.literal("No principles for this role").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
+            guiGraphics.drawString(this.font, none, panelX + (ACTING_PANEL_WIDTH - this.font.width(none)) / 2, y + 10, TEXT_DIM, false);
+            return;
+        }
+
+        int listTop = y;
+        actingListTop = listTop;
+        guiGraphics.enableScissor(x - 1, listTop, x + w + 1, maxY);
+        y = listTop - actingScrollOffset;
+        for (int i = 0; i < principles.size(); i++) {
+            CompoundTag pr = principles.getCompound(i);
+            y = renderPrinciple(guiGraphics, pr, x, y, w - 4, maxY);
+            y += 3;
+        }
+
+        ListTag anchors = view.getList("anchorsToday", Tag.TAG_STRING);
+        if (!anchors.isEmpty()) {
+            StringBuilder sb = new StringBuilder("Anchored today: ");
+            for (int i = 0; i < anchors.size(); i++) {
+                sb.append(i > 0 ? ", " : "").append(anchors.getString(i));
             }
-
-            if (actingName.getString().length() > 24) {
-                actingName = Component.literal(actingName.getString().substring(0, 21).strip() + "…");
+            for (String line : wrapText(sb.toString(), w - 4)) {
+                guiGraphics.drawString(this.font, line, x, y, 0xFF8FD694, false);
+                y += this.font.lineHeight;
             }
-            int textY = listY + (i - startIndex) * lineHeight + 5 + skipLineAmount * lineHeight;
-            guiGraphics.drawString(this.font, "- ", panelX + 5, textY, accentRgb() | 0xFF000000, false);
-            guiGraphics.drawString(this.font, actingName, panelX + 15, textY, TEXT_BODY, false);
+        }
+        guiGraphics.disableScissor();
 
-            if (!Component.translatable("lotm.acting." + questId + ".description").getString().equals("lotm.acting." + questId + ".description")) {
-                Component description = Component.translatable("lotm.acting." + questId + ".description");
-                List<String> wrappedDesc = wrapText(description.getString(), ACTING_PANEL_WIDTH - 20);
-                for (String line : wrappedDesc) {
-                    textY += this.font.lineHeight;
-                    guiGraphics.drawString(this.font, line, panelX + 15, textY, TEXT_DIM, false);
+        int content = y + actingScrollOffset - listTop;
+        int visible = maxY - listTop;
+        maxActingScroll = Math.max(0, content - visible);
+        if (actingScrollOffset > maxActingScroll) actingScrollOffset = maxActingScroll;
+        if (maxActingScroll > 0) {
+            int barH = Math.max(12, visible * visible / content);
+            int barY = listTop + (visible - barH) * actingScrollOffset / maxActingScroll;
+            guiGraphics.fill(x + w - 2, listTop, x + w, maxY, 0xFF2A2620);
+            guiGraphics.fill(x + w - 2, barY, x + w, barY + barH, 0xFF8A8070);
+        }
+    }
+
+    private int renderPrinciple(GuiGraphics g, CompoundTag pr, int x, int y, int w, int maxY) {
+        boolean realized = pr.getBoolean("realized");
+        String tier = pr.getString("tier");
+        String tierLabel = tier.isEmpty() ? "" : tier.charAt(0) + tier.substring(1).toLowerCase(Locale.ROOT);
+        int tierColor = switch (tier) {
+            case "SURFACE" -> 0xFF9FB8C8;
+            case "DEEPER" -> 0xFFB98AE0;
+            case "CORE" -> 0xFFE0B860;
+            default -> 0xFFE36C54;
+        };
+        g.drawString(this.font, tierLabel, x, y, tierColor, false);
+        int ev = pr.getInt("evidence");
+        for (int i = 0; i < 5; i++) {
+            int px = x + w - (5 - i) * 6;
+            g.fill(px, y + 2, px + 4, y + 6, i < ev ? tierColor : 0xFF3A352C);
+        }
+        y += this.font.lineHeight;
+
+        String name = realized ? pr.getString("name") : "???";
+        for (String line : wrapText(name, w)) {
+            g.drawString(this.font, line, x + 4, y, realized ? TEXT_BODY : TEXT_DIM, false);
+            y += this.font.lineHeight;
+        }
+
+        if (!pr.contains("rule")) {
+            for (String line : wrapText(pr.getString("hint"), w - 4)) {
+                g.drawString(this.font, Component.literal(line).withStyle(ChatFormatting.ITALIC), x + 4, y, TEXT_DIM, false);
+                y += this.font.lineHeight;
+            }
+        }
+
+        if (pr.contains("rule")) {
+            boolean first = true;
+            for (String para : pr.getString("rule").split("\n")) {
+                for (String line : wrapText((first ? "▸ " : "  ") + para, w - 4)) {
+                    g.drawString(this.font, line, x + 4, y, first ? TEXT_BODY : 0xFFC8BFA8, false);
+                    y += this.font.lineHeight;
                 }
-                skipLineAmount += wrappedDesc.size();
+                first = false;
             }
         }
 
-        if (actingRequirements.isEmpty()) {
-            Component noReqs = Component.translatableWithFallback("lotmcraft.text.no_acting_requirements_yet", "No acting requirements yet").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
-            int textWidth = this.font.width(noReqs);
-            guiGraphics.drawString(this.font, noReqs, panelX + (ACTING_PANEL_WIDTH - textWidth) / 2,
-                    panelY + ACTING_PANEL_HEIGHT / 2 - this.font.lineHeight / 2, TEXT_DIM, false);
+        if (realized && pr.contains("readings")) {
+            ListTag readings = pr.getList("readings", Tag.TAG_STRING);
+            int chosen = pr.getInt("reading");
+            String text = chosen < 0
+                    ? "Reading: not chosen (see chat)"
+                    : "Reading: " + (chosen == 0 ? "upright" : "reversed") + (pr.getBoolean("readingChanged") ? "" : " (can change once)");
+            if (chosen >= 0 && chosen < readings.size()) {
+                text = "Reading: " + readings.getString(chosen);
+            }
+            for (String line : wrapText(text, w - 4)) {
+                g.drawString(this.font, line, x + 4, y, 0xFFE0B860, false);
+                y += this.font.lineHeight;
+            }
         }
+
+        return y;
     }
 
     // -------------------------------------------------------------- Allies drawer
@@ -1648,19 +1892,25 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         g.pose().popPose();
     }
 
+    /** Larga só o bastante para o nome mais comprido não encolher (com um teto) */
+    private int characteristicsPanelWidth() {
+        String pathway = menu.getPathway();
+        int current = menu.getSequence();
+        int longest = 0;
+        for (int sq = 9; sq >= Math.max(1, current); sq--)
+            longest = Math.max(longest, this.font.width(sq + " · " + BeyonderData.getSequenceName(pathOf(sq, pathway), sq)));
+        for (ForeignChar f : foreignChars())
+            longest = Math.max(longest, this.font.width(f.seq() + " · " + BeyonderData.getSequenceName(f.pathway(), f.seq())));
+        return Math.max(ACTING_PANEL_WIDTH + 20, Math.min(ACTING_PANEL_WIDTH + 90, longest + 58));
+    }
+
     private void renderCharacteristicsPanel(GuiGraphics g) {
         int panelX = this.leftPos + this.imageWidth + 5;
         int panelY = this.topPos;
         String pathway = menu.getPathway();
         int current = menu.getSequence();
-        // larga só o bastante para o nome mais comprido não encolher (com um teto)
-        int longest = 0;
-        for (int sq = 9; sq >= Math.max(1, current); sq--)
-            longest = Math.max(longest, this.font.width(sq + " · " + BeyonderData.getSequenceName(pathOf(sq, pathway), sq)));
         java.util.List<ForeignChar> foreign = foreignChars();
-        for (ForeignChar f : foreign)
-            longest = Math.max(longest, this.font.width(f.seq() + " · " + BeyonderData.getSequenceName(f.pathway(), f.seq())));
-        int panelW = Math.max(ACTING_PANEL_WIDTH + 20, Math.min(ACTING_PANEL_WIDTH + 90, longest + 58));
+        int panelW = characteristicsPanelWidth();
         // nunca passa da borda da tela (os nomes compridos encolhem)
         panelW = Math.max(ACTING_PANEL_WIDTH, Math.min(panelW, this.width - panelX - 4));
         int[] stacks = this.minecraft != null && this.minecraft.player != null
@@ -1757,66 +2007,6 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         float daily = de.jakob.lotm.addons.corruption.Corruption.dailyGrowth(current, stacks);
         g.drawString(this.font, Component.translatable("lotm.characteristics.corruption", (int) (corruption * 100)), panelX + 6, y + 6, 0xFFD06A8A, true);
         g.drawString(this.font, Component.translatable("lotm.characteristics.rate", String.format(java.util.Locale.ROOT, "%.1f", daily * 100)), panelX + 6, y + 18, TEXT_DIM, true);
-    }
-
-    // -------------------------------------------------------------- Missed acting drawer
-
-    private void renderMissedActingPanel(GuiGraphics guiGraphics, int panelY) {
-        int panelX = this.leftPos + this.imageWidth + 5;
-        int panelHeight = MISSED_PANEL_HEIGHT;
-
-        drawDrawer(guiGraphics, panelX, panelY, ACTING_PANEL_WIDTH, panelHeight);
-        heading(guiGraphics, Component.translatableWithFallback("lotmcraft.text.missed_acting", "Missed Acting"), panelX + 5, panelY + 5);
-        drawTitleRule(guiGraphics, panelX, panelY, ACTING_PANEL_WIDTH);
-
-        net.minecraft.nbt.CompoundTag missed = new net.minecraft.nbt.CompoundTag();
-        if (minecraft.player != null) {
-            missed = minecraft.player.getPersistentData()
-                    .getCompound(de.jakob.lotm.beyonders.acting.ActingCapHelper.MISSED_ACTING_KEY);
-        }
-
-        int listY = panelY + 17;
-        int lineHeight = this.font.lineHeight + 2;
-        int maxY = panelY + panelHeight - 4;
-
-        if (missed.isEmpty()) {
-            Component none = Component.translatableWithFallback("lotmcraft.text.no_missed_acting", "No missed acting").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
-            int textWidth = this.font.width(none);
-            guiGraphics.drawString(this.font, none,
-                    panelX + (ACTING_PANEL_WIDTH - textWidth) / 2,
-                    panelY + panelHeight / 2 - this.font.lineHeight / 2, TEXT_DIM, false);
-            return;
-        }
-
-        List<String> groupKeys = new ArrayList<>(missed.getAllKeys());
-        groupKeys.sort((a, b) -> {
-            int sa = safeParseInt(a.contains("/") ? a.split("/", 2)[1] : "0");
-            int sb = safeParseInt(b.contains("/") ? b.split("/", 2)[1] : "0");
-            return Integer.compare(sb, sa);
-        });
-
-        int currentY = listY;
-        for (String groupKey : groupKeys) {
-            if (currentY + lineHeight > maxY) break;
-            net.minecraft.nbt.CompoundTag group = missed.getCompound(groupKey);
-            net.minecraft.nbt.CompoundTag tasks = group.getCompound("tasks");
-            if (tasks.isEmpty()) continue;
-
-            String seqStr = groupKey.contains("/") ? groupKey.split("/", 2)[1] : groupKey;
-
-            for (String taskId : tasks.getAllKeys()) {
-                if (currentY + lineHeight > maxY) break;
-
-                MutableComponent taskName = getActingTaskName(taskId).withStyle(ChatFormatting.OBFUSCATED);
-                guiGraphics.drawString(this.font,
-                        Component.literal("- ").withStyle(ChatFormatting.YELLOW)
-                                .append(Component.translatableWithFallback("lotmcraft.text.seq_2", "[Seq %s] ", String.valueOf(seqStr))
-                                        .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD))
-                                .append(taskName),
-                        panelX + 5, currentY, 0xFFCCCCCC, false);
-                currentY += lineHeight;
-            }
-        }
     }
 
     private static int safeParseInt(String s) {
@@ -2065,7 +2255,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 }
             } else if (currentTab == Tab.ABILITY_BAR) {
                 int barSlot = getAbilityBarSlot(mouseX, mouseY, panelX, slotY);
-                if (barSlot >= 0 && barSlot < abilityBarSlots.size()) {
+                if (barSlot >= 0 && barSlot < abilityBarSlots.size() && abilityBarSlots.get(barSlot) != null) {
                     hoveredAbility = abilityBarSlots.get(barSlot);
                     hoveredSubIndex = abilityBarSubIndexes.get(barSlot);
                 }
@@ -2077,7 +2267,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                     hoveredSubIndex = abilityWheelSubIndexes.get(wheelSlot);
                 }
                 int barSlot = getAbilityBarSlot(mouseX, mouseY, panelX, slotY + ABILITY_WHEEL_HEIGHT + 5);
-                if (barSlot >= 0 && barSlot < abilityBarSlots.size()) {
+                if (barSlot >= 0 && barSlot < abilityBarSlots.size() && abilityBarSlots.get(barSlot) != null) {
                     hoveredAbility = abilityBarSlots.get(barSlot);
                     hoveredSubIndex = abilityBarSubIndexes.get(barSlot);
                 }
@@ -2230,7 +2420,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
         }
 
         if (ids.isEmpty()) {
-            Component empty = Component.translatableWithFallback("lotmcraft.text.no_abilities", "No %s abilities", String.valueOf(tabLabel.toLowerCase()))
+            Component empty = Component.translatableWithFallback("lotmcraft.text.no_abilities", "No %s abilities", String.valueOf(tabLabel.toLowerCase(Locale.ROOT)))
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC);
             int w = this.font.width(empty);
             guiGraphics.drawString(this.font, empty,
@@ -2337,7 +2527,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
     private void renderAbilityBarSection(GuiGraphics guiGraphics, int panelX, int barY, int mouseX, int mouseY) {
         drawDrawer(guiGraphics, panelX, barY, ABILITIES_PANEL_WIDTH, ABILITY_BAR_HEIGHT);
-        heading(guiGraphics, Component.translatableWithFallback("lotmcraft.text.ability_bar", "Ability Bar"), panelX + 5, barY + 5);
+        heading(guiGraphics, Component.translatableWithFallback("lotmcraft.text.ability_bar", "Ability Bar %s/%s", String.valueOf(abilityBarPage + 1), String.valueOf(barPages())), panelX + 5, barY + 5);
 
         renderAbilityBar(guiGraphics, panelX, barY, mouseX, mouseY);
     }
@@ -2370,11 +2560,33 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     }
 
     private int barIconY(int slot, int barY) {
-        return barY + 15 + (slot / BAR_COLS) * BAR_CELL_H;
+        return barY + 25 + (slot % BAR_PAGE_SLOTS / BAR_COLS) * BAR_CELL_H;
+    }
+
+    private int barSize() {
+        return AbilityBarHelper.getSize(this.minecraft.player);
+    }
+
+    private int barPages() {
+        return (barSize() + BAR_PAGE_SLOTS - 1) / BAR_PAGE_SLOTS;
+    }
+
+    private void resizeBar(int size) {
+        int clamped = Math.max(5, Math.min(ABILITY_BAR_MAX, size));
+        while (abilityBarSlots.size() > clamped) {
+            abilityBarSlots.remove(abilityBarSlots.size() - 1);
+            abilityBarSubIndexes.remove(abilityBarSubIndexes.size() - 1);
+            abilityBarIsCopied.remove(abilityBarIsCopied.size() - 1);
+        }
+        trimBar();
+        this.minecraft.player.getData(ModAttachments.ABILITY_BAR_COMPONENT).setSize(clamped);
+        PacketHandler.sendToServer(new SetAbilityBarSizePacket(clamped));
+        abilityBarPage = Math.min(abilityBarPage, barPages() - 1);
     }
 
     private void renderAbilityBar(GuiGraphics guiGraphics, int panelX, int barY, int mouseX, int mouseY) {
-        for (int i = 0; i < ABILITY_BAR_MAX; i++) {
+        abilityBarPage = Math.min(abilityBarPage, barPages() - 1);
+        for (int i = abilityBarPage * BAR_PAGE_SLOTS; i < Math.min((abilityBarPage + 1) * BAR_PAGE_SLOTS, barSize()); i++) {
             int x = barIconX(i, panelX);
             int y = barIconY(i, barY);
 
@@ -2382,17 +2594,19 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             boolean copied = i < abilityBarSlots.size() && i < abilityBarIsCopied.size() && abilityBarIsCopied.get(i);
             drawSlot(guiGraphics, x - 1, y - 1, over && draggedAbility == null, over && draggedAbility != null, copied);
 
-            if (i < abilityBarSlots.size() && draggedFromBarIndex != i) {
+            if (i < abilityBarSlots.size() && abilityBarSlots.get(i) != null && draggedFromBarIndex != i) {
                 int si = abilityBarSubIndexes.get(i);
                 renderAbilityIcon(guiGraphics, abilityBarSlots.get(i), x, y, si);
             }
 
-            String keybind = abbreviateKeybind(KEYBIND_LABELS[i]);
-            Component keybindText = Component.literal(keybind).withStyle(ChatFormatting.GRAY);
-            int textWidth = this.font.width(keybindText);
-            int textX = x + (ABILITY_ICON_SIZE - textWidth) / 2;
-            int textY = y + ABILITY_ICON_SIZE + 3;
-            guiGraphics.drawString(this.font, keybindText, textX, textY, 0xFFAAAAAA, false);
+            if (i % BAR_PAGE_SLOTS < BAR_COLS) {
+                String keybind = abbreviateKeybind(KEYBIND_LABELS[i]);
+                Component keybindText = Component.literal(keybind).withStyle(ChatFormatting.GRAY);
+                int textWidth = this.font.width(keybindText);
+                int textX = x + (ABILITY_ICON_SIZE - textWidth) / 2;
+                int textY = y - 10;
+                guiGraphics.drawString(this.font, keybindText, textX, textY, 0xFFAAAAAA, false);
+            }
         }
     }
 
@@ -2610,6 +2824,14 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 && corruptionPanel.mouseClicked(mouseX, mouseY, this.leftPos + this.imageWidth + 5, this.topPos)) {
             return true;
         }
+        if (button == 0 && showFaction && FactionTabPanel.available()
+                && factionPanel.mouseClicked(mouseX, mouseY, this.leftPos + this.imageWidth + 5, this.topPos)) {
+            return true;
+        }
+        if (button == 0 && showCodex && isWhiteTower()
+                && codexPanel.mouseClicked(mouseX, mouseY, this.leftPos + this.imageWidth + 5, this.topPos)) {
+            return true;
+        }
         if (button == 0 && showAbilities) {
             int baseLeftPos = this.leftPos;
             int panelX = baseLeftPos + this.imageWidth + 5;
@@ -2661,7 +2883,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
 
                 int copiedBarSlotY = panelY + COPIED_PANEL_HEIGHT + 5 + ABILITY_WHEEL_HEIGHT + 5;
                 int barSlot = getAbilityBarSlot((int) mouseX, (int) mouseY, panelX, copiedBarSlotY);
-                if (barSlot >= 0 && barSlot < abilityBarSlots.size()) {
+                if (barSlot >= 0 && barSlot < abilityBarSlots.size() && abilityBarSlots.get(barSlot) != null) {
                     draggedAbility = abilityBarSlots.get(barSlot);
                     draggedSubIndex = abilityBarSubIndexes.get(barSlot);
                     draggedFromBarIndex = barSlot;
@@ -2696,7 +2918,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 }
             } else if (currentTab == Tab.ABILITY_BAR) {
                 int barSlot = getAbilityBarSlot((int) mouseX, (int) mouseY, panelX, slotY);
-                if (barSlot >= 0 && barSlot < abilityBarSlots.size()) {
+                if (barSlot >= 0 && barSlot < abilityBarSlots.size() && abilityBarSlots.get(barSlot) != null) {
                     draggedAbility = abilityBarSlots.get(barSlot);
                     draggedSubIndex = abilityBarSubIndexes.get(barSlot);
                     draggedFromBarIndex = barSlot;
@@ -2766,16 +2988,8 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                         }
                     } else if (isInAbilityBarArea((int) mouseX, (int) mouseY, panelX, copiedBarSlotY)) {
                         int targetSlot = getAbilityBarSlot((int) mouseX, (int) mouseY, panelX, copiedBarSlotY);
-                        if (targetSlot >= 0 && targetSlot < ABILITY_BAR_MAX) {
-                            if (targetSlot < abilityBarSlots.size()) {
-                                abilityBarSlots.set(targetSlot, draggedAbility);
-                                abilityBarSubIndexes.set(targetSlot, draggedSubIndex);
-                                abilityBarIsCopied.set(targetSlot, true);
-                            } else {
-                                abilityBarSlots.add(draggedAbility);
-                                abilityBarSubIndexes.add(draggedSubIndex);
-                                abilityBarIsCopied.add(true);
-                            }
+                        if (targetSlot >= 0 && targetSlot < barSize()) {
+                            placeBar(targetSlot, draggedAbility, draggedSubIndex, true);
                             PacketHandler.sendToServer(new SyncAbilityBarAbilitiesPacket(barSlotsToIdList()));
                         }
                     }
@@ -2817,36 +3031,13 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                 } else if (draggedFromBarIndex >= 0) {
                     if (isInAbilityBarArea((int) mouseX, (int) mouseY, panelX, copiedBarSlotY)) {
                         int targetSlot = getAbilityBarSlot((int) mouseX, (int) mouseY, panelX, copiedBarSlotY);
-                        if (targetSlot >= 0 && targetSlot < ABILITY_BAR_MAX && targetSlot != draggedFromBarIndex) {
-                            if (targetSlot < abilityBarSlots.size()) {
-                                Ability temp = abilityBarSlots.get(targetSlot);
-                                int tempSi = abilityBarSubIndexes.get(targetSlot);
-                                boolean tempCopied = abilityBarIsCopied.get(targetSlot);
-                                boolean draggedCopied = abilityBarIsCopied.get(draggedFromBarIndex);
-                                abilityBarSlots.set(targetSlot, draggedAbility);
-                                abilityBarSubIndexes.set(targetSlot, draggedSubIndex);
-                                abilityBarIsCopied.set(targetSlot, draggedCopied);
-                                abilityBarSlots.set(draggedFromBarIndex, temp);
-                                abilityBarSubIndexes.set(draggedFromBarIndex, tempSi);
-                                abilityBarIsCopied.set(draggedFromBarIndex, tempCopied);
-                            } else {
-                                boolean wasCopied = abilityBarIsCopied.get(draggedFromBarIndex);
-                                abilityBarSlots.remove(draggedFromBarIndex);
-                                abilityBarSubIndexes.remove(draggedFromBarIndex);
-                                abilityBarIsCopied.remove(draggedFromBarIndex);
-                                abilityBarSlots.add(draggedAbility);
-                                abilityBarSubIndexes.add(draggedSubIndex);
-                                abilityBarIsCopied.add(wasCopied);
-                            }
+                        if (targetSlot >= 0 && targetSlot < barSize() && targetSlot != draggedFromBarIndex) {
+                            swapBar(draggedFromBarIndex, targetSlot);
                         } else if (targetSlot < 0) {
-                            abilityBarSlots.remove(draggedFromBarIndex);
-                            abilityBarSubIndexes.remove(draggedFromBarIndex);
-                            abilityBarIsCopied.remove(draggedFromBarIndex);
+                            clearBar(draggedFromBarIndex);
                         }
                     } else {
-                        abilityBarSlots.remove(draggedFromBarIndex);
-                        abilityBarSubIndexes.remove(draggedFromBarIndex);
-                        abilityBarIsCopied.remove(draggedFromBarIndex);
+                        clearBar(draggedFromBarIndex);
                     }
                     PacketHandler.sendToServer(new SyncAbilityBarAbilitiesPacket(barSlotsToIdList()));
                 }
@@ -2909,45 +3100,16 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
             } else if (currentTab == Tab.ABILITY_BAR) {
                 if (isInAbilityBarArea((int) mouseX, (int) mouseY, panelX, slotY)) {
                     int targetSlot = getAbilityBarSlot((int) mouseX, (int) mouseY, panelX, slotY);
-                    if (targetSlot >= 0 && targetSlot < ABILITY_BAR_MAX) {
+                    if (targetSlot >= 0 && targetSlot < barSize()) {
                         if (draggedFromAvailable) {
-                            if (targetSlot < abilityBarSlots.size()) {
-                                abilityBarSlots.set(targetSlot, draggedAbility);
-                                abilityBarSubIndexes.set(targetSlot, draggedSubIndex);
-                                abilityBarIsCopied.set(targetSlot, false);
-                            } else {
-                                abilityBarSlots.add(draggedAbility);
-                                abilityBarSubIndexes.add(draggedSubIndex);
-                                abilityBarIsCopied.add(false);
-                            }
-                        } else if (draggedFromBarIndex >= 0) {
-                            if (targetSlot < abilityBarSlots.size() && targetSlot != draggedFromBarIndex) {
-                                Ability temp = abilityBarSlots.get(targetSlot);
-                                int tempSi = abilityBarSubIndexes.get(targetSlot);
-                                boolean tempCopied = abilityBarIsCopied.get(targetSlot);
-                                boolean draggedCopied = abilityBarIsCopied.get(draggedFromBarIndex);
-                                abilityBarSlots.set(targetSlot, draggedAbility);
-                                abilityBarSubIndexes.set(targetSlot, draggedSubIndex);
-                                abilityBarIsCopied.set(targetSlot, draggedCopied);
-                                abilityBarSlots.set(draggedFromBarIndex, temp);
-                                abilityBarSubIndexes.set(draggedFromBarIndex, tempSi);
-                                abilityBarIsCopied.set(draggedFromBarIndex, tempCopied);
-                            } else if (targetSlot >= abilityBarSlots.size()) {
-                                boolean wasCopied = abilityBarIsCopied.get(draggedFromBarIndex);
-                                abilityBarSlots.remove(draggedFromBarIndex);
-                                abilityBarSubIndexes.remove(draggedFromBarIndex);
-                                abilityBarIsCopied.remove(draggedFromBarIndex);
-                                abilityBarSlots.add(draggedAbility);
-                                abilityBarSubIndexes.add(draggedSubIndex);
-                                abilityBarIsCopied.add(wasCopied);
-                            }
+                            placeBar(targetSlot, draggedAbility, draggedSubIndex, false);
+                        } else if (draggedFromBarIndex >= 0 && targetSlot != draggedFromBarIndex) {
+                            swapBar(draggedFromBarIndex, targetSlot);
                         }
                     }
                 } else {
                     if (!draggedFromAvailable && draggedFromBarIndex >= 0) {
-                        abilityBarSlots.remove(draggedFromBarIndex);
-                        abilityBarSubIndexes.remove(draggedFromBarIndex);
-                        abilityBarIsCopied.remove(draggedFromBarIndex);
+                        clearBar(draggedFromBarIndex);
                     }
                 }
                 PacketHandler.sendToServer(new SyncAbilityBarAbilitiesPacket(barSlotsToIdList()));
@@ -3070,6 +3232,15 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                     return true;
                 }
 
+                if (currentTab == Tab.ABILITY_BAR && scrollY != 0) {
+                    int barY = this.topPos + 15 + ABILITIES_PANEL_HEIGHT + 5;
+                    if (mouseX >= panelX && mouseX <= panelX + ABILITIES_PANEL_WIDTH &&
+                            mouseY >= barY && mouseY <= barY + ABILITY_BAR_HEIGHT) {
+                        abilityBarPage = Math.floorMod(abilityBarPage - (int) Math.signum(scrollY), barPages());
+                        return true;
+                    }
+                }
+
                 if (currentTab == Tab.SHARED_ABILITIES) {
                     int slotY = this.topPos + 15 + ABILITIES_PANEL_HEIGHT + 5;
                     if (mouseX >= panelX && mouseX <= panelX + ABILITIES_PANEL_WIDTH &&
@@ -3078,6 +3249,15 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
                         return true;
                     }
                 }
+            }
+        }
+
+        if (showActing) {
+            int panelX = this.leftPos + this.imageWidth + 5;
+            if (mouseX >= panelX && mouseX <= panelX + ACTING_PANEL_WIDTH &&
+                    mouseY >= actingListTop && mouseY <= this.topPos + ACTING_PANEL_HEIGHT) {
+                actingScrollOffset = Math.max(0, Math.min(maxActingScroll, actingScrollOffset - (int) (scrollY * 10)));
+                return true;
             }
         }
 
@@ -3171,7 +3351,7 @@ public class IntrospectScreen extends AbstractContainerScreen<IntrospectMenu> {
     }
 
     private int getAbilityBarSlot(int mouseX, int mouseY, int panelX, int barY) {
-        for (int i = 0; i < ABILITY_BAR_MAX; i++) {
+        for (int i = abilityBarPage * BAR_PAGE_SLOTS; i < Math.min((abilityBarPage + 1) * BAR_PAGE_SLOTS, barSize()); i++) {
             int x = barIconX(i, panelX);
             int y = barIconY(i, barY);
 

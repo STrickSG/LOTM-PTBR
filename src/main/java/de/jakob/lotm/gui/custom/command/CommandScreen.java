@@ -1,6 +1,7 @@
 package de.jakob.lotm.gui.custom.command;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.gui.custom.brass.BrassUi;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.CohortActionPacket;
 import de.jakob.lotm.network.packets.toServer.SubordinateActionPacket;
@@ -11,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.PlayerFaceRenderer;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.client.resources.PlayerSkin;
@@ -357,8 +357,7 @@ public class CommandScreen extends Screen {
         if (living != null && !living.isRemoved()) {
             float extent = Math.max(living.getBbHeight(), living.getBbWidth() * 1.4f);
             int scale = Math.max(3, (int) (size * 0.82f / Math.max(0.4f, extent)));
-            InventoryScreen.renderEntityInInventoryFollowsMouse(g, x, y, x + size, y + size, scale, 0.0625f,
-                    mouseX, mouseY, living);
+            BrassUi.portraitAt(g, living, x, y, x + size, y + size, scale, mouseX, mouseY);
             return;
         }
         ItemStack egg = spawnEgg(row.typeId());

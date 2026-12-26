@@ -38,7 +38,6 @@ public class StellarSelfAbility extends Ability {
     public StellarSelfAbility(String id) {
         super(id, 6f);
         canBeCopied = false;
-        canBeReplicated = false;
         canBeUsedInCharm = false;
         canBeUsedInArtifact = false;
         hasOptimalDistance = false;

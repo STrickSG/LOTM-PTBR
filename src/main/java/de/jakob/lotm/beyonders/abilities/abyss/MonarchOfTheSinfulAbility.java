@@ -86,6 +86,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         canBeUsedInArtifact = false;
         canBeUsedByNPC = false;
         canBeCopied = false;
+        canBeImitated = false;
         canBeShared = false;
         canBeReplicated = true;
         cannotBeStolen = true;
@@ -156,7 +157,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         int seconds = COURT_SUMMON_DELAY / 20;
         for (ServerPlayer t : valid) {
             PENDING_SUMMONS.put(t.getUUID(), new PendingSummon(caster.getUUID(), t.level().dimension(), t.position(), t.getYRot(), t.getXRot(), summonAt));
-            t.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.s_has_invited_you_to_their", "%s has invited you to their court. You will be brought before them in %s seconds, and your abilities will be sealed.", caster.getName().getString(), String.valueOf(seconds)).withColor(COLOR));
+            AbilityUtil.sendActionBar(t, Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.s_has_invited_you_to_their", "%s has invited you to their court. You will be brought before them in %s seconds, and your abilities will be sealed.", caster.getName().getString(), String.valueOf(seconds)).withColor(COLOR));
         }
         AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.s_of_s_guest_s_answered", "%s of %s guest(s) answered your invitation. They arrive in %s seconds.", String.valueOf(valid.size()), String.valueOf(names.size()), String.valueOf(seconds)).withColor(COLOR));
     }
@@ -209,7 +210,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         if (dest != null) {
             t.teleportTo(dest, s.origin().x, s.origin().y, s.origin().z, s.yRot(), s.xRot());
         }
-        t.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.the_court_is_dismissed", "The court is dismissed.").withColor(COLOR));
+        AbilityUtil.sendActionBar(t, Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.the_court_is_dismissed", "The court is dismissed.").withColor(COLOR));
     }
     //punish the court
     public static void punish(ServerPlayer caster, String targetName, Punishment punishment, int casterSeq) {
@@ -232,7 +233,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
         }
         ServerLevel targetLevel = target.serverLevel();
         targetLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, target.getX(), target.getY() + 1, target.getZ(), 40, 0.5, 0.9, 0.5, 0.03);
-        target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.s_punishes_you_s", "%s punishes you: %s.", caster.getName().getString(), punishment.titleComponent()).withColor(COLOR));
+        AbilityUtil.sendActionBar(target, Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.s_punishes_you_s", "%s punishes you: %s.", caster.getName().getString(), punishment.titleComponent()).withColor(COLOR));
         AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.s_inflicted_on_s", "%s inflicted on %s.", punishment.titleComponent(), target.getName().getString()).withColor(COLOR));
     }
     private static final Set<String> WILD_CAST_EXCLUDED = Set.of(
@@ -325,7 +326,7 @@ public class MonarchOfTheSinfulAbility extends SelectableAbility {
             float yaw = (float) (Mth.atan2(caster.getZ() - spot.z, caster.getX() - spot.x) * 180.0 / Math.PI) - 90f;
             target.teleportTo(level, spot.x, spot.y, spot.z, yaw, 0f);
             level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, spot.x, spot.y + 1, spot.z, 30, 0.4, 0.8, 0.4, 0.02);
-            target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.you_have_been_brought_before_the", "You have been brought before the Monarch's court. Your abilities are sealed.").withColor(COLOR));
+            AbilityUtil.sendActionBar(target, Component.translatableWithFallback("lotmcraft.msg.monarch_of_the_sinful_ability.you_have_been_brought_before_the", "You have been brought before the Monarch's court. Your abilities are sealed.").withColor(COLOR));
         }
     }
     @SubscribeEvent

@@ -28,6 +28,7 @@ public class DeceiveMindsAbility extends SelectableAbility {
         super(id, 2);
         autoClear = false;
 
+        canBeImitated = false;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(2400f, 1500f, 1100f, 900f));
     }

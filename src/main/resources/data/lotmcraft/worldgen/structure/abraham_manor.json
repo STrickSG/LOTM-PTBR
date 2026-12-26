@@ -1,0 +1,16 @@
+{
+  "type": "lotmcraft:tiled_template",
+  "biomes": "#lotmcraft:has_structure/abraham_manor_biomes",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "template": "lotmcraft:faction/abraham_manor",
+  "size": [
+    79,
+    55,
+    82
+  ],
+  "placement": "ground",
+  "ground_level": 7,
+  "max_terrain_height_difference": 14
+}

@@ -7,6 +7,8 @@ import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
+import de.jakob.lotm.beyonders.abilities.tyrant.handler.RageHandler;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.WrathPassiveAbility;
 import de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway.WindBladeEntity;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
@@ -34,6 +36,16 @@ public class WindManipulationAbility extends SelectableAbility {
     private static final double SLOW_FLIGHT = 0.4;
     private static final double FAST_FLIGHT = 0.6;
     private static final double CATACLYSM_FLIGHT = 3.3;
+    private static final double SEA_KING_FLIGHT = 4.5;
+    private static final float EMPTY_SPIRITUALITY = 0.01f;
+    private static final float DOUBLE_BLADE_CHANCE = 0.2f;
+    private static final float AOE_BINDING_CHANCE = 0.2f;
+    private static final double BINDING_RADIUS = 2.5;
+    private static final double[] AOE_BINDING_RADIUS = {6, 9, 12};
+    private static final double BOOST_FACTOR = 1.5;
+    private static final double BOOST_HEIGHT = 8;
+    private static final float FLIGHT_UPKEEP = 3f;
+    private static final float REDUCED_FLIGHT_UPKEEP = 0.6f;
     private final HashSet<UUID> isFlying = new HashSet<>();
 
     private WindManipulationFlightAbility flightSkill;
@@ -43,12 +55,12 @@ public class WindManipulationAbility extends SelectableAbility {
         optimalDistance = 12.0f;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(3000f, 1250f, 900f, 400f, 400f, 250f, 200f));
+        dynamicSpirituality = new LinkedList<>(List.of(3000f, 1250f, 670f, 330f, 260f, 130f, 80f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 1, 2, 2));
 
-        baseDamage = 6f;
+        baseDamage = 13f;
     }
 
     @Override
@@ -122,7 +134,8 @@ public class WindManipulationAbility extends SelectableAbility {
             return;
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
-        double flightSpeed = entitySeq <= 4 ? CATACLYSM_FLIGHT : entitySeq <= 5 ? FAST_FLIGHT : SLOW_FLIGHT;
+        double flightSpeed = entitySeq <= 3 ? SEA_KING_FLIGHT : entitySeq <= 4 ? CATACLYSM_FLIGHT : entitySeq <= 5 ? FAST_FLIGHT : SLOW_FLIGHT;
+        float upkeep = entitySeq <= 5 ? REDUCED_FLIGHT_UPKEEP : FLIGHT_UPKEEP;
 
         if(isFlying.contains(player.getUUID())) {
             isFlying.remove(player.getUUID());
@@ -145,12 +158,14 @@ public class WindManipulationAbility extends SelectableAbility {
                 return;
             }
 
-            if(BeyonderData.getSpirituality(player) < 3) {
+            if(!player.isCreative() && BeyonderData.getSpirituality(player) < Math.max(upkeep, BeyonderData.getMaxSpirituality(player) * EMPTY_SPIRITUALITY)) {
                 isFlying.remove(player.getUUID());
+                FxHandler.cancelOnEntity((ServerLevel) level, aura);
+                shouldStop.set(true);
                 return;
             }
 
-            BeyonderData.reduceSpirituality(player, 3);
+            BeyonderData.reduceSpirituality(player, upkeep);
 
             if(player.isShiftKeyDown())
                 player.setDeltaMovement(new Vec3(0, 0, 0));
@@ -166,13 +181,24 @@ public class WindManipulationAbility extends SelectableAbility {
             return;
 
         Vec3 targetPos = AbilityUtil.getTargetLocation(entity, 25, 1.5f, true);
-        FxHandler.play((ServerLevel) level, "wind_bind", targetPos.subtract(0, 1.0, 0), 1);
+        double radius = BINDING_RADIUS;
+        boolean wide = false;
+        if(WrathPassiveAbility.active(entity) && random.nextFloat() < AOE_BINDING_CHANCE) {
+            int thresholds = Math.max(1, Math.min(AOE_BINDING_RADIUS.length, RageHandler.reachedThresholds(entity)));
+            radius = AOE_BINDING_RADIUS[thresholds - 1];
+            wide = true;
+            RageHandler.add(entity, -RageHandler.THRESHOLD);
+        }
+
+        FxHandler.play((ServerLevel) level, "wind_bind", targetPos.subtract(0, 1.0, 0), radius / BINDING_RADIUS);
+        double bindRadius = radius;
+        boolean bindAllies = wide;
 
         Location loc = new Location(targetPos, level);
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
         ServerScheduler.scheduleForDuration(0, 1, (int) 20 * 5, () -> {
-            for(LivingEntity e : AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, targetPos, 2.5)) {
+            for(LivingEntity e : AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, targetPos, bindRadius, false, bindAllies)) {
                 // Blink Escape - only the bound entity can free itself
                 if(InteractionHandler.isInteractionPossibleForEntity(loc, "blink_escape", entitySeq, e)) {
                     continue;
@@ -191,7 +217,7 @@ public class WindManipulationAbility extends SelectableAbility {
         if(level.isClientSide)
             return;
 
-        if(AbilityUtil.distanceToGround(level, entity) > 3.5) {
+        if(AbilityUtil.distanceToGround(level, entity) > BOOST_HEIGHT) {
             return;
         }
 
@@ -200,7 +226,7 @@ public class WindManipulationAbility extends SelectableAbility {
         FxHandler.play((ServerLevel) level, "wind_boost", entity.position(), 1);
 
         Vec3 dir = entity.getLookAngle().normalize();
-        dir = dir.multiply(2* multiplier(entity), 3* multiplier(entity), 2* multiplier(entity));
+        dir = dir.multiply(2* multiplier(entity), 3* multiplier(entity), 2* multiplier(entity)).scale(BOOST_FACTOR);
         entity.setDeltaMovement(dir);
 
         entity.hurtMarked = true;
@@ -221,8 +247,22 @@ public class WindManipulationAbility extends SelectableAbility {
 
         WindBladeEntity blade = new WindBladeEntity(level, entity, damage, BeyonderData.isGriefingEnabled(entity));
         blade.setPos(startPos.x, startPos.y, startPos.z); // Set initial position
-        blade.shoot(direction.x, direction.y, direction.z, 2.4f* multiplier(entity), 0);
+        blade.shoot(direction.x, direction.y, direction.z, 6f, 0);
         level.addFreshEntity(blade);
+
+        if(!WrathPassiveAbility.active(entity))
+            return;
+
+        float chance = DOUBLE_BLADE_CHANCE * Math.min(3, RageHandler.reachedThresholds(entity));
+        if(random.nextFloat() >= chance)
+            return;
+
+        Vec3 secondPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), 0, -random.nextDouble(1, 2.85f), random.nextDouble(-.1, .6));
+        Vec3 secondDirection = AbilityUtil.getTargetLocation(entity, AbilityUtil.PROJECTILE_AIM_DISTANCE, 1.4f).subtract(secondPos).normalize();
+        WindBladeEntity second = new WindBladeEntity(level, entity, damage, BeyonderData.isGriefingEnabled(entity));
+        second.setPos(secondPos.x, secondPos.y, secondPos.z);
+        second.shoot(secondDirection.x, secondDirection.y, secondDirection.z, 6f, 0);
+        level.addFreshEntity(second);
     }
 
     @Override

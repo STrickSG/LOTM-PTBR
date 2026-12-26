@@ -59,7 +59,9 @@ public class MindWorldAuthorityAbility extends SelectableAbility {
         cannotBeStolen = true;
         canBeUsedByNPC = false;
         canBeUsedInArtifact = false;
+        canBeImitated = false;
         doesNotIncreaseDigestion = true;
+
         canBeShared = false;
 
         envisioningToggle = null;
@@ -110,12 +112,12 @@ public class MindWorldAuthorityAbility extends SelectableAbility {
         }
 
         if(!structures.containsKey(entity.getUUID())){
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(entity, Component.translatableWithFallback("lotmcraft.text.you_don_t_have_any_saved", "You don't have any saved structure!").withColor(0xf5c56c));
+            AbilityUtil.sendActionBar(entity, Component.translatableWithFallback("lotmcraft.text.you_don_t_have_any_saved", "You don't have any saved structure!").withColor(0xf5c56c));
             return;
         }
 
         if(!envisioning.contains(entity.getUUID())){
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(entity, Component.translatableWithFallback("lotmcraft.text.you_must_be_in_state_of", "You must be in state of envisioning!").withColor(0xf5c56c));
+            AbilityUtil.sendActionBar(entity, Component.translatableWithFallback("lotmcraft.text.you_must_be_in_state_of", "You must be in state of envisioning!").withColor(0xf5c56c));
             return;
         }
 
@@ -142,7 +144,7 @@ public class MindWorldAuthorityAbility extends SelectableAbility {
         posBuffer.remove(entity.getUUID());
         structures.remove(entity.getUUID());
 
-        de.jakob.lotm.util.helper.MessageUtil.actionBar(entity, Component.translatableWithFallback("lotmcraft.text.cleaned_structures_and_locations", "Cleaned structures and locations").withColor(0xf5c56c));
+        AbilityUtil.sendActionBar(entity, Component.translatableWithFallback("lotmcraft.text.cleaned_structures_and_locations", "Cleaned structures and locations").withColor(0xf5c56c));
     }
 
     private void copy(Level level, LivingEntity entity){
@@ -158,7 +160,7 @@ public class MindWorldAuthorityAbility extends SelectableAbility {
             if(loc1.equals(loc)){
                 posBuffer.remove(entity.getUUID());
 
-                de.jakob.lotm.util.helper.MessageUtil.actionBar(entity, Component.translatableWithFallback("lotmcraft.text.cleaned_saved_location", "Cleaned saved location").withColor(0xf5c56c));
+                AbilityUtil.sendActionBar(entity, Component.translatableWithFallback("lotmcraft.text.cleaned_saved_location", "Cleaned saved location").withColor(0xf5c56c));
 
                 return;
             }
@@ -192,13 +194,13 @@ public class MindWorldAuthorityAbility extends SelectableAbility {
 
             structures.put(entity.getUUID(), template);
 
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(entity, Component.translatableWithFallback("lotmcraft.text.saved_structure", "Saved structure").withColor(0xf5c56c));
+            AbilityUtil.sendActionBar(entity, Component.translatableWithFallback("lotmcraft.text.saved_structure", "Saved structure").withColor(0xf5c56c));
 
             return;
         }
 
         posBuffer.put(entity.getUUID(), loc);
-        entity.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.saved_block_pos_x_y_z", "Saved block pos: x = %s, y = %s, z = %s\n", String.valueOf(loc.getX()), String.valueOf(loc.getY()), String.valueOf(loc.getZ())).withColor(0xf5c56c));
+        AbilityUtil.sendActionBar(entity, Component.translatableWithFallback("lotmcraft.text.saved_block_pos_x_y_z", "Saved block pos: x = %s, y = %s, z = %s\n", String.valueOf(loc.getX()), String.valueOf(loc.getY()), String.valueOf(loc.getZ())).withColor(0xf5c56c));
     }
 
 
@@ -215,7 +217,7 @@ public class MindWorldAuthorityAbility extends SelectableAbility {
             }
             var result = resultBuilder.toString();
 
-            entity.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.amount_of_granted_avatars", "\n\n%s\nAmount of granted avatars: %s", de.jakob.lotm.util.LotmText.comp(result), String.valueOf(component.avatars.size()))
+            AbilityUtil.sendActionBar(entity, Component.translatableWithFallback("lotmcraft.text.amount_of_granted_avatars", "\n\n%s\nAmount of granted avatars: %s", de.jakob.lotm.util.LotmText.comp(result), String.valueOf(component.avatars.size()))
                     .withColor(0xf5c56c));
 
             return;

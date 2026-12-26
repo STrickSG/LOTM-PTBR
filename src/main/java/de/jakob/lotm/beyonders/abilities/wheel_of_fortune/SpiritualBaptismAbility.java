@@ -34,6 +34,8 @@ public class SpiritualBaptismAbility extends SelectableAbility {
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(7000f, 3500f, 2300f, 1750f));
+        hasDynamicCooldown = true;
+        dynamicCooldown = new LinkedList<>(List.of(12, 15, 18, 20));
     }
 
     @Override

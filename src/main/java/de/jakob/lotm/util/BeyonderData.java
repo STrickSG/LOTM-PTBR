@@ -4,7 +4,11 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.death.handlers.SpiritHandler;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.WordsOfMisfortuneAbility;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.DefinitionRules;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.DefinitionUtil;
 import de.jakob.lotm.beyonders.acting.ActingCapHelper;
+import de.jakob.lotm.beyonders.acting.method.ActingEngine;
+import de.jakob.lotm.beyonders.acting.method.ActingSync;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.PhysicalEnhancementsAbility;
@@ -13,6 +17,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.MultiplierModifierComponent;
 import de.jakob.lotm.attachments.SanityComponent;
 import de.jakob.lotm.attachments.*;
+import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.events.BeyonderDataTickHandler;
 import de.jakob.lotm.events.custom.ChangeBeyonderDataEvent;
@@ -69,6 +74,8 @@ public class BeyonderData {
         implementedRecipes.put("paragon", List.of(new Integer[]{9, 8, 7, 6, 5, 4, 3, 2, 1}));
         implementedRecipes.put("hanged_man", List.of(new Integer[]{9, 8, 7, 6, 5, 4, 3, 2, 1}));
         implementedRecipes.put("hermit", List.of(new Integer[]{9, 8, 7, 6, 5, 4, 3, 2, 1}));
+        implementedRecipes.put("white_tower", List.of(new Integer[]{9, 8, 7, 6, 5, 4, 3, 2, 1}));
+        implementedRecipes.put("moon", List.of(new Integer[]{9, 8, 7, 6, 5, 4, 3, 2, 1}));
 
     }
 
@@ -116,15 +123,15 @@ public class BeyonderData {
             "twilight_giant",
             "paragon",
             "hanged_man",
-            "hermit"
+            "hermit",
+            "white_tower",
+            "moon"
     );
 
     public static int getHighestImplementedSequence(String pathway) {
         return switch (pathway) {
-            case "mother", "darkness", "fool", "wheel_of_fortune", "error", "visionary", "demoness", "red_priest", "sun", "tyrant", "door", "abyss", "death","justiciar" -> 1;
-            case "paragon" -> 1;
-            case "hanged_man" -> 1;
-            case "hermit" -> 5;
+            case "mother", "darkness", "fool", "wheel_of_fortune", "error", "visionary", "demoness", "red_priest", "sun", "tyrant", "door", "abyss", "death","justiciar",
+                 "paragon", "twilight_giant", "black_emperor", "hanged_man", "hermit", "moon" -> 1;
             default -> 9;
         };
     }
@@ -280,6 +287,12 @@ public class BeyonderData {
             component.setSpirituality(maxSp);
         }
         component.setDigestionProgress(0);
+        if (isSequenceUp && entity instanceof ServerPlayer seqUpPlayer) {
+            ActingEngine.onSequenceUp(seqUpPlayer, pathway, sequence);
+        }
+        if (entity instanceof ServerPlayer changedPlayer && (!oldPathway.equals(pathway) || oldSeq != sequence)) {
+            ActingEngine.onBeyonderChanged(changedPlayer, oldPathway, oldSeq, pathway, sequence);
+        }
         component.setGriefingEnabled(griefing);
         component.setCowardWormAmount(getMaxWormAmount(sequence));
 
@@ -429,6 +442,9 @@ public class BeyonderData {
             return ClientBeyonderCache.getSequence(entity.getUUID());
         }
 
+        int defined = DefinitionRules.definedSequence(entity);
+        if (defined != Integer.MIN_VALUE) return defined;
+
 //        if (!returnTrueMarionetteLvl) {
 //            MarionetteComponent marionetteComponent = entity.getData(ModAttachments.MARIONETTE_COMPONENT);
 //            if(marionetteComponent.isMarionette()) {
@@ -459,12 +475,26 @@ public class BeyonderData {
         return LOTMCraft.NON_BEYONDER_SEQ;
     }
 
+    public static int getTrueSequence(LivingEntity entity) {
+        if(entity == null) return LOTMCraft.NON_BEYONDER_SEQ;
+
+        if(entity.hasData(ModAttachments.BEYONDER_COMPONENT)) {
+            BeyonderComponent component = entity.getData(ModAttachments.BEYONDER_COMPONENT);
+            if(component.getSequence() != LOTMCraft.NON_BEYONDER_SEQ)
+                return component.getSequence();
+        }
+
+        if(ModEntities.isBeyonderMob(entity)) return ModEntities.getSequenceForBeyonderEntity(entity);
+
+        return getSequence(entity);
+    }
+
     public static float getSpirituality(LivingEntity entity) {
         if(entity.level().isClientSide) {
             return ClientBeyonderCache.getSpirituality(entity.getUUID());
         }
         if(!(entity instanceof Player))
-            return getMaxSpirituality(getPathway(entity, true), getSequence(entity, false, true));
+            return npcSpirituality(entity);
         float spirituality = entity.getData(ModAttachments.BEYONDER_COMPONENT).getSpirituality();
         float maxSpirituality = getMaxSpirituality(getPathway(entity, true), getSequence(entity, false, true));
 
@@ -475,14 +505,28 @@ public class BeyonderData {
         return Math.max(0, spirituality);
     }
 
+    private static final String NPC_SPIRITUALITY_KEY = "lotm_npc_spirituality";
+
+    private static float npcSpirituality(LivingEntity entity) {
+        float max = getMaxSpirituality(getPathway(entity, true), getSequence(entity, false, true));
+        if (max <= 0) return 0f;
+        BeyonderComponent component = entity.getData(ModAttachments.BEYONDER_COMPONENT);
+        if (!entity.getPersistentData().getBoolean(NPC_SPIRITUALITY_KEY)) {
+            entity.getPersistentData().putBoolean(NPC_SPIRITUALITY_KEY, true);
+            component.setSpirituality(max);
+        }
+        return Math.clamp(component.getSpirituality(), 0f, max);
+    }
+
     public static float getSpiritualityCostMultiplier() {
         return Config.SPIRITUALITY_COST_MULTIPLIER.get().floatValue();
     }
 
     public static void reduceSpirituality(LivingEntity entity, float amount) {
-        if(!(entity instanceof Player))
+        if(!(entity instanceof Player) && getMaxSpirituality(getPathway(entity, true), getSequence(entity, false, true)) <= 0)
             return;
         amount *= getSpiritualityCostMultiplier();
+        amount *= DefinitionUtil.costFactor(entity);
         float current = getSpirituality(entity);
         entity.getData(ModAttachments.BEYONDER_COMPONENT).setSpirituality(Math.max(0, current - amount));
 
@@ -570,8 +614,12 @@ public class BeyonderData {
     }
 
     public static void incrementSpirituality(LivingEntity entity, float amount, boolean sync) {
-        if(!(entity instanceof Player player))
+        if(!(entity instanceof Player player)) {
+            float max = getMaxSpirituality(getPathway(entity, true), getSequence(entity, false, true));
+            if (max <= 0) return;
+            entity.getData(ModAttachments.BEYONDER_COMPONENT).setSpirituality(Math.clamp(npcSpirituality(entity) + amount, 0f, max));
             return;
+        }
 
         float current = getSpirituality(player);
         float newAmount = Math.min(getMaxSpirituality(getPathway(player, true), getSequence(player, false, true), player), current + amount);
@@ -599,7 +647,8 @@ public class BeyonderData {
 
     // for getting the spirituality of the main body instead, works on both client and server side
     public static float getMaxSpirituality(String path, int seq, Player player){
-        return getMaxSpirituality(path, seq) * ActingCapHelper.getEffectiveCap(player);
+        float boost = player.hasEffect(ModEffects.BLOOD_MOON_SPIRIT) ? 1.5f : 1f;
+        return getMaxSpirituality(path, seq) * ActingCapHelper.getEffectiveCap(player) * boost;
     }
 
     public static float getMaxSpirituality(String path, int seq){
@@ -640,6 +689,9 @@ public class BeyonderData {
         component.setSequence(LOTMCraft.NON_BEYONDER_SEQ);
         BeyonderDataTickHandler.invalidateCache(entity);
         resetPhysicalEnhancements(entity);
+        if (entity instanceof ServerPlayer clearedPlayer) {
+            ActingSync.send(clearedPlayer);
+        }
         component.setSpirituality(0);
         component.setGriefingEnabled(true);
         component.setDigestionProgress(0);
@@ -658,7 +710,7 @@ public class BeyonderData {
             else {
                 SyncLivingEntityBeyonderDataPacket packet =
                         new SyncLivingEntityBeyonderDataPacket(entity.getId(), "none", 10, 0.0f);
-                PacketHandler.sendToAllPlayers(packet); // broadcast to all players tracking this entity
+                PacketHandler.sendToTracking(entity, packet); // broadcast to all players tracking this entity
             }
         }
     }
@@ -749,6 +801,9 @@ public class BeyonderData {
     }
 
     public static void setSpirituality(LivingEntity entity, float spirituality) {
+        if (!(entity instanceof Player)) {
+            entity.getPersistentData().putBoolean(NPC_SPIRITUALITY_KEY, true);
+        }
         entity.getData(ModAttachments.BEYONDER_COMPONENT).setSpirituality(spirituality);
 
         // Sync to client if this is server-side

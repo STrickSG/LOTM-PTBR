@@ -5,9 +5,11 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Locale;
+
 public class ItemNameResolver {
     public static @Nullable Item resolve(String rawName) {
-        String normalized = rawName.trim().toLowerCase().replace(" ", "_");
+        String normalized = rawName.trim().toLowerCase(Locale.ROOT).replace(" ", "_");
         ResourceLocation direct = ResourceLocation.tryParse(normalized);
         if (direct != null && BuiltInRegistries.ITEM.containsKey(direct)) {return BuiltInRegistries.ITEM.get(direct);}
         Item vanillaMatch = null;

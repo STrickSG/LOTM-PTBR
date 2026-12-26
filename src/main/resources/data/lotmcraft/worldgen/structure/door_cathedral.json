@@ -1,0 +1,72 @@
+{
+  "type": "lotmcraft:tiled_template",
+  "biomes": "#lotmcraft:has_structure/door_cathedral_spirit_biomes",
+  "step": "surface_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {},
+  "template": "lotmcraft:contest/door_cathedral",
+  "size": [
+    95,
+    84,
+    59
+  ],
+  "placement": "platform",
+  "ground_level": 1,
+  "platform": {
+    "top": [
+      {
+        "Name": "minecraft:polished_blackstone_bricks"
+      },
+      {
+        "Name": "minecraft:polished_blackstone_bricks"
+      },
+      {
+        "Name": "minecraft:polished_blackstone_bricks"
+      },
+      {
+        "Name": "minecraft:cracked_polished_blackstone_bricks"
+      },
+      {
+        "Name": "minecraft:polished_blackstone"
+      },
+      {
+        "Name": "minecraft:deepslate_bricks"
+      }
+    ],
+    "fill": [
+      {
+        "Name": "minecraft:deepslate"
+      },
+      {
+        "Name": "minecraft:deepslate"
+      },
+      {
+        "Name": "minecraft:deepslate"
+      },
+      {
+        "Name": "minecraft:deepslate"
+      },
+      {
+        "Name": "minecraft:cobbled_deepslate"
+      },
+      {
+        "Name": "minecraft:blackstone"
+      },
+      {
+        "Name": "minecraft:blackstone"
+      },
+      {
+        "Name": "minecraft:end_stone"
+      },
+      {
+        "Name": "minecraft:tuff"
+      },
+      {
+        "Name": "minecraft:crying_obsidian"
+      }
+    ],
+    "depth": 40,
+    "min_y": 70,
+    "max_y": 200
+  }
+}

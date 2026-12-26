@@ -7,6 +7,7 @@ import de.jakob.lotm.util.helper.FxHandler;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.dimension.ModDimensions;
+import de.jakob.lotm.dimension.spirit_world.SpiritPassage;
 import de.jakob.lotm.dimension.spirit_world.SpiritWorldHandler;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
@@ -23,16 +24,18 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
+import java.util.Comparator;
 import java.util.Set;
 import java.util.UUID;
 
@@ -50,6 +53,7 @@ public class TravelersDoorEntity extends Entity {
     private int use;
 
     private static final double TELEPORT_RANGE = 1.0;
+    private static final TicketType<ChunkPos> TICKET = TicketType.create("lotmcraft_travelers_door", Comparator.comparingLong(ChunkPos::toLong), 40);
 
 
     public TravelersDoorEntity(EntityType<?> entityType, Level level) {
@@ -123,7 +127,9 @@ public class TravelersDoorEntity extends Entity {
             FxHandler.play(serverLevel, "travelers_door_open", position(), 1.0, FxHandler.yawTowards(getLookAngle()));
         }
 
-        serverLevel.setChunkForced(chunkPosition().x, chunkPosition().z, true);
+        if (tickCount % 20 == 1) {
+            serverLevel.getChunkSource().addRegionTicket(TICKET, chunkPosition(), 2, chunkPosition());
+        }
 
 
         if(tickCount > 20 * 6) {
@@ -139,59 +145,8 @@ public class TravelersDoorEntity extends Entity {
 
     private void spiritWorldHandling() {
         if (de.jakob.lotm.dimension.forsaken_land.ForsakenLand.isIn(this.level())) return;
-        if (this.level() instanceof ServerLevel serverLevel) {
-            ResourceKey<Level> spiritWorld = ResourceKey.create(Registries.DIMENSION,
-                    ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "spirit_world"));
-            ServerLevel spiritWorldLevel = serverLevel.getServer().getLevel(spiritWorld);
-            if (spiritWorldLevel == null) return;
-
-            for (Entity entity : this.level().getEntities(this, this.getBoundingBox().inflate(TELEPORT_RANGE), e -> e != this && e.isAlive())) {
-                if (!serverLevel.dimension().equals(ModDimensions.SPIRIT_WORLD_DIMENSION_KEY)) {
-
-                    Vec3 coords = SpiritWorldHandler.getCoordinatesInSpiritWorld(entity.position(), spiritWorldLevel);
-                    if(coords.y < 10) {
-                        coords = new Vec3(coords.x, 10, coords.z);
-                    }
-                    BlockPos pos = BlockPos.containing(coords);
-
-                    // elevate until not inside a block
-                    while (!spiritWorldLevel.getBlockState(pos).isAir()) {
-                        pos = pos.above();
-                    }
-
-                    // ensure block beneath exists
-                    BlockPos below = pos.below();
-                    if (spiritWorldLevel.getBlockState(below).isAir()) {
-                        spiritWorldLevel.setBlockAndUpdate(below, Blocks.END_STONE.defaultBlockState());
-                    }
-
-                    entity.teleportTo(spiritWorldLevel, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5,
-                            Set.of(), entity.getYRot(), entity.getXRot());
-
-                } else {
-                    ResourceKey<Level> OVERWORLD = Level.OVERWORLD;
-                    ServerLevel overworldLevel = serverLevel.getServer().getLevel(OVERWORLD);
-                    if (overworldLevel == null) return;
-
-                    Vec3 coords = SpiritWorldHandler.getCoordinatesInOverworld(entity.position(), overworldLevel);
-                    if (coords.y < -50) {
-                        coords = new Vec3(coords.x, -50, coords.z);
-                    }
-                    BlockPos pos = BlockPos.containing(coords);
-
-                    while (!overworldLevel.getBlockState(pos).isAir()) {
-                        pos = pos.above();
-                    }
-
-                    BlockPos below = pos.below();
-                    if (overworldLevel.getBlockState(below).isAir()) {
-                        overworldLevel.setBlockAndUpdate(below, Blocks.STONE.defaultBlockState());
-                    }
-
-                    entity.teleportTo(overworldLevel, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5,
-                            Set.of(), entity.getYRot(), entity.getXRot());
-                }
-            }
+        for (Entity entity : this.level().getEntities(this, this.getBoundingBox().inflate(TELEPORT_RANGE), e -> e != this && e.isAlive())) {
+            SpiritPassage.cross(entity, true, () -> {});
         }
     }
 

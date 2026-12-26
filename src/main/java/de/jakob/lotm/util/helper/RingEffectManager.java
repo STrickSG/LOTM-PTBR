@@ -8,6 +8,8 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.Locale;
+
 /**
  * Server-side ring effect manager - handles creating ring effects that all players can see
  */
@@ -134,7 +136,7 @@ public class RingEffectManager {
 
         public static void beyonderAbility(Vec3 center, String pathway, ServerLevel level) {
             // Different ring effects based on pathway
-            switch (pathway.toLowerCase()) {
+            switch (pathway.toLowerCase(Locale.ROOT)) {
                 case "fool" -> createRingForAll(center, 12.0f, 80, 0.8f, 0.8f, 0.0f, 0.7f, 1.2f, 2.5f, level);
                 case "door" -> createRingForAll(center, 10.0f, 60, 0.6f, 0.0f, 0.8f, 0.7f, 0.4f, 4.0f, level);
                 case "error" -> createPulsingRingForAll(center, 8.0f, 4, 30, 8, 1.0f, 0.2f, 0.2f, 0.8f, 0.6f, 1.0f, level);

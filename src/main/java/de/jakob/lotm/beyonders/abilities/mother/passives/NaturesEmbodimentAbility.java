@@ -23,6 +23,7 @@ public class NaturesEmbodimentAbility extends PassiveAbility {
     public NaturesEmbodimentAbility(String id) {
         super(id);
         instance = this;
+        canBeImitated = false;
     }
 
     @Override

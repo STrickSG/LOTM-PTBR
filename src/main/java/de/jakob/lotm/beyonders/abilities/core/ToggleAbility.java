@@ -3,7 +3,8 @@ package de.jakob.lotm.beyonders.abilities.core;
 import de.jakob.lotm.beyonders.abilities.darkness.RequiemAbility;
 import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazedSoul;
 import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazingHandler;
-import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.moon.MoonUtil;
+import de.jakob.lotm.beyonders.abilities.moon.field.MoonFieldEffects;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncToggleAbilityPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -12,10 +13,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.Level;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -31,6 +29,7 @@ public abstract class ToggleAbility extends Ability {
 
 
     public int tickRate = 5;
+    public boolean clientTicks = true;
 
     protected ToggleAbility(String id, String... interactionFlags) {
         super(id, 0, interactionFlags);
@@ -86,8 +85,9 @@ public abstract class ToggleAbility extends Ability {
             }
         }
         else if(!level.isClientSide && shouldConsumeSpirituality(entity)) {
-            float cost = getSpiritualityCost() * RequiemAbility.consumption(entity);
-            if(BeyonderData.getSpirituality(entity) <= cost  * BeyonderData.getSpiritualityCostMultiplier()) {
+            float cost = getSpiritualityCost() * RequiemAbility.consumption(entity) * MoonFieldEffects.costMultiplier(entity);
+            if(BeyonderData.getSpirituality(entity) <= cost  * BeyonderData.getSpiritualityCostMultiplier()
+                    || moonSealable && MoonUtil.moonPowersSealed(entity)) {
                 cancel((ServerLevel) level, entity);
                 return;
             }
@@ -100,7 +100,7 @@ public abstract class ToggleAbility extends Ability {
             return;
         }
 
-        tick(level, entity);
+        withScaledDamage(entity, () -> tick(level, entity));
         if(level instanceof ServerLevel serverLevel) NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, entity.position(), entity, this, interactionFlags, interactionRadius, interactionCacheTicks));
     }
 
@@ -167,15 +167,4 @@ public abstract class ToggleAbility extends Ability {
         abilities.addAll(newAbilities);
         activeAbilities.put(entity.getUUID(), abilities);
     }
-
-    @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
-    public static class LifecycleHandler {
-        @SubscribeEvent
-        public static void onServerStopped(ServerStoppedEvent event) {
-            // Same behaviour as a dedicated server restart: nothing stays toggled on. In singleplayer this
-            // map outlives the integrated server and kept the old world's toggles ticking in the next one.
-            activeAbilities.clear();
-        }
-    }
-
 }

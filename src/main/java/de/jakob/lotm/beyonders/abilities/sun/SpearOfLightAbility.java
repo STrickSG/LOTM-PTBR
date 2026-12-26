@@ -23,14 +23,15 @@ public class SpearOfLightAbility extends Ability {
         optimalDistance = 12.0f;
         postsUsedAbilityEventManually = true;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(1, 2, 3));
+        dynamicCooldown = new LinkedList<>(List.of(11, 12, 14));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(6000f, 3000f, 2000f));
+        dynamicSpirituality = new LinkedList<>(List.of(5330f, 1780f, 890f));
 
-        baseDamage = 32f;
+        baseDamage = 35.5f;
     }
 
     @Override
@@ -40,7 +41,7 @@ public class SpearOfLightAbility extends Ability {
 
     @Override
     protected float getSpiritualityCost() {
-        return 1250;
+        return 890;
     }
 
     @Override

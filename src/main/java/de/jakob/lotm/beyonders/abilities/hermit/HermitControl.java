@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.hermit;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
@@ -62,7 +63,12 @@ public final class HermitControl {
         if (!(target.level() instanceof ServerLevel level)) return;
         if (AbilityUtil.isTargetSignificantlyStronger(caster, target)) ticks = Math.max(10, ticks / 3);
         release(target, false);
-        HOLDS.put(target.getUUID(), new Hold(kind, level.getGameTime() + ticks, target.position(), budget, damageTaken, onBreak));
+        Hold hold = new Hold(kind, level.getGameTime() + ticks, target.position(), budget, damageTaken, onBreak);
+        HOLDS.put(target.getUUID(), hold);
+        if (kind == Kind.ROOT) {
+            TargetLock.hold(caster, target, () -> HOLDS.get(target.getUUID()) == hold, () -> release(target, true));
+        }
+
         modifier(target, Attributes.MOVEMENT_SPEED, SPEED_ID);
         modifier(target, Attributes.JUMP_STRENGTH, JUMP_ID);
         modifier(target, Attributes.FLYING_SPEED, FLY_ID);

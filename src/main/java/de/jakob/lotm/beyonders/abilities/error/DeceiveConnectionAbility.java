@@ -23,6 +23,7 @@ public class DeceiveConnectionAbility extends SelectableAbility {
         super(id, 3);
         canBeUsedInArtifact = false;
 
+        canBeImitated = false;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(3000f, 2000f, 1500f, 1200f));
     }

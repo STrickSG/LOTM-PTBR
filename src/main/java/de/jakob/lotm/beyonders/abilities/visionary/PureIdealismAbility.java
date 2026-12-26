@@ -41,6 +41,7 @@ public class PureIdealismAbility extends SelectableAbility {
         canBeUsedInArtifact = false;
         canBeShared = false;
         canAlwaysBeUsed = true;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 4, 5));
@@ -126,7 +127,7 @@ public class PureIdealismAbility extends SelectableAbility {
 
         preMeditation.put(entity.getUUID(), Pair.of(path, seq));
 
-        player.sendSystemMessage(
+        AbilityUtil.sendActionBar(player,
                 Component.translatableWithFallback("lotmcraft.text.gathered_role_sequence_of_pathway_meditation", "Gathered role: sequence %s of %s pathway\nMeditation will take: %s sec", String.valueOf(seq), String.valueOf(path), String.valueOf(getMeditationDuration(BeyonderData.getSequence(entity), seq)))
                         .withColor(0xf5c56c));
     }

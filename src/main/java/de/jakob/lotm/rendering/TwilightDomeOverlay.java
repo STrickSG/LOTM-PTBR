@@ -18,6 +18,9 @@ import java.util.List;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID, value = Dist.CLIENT)
 public final class TwilightDomeOverlay {
+    private static long cachedTick = Long.MIN_VALUE;
+    private static List<TwilightDomeEntity> cachedDomes = List.of();
+
     private TwilightDomeOverlay() {
     }
 
@@ -36,8 +39,14 @@ public final class TwilightDomeOverlay {
 
     private static Hit find(Minecraft mc) {
         if (mc.player == null || mc.level == null) return null;
+        long tick = mc.level.getGameTime();
+        if (tick != cachedTick) {
+            cachedTick = tick;
+            cachedDomes = mc.level.getEntitiesOfClass(TwilightDomeEntity.class, mc.player.getBoundingBox().inflate(256.0));
+        }
+        if (cachedDomes.isEmpty()) return null;
         Vec3 eye = mc.player.getEyePosition();
-        List<TwilightDomeEntity> domes = mc.level.getEntitiesOfClass(TwilightDomeEntity.class, mc.player.getBoundingBox().inflate(256.0));
+        List<TwilightDomeEntity> domes = cachedDomes;
         Hit best = null;
         for (TwilightDomeEntity dome : domes) {
             if (dome.subject() != null) {

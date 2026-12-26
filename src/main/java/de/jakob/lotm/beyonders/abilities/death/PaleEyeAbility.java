@@ -27,14 +27,16 @@ public class PaleEyeAbility extends ToggleAbility {
 
     public PaleEyeAbility(String id) {
         super(id);
+        clientTicks = false;
         optimalDistance = 12.0f;
         canBeCopied = false;
         canBeUsedInArtifact = false;
         canBeShared = false;
+        canBeImitated = false;
         canBeReplicated = false;
         cannotBeStolen = true;
 
-        baseDamage = 3.7f;
+        baseDamage = 8.4f;
     }
 
     @Override

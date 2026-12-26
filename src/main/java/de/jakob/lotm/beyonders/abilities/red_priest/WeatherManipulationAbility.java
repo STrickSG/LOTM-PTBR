@@ -7,6 +7,7 @@ import de.jakob.lotm.attachments.FogComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.damage.Destruction;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.ability_entities.TornadoEntity;
@@ -43,14 +44,16 @@ public class WeatherManipulationAbility extends SelectableAbility {
         optimalDistance = 15.0f;
         postsUsedAbilityEventManually = true;
         canBeShared = false;
+        canBeImitated = false;
+
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(10000f, 4000f, 2500f));
+        dynamicSpirituality = new LinkedList<>(List.of(4800f, 1600f, 800f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(15, 20, 25));
 
-        baseDamage = 4f;
+        baseDamage = 32f;
     }
 
     @Override
@@ -60,7 +63,7 @@ public class WeatherManipulationAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 1200;
+        return 800;
     }
 
     @Override
@@ -112,13 +115,13 @@ public class WeatherManipulationAbility extends SelectableAbility {
                 .toList();
 
         double multiplier = multiplier(entity);
-        float damage = baseDamage/3;
+        float damage = baseDamage/15;
         UUID stormFx = FxHandler.playCancellable(serverLevel, "snow_storm", startPos, 2);
 
         UUID task = ServerScheduler.scheduleForDuration(0, 4, (int) (20 * 15), () -> {
             // Damage and Effects
-            AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.WATER ,damage/2, startPos, true, false);
-            AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.WIND ,damage/2, startPos, true, false);
+            Destruction.run(() -> AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.WATER ,damage/2, startPos, true, false));
+            Destruction.run(() -> AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.WIND ,damage/2, startPos, true, false));
 
             AbilityUtil.addPotionEffectToNearbyEntities(serverLevel, entity, 60* multiplier, startPos,
                     new MobEffectInstance(MobEffects.WEAKNESS, 20 * 5, 1, false, false, false),
@@ -174,15 +177,15 @@ public class WeatherManipulationAbility extends SelectableAbility {
                 .toList();
 
         double multiplier = multiplier(entity);
-        float damage = baseDamage/3;
+        float damage = baseDamage/15;
 
         UUID droughtFx = FxHandler.playCancellable(serverLevel, "drought", startPos, Math.clamp(multiplier, .75, 2));
         AtomicInteger pulses = new AtomicInteger();
 
         UUID task = ServerScheduler.scheduleForDuration(0, 4, (int) (20 * 15), () -> {
             // Damage and Effects
-            AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.FIRE ,damage/2, startPos, true, false);
-            AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.WIND ,damage/2, startPos, true, false);
+            Destruction.run(() -> AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.FIRE ,damage/2, startPos, true, false));
+            Destruction.run(() -> AbilityUtil.damageNearbyEntities(serverLevel, entity, 60* multiplier, ModDamageTypes.WIND ,damage/2, startPos, true, false));
 
             AbilityUtil.addPotionEffectToNearbyEntities(serverLevel, entity, 90* multiplier, startPos,
                     new MobEffectInstance(MobEffects.WEAKNESS, 20 * 5, 1, false, false, false),
@@ -258,7 +261,7 @@ public class WeatherManipulationAbility extends SelectableAbility {
         }
         Vec3 center = AbilityUtil.getTargetLocation(entity, baseDistance, 2);
         boolean griefing = BeyonderData.isGriefingEnabled(entity);
-        float damage = baseDamage * 6;
+        float damage = baseDamage * 0.75f;
         double spread = 10 * Math.min(2, multiplier(entity));
         int bolts = 7;
         for (int i = 0; i < bolts; i++) {
@@ -277,7 +280,7 @@ public class WeatherManipulationAbility extends SelectableAbility {
 
         Vec3 pos = AbilityUtil.getTargetLocation(entity, baseDistance, 2);
 
-        float damage = baseDamage/5;
+        float damage = baseDamage/10;
         TornadoEntity tornado = target == null ? new TornadoEntity(ModEntities.TORNADO.get(), serverLevel, .15f, damage , entity) : new TornadoEntity(ModEntities.TORNADO.get(), serverLevel, .15f, damage, entity, target, 3);
         tornado.setPos(pos);
         serverLevel.addFreshEntity(tornado);

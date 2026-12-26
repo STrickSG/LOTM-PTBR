@@ -16,6 +16,7 @@ public class SunbirdRestraintAbility extends ToggleAbility {
         canBeUsedByNPC = false;
         hasOptimalDistance = false;
         instance = this;
+        canBeImitated = false;
     }
 
     public static boolean isRestrained(LivingEntity entity) {

@@ -45,6 +45,7 @@ import org.joml.Vector3f;
 
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.SequencedMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -483,7 +484,7 @@ public final class ApotheosisClient {
         else if (a.state == Apotheosis.State.COLLAPSE) phase = Component.translatable("lotm.apotheosis.phase.collapse").getString();
         else {
             int left = Math.max(0, a.total - a.age) / 20;
-            phase = Component.translatable("lotm.apotheosis.phase." + a.phase().name().toLowerCase()).getString()
+            phase = Component.translatable("lotm.apotheosis.phase." + a.phase().name().toLowerCase(Locale.ROOT)).getString()
                     + "  ·  " + (left / 60) + ":" + String.format("%02d", left % 60);
         }
         drawCentered(g, font, phase, cx, by + 9, 0.75f, textColor(new Col(0.78f, 0.78f, 0.8f), alpha));
@@ -517,7 +518,7 @@ public final class ApotheosisClient {
         float rule = 30 + 90 * ease(Mth.clamp(age / 30f, 0, 1));
         int ruleCol = textColor(ap.primary.mix(Col.WHITE, 0.3f), a * 0.8f);
         g.fill((int) (w / 2f - rule), (int) cy + 17, (int) (w / 2f + rule), (int) cy + 18, ruleCol);
-        drawCentered(g, font, spaced(text.toUpperCase()), w / 2f, cy, 1.5f, textColor(ap.primary.mix(Col.WHITE, 0.45f), a));
+        drawCentered(g, font, spaced(text.toUpperCase(Locale.ROOT)), w / 2f, cy, 1.5f, textColor(ap.primary.mix(Col.WHITE, 0.45f), a));
     }
 
     // ---------------------------------------------------------------------------------------------- drawing helpers

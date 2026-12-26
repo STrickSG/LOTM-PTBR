@@ -5,6 +5,7 @@ import de.jakob.lotm.dimension.forsaken_land.ForsakenLand;
 import net.minecraft.ChatFormatting;
 import de.jakob.lotm.dimension.forsaken_land.isle.court.CourtFrame;
 import de.jakob.lotm.dimension.forsaken_land.isle.court.ForsakenCourt;
+import de.jakob.lotm.dimension.forsaken_land.isle.court.SasrirEncounter;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -31,6 +32,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -89,8 +91,22 @@ public final class ForsakenIsleEvents {
     }
 
     @SubscribeEvent
+    public static void onTravel(EntityTravelToDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && ForsakenLand.isIn(player.level())
+                && !SasrirEncounter.mayLeave(player, event.getDimension())) {
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
     public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) SasrirEncounter.onRespawn(player);
         TRACKS.remove(event.getEntity().getUUID());
+        ForsakenIsle.State state = ForsakenIsle.state();
+        if (state != null && event.getEntity().level().dimension().equals(Level.OVERWORLD)
+                && state.geometry().zone(event.getEntity().getX(), event.getEntity().getZ()) != IsleGeometry.Zone.OUTSIDE) {
+            event.getEntity().getPersistentData().putBoolean(CAME_THROUGH_GAP, true);
+        }
         if (event.getEntity() instanceof ServerPlayer player) ForsakenIsleNetwork.sync(player);
     }
 
@@ -217,6 +233,7 @@ public final class ForsakenIsleEvents {
         ForsakenIsle.State isle = ForsakenIsle.state();
         if (far == null || isle == null || player.isSpectator() || player.isPassenger() || !player.isAlive()) return;
         if (!far.inThroneDoor(player.getX(), player.getY(), player.getZ())) return;
+        if (!SasrirEncounter.mayPass(player, far)) return;
 
         ServerLevel overworld = player.server.overworld();
         CourtFrame home = CourtFrame.of(isle.geometry());
@@ -260,7 +277,9 @@ public final class ForsakenIsleEvents {
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || !level.dimension().equals(Level.OVERWORLD)) return;
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (level.dimension().equals(ForsakenLand.DIMENSION)) SasrirEncounter.tick(level);
+        if (!level.dimension().equals(Level.OVERWORLD)) return;
         ForsakenIsle.State state = ForsakenIsle.state();
         if (state == null) return;
         IsleGeometry geo = state.geometry();

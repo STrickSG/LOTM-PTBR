@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.abyss;
 
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -15,6 +16,7 @@ import java.util.Map;
 public class DevilTransformationAbility extends ToggleAbility {
     public DevilTransformationAbility(String id) {
         super(id);
+        clientTicks = false;
         hasOptimalDistance = false;
         this.canBeUsedInArtifact = false;
 
@@ -43,7 +45,7 @@ public class DevilTransformationAbility extends ToggleAbility {
 
         if(entity instanceof ServerPlayer player) {
             Component message = Component.translatable("lotm.not_implemented_yet").withStyle(ChatFormatting.RED);
-            player.sendSystemMessage(message);
+            AbilityUtil.sendActionBar(player, message);
         }
 
         cancel((ServerLevel) level, entity);

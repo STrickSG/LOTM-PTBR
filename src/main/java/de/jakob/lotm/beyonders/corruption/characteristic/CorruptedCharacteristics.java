@@ -151,7 +151,7 @@ public final class CorruptedCharacteristics {
         CorruptionComponent component = CorruptionManager.get(player);
         CorruptionTier current = component.getTier(corruption.pathway());
         if (!corruption.tier().isAbove(current)) return;
-        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.corrupted_characteristics.the_characteristic_s_corruption_seeps_into", "The characteristic's corruption seeps into you."));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.corrupted_characteristics.the_characteristic_s_corruption_seeps_into", "The characteristic's corruption seeps into you."));
         CorruptionManager.setPermanentTier(player, corruption.pathway(), corruption.tier());
     }
     // Divination

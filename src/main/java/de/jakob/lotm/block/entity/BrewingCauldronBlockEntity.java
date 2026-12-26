@@ -1,5 +1,6 @@
 package de.jakob.lotm.block.entity;
 
+import de.jakob.lotm.addons.beyonderLawOfConvergence.CharacteristicTracker;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.beyonders.potions.*;
 import de.jakob.lotm.block.ModBlockEntities;
@@ -232,8 +233,10 @@ public class BrewingCauldronBlockEntity extends BlockEntity implements MenuProvi
         CorruptedCharacteristics.Corruption corruption = level.getGameRules().getBoolean(ModGameRules.DO_CORRUPT_CHAR) ? CorruptedCharacteristics.read(mainIngredient) : null;
 
         for (int slot : SUPPLEMENTARY_SLOTS) {
+            CharacteristicTracker.forget(level.getServer(), itemHandler.getStackInSlot(slot));
             itemHandler.setStackInSlot(slot, ItemStack.EMPTY);
         }
+        CharacteristicTracker.forget(level.getServer(), mainIngredient);
         itemHandler.setStackInSlot(INPUT_SLOT_MAIN, ItemStack.EMPTY);
 
         if (!BeyonderData.playerMap.check(potion.getPathway(), potion.getSequence())) {

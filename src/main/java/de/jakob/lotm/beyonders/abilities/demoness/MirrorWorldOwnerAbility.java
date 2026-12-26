@@ -50,6 +50,7 @@ public class MirrorWorldOwnerAbility extends SelectableAbility {
         super(id, 3);
         hasOptimalDistance = false;
         canBeCopied = false;
+        canBeImitated = false;
         canBeReplicated = false;
         canBeShared = false;
     }

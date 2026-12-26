@@ -37,7 +37,6 @@ public class StarlightArtsAbility extends SelectableAbility {
     public StarlightArtsAbility(String id) {
         super(id, 1f);
         canBeCopied = false;
-        canBeReplicated = false;
         canBeUsedInCharm = false;
         canBeUsedInArtifact = false;
         canBeUsedByNPC = false;

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "lotmcraft:true_creator_temple",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 431908276,
+    "spacing": 60,
+    "separation": 22
+  }
+}

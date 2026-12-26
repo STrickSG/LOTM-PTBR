@@ -106,6 +106,10 @@ public class AbilityTheftAbility extends SelectableAbility {
                 AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.ability_theft.no_target").withColor(0x6d32a8));
                 return;
             }
+            if (CorruptionTransfer.stealablePathway(caster, targetPlayer) == null) {
+                AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.ability_theft.corruption_permanent").withColor(0x6d32a8));
+                return;
+            }
             stolen = CorruptionTransfer.steal(caster, targetPlayer);
         }
         AbilityUtil.sendActionBar(entity, (stolen ? Component.translatableWithFallback("lotmcraft.msg.ability_theft_ability.you_take_the_corruption_into_yourself", "You take the corruption into yourself.") : Component.translatableWithFallback("lotmcraft.msg.ability_theft_ability.the_corruption_slips_away", "The corruption slips away.")).withColor(0x6d32a8));

@@ -1,13 +1,21 @@
 package de.jakob.lotm.beyonders.abilities.darkness.passives;
 
 import de.jakob.lotm.beyonders.abilities.core.PhysicalEnhancementsAbility;
+import de.jakob.lotm.util.helper.EntityCleanup;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class PhysicalEnhancementsDarknessAbility extends PhysicalEnhancementsAbility {
+
+    private static final Map<UUID, Integer> LAST_DARKNESS = EntityCleanup.track(new ConcurrentHashMap<>());
 
     public PhysicalEnhancementsDarknessAbility(String id) {
         super(id);
@@ -18,6 +26,25 @@ public class PhysicalEnhancementsDarknessAbility extends PhysicalEnhancementsAbi
         return new HashMap<>(Map.of(
                 "darkness", 9
         ));
+    }
+
+    @Override
+    public void tick(Level level, LivingEntity entity) {
+        boolean changed = false;
+        if (!level.isClientSide() && entity.tickCount % 10 == 0) {
+            Integer darkness = NocturnalityAbility.darkness(entity);
+            changed = !darkness.equals(LAST_DARKNESS.put(entity.getUUID(), darkness));
+            if (changed) refresh(entity);
+        }
+
+        super.tick(level, entity);
+
+        if (changed && regenerationLevel(entity) <= 0) {
+            MobEffectInstance regen = entity.getEffect(MobEffects.REGENERATION);
+            if (regen != null && !regen.isVisible() && !regen.showIcon() && !regen.isAmbient() && regen.getDuration() <= 300) {
+                entity.removeEffect(MobEffects.REGENERATION);
+            }
+        }
     }
 
     @Override

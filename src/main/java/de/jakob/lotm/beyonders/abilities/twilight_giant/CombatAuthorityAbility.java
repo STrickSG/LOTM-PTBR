@@ -74,9 +74,16 @@ public class CombatAuthorityAbility extends SelectableAbility {
     private static final Map<UUID, Cage> cages = new HashMap<>();
     private static final Map<UUID, Long> instincts = new HashMap<>();
 
+    public static void clearServerState() {
+        seals.clear();
+        cages.clear();
+        instincts.clear();
+    }
+
     public CombatAuthorityAbility(String id) {
         super(id, 40);
         canBeUsedByNPC = false;
+        canBeImitated = false;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(12000f, 7000f, 4500f));
         hasDynamicCooldown = true;
@@ -453,7 +460,7 @@ public class CombatAuthorityAbility extends SelectableAbility {
             if (level.getGameTime() % EFFECT_INTERVAL != 0) return;
             AABB box = new AABB(center.x - radius, center.y - radius, center.z - radius, center.x + radius, center.y + radius, center.z + radius);
             for (LivingEntity inside : level.getEntitiesOfClass(LivingEntity.class, box)) {
-                if (!inside.isAlive() || inside == owner || !contains(inside) || guarded.contains(inside.getUUID())) continue;
+                if (!inside.isAlive() || inside == owner || !contains(inside) || guarded.contains(inside.getUUID()) || AllyUtil.areAllies(owner, inside)) continue;
                 TwilightAging.age(level, inside, owner, SEAL_YEARS);
             }
             if (HolinessAuthorityAbility.hasHolyCage(owner)) HolinessAuthorityAbility.purifyEvil(level, owner, center, radius);

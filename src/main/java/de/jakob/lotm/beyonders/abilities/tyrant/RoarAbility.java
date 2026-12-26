@@ -2,7 +2,9 @@ package de.jakob.lotm.beyonders.abilities.tyrant;
 
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.WrathPassiveAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
@@ -11,6 +13,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,6 +26,8 @@ import java.util.List;
 import java.util.Map;
 
 public class RoarAbility extends Ability {
+    private static final int WRATH_STUN = 60;
+
     public RoarAbility(String id) {
         super(id, 12);
         optimalDistance = 6.0f;
@@ -30,9 +36,9 @@ public class RoarAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(6, 7, 8, 9, 10));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(7000f, 3000f, 2000f, 1200f, 1000f));
+        dynamicSpirituality = new LinkedList<>(List.of(4000f, 1330f, 670f, 360f, 300f));
 
-        baseDamage = 15f;
+        baseDamage = 28.3f;
     }
 
     @Override
@@ -42,7 +48,7 @@ public class RoarAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 500;
+        return 260;
     }
 
     @Override
@@ -57,13 +63,26 @@ public class RoarAbility extends Ability {
 
         level.playSound(null, BlockPos.containing(startPos), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.BLOCKS, 3, 1);
 
+        boolean wrath = WrathPassiveAbility.active(entity);
         AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, startPos, 19* multiplier(entity)).forEach(e -> {
             e.hurt(ModDamageTypes.source(level, ModDamageTypes.WIND, entity), (float) damage/2);
             e.hurt(ModDamageTypes.source(level, ModDamageTypes.AWE, entity), (float) damage/2);
 
             Vec3 knockBack = new Vec3(e.position().subtract(startPos).normalize().x, .75, e.position().subtract(startPos).normalize().z).normalize().scale(1.5);
             e.setDeltaMovement(knockBack);
+
+            if(wrath) {
+                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, WRATH_STUN, 9, false, true, true));
+                e.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, WRATH_STUN, 4, false, true, true));
+                ((ServerLevel) level).sendParticles(ModParticles.LIGHTNING.get(), e.getX(), e.getY() + e.getBbHeight() / 2, e.getZ(), 15, .4, .6, .4, .1);
+            }
         });
+
+        if(wrath) {
+            ParticleUtil.spawnParticles((ServerLevel) level, ModParticles.LIGHTNING.get(), startPos.add(0, 1, 0), 120, 6, 1.5, 6, .2);
+            ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.ELECTRIC_SPARK, startPos.add(0, 1, 0), 200, 8, 1, 8, .3);
+            level.playSound(null, BlockPos.containing(startPos), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 3, 1.3f);
+        }
 
         ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.CLOUD, startPos.add(0, 1, 0), 600, .75, .75, .75, .15);
         ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.CLOUD, startPos, 600, 7, .2, 7, .005);

@@ -1,0 +1,773 @@
+{
+ "pathway": "paragon",
+ "thread": "making and understanding: invention, craft and knowledge turned into things",
+ "sequences": {
+  "9": [
+   {
+    "id": "paragon_9_surface",
+    "tier": "surface",
+    "name": "Savant - Surface",
+    "hint": "Do what the name Savant says, plainly. It has to do with everyday deeds.",
+    "rule": "Craft at any station\nHow: Craft something or use a crafting table",
+    "realization": "So that is what a Savant does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:craft|use_crafting_table"
+      ],
+      "base": 1.0,
+      "text": "Craft at any station"
+     }
+    ]
+   },
+   {
+    "id": "paragon_9_deeper",
+    "tier": "deeper",
+    "name": "Savant - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Resolve a Trouble with an item you crafted\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, with an item that you crafted yourself",
+    "realization": "A Savant does not just do it. A Savant does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "credit",
+       "value:item_source:crafted"
+      ],
+      "base": 1.0,
+      "text": "Resolve a Trouble with an item you crafted"
+     }
+    ]
+   },
+   {
+    "id": "paragon_9_core",
+    "tier": "core",
+    "name": "Savant - Core",
+    "hint": "What does it really mean to be a Savant? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Build a working redstone or piston contraption (new check: a contraption you built powers 3+ components): Place an observer - (every third time)\nReversed - Craft 20 different items in one day: Craft something - at least 20 different items crafted today",
+    "realization": "Now I understand what the name means. I am a Savant.",
+    "readings": [
+     {
+      "name": "Upright: Build a working redstone or piston contraption (new check: a contraption you built powers 3+ components)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:place_observer",
+         "count:paragon_redstone:3:repeat"
+        ],
+        "base": 1.0,
+        "text": "Build a working redstone or piston contraption (new check: a contraption you built powers 3+ components)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Craft 20 different items in one day",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:craft",
+         "num_at_least:distinct_today:20"
+        ],
+        "base": 1.0,
+        "text": "Craft 20 different items in one day"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "paragon_8_surface",
+    "tier": "surface",
+    "name": "Archeologist - Surface",
+    "hint": "Do what the name Archeologist says, plainly. It has to do with everyday deeds.",
+    "rule": "Brush a suspicious block; dig in a ruin\nHow: Brush a suspicious block",
+    "realization": "So that is what a Archeologist does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:brush_suspicious_block"
+      ],
+      "base": 1.0,
+      "text": "Brush a suspicious block; dig in a ruin"
+     }
+    ]
+   },
+   {
+    "id": "paragon_8_deeper",
+    "tier": "deeper",
+    "name": "Archeologist - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Recover a story relic or artifact\nHow: Take items from a container you did not place - inside a structure, inside a structure like ruin, relic, trail or story",
+    "realization": "A Archeologist does not just do it. A Archeologist does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:loot",
+       "tag:structure",
+       "in_structure:ruin|relic|trail|story"
+      ],
+      "base": 1.0,
+      "text": "Recover a story relic or artifact"
+     }
+    ]
+   },
+   {
+    "id": "paragon_8_core",
+    "tier": "core",
+    "name": "Archeologist - Core",
+    "hint": "What does it really mean to be a Archeologist? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Recover every archaeology item in one ruin: Brush a suspicious block - (every 10th time)\nReversed - Leave a found site untouched after mapping it: Enter or walk through a place - by entering a structure, having no different work stations used today",
+    "realization": "Now I understand what the name means. I am a Archeologist.",
+    "readings": [
+     {
+      "name": "Upright: Recover every archaeology item in one ruin",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:brush_suspicious_block",
+         "count:paragon_digs:10:repeat"
+        ],
+        "base": 1.0,
+        "text": "Recover every archaeology item in one ruin"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Leave a found site untouched after mapping it",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:visit",
+         "tag:entered_structure",
+         "day_num_below:stations:1"
+        ],
+        "base": 1.0,
+        "text": "Leave a found site untouched after mapping it"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "paragon_7_surface",
+    "tier": "surface",
+    "name": "Appraiser - Surface",
+    "hint": "Do what the name Appraiser says, plainly. It has to do with your powers.",
+    "rule": "Appraise an item or Beyonder material\nHow: Use Appraisal",
+    "realization": "So that is what a Appraiser does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:appraisal"
+      ],
+      "base": 1.0,
+      "text": "Appraise an item or Beyonder material"
+     }
+    ]
+   },
+   {
+    "id": "paragon_7_deeper",
+    "tier": "deeper",
+    "name": "Appraiser - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Spot a fake, cursed or hidden-value item before using it\nHow: Use Appraisal - carrying cursed, artifact or sealed",
+    "realization": "A Appraiser does not just do it. A Appraiser does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:appraisal",
+       "has_item:cursed|artifact|sealed"
+      ],
+      "base": 1.0,
+      "text": "Spot a fake, cursed or hidden-value item before using it"
+     }
+    ]
+   },
+   {
+    "id": "paragon_7_core",
+    "tier": "core",
+    "name": "Appraiser - Core",
+    "hint": "What does it really mean to be a Appraiser? Look past the name. It has to do with your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Appraise a sealed artifact, then use it safely: Use Appraisal - carrying artifact or sealed\nReversed - Appraise 5 Subjects (new: reveals their Trouble): Use Appraisal - the target is a villager, friendly NPC or player, (once you have done it with 5 different targets in one day)",
+    "realization": "Now I understand what the name means. I am a Appraiser.",
+    "readings": [
+     {
+      "name": "Upright: Appraise a sealed artifact, then use it safely",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:appraisal",
+         "has_item:artifact|sealed"
+        ],
+        "base": 1.0,
+        "text": "Appraise a sealed artifact, then use it safely"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Appraise 5 Subjects (new: reveals their Trouble)",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:appraisal",
+         "target:subject",
+         "daily_distinct:paragon_appraise:5:target"
+        ],
+        "base": 1.0,
+        "text": "Appraise 5 Subjects (new: reveals their Trouble)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "paragon_6_surface",
+    "tier": "surface",
+    "name": "Artisan - Surface",
+    "hint": "Do what the name Artisan says, plainly. It has to do with everyday deeds.",
+    "rule": "Craft equipment or an artifact\nHow: Craft something - that is a weapon, armour or tool or from this mod",
+    "realization": "So that is what a Artisan does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:craft",
+       "tag:equipment|mod_item"
+      ],
+      "base": 1.0,
+      "text": "Craft equipment or an artifact"
+     }
+    ]
+   },
+   {
+    "id": "paragon_6_deeper",
+    "tier": "deeper",
+    "name": "Artisan - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "An Ally wins a Fight with gear you made\nHow: Win a fight - with an ally within 16 blocks",
+    "realization": "A Artisan does not just do it. A Artisan does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_allies_near"
+      ],
+      "base": 1.0,
+      "text": "An Ally wins a Fight with gear you made"
+     }
+    ]
+   },
+   {
+    "id": "paragon_6_core",
+    "tier": "core",
+    "name": "Artisan - Core",
+    "hint": "What does it really mean to be a Artisan? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Make a mod artifact a Subject trades you something rare for: Craft something - from this mod, (every third time)\nReversed - Craft an item that breaks on first use (fragile masterpiece): Craft something - that is decorative (flower pot, painting, banner)",
+    "realization": "Now I understand what the name means. I am a Artisan.",
+    "readings": [
+     {
+      "name": "Upright: Make a mod artifact a Subject trades you something rare for",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:craft",
+         "tag:mod_item",
+         "count:paragon_novel:3"
+        ],
+        "base": 1.0,
+        "text": "Make a mod artifact a Subject trades you something rare for"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Craft an item that breaks on first use (fragile masterpiece)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:craft",
+         "tag:useless"
+        ],
+        "base": 1.0,
+        "text": "Craft an item that breaks on first use (fragile masterpiece)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "paragon_5_surface",
+    "tier": "surface",
+    "name": "Astronomer - Surface",
+    "hint": "Do what the name Astronomer says, plainly. It has to do with everyday deeds.",
+    "rule": "Observe the sky with a spyglass at night\nHow: Look through a spyglass - at night",
+    "realization": "So that is what a Astronomer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:use_spyglass",
+       "night"
+      ],
+      "base": 1.0,
+      "text": "Observe the sky with a spyglass at night"
+     }
+    ]
+   },
+   {
+    "id": "paragon_5_deeper",
+    "tier": "deeper",
+    "name": "Astronomer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Use an astronomy Prediction that comes true\nHow: Have a villager's Trouble (the marker over their head) end - it ended the way your divination predicted",
+    "realization": "A Astronomer does not just do it. A Astronomer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "predicted_true"
+      ],
+      "base": 1.0,
+      "text": "Use an astronomy Prediction that comes true"
+     }
+    ]
+   },
+   {
+    "id": "paragon_5_core",
+    "tier": "core",
+    "name": "Astronomer - Core",
+    "hint": "What does it really mean to be a Astronomer? Look past the name. It has to do with everyday deeds or where and how you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - Discover a sky event (eclipse, blood moon) first in the world: Look through a spyglass - under a full moon, at night, (only with a new day - one you have not done it with before)\nReversed - Spend a night underground, not looking: Stay in a small enclosed space for 5 min - at night",
+    "realization": "Now I understand what the name means. I am a Astronomer.",
+    "readings": [
+     {
+      "name": "Upright: Discover a sky event (eclipse, blood moon) first in the world",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:use_spyglass",
+         "full_moon",
+         "night",
+         "first:paragon_sky:day"
+        ],
+        "base": 1.0,
+        "text": "Discover a sky event (eclipse, blood moon) first in the world"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Spend a night underground, not looking",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:enclosed:6000",
+         "night"
+        ],
+        "base": 1.0,
+        "text": "Spend a night underground, not looking"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "paragon_4_surface",
+    "tier": "surface",
+    "name": "Alchemist - Surface",
+    "hint": "Do what the name Alchemist says, plainly. It has to do with everyday deeds.",
+    "rule": "Brew potions or transmute materials\nHow: Brew a potion or use a brewing stand",
+    "realization": "So that is what a Alchemist does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:brew|use_brewing_stand"
+      ],
+      "base": 1.0,
+      "text": "Brew potions or transmute materials"
+     }
+    ]
+   },
+   {
+    "id": "paragon_4_deeper",
+    "tier": "deeper",
+    "name": "Alchemist - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Brew a Beyonder potion or rare mixture for a Subject's Trouble\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, solved through a potion",
+    "realization": "A Alchemist does not just do it. A Alchemist does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "credit",
+       "credit_kind:potion"
+      ],
+      "base": 1.0,
+      "text": "Brew a Beyonder potion or rare mixture for a Subject's Trouble"
+     }
+    ]
+   },
+   {
+    "id": "paragon_4_core",
+    "tier": "core",
+    "name": "Alchemist - Core",
+    "hint": "What does it really mean to be a Alchemist? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Brew a result not on any recipe item (new combination): Brew a potion - that is extended, strengthened, splash or lingering, (only with a new potion - one you have not done it with before)\nReversed - Fail an experiment and succeed with the fix: Brew a potion - that is extended, strengthened, splash or lingering, (every second time)",
+    "realization": "Now I understand what the name means. I am a Alchemist.",
+    "readings": [
+     {
+      "name": "Upright: Brew a result not on any recipe item (new combination)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:brew",
+         "tag:complex",
+         "first:paragon_brews:potion"
+        ],
+        "base": 1.0,
+        "text": "Brew a result not on any recipe item (new combination)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Fail an experiment and succeed with the fix",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:brew",
+         "tag:complex",
+         "count:paragon_retry:2:repeat"
+        ],
+        "base": 1.0,
+        "text": "Fail an experiment and succeed with the fix"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "paragon_3_surface",
+    "tier": "surface",
+    "name": "Arcane Scholar - Surface",
+    "hint": "Do what the name Arcane Scholar says, plainly. It has to do with your powers.",
+    "rule": "Study an arcane principle\nHow: Use Knowledge Spirit, Dissociation or Environment Controller",
+    "realization": "So that is what a Arcane Scholar does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:knowledge_spirit|dissociation|environment_controller"
+      ],
+      "base": 1.0,
+      "text": "Study an arcane principle"
+     }
+    ]
+   },
+   {
+    "id": "paragon_3_deeper",
+    "tier": "deeper",
+    "name": "Arcane Scholar - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Combine materials from 2 pathways into one item\nHow: Craft something - from this mod",
+    "realization": "A Arcane Scholar does not just do it. A Arcane Scholar does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:craft",
+       "tag:mod_item"
+      ],
+      "base": 1.0,
+      "text": "Combine materials from 2 pathways into one item"
+     }
+    ]
+   },
+   {
+    "id": "paragon_3_core",
+    "tier": "core",
+    "name": "Arcane Scholar - Core",
+    "hint": "What does it really mean to be a Arcane Scholar? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Teach an Ally a recipe ([MP], or a story deed): Drop an item next to an ally or villager (a gift) - the target is an ally (teammate, tamed or summoned creature), that you crafted yourself\nReversed - Seal a discovery (destroy your notes): Craft something - from this mod, with nobody (no player, ally or villager) within 32 blocks, at night",
+    "realization": "Now I understand what the name means. I am a Arcane Scholar.",
+    "readings": [
+     {
+      "name": "Upright: Teach an Ally a recipe ([MP], or a story deed)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:gift",
+         "target:ally",
+         "tag:crafted"
+        ],
+        "base": 1.0,
+        "text": "Teach an Ally a recipe ([MP], or a story deed)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Seal a discovery (destroy your notes)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:craft",
+         "tag:mod_item",
+         "alone",
+         "night"
+        ],
+        "base": 1.0,
+        "text": "Seal a discovery (destroy your notes)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "paragon_2_surface",
+    "tier": "surface",
+    "name": "Knowledge Master - Surface",
+    "hint": "Do what the name Knowledge Master says, plainly. It has to do with your powers.",
+    "rule": "Master a field (all recipes in a category)\nHow: Use Manufacturing Authority, Principles Authority or Information Transformation",
+    "realization": "So that is what a Knowledge Master does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:manufacturing_authority|principles_authority|information_transformation"
+      ],
+      "base": 1.0,
+      "text": "Master a field (all recipes in a category)"
+     }
+    ]
+   },
+   {
+    "id": "paragon_2_deeper",
+    "tier": "deeper",
+    "name": "Knowledge Master - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you talk to troubled villagers (shift + right-click them).",
+    "rule": "3 Subjects come to you with questions (new dialogue)\nHow: Shift + right-click a villager and choose \"What's wrong?\" - (every third time)",
+    "realization": "A Knowledge Master does not just do it. A Knowledge Master does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "dialogue",
+      "when": [
+       "value:option:ask",
+       "count:paragon_questions:3:repeat"
+      ],
+      "base": 1.0,
+      "text": "3 Subjects come to you with questions (new dialogue)"
+     }
+    ]
+   },
+   {
+    "id": "paragon_2_core",
+    "tier": "core",
+    "name": "Knowledge Master - Core",
+    "hint": "What does it really mean to be a Knowledge Master? Look past the name. It has to do with how you live a whole day or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Teach 3+ players at once ([MP]), or resolve 3 Troubles in one Settlement in a day: Get through a whole in-game day - having at least 3 troubles you resolved today\nReversed - Learn a recipe from a Subject: Trade with a villager - the target is a villager, (every third time)",
+    "realization": "Now I understand what the name means. I am a Knowledge Master.",
+    "readings": [
+     {
+      "name": "Upright: Teach 3+ players at once ([MP]), or resolve 3 Troubles in one Settlement in a day",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_at_least:troubles_resolved:3"
+        ],
+        "base": 1.0,
+        "text": "Teach 3+ players at once ([MP]), or resolve 3 Troubles in one Settlement in a day"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Learn a recipe from a Subject",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:trade",
+         "target:villager",
+         "count:paragon_learned:3"
+        ],
+        "base": 1.0,
+        "text": "Learn a recipe from a Subject"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "paragon_1_surface",
+    "tier": "surface",
+    "name": "Illuminator - Surface",
+    "hint": "Do what the name Illuminator says, plainly. It has to do with your powers.",
+    "rule": "Enlighten others\nHow: Use Civilization Authority or Education Authority",
+    "realization": "So that is what a Illuminator does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:civilization_authority|education_authority"
+      ],
+      "base": 1.0,
+      "text": "Enlighten others"
+     }
+    ]
+   },
+   {
+    "id": "paragon_1_deeper",
+    "tier": "deeper",
+    "name": "Illuminator - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Raise a village's level (new: village prosperity)\nHow: See villagers in a village you visited level up overnight",
+    "realization": "A Illuminator does not just do it. A Illuminator does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:village_level_up"
+      ],
+      "base": 1.0,
+      "text": "Raise a village's level (new: village prosperity)"
+     }
+    ]
+   },
+   {
+    "id": "paragon_1_hold",
+    "tier": "hold",
+    "name": "Illuminator - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Illuminator from becoming only the role? It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "let a Subject resolve a Trouble you could solve in seconds\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, nobody helped (it solved itself), you divined it first, you did not touch it and were within 48 blocks",
+    "realization": "I hold the Illuminator. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "nobody_credit",
+       "divined",
+       "no_interference"
+      ],
+      "base": 1.0,
+      "text": "let a Subject resolve a Trouble you could solve in seconds"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "paragon_0_surface",
+    "tier": "surface",
+    "name": "Paragon - Surface",
+    "hint": "Do what the name Paragon says, plainly. It has to do with your powers.",
+    "rule": "Hold all craft and knowledge\nHow: Use Learning Authority, Divine Manufacturing or Reality Knowledge",
+    "realization": "So that is what a Paragon does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:learning_authority|divine_manufacturing|reality_knowledge"
+      ],
+      "base": 1.0,
+      "text": "Hold all craft and knowledge"
+     }
+    ]
+   },
+   {
+    "id": "paragon_0_deeper",
+    "tier": "deeper",
+    "name": "Paragon - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Make a Settlement work better (prosperity up for a week)\nHow: See a village you visit grow over a week",
+    "realization": "A Paragon does not just do it. A Paragon does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:prosperity_week"
+      ],
+      "base": 1.0,
+      "text": "Make a Settlement work better (prosperity up for a week)"
+     }
+    ]
+   },
+   {
+    "id": "paragon_0_hold",
+    "tier": "hold",
+    "name": "Paragon - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Paragon from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "leave a build of yours unfinished for a week\nHow: Get through a whole in-game day - having no blocks placed today, having at least 0 s of time in settlements today",
+    "realization": "I hold the Paragon. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:placed_blocks:1",
+       "day_num_at_least:in_settlement:1"
+      ],
+      "base": 1.0,
+      "text": "leave a build of yours unfinished for a week"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "event",
+   "when": [
+    "event:craft",
+    "tag:useless",
+    "allies_near:1:8"
+   ],
+   "base": 1.0,
+   "text": "craft something with no use (a flower pot, a painting, a banner) and give or place it for an Ally or Subject."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "How does it work? Take it apart.",
+   "That could be made better.",
+   "Everything is a recipe if you look long enough.",
+   "I should write this down. All of it.",
+   "What would it look like in brass?"
+  ],
+  "effect": "parts"
+ }
+}

@@ -8,7 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record OpenPassiveLuckMenuPacket(boolean dodge, boolean disasters, int fortune, boolean luckOff, int order, int sequence) implements CustomPacketPayload {
+public record OpenPassiveLuckMenuPacket(boolean dodge, boolean disasters, int fortune, boolean luckOff, int order, int sequence, int dodges) implements CustomPacketPayload {
     public static final Type<OpenPassiveLuckMenuPacket> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "open_passive_luck_menu"));
 
@@ -20,12 +20,14 @@ public record OpenPassiveLuckMenuPacket(boolean dodge, boolean disasters, int fo
                 buf.writeBoolean(packet.luckOff());
                 buf.writeVarInt(packet.order());
                 buf.writeVarInt(packet.sequence());
+                buf.writeVarInt(packet.dodges());
             },
             buf -> new OpenPassiveLuckMenuPacket(
                     buf.readBoolean(),
                     buf.readBoolean(),
                     buf.readVarInt(),
                     buf.readBoolean(),
+                    buf.readVarInt(),
                     buf.readVarInt(),
                     buf.readVarInt()
             )

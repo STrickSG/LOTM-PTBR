@@ -4,6 +4,7 @@ import de.jakob.lotm.attachments.HangedManComponent;
 import de.jakob.lotm.attachments.MarionetteComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazingHandler;
+import de.jakob.lotm.beyonders.corruption.characteristic.ForeignCharacteristics;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.entity.custom.ability_entities.hanged_man_pathway.HangedManSummonEntity;
@@ -41,9 +42,25 @@ public final class HangedManUtil {
     }
 
     public static boolean isHangedMan(LivingEntity entity, int maxSequence) {
-        return BeyonderData.isBeyonder(entity)
-                && PATHWAY.equals(BeyonderData.getPathway(entity))
-                && BeyonderData.getSequence(entity) <= maxSequence;
+        return isNativeHangedMan(entity, maxSequence) || absorbedSequence(entity) <= maxSequence;
+    }
+
+    public static boolean isNativeHangedMan(LivingEntity entity, int maxSequence) {
+        if (!BeyonderData.isBeyonder(entity) || BeyonderData.getSequence(entity) > maxSequence) return false;
+        return PATHWAY.equals(BeyonderData.getPathway(entity)) || reachedInHistory(BeyonderData.getPathwayHistory(entity), maxSequence);
+    }
+
+    public static int absorbedSequence(LivingEntity entity) {
+        int absorbed = ForeignCharacteristics.strongestSequence(entity, PATHWAY, 0, 9);
+        return absorbed < 0 ? 10 : absorbed;
+    }
+
+    public static boolean reachedInHistory(String[] history, int maxSequence) {
+        if (history == null) return false;
+        for (int i = 0; i <= Math.min(maxSequence, history.length - 1); i++) {
+            if (PATHWAY.equals(history[i])) return true;
+        }
+        return false;
     }
 
     public static HangedManComponent data(LivingEntity entity) {
@@ -67,7 +84,7 @@ public final class HangedManUtil {
     }
 
     public static float maxReserve(LivingEntity entity) {
-        return maxReserve(BeyonderData.getSequence(entity));
+        return maxReserve(seq(entity));
     }
 
     public static float gainMultiplier(int sequence) {
@@ -89,7 +106,7 @@ public final class HangedManUtil {
     public static void addReserve(LivingEntity entity, float amount) {
         HangedManComponent data = data(entity);
         float before = data.getFleshReserve();
-        int sequence = BeyonderData.getSequence(entity);
+        int sequence = seq(entity);
         float max = maxReserve(sequence);
         if (before >= max) return;
         data.setFleshReserve(Math.min(max, before + amount * gainMultiplier(sequence)));
@@ -104,13 +121,13 @@ public final class HangedManUtil {
 
     public static boolean consumeReserveSilently(LivingEntity entity, float amount) {
         if (!(entity instanceof Player player) || player.isCreative()) return true;
-        return data(entity).consumeFleshReserve(amount * costMultiplier(BeyonderData.getSequence(entity)));
+        return data(entity).consumeFleshReserve(amount * costMultiplier(seq(entity)));
     }
 
     public static boolean consumeReserve(LivingEntity entity, float amount) {
         if (!(entity instanceof Player player) || player.isCreative()) return true;
         HangedManComponent data = data(entity);
-        if (data.consumeFleshReserve(amount * costMultiplier(BeyonderData.getSequence(entity)))) {
+        if (data.consumeFleshReserve(amount * costMultiplier(seq(entity)))) {
             data.sync(entity);
             return true;
         }
@@ -247,6 +264,9 @@ public final class HangedManUtil {
     }
 
     public static int seq(LivingEntity entity) {
-        return BeyonderData.getSequence(entity);
+        int own = BeyonderData.getSequence(entity);
+        if (PATHWAY.equals(BeyonderData.getPathway(entity)) || reachedInHistory(BeyonderData.getPathwayHistory(entity), 9)) return own;
+        int absorbed = absorbedSequence(entity);
+        return absorbed <= 9 ? absorbed : own;
     }
 }

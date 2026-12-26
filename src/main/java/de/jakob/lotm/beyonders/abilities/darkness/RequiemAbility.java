@@ -14,6 +14,7 @@ import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.DisabledAbilitiesComponent;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.SealUtil;
 import de.jakob.lotm.beyonders.abilities.common.SpiritVisionAbility;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.abyss.passives.DevilBloodlines.DevilBloodlineAbilites.FlameDevil.BloodlineFilthFlameSpiritAbility;
@@ -110,7 +111,7 @@ public class RequiemAbility extends SelectableAbility {
 
     @Override
     protected void castSelectedAbility(Level level, LivingEntity entity, int abilityIndex) {
-        String[] names = entity instanceof Player ? getSequenceDependantAbilityNames(BeyonderData.getSequence(entity)) : getAllAbilityNames();
+        String[] names = entity instanceof Player ? getSequenceDependantAbilityNames(listSequence(entity)) : getAllAbilityNames();
         String name = abilityIndex >= 0 && abilityIndex < names.length ? names[abilityIndex] : "";
         switch (name.substring(name.lastIndexOf('.') + 1)) {
             case "spirituality" -> soothSpirituality(level, entity);
@@ -247,6 +248,7 @@ public class RequiemAbility extends SelectableAbility {
 
             if(BeyonderData.isBeyonder(targetEntity)) {
                 AbilityUtil.sealAllTargetAbilities(entity, targetEntity, "requiem", purified ? duration / 2 : duration);
+                SealUtil.record(entity, targetEntity, "requiem", purified ? duration / 2 : duration);
             }
         }
 
@@ -258,6 +260,14 @@ public class RequiemAbility extends SelectableAbility {
 
         final UUID[] taskIdHolder = new UUID[1];
         taskIdHolder[0] = ServerScheduler.scheduleForDuration(0, 5, duration, () -> {
+            if(SealUtil.sealOn(targetEntity.getUUID()) == null) {
+                targetEntity.removeEffect(MobEffects.MOVEMENT_SLOWDOWN);
+                targetEntity.removeEffect(MobEffects.WEAKNESS);
+                targetEntity.removeEffect(MobEffects.DIG_SLOWDOWN);
+                targetEntity.removeEffect(MobEffects.BLINDNESS);
+                if (targetEntity instanceof Mob mob) mob.setNoAi(false);
+                return;
+            }
             if(InteractionHandler.isInteractionPossible(loc, "explosion", entitySeq)) {
                 if(taskIdHolder[0] != null) ServerScheduler.cancel(taskIdHolder[0]);
                 FxHandler.cancelOnEntity(serverLevel, sleepFx);

@@ -7,7 +7,9 @@ import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.passives.HighSpiritualityAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.dimension.SubconsciousSeaHandler;
 import de.jakob.lotm.effect.ModEffects;
+import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
 import de.jakob.lotm.network.packets.toClient.OpenPlayerDivinationScreenPacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.PlayerInfo;
@@ -73,6 +75,7 @@ public class DreamTraversalAbility extends SelectableAbility {
         return new String[]{
                 "ability.lotmcraft.dream_traversal.jump",
                 "ability.lotmcraft.dream_traversal.jump_range",
+                "ability.lotmcraft.dream_traversal.subconscious_sea",
                 //"ability.lotmcraft.dream_traversal.hide"
         };
     }
@@ -91,6 +94,11 @@ public class DreamTraversalAbility extends SelectableAbility {
         switch (abilityIndex) {
             case 0 -> jump(level, entity);
             case 1 -> jumpInRange(level, entity);
+            case 2 -> {
+                if (level instanceof ServerLevel serverLevel && !SubconsciousSeaHandler.toggle(serverLevel, entity)) {
+                    AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.water_authority.sea_unreachable").withColor(0xFFff124d));
+                }
+            }
             //case 2 -> hideWithJump(level, entity);
         }
     }
@@ -120,9 +128,11 @@ public class DreamTraversalAbility extends SelectableAbility {
                 .map(p -> new PlayerInfo(p.getUUID(), p.getGameProfile().getName()))
                 .toList();
 
+        PendingSelectionRequests.arm(player, "dream_traversal", 2400, players.stream().map(info -> info.uuid().toString()).toList());
         PacketDistributor.sendToPlayer(
                 player,
                 new OpenPlayerDivinationScreenPacket(players, PlayerSelectionWorkType.DREAM_TRAVERSAL)
+
         );
     }
 

@@ -1,5 +1,8 @@
 package de.jakob.lotm.story.engine;
 
+import de.jakob.lotm.beyonders.acting.method.ActingDetectors;
+import de.jakob.lotm.beyonders.acting.method.DayLog;
+import de.jakob.lotm.beyonders.acting.method.trouble.TroubleInteractions;
 import de.jakob.lotm.story.data.StoryDefinition;
 import de.jakob.lotm.story.data.StoryText;
 import de.jakob.lotm.story.network.StoryHistory;
@@ -75,6 +78,11 @@ public final class StoryJournal {
         for (ServerPlayer p : players) {
             StoryContext pctx = ctx.withPlayer(p);
             StoryHistory.Document doc = resolve(pctx, p, d);
+            if (added || show) {
+                DayLog.add(p, "documents_read", 1f);
+                ActingDetectors.event(p, "read_document", null);
+                TroubleInteractions.readNearby(p);
+            }
             if (show) {
                 p.connection.send(new StoryNetwork.ShowDocument(doc));
                 StoryDialogueGrace.dialogueSent(p);

@@ -4,6 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazingHandler;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -127,6 +128,10 @@ public class HolySongToggleAbility extends ToggleAbility {
     @Override
     public void tick(Level level, LivingEntity entity) {
         if (!(level instanceof ServerLevel serverLevel)) return;
+        if (lostSoul(entity)) {
+            cancel(serverLevel, entity);
+            return;
+        }
         int age = ages.merge(entity.getUUID(), tickRate, Integer::sum);
         if (age % SONG_LENGTH < tickRate) {
             level.playSound(null, entity, SoundEvents.MUSIC_DISC_PIGSTEP.value(), entity.getSoundSource(), 1.0f, 1.0f);
@@ -158,6 +163,12 @@ public class HolySongToggleAbility extends ToggleAbility {
                 player.connection.send(new ClientboundStopSoundPacket(SONG_SOUND, entity.getSoundSource()));
             }
         }
+    }
+
+    private static boolean lostSoul(LivingEntity entity) {
+        Ability song = LOTMCraft.abilityHandler.getById("holy_song_ability");
+        if (song == null || song.hasNativeAbility(entity, false)) return false;
+        return GrazingHandler.holderOf(entity, song) != null && GrazingHandler.soulFor(entity, song) == null;
     }
 
     private static float maxSpirituality(Player player) {

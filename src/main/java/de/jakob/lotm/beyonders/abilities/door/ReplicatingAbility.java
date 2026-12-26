@@ -46,6 +46,8 @@ public class ReplicatingAbility extends ToggleAbility {
         canBeReplicated = false;
         autoClear = false;
         canBeShared = false;
+        canBeImitated = false;
+        canBeCopied = false;
     }
 
     @Override

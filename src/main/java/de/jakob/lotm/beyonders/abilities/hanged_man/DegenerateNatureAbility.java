@@ -22,6 +22,7 @@ public class DegenerateNatureAbility extends Ability {
     public DegenerateNatureAbility(String id) {
         super(id, 60f, "degeneration", "shadow");
         optimalDistance = 16f;
+        canBeImitated = false;
     }
 
     @Override
@@ -53,7 +54,7 @@ public class DegenerateNatureAbility extends Ability {
         serverLevel.playSound(null, target.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.HOSTILE, 1f, 0.4f);
         AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.degenerate_nature.cast", target.getDisplayName()).withColor(0xC8243A));
         if (target instanceof Player player) {
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.degenerate_nature.victim").withColor(0x8A1A2A), true);
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.degenerate_nature.victim").withColor(0x8A1A2A));
         }
     }
 
@@ -68,7 +69,7 @@ public class DegenerateNatureAbility extends Ability {
         data.sync(entity);
         FxHandler.play(level, "shadow_lurk_exit", entity.position(), FxHandler.bodyScale(entity));
         if (entity instanceof Player player) {
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.degenerate_nature.cleansed").withColor(0xE6D6FF), true);
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.degenerate_nature.cleansed").withColor(0xE6D6FF));
         }
     }
 }

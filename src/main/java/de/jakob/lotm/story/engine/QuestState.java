@@ -45,6 +45,10 @@ public final class QuestState {
         early[objective] = value;
     }
 
+    public boolean hasFired(int objective) {
+        return objective < 31 && (fired & (1 << objective)) != 0;
+    }
+
     public boolean fire(int objective) {
         if (objective >= 31 || (fired & (1 << objective)) != 0) return false;
         fired |= 1 << objective;

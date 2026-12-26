@@ -8,7 +8,6 @@ import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazedSoul;
 import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazingHandler;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.FlockActionPayload;
-import de.jakob.lotm.util.ClientBeyonderCache;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -71,7 +70,7 @@ public class FlockScreen extends Screen {
 
     private int shepherdSequence() {
         Player player = Minecraft.getInstance().player;
-        return player == null ? 9 : ClientBeyonderCache.getSequence(player.getUUID());
+        return player == null ? 9 : GrazingHandler.shepherdSequence(player);
     }
 
     private static String limitText(int limit) {
@@ -80,8 +79,7 @@ public class FlockScreen extends Screen {
 
     private int capacity() {
         Player player = Minecraft.getInstance().player;
-        if (player == null || !"hanged_man".equals(ClientBeyonderCache.getPathway(player.getUUID()))) return 0;
-        return GrazingHandler.capacity(ClientBeyonderCache.getSequence(player.getUUID()), ClientBeyonderCache.getDigestionProgress(player.getUUID()));
+        return player == null ? 0 : GrazingHandler.capacity(player);
     }
 
     @Override

@@ -1,0 +1,785 @@
+{
+ "pathway": "demoness",
+ "thread": "stirring chaos in others: provoke, charm, afflict and despair, from the shadows",
+ "sequences": {
+  "9": [
+   {
+    "id": "demoness_9_surface",
+    "tier": "surface",
+    "name": "Assassin - Surface",
+    "hint": "Do what the name Assassin says, plainly. It has to do with how you kill.",
+    "rule": "Kill an Unaware target\nHow: Kill something - the target did not see it coming",
+    "realization": "So that is what a Assassin does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target_unaware"
+      ],
+      "base": 1.0,
+      "text": "Kill an Unaware target"
+     }
+    ]
+   },
+   {
+    "id": "demoness_9_deeper",
+    "tier": "deeper",
+    "name": "Assassin - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Kill a target that never Saw you, from the first hit to its death\nHow: Kill something - the target never saw you, that had only hit villagers once",
+    "realization": "A Assassin does not just do it. A Assassin does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target_unseen",
+       "tag:first_hit_only"
+      ],
+      "base": 1.0,
+      "text": "Kill a target that never Saw you, from the first hit to its death"
+     }
+    ]
+   },
+   {
+    "id": "demoness_9_core",
+    "tier": "core",
+    "name": "Assassin - Core",
+    "hint": "What does it really mean to be a Assassin? Look past the name. It has to do with how you kill or where you spend your time or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Kill a chosen hostile Beyonder NPC or [MP] player while Unseen, then get 64 blocks away: kill a hostile Beyonder NPC or a player - the target never saw you; then spend a minute - at least 64 blocks away from where you killed unseen\nReversed - Reach striking range of an Unaware target and leave it alive: use Shadow Concealment or Invisibility - the target is a villager, friendly NPC or player or a monster; then spend a minute - within 60 s after you slipped close unseen, without having dealt damage in the last 60 s",
+    "realization": "Now I understand what the name means. I am a Assassin.",
+    "readings": [
+     {
+      "name": "Upright: Kill a chosen hostile Beyonder NPC or [MP] player while Unseen, then get 64 blocks away",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target:hostile_npc|player",
+         "target_unseen",
+         "mark:dem_kill"
+        ],
+        "base": 0.0,
+        "text": "Kill a chosen hostile Beyonder NPC or [MP] player while Unseen, then get 64 blocks away"
+       },
+       {
+        "trigger": "minute",
+        "when": [
+         "far_from:dem_kill:64",
+         "consume:dem_kill"
+        ],
+        "base": 1.0,
+        "text": "Kill a chosen hostile Beyonder NPC or [MP] player while Unseen, then get 64 blocks away"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Reach striking range of an Unaware target and leave it alive",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:shadow_concealment|invisibility",
+         "target:subject|monster",
+         "mark:dem_close"
+        ],
+        "base": 0.0,
+        "text": "Reach striking range of an Unaware target and leave it alive"
+       },
+       {
+        "trigger": "minute",
+        "when": [
+         "within:dem_close:1200",
+         "not_within:dealt_damage:1200",
+         "consume:dem_close"
+        ],
+        "base": 1.0,
+        "text": "Reach striking range of an Unaware target and leave it alive"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "demoness_8_surface",
+    "tier": "surface",
+    "name": "Instigator - Surface",
+    "hint": "Do what the name Instigator says, plainly. It has to do with your powers.",
+    "rule": "Provoke a mob or villager into a fight\nHow: Use Instigation",
+    "realization": "So that is what a Instigator does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:instigation"
+      ],
+      "base": 1.0,
+      "text": "Provoke a mob or villager into a fight"
+     }
+    ]
+   },
+   {
+    "id": "demoness_8_deeper",
+    "tier": "deeper",
+    "name": "Instigator - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Make two enemy groups fight each other\nHow: Use Instigation - the target is a monster or a hostile mob",
+    "realization": "A Instigator does not just do it. A Instigator does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:instigation",
+       "target:monster|hostile"
+      ],
+      "base": 1.0,
+      "text": "Make two enemy groups fight each other"
+     }
+    ]
+   },
+   {
+    "id": "demoness_8_core",
+    "tier": "core",
+    "name": "Instigator - Core",
+    "hint": "What does it really mean to be a Instigator? Look past the name. It has to do with your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Two hostile Beyonder NPCs or [MP] players fight while neither has Seen you: Use Instigation - the target is a hostile Beyonder NPC, while no villager can see you\nReversed - Provoke a Subject into defending its Settlement (it attacks raiders): Use Instigation - the target is a villager or an iron golem, in a settlement",
+    "realization": "Now I understand what the name means. I am a Instigator.",
+    "readings": [
+     {
+      "name": "Upright: Two hostile Beyonder NPCs or [MP] players fight while neither has Seen you",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:instigation",
+         "target:hostile_npc",
+         "unseen_now"
+        ],
+        "base": 1.0,
+        "text": "Two hostile Beyonder NPCs or [MP] players fight while neither has Seen you"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Provoke a Subject into defending its Settlement (it attacks raiders)",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:instigation",
+         "target:villager|golem",
+         "in_settlement"
+        ],
+        "base": 1.0,
+        "text": "Provoke a Subject into defending its Settlement (it attacks raiders)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "demoness_7_surface",
+    "tier": "surface",
+    "name": "Witch - Surface",
+    "hint": "Do what the name Witch says, plainly. It has to do with your powers.",
+    "rule": "Curse, hex, or use ice or black flame\nHow: Use Curse, Frost, Black Flame or Blood Loss",
+    "realization": "So that is what a Witch does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:curse|frost|black_flame|blood_loss"
+      ],
+      "base": 1.0,
+      "text": "Curse, hex, or use ice or black flame"
+     }
+    ]
+   },
+   {
+    "id": "demoness_7_deeper",
+    "tier": "deeper",
+    "name": "Witch - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight using only curses and flames\nHow: Win a fight - dealing all damage with abilities, curses or fire",
+    "realization": "A Witch does not just do it. A Witch does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_damage_only:ability|curse|fire"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight using only curses and flames"
+     }
+    ]
+   },
+   {
+    "id": "demoness_7_core",
+    "tier": "core",
+    "name": "Witch - Core",
+    "hint": "What does it really mean to be a Witch? Look past the name. It has to do with everyday deeds or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - Subjects in 3+ Settlements spread rumours of \\\"the witch\\\" (they flee on sight): Have villagers flee from you because of your reputation - because they know you as a witch, at least 3 settlements fearing you\nReversed - Go a full day in a Settlement without a Subject recognising you as a witch: Get through a whole in-game day - having at least 10 min of time in settlements today, having no times recognised as a witch today",
+    "realization": "Now I understand what the name means. I am a Witch.",
+    "readings": [
+     {
+      "name": "Upright: Subjects in 3+ Settlements spread rumours of \\\"the witch\\\" (they flee on sight)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:subjects_flee",
+         "tag:witch",
+         "num_at_least:settlements:3"
+        ],
+        "base": 1.0,
+        "text": "Subjects in 3+ Settlements spread rumours of \\\"the witch\\\" (they flee on sight)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Go a full day in a Settlement without a Subject recognising you as a witch",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_at_least:in_settlement:12000",
+         "day_num_below:witch_recognised:1"
+        ],
+        "base": 1.0,
+        "text": "Go a full day in a Settlement without a Subject recognising you as a witch"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "demoness_6_surface",
+    "tier": "surface",
+    "name": "Demoness of Pleasure - Surface",
+    "hint": "Do what the name Demoness of Pleasure says, plainly. It has to do with your powers.",
+    "rule": "Charm a mob or villager\nHow: Use Charm",
+    "realization": "So that is what a Demoness of Pleasure does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:charm"
+      ],
+      "base": 1.0,
+      "text": "Charm a mob or villager"
+     }
+    ]
+   },
+   {
+    "id": "demoness_6_deeper",
+    "tier": "deeper",
+    "name": "Demoness of Pleasure - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "A charmed target fights for you\nHow: Kill something - through your marionette or that you created or control",
+    "realization": "A Demoness of Pleasure does not just do it. A Demoness of Pleasure does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "tag:by_marionette|owned"
+      ],
+      "base": 1.0,
+      "text": "A charmed target fights for you"
+     }
+    ]
+   },
+   {
+    "id": "demoness_6_core",
+    "tier": "core",
+    "name": "Demoness of Pleasure - Core",
+    "hint": "What does it really mean to be a Demoness of Pleasure? Look past the name. It has to do with how you win fights or where and how you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - A charmed Beyonder NPC or [MP] player helps you in a Fight: Win a fight - with your allies, summons or marionettes dealing at least 30% of the damage, within 2 min after you used charm or charm gaze\nReversed - Stand before a Subject you could charm for 60 s and don't: Stay within 8 blocks of people without using mind abilities for 60 s - having no abilities used on villagers today",
+    "realization": "Now I understand what the name means. I am a Demoness of Pleasure.",
+    "readings": [
+     {
+      "name": "Upright: A charmed Beyonder NPC or [MP] player helps you in a Fight",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_owned_share:0.3",
+         "within:ability_charm_ability|ability_charm_gaze_ability:2400"
+        ],
+        "base": 1.0,
+        "text": "A charmed Beyonder NPC or [MP] player helps you in a Fight"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Stand before a Subject you could charm for 60 s and don't",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:near_company_8:1200",
+         "day_num_below:abilities_on_subjects:1"
+        ],
+        "base": 1.0,
+        "text": "Stand before a Subject you could charm for 60 s and don't"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "demoness_5_surface",
+    "tier": "surface",
+    "name": "Demoness of Affliction - Surface",
+    "hint": "Do what the name Demoness of Affliction says, plainly. It has to do with your powers.",
+    "rule": "Spread sickness or pain\nHow: Use Disease, Plague or Blood Loss",
+    "realization": "So that is what a Demoness of Affliction does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:disease|plague|blood_loss"
+      ],
+      "base": 1.0,
+      "text": "Spread sickness or pain"
+     }
+    ]
+   },
+   {
+    "id": "demoness_5_deeper",
+    "tier": "deeper",
+    "name": "Demoness of Affliction - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Afflict a strong enemy before the Fight, then Win\nHow: Win a fight - using disease, plague or blood loss in the fight",
+    "realization": "A Demoness of Affliction does not just do it. A Demoness of Affliction does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_used:disease|plague|blood_loss"
+      ],
+      "base": 1.0,
+      "text": "Afflict a strong enemy before the Fight, then Win"
+     }
+    ]
+   },
+   {
+    "id": "demoness_5_core",
+    "tier": "core",
+    "name": "Demoness of Affliction - Core",
+    "hint": "What does it really mean to be a Demoness of Affliction? Look past the name. It has to do with how you win fights or the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Either reading counts until you realize it.\nUpright - Afflict a Stronger Beyonder and Win: Win a fight - against someone stronger than you, using disease or plague in the fight\nReversed - Cure an affliction you caused: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the Trouble is an illness",
+    "realization": "Now I understand what the name means. I am a Demoness of Affliction.",
+    "readings": [
+     {
+      "name": "Upright: Afflict a Stronger Beyonder and Win",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_stronger",
+         "fight_used:disease|plague"
+        ],
+        "base": 1.0,
+        "text": "Afflict a Stronger Beyonder and Win"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Cure an affliction you caused",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "trouble_type:sick"
+        ],
+        "base": 1.0,
+        "text": "Cure an affliction you caused"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "demoness_4_surface",
+    "tier": "surface",
+    "name": "Demoness of Despair - Surface",
+    "hint": "Do what the name Demoness of Despair says, plainly. It has to do with your powers.",
+    "rule": "Break an enemy's will\nHow: Use Despair, Mirror Maze or Curse",
+    "realization": "So that is what a Demoness of Despair does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:despair|mirror_maze|curse"
+      ],
+      "base": 1.0,
+      "text": "Break an enemy's will"
+     }
+    ]
+   },
+   {
+    "id": "demoness_4_deeper",
+    "tier": "deeper",
+    "name": "Demoness of Despair - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with walking away from fights.",
+    "rule": "Make an enemy group give up (flee) mid-Fight\nHow: Escape a fight (they give up on you) without dealing any damage - against at least 3 enemies, using curse, despair or mirror in the fight",
+    "realization": "A Demoness of Despair does not just do it. A Demoness of Despair does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "escape",
+      "when": [
+       "fight_enemies:3",
+       "fight_used:curse|despair|mirror"
+      ],
+      "base": 1.0,
+      "text": "Make an enemy group give up (flee) mid-Fight"
+     }
+    ]
+   },
+   {
+    "id": "demoness_4_core",
+    "tier": "core",
+    "name": "Demoness of Despair - Core",
+    "hint": "What does it really mean to be a Demoness of Despair? Look past the name. It has to do with walking away from fights or the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Either reading counts until you realize it.\nUpright - A Stronger foe flees in despair without you striking it: Escape a fight (they give up on you) without dealing any damage - against someone stronger than you\nReversed - Lift a Subject's despair (resolve its Trouble): Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, solved through an ability, talking or advice",
+    "realization": "Now I understand what the name means. I am a Demoness of Despair.",
+    "readings": [
+     {
+      "name": "Upright: A Stronger foe flees in despair without you striking it",
+      "deeds": [
+       {
+        "trigger": "escape",
+        "when": [
+         "fight_stronger",
+         "fight_no_damage_dealt"
+        ],
+        "base": 1.0,
+        "text": "A Stronger foe flees in despair without you striking it"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Lift a Subject's despair (resolve its Trouble)",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "credit_kind:ability|dialogue|advise"
+        ],
+        "base": 1.0,
+        "text": "Lift a Subject's despair (resolve its Trouble)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "demoness_3_surface",
+    "tier": "surface",
+    "name": "Demoness of Unaging - Surface",
+    "hint": "Do what the name Demoness of Unaging says, plainly. It has to do with your powers.",
+    "rule": "Step into a mirror or freeze something in time\nHow: Use Mirror, Petrification or Stillness",
+    "realization": "So that is what a Demoness of Unaging does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:mirror|petrification|stillness"
+      ],
+      "base": 1.0,
+      "text": "Step into a mirror or freeze something in time"
+     }
+    ]
+   },
+   {
+    "id": "demoness_3_deeper",
+    "tier": "deeper",
+    "name": "Demoness of Unaging - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Escape a killing blow by stepping into a mirror\nHow: Survive a big hit at 1 hp or less - within 2 s after you used mirror self or mirror substitution",
+    "realization": "A Demoness of Unaging does not just do it. A Demoness of Unaging does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:survived_killing_blow",
+       "within:ability_mirror_self_ability|ability_mirror_substitution_ability:40"
+      ],
+      "base": 1.0,
+      "text": "Escape a killing blow by stepping into a mirror"
+     }
+    ]
+   },
+   {
+    "id": "demoness_3_core",
+    "tier": "core",
+    "name": "Demoness of Unaging - Core",
+    "hint": "What does it really mean to be a Demoness of Unaging? Look past the name. It has to do with everyday deeds or where and how you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - Survive a curse or ageing effect unchanged: Survive a big hit at 1 hp or less - with sanity above 50%\nReversed - Let an ageing effect run its course once: Stay below 25% health for 30 s",
+    "realization": "Now I understand what the name means. I am a Demoness of Unaging.",
+    "readings": [
+     {
+      "name": "Upright: Survive a curse or ageing effect unchanged",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:survived_killing_blow",
+         "sanity_above:50"
+        ],
+        "base": 1.0,
+        "text": "Survive a curse or ageing effect unchanged"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Let an ageing effect run its course once",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:low_health:600"
+        ],
+        "base": 1.0,
+        "text": "Let an ageing effect run its course once"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "demoness_2_surface",
+    "tier": "surface",
+    "name": "Demoness of Catastrophe - Surface",
+    "hint": "Do what the name Demoness of Catastrophe says, plainly. It has to do with your powers.",
+    "rule": "Bring a catastrophe on an area\nHow: Use Disaster Manifestation, Structural Collapse or Curse Of Destiny",
+    "realization": "So that is what a Demoness of Catastrophe does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:disaster_manifestation|structural_collapse|curse_of_destiny"
+      ],
+      "base": 1.0,
+      "text": "Bring a catastrophe on an area"
+     }
+    ]
+   },
+   {
+    "id": "demoness_2_deeper",
+    "tier": "deeper",
+    "name": "Demoness of Catastrophe - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "A catastrophe destroys an enemy camp or army\nHow: Win a fight - killing at least 5, using disaster or collapse in the fight",
+    "realization": "A Demoness of Catastrophe does not just do it. A Demoness of Catastrophe does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_kills:5",
+       "fight_used:disaster|collapse"
+      ],
+      "base": 1.0,
+      "text": "A catastrophe destroys an enemy camp or army"
+     }
+    ]
+   },
+   {
+    "id": "demoness_2_core",
+    "tier": "core",
+    "name": "Demoness of Catastrophe - Core",
+    "hint": "What does it really mean to be a Demoness of Catastrophe? Look past the name. It has to do with how you win fights or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - A catastrophe kills more hostiles than Subjects it harms (no Subject dies): Win a fight - killing at least 3, using disaster or collapse in the fight, in a settlement\nReversed - Watch a catastrophe you could stop and don't: Enter or walk through a place - in a dangerous place (dangerous structure, the Abyss or Forsaken Land), having no fights today",
+    "realization": "Now I understand what the name means. I am a Demoness of Catastrophe.",
+    "readings": [
+     {
+      "name": "Upright: A catastrophe kills more hostiles than Subjects it harms (no Subject dies)",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_kills:3",
+         "fight_used:disaster|collapse",
+         "in_settlement"
+        ],
+        "base": 1.0,
+        "text": "A catastrophe kills more hostiles than Subjects it harms (no Subject dies)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Watch a catastrophe you could stop and don't",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:visit",
+         "in_dangerous",
+         "day_num_below:fights:1"
+        ],
+        "base": 1.0,
+        "text": "Watch a catastrophe you could stop and don't"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "demoness_1_surface",
+    "tier": "surface",
+    "name": "Demoness of Apocalypse - Surface",
+    "hint": "Do what the name Demoness of Apocalypse says, plainly. It has to do with your powers.",
+    "rule": "Bring an end to an area\nHow: Use Apocalypse or Chaos Authority",
+    "realization": "So that is what a Demoness of Apocalypse does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:apocalypse|chaos_authority"
+      ],
+      "base": 1.0,
+      "text": "Bring an end to an area"
+     }
+    ]
+   },
+   {
+    "id": "demoness_1_deeper",
+    "tier": "deeper",
+    "name": "Demoness of Apocalypse - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Spread chaos through a whole Settlement\nHow: Use Chaos Authority, Plague Authority or Apocalypse - in a settlement, at least 5 villagers or NPCs around",
+    "realization": "A Demoness of Apocalypse does not just do it. A Demoness of Apocalypse does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:chaos_authority|plague_authority|apocalypse",
+       "in_settlement",
+       "num_at_least:affected:5"
+      ],
+      "base": 1.0,
+      "text": "Spread chaos through a whole Settlement"
+     }
+    ]
+   },
+   {
+    "id": "demoness_1_hold",
+    "tier": "hold",
+    "name": "Demoness of Apocalypse - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Demoness of Apocalypse from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "leave one Settlement untouched by any ability for a week\nHow: Get through a whole in-game day - having no abilities used on villagers today, having at least 1 settlements visited today",
+    "realization": "I hold the Demoness of Apocalypse. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:abilities_on_subjects:1",
+       "day_set_at_least:settlements:1"
+      ],
+      "base": 1.0,
+      "text": "leave one Settlement untouched by any ability for a week"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "demoness_0_surface",
+    "tier": "surface",
+    "name": "Demoness - Surface",
+    "hint": "Do what the name Demoness says, plainly. It has to do with your powers.",
+    "rule": "Become chaos itself\nHow: Use Chaos Authority, Mental Plague or Stillness And Stagnation",
+    "realization": "So that is what a Demoness does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:chaos_authority|mental_plague|stillness_and_stagnation"
+      ],
+      "base": 1.0,
+      "text": "Become chaos itself"
+     }
+    ]
+   },
+   {
+    "id": "demoness_0_deeper",
+    "tier": "deeper",
+    "name": "Demoness - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Chaos spreads through others: 3+ hostiles turn on each other\nHow: Use Chaos Authority or Mental Plague - at least 3 villagers or NPCs around",
+    "realization": "A Demoness does not just do it. A Demoness does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:chaos_authority|mental_plague",
+       "num_at_least:affected:3"
+      ],
+      "base": 1.0,
+      "text": "Chaos spreads through others: 3+ hostiles turn on each other"
+     }
+    ]
+   },
+   {
+    "id": "demoness_0_hold",
+    "tier": "hold",
+    "name": "Demoness - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Demoness from becoming only the role? It has to do with vows (/acting vow).",
+    "rule": "keep a sworn promise for 3 days\nHow: Keep a vow (/acting vow <rule> [days]) through another day - the vow is 'promise', at least 3 days",
+    "realization": "I hold the Demoness. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "vow_kept",
+      "when": [
+       "value:rule:promise",
+       "num_at_least:days:3"
+      ],
+      "base": 1.0,
+      "text": "keep a sworn promise for 3 days"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "trouble_resolved",
+   "when": [
+    "success",
+    "credit",
+    "!credit_kind:ability|miracle|fate|nightmare|dream|suggest"
+   ],
+   "base": 1.0,
+   "text": "resolve a Trouble for a Subject with no ability used on it."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "Wouldn't it be fun if they fought?",
+   "One little push.",
+   "Chaos is just honesty with the lid off.",
+   "They're all so fragile. Like glass.",
+   "Smile. They never see it coming."
+  ],
+  "effect": "quarrel"
+ }
+}

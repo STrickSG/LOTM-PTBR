@@ -47,15 +47,14 @@ public class ModDimensions {
     public static final Supplier<MapCodec<RiverOfFateChunkGenerator>> RIVER_OF_FATE_CHUNK_GENERATOR =
             CHUNK_GENERATORS.register("river_of_fate", () -> RiverOfFateChunkGenerator.CODEC);
 
+    public static final Supplier<MapCodec<SubconsciousSeaChunkGenerator>> SUBCONSCIOUS_SEA_CHUNK_GENERATOR =
+            CHUNK_GENERATORS.register("subconscious_sea", () -> SubconsciousSeaChunkGenerator.CODEC);
+
     public static final Supplier<MapCodec<HistoricalVoidChunkGenerator>> HISTORICAL_VOID_CHUNK_GENERATOR =
             CHUNK_GENERATORS.register("historical_void", () -> HistoricalVoidChunkGenerator.CODEC);
 
     public static final Supplier<MapCodec<MirrorWorldChunkGenerator>> MIRROR_WORLD_CHUNK_GENERATOR =
             CHUNK_GENERATORS.register("mirror_world", () -> MirrorWorldChunkGenerator.CODEC);
-
-    // Mar do Subconsciente Coletivo (Visionário)
-    public static final Supplier<MapCodec<de.jakob.lotm.addons.subconscious.SubconsciousSeaChunkGenerator>> SUBCONSCIOUS_SEA_CHUNK_GENERATOR =
-            CHUNK_GENERATORS.register("subconscious_sea", () -> de.jakob.lotm.addons.subconscious.SubconsciousSeaChunkGenerator.CODEC);
 
     public static final Supplier<MapCodec<NatureDimensionWorldChunkGenerator>> NATURE_WORLD_CHUNK_GENERATOR =
             CHUNK_GENERATORS.register("nature", () -> NatureDimensionWorldChunkGenerator.CODEC);
@@ -335,6 +334,26 @@ public class ModDimensions {
     public static final ResourceKey<Biome> RIVER_OF_FATE_BIOME_KEY =
             ResourceKey.create(Registries.BIOME,
                     ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "river_of_fate_biome"));
+
+    // =========================================================================
+    // SUBCONSCIOUS SEA dimension
+    // =========================================================================
+
+    public static final ResourceKey<LevelStem> SUBCONSCIOUS_SEA_LEVEL_KEY =
+            ResourceKey.create(Registries.LEVEL_STEM,
+                    ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "subconscious_sea"));
+
+    public static final ResourceKey<Level> SUBCONSCIOUS_SEA_DIMENSION_KEY =
+            ResourceKey.create(Registries.DIMENSION,
+                    ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "subconscious_sea"));
+
+    public static final ResourceKey<DimensionType> SUBCONSCIOUS_SEA_TYPE_KEY =
+            ResourceKey.create(Registries.DIMENSION_TYPE,
+                    ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "subconscious_sea"));
+
+    public static final ResourceKey<Biome> SUBCONSCIOUS_SEA_BIOME_KEY =
+            ResourceKey.create(Registries.BIOME,
+                    ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "subconscious_sea_biome"));
 
     // =========================================================================
     // HISTORICAL VOID dimension

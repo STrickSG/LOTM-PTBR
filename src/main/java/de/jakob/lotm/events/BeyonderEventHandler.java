@@ -2,6 +2,8 @@ package de.jakob.lotm.events;
 
 import de.jakob.lotm.util.PlayableMythicalCreatures;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.addons.beyonderLawOfConvergence.CharacteristicTracker;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.MausoleumState;
 import de.jakob.lotm.beyonders.abilities.visionary.DreamTraversalAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.PsychologicalInvisibilityAbility;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
@@ -11,13 +13,11 @@ import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.gamerule.ModGameRules;
-import de.jakob.lotm.item.PotionIngredient;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncKillCountPacket;
 import de.jakob.lotm.network.packets.toClient.SyncPsychologicalInvisibilityPacket;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
-import de.jakob.lotm.beyonders.potions.BeyonderPotion;
 import de.jakob.lotm.beyonders.sefirah.SefirahHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.ClientBeyonderCache;
@@ -36,7 +36,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.EventPriority;
@@ -227,6 +226,8 @@ public class BeyonderEventHandler {
 
         if (!BeyonderData.isBeyonder(player)) return;
 
+        if (MausoleumState.returning(player)) return;
+
         if (player.getPersistentData().getBoolean(PlayableMythicalCreatures.KEPT_SEQUENCE)) {
             player.getPersistentData().remove(PlayableMythicalCreatures.KEPT_SEQUENCE);
             return;
@@ -270,7 +271,8 @@ public class BeyonderEventHandler {
 
         if (charItem == null) return;
 
-        if(PureIdealismUtil.died.containsKey(player.getUUID())){
+        if(PureIdealismUtil.died.containsKey(player.getUUID())
+                || player.getPersistentData().getBoolean("lotm_marionette_converting")){
             return;
         }
         else {
@@ -307,6 +309,11 @@ public class BeyonderEventHandler {
 
             if (!BeyonderData.isBeyonder(player)) return;
             if (playerMap.get(player).isEmpty()) return;
+
+            if (MausoleumState.returning(player)) {
+                BeyonderData.recalculateCharStackModifiers(player);
+                return;
+            }
 
             if (!player.level().getGameRules().getBoolean(ModGameRules.REGRESS_SEQUENCE_ON_DEATH)
             && !player.getData(ModAttachments.ENVISION_SPLIT.get()).isEnvisioned()) {
@@ -399,40 +406,19 @@ public class BeyonderEventHandler {
                 ItemStack stack = slot.getItem();
                 if (stack.isEmpty()) continue;
 
-                Item item = stack.getItem();
+                SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA.get());
 
-                if (item instanceof PotionIngredient obj) {
-                    for (var path : obj.getPathways()) {
-                        if (!BeyonderData.playerMap.check(path, obj.getSequence())) {
-                            slot.set(ItemStack.EMPTY);
-                            break;
-                        }
-                    }
-                } else if (item instanceof BeyonderPotion potion) {
-                    if (!BeyonderData.playerMap.check(
-                            potion.getPathway(), potion.getSequence())) {
-                        slot.set(ItemStack.EMPTY);
-                    }
-                } else if (item instanceof BeyonderCharacteristicItem cha) {
-                    if (!BeyonderData.playerMap.check(
-                            cha.getPathway(), cha.getSequence())) {
-                        slot.set(ItemStack.EMPTY);
-                    }
-                } else {
-                    SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA.get());
+                boolean allowed = true, noNegativesAllowed = true;
+                if (data != null) {
+                    allowed = player.level().getGameRules().getBoolean(ModGameRules.ALLOW_ARTIFACTS);
 
-                    boolean valid = true, allowed = true, noNegativesAllowed = true;
-                    if (data != null) {
-                        valid = playerMap.check(data.pathway(), data.sequence());
-                        allowed = player.level().getGameRules().getBoolean(ModGameRules.ALLOW_ARTIFACTS);
+                    noNegativesAllowed = !player.level().getGameRules().getBoolean(ModGameRules.
+                            ALLOW_ARTIFACTS_WITH_NO_NEGATIVES) && data.negativeEffect().isEmpty();
+                }
 
-                        noNegativesAllowed = !player.level().getGameRules().getBoolean(ModGameRules.
-                                ALLOW_ARTIFACTS_WITH_NO_NEGATIVES) && data.negativeEffect().isEmpty();
-                    }
-
-                    if (data != null && (!valid || !allowed || noNegativesAllowed)) {
-                        slot.set(ItemStack.EMPTY);
-                    }
+                if (data != null && (!allowed || noNegativesAllowed)) {
+                    CharacteristicTracker.forget(player.getServer(), stack);
+                    slot.set(ItemStack.EMPTY);
                 }
             }
 

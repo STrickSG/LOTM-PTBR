@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.red_priest;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
+import de.jakob.lotm.damage.Destruction;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.PriestFlameVariants;
@@ -47,7 +48,7 @@ public class ExplosiveHitsAbility extends ToggleAbility {
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(400f, 180f, 120f, 90f, 60f));
-        baseDamage = 6f;
+        baseDamage = 10.6f;
     }
 
     @Override
@@ -135,9 +136,10 @@ public class ExplosiveHitsAbility extends ToggleAbility {
         level.explode(attacker, ModDamageTypes.source(level, ModDamageTypes.FIRE, attacker), spare, at.x, at.y, at.z, power, griefing,
                 griefing ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE);
 
-        float damage = (ability == null ? 6f : ability.baseDamage) * multiplier;
+        float damage = (ability == null ? 10.6f : ability.baseDamage * ability.damageScale(attacker)) * multiplier;
         target.invulnerableTime = 0;
-        target.hurt(ModDamageTypes.source(level, ModDamageTypes.FIRE, attacker), damage);
+        target.hurt(Destruction.source(level, ModDamageTypes.FIRE, attacker, target), damage);
+
         target.igniteForSeconds(5);
         for (LivingEntity near : AbilityUtil.getNearbyEntities(attacker, level, at, power + 1.5)) {
             if (near != target) near.igniteForSeconds(4);

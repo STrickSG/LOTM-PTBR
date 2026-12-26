@@ -8,6 +8,7 @@ import de.jakob.lotm.beyonders.abilities.common.DivinationAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
 import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AsyncSearch;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -47,7 +48,7 @@ public record BiomeDivinationSelectedPacket(String biomeId) implements CustomPac
 
         Component falseInformation = KnowledgeSpiritHandler.falseResult(player, KnowledgeSpiritHandler.KIND_BIOME, packet.biomeId(), KnowledgeSpiritHandler.readable(packet.biomeId()));
         if (falseInformation != null) {
-            player.sendSystemMessage(falseInformation);
+            AbilityUtil.sendActionBar(player, falseInformation);
             return;
         }
 
@@ -55,7 +56,7 @@ public record BiomeDivinationSelectedPacket(String biomeId) implements CustomPac
         ResourceLocation biomeKey = ResourceLocation.tryParse(packet.biomeId());
 
         if (biomeKey == null) {
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.invalid_biome_id", "§cInvalid biome id"));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.invalid_biome_id", "§cInvalid biome id"));
             return;
         }
 
@@ -78,7 +79,7 @@ public record BiomeDivinationSelectedPacket(String biomeId) implements CustomPac
 
             context.enqueueWork(() -> {
                 if (result == null) {
-                    de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.no_such_biome_nearby_in_the", "§cNo such biome nearby in the sensed area"));
+                    AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.no_such_biome_nearby_in_the", "§cNo such biome nearby in the sensed area"));
                     return;
                 }
 
@@ -91,7 +92,7 @@ public record BiomeDivinationSelectedPacket(String biomeId) implements CustomPac
 
                 net.minecraft.network.chat.MutableComponent mislead = ConcealmentAuthorityAbility.misleadPlace(player, biomePos);
                 if (mislead != null) {
-                    player.sendSystemMessage(mislead);
+                    AbilityUtil.sendActionBar(player, mislead);
                     return;
                 }
 
@@ -104,7 +105,7 @@ public record BiomeDivinationSelectedPacket(String biomeId) implements CustomPac
                 }
                 biomeName = biomeName.replace('_', ' ');
 
-                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.divination_sense_direction_distance", "§5You sense §d%s§5 to the §d%s§5, about §d%s blocks §5away...", biomeName, LotmText.trc(direction), String.valueOf(distance)));
+                AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.divination_sense_direction_distance", "§5You sense §d%s§5 to the §d%s§5, about §d%s blocks §5away...", biomeName, LotmText.trc(direction), String.valueOf(distance)));
             });
         }, AsyncSearch.EXECUTOR);
     }

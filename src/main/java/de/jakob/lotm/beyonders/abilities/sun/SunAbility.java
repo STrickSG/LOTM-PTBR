@@ -7,6 +7,7 @@ public class SunAbility extends SolarFormAbility {
 
     public SunAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

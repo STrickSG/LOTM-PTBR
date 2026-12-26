@@ -5,6 +5,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.ChatFormatting;
@@ -32,13 +33,14 @@ public class DivineProfaneLanguageAbility extends Ability {
     private static final int WAVE_COOLDOWN = 40;
     private static final int CONVULSION = 20 * 6;
     private static final Map<UUID, Long> SPEAKERS = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> LAST_WAVE = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_WAVE = EntityCleanup.track(new ConcurrentHashMap<>());
     private static final Set<UUID> CONVULSING = ConcurrentHashMap.newKeySet();
 
     public DivineProfaneLanguageAbility(String id) {
         super(id, 40f, "words");
-        baseDamage = 18f;
+        baseDamage = 50.4f;
         hasOptimalDistance = false;
+        canBeImitated = false;
     }
 
     @Override
@@ -58,7 +60,7 @@ public class DivineProfaneLanguageAbility extends Ability {
         Component utterance = Component.translatable("ability.lotmcraft.divine_profane_language.utterance").withStyle(ChatFormatting.OBFUSCATED);
         speak(serverLevel, entity, Component.empty().append(entity.getDisplayName()).append(": ").append(utterance.copy().withColor(0xD8D0C0)), baseDamage);
         if (entity instanceof Player player) {
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.divine_profane_language.speaking").withColor(0xC8243A), true);
+            AbilityUtil.sendChat(player, Component.translatable("ability.lotmcraft.divine_profane_language.speaking").withColor(0xC8243A));
         }
     }
 
@@ -72,7 +74,7 @@ public class DivineProfaneLanguageAbility extends Ability {
         }
         if (level.getGameTime() - LAST_WAVE.getOrDefault(player.getUUID(), 0L) < WAVE_COOLDOWN) return false;
         Ability self = LOTMCraft.abilityHandler.getById("divine_profane_language_ability");
-        float damage = self instanceof DivineProfaneLanguageAbility divine ? divine.baseDamage : 18f;
+        float damage = self instanceof DivineProfaneLanguageAbility divine ? divine.baseDamage * divine.damageScale(player) : 50.4f;
         Component spoken = Component.empty().append(player.getDisplayName()).append(": ")
                 .append(message.copy().withStyle(ChatFormatting.OBFUSCATED).withColor(0xD8D0C0));
         level.getServer().execute(() -> speak(level, player, spoken, damage));
@@ -85,7 +87,7 @@ public class DivineProfaneLanguageAbility extends Ability {
         level.playSound(null, speaker.blockPosition(), SoundEvents.WARDEN_ROAR, SoundSource.HOSTILE, 1.2f, 0.4f);
         level.playSound(null, speaker.blockPosition(), SoundEvents.SCULK_SHRIEKER_SHRIEK, SoundSource.HOSTILE, 2f, 0.3f);
         for (ServerPlayer listener : level.players()) {
-            if (listener.distanceToSqr(speaker) <= RANGE * RANGE) listener.sendSystemMessage(spoken);
+            if (listener.distanceToSqr(speaker) <= RANGE * RANGE) AbilityUtil.sendChat(listener, spoken);
         }
         for (LivingEntity listener : AbilityUtil.getNearbyEntities(speaker, level, speaker.position(), RANGE)) {
             if (listener == speaker || HangedManUtil.isFollower(speaker, listener) || !AbilityUtil.mayTarget(speaker, listener)) continue;
@@ -97,7 +99,7 @@ public class DivineProfaneLanguageAbility extends Ability {
         if (!CONVULSING.add(target.getUUID())) return;
         UUID fx = FxHandler.playAtFeet(level, "profane_convulse", target);
         if (target instanceof Player player) {
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.divine_profane_language.victim").withColor(0x8A1A2A), true);
+            AbilityUtil.sendChat(player, Component.translatable("ability.lotmcraft.divine_profane_language.victim").withColor(0x8A1A2A));
         }
         ServerScheduler.scheduleForDuration(0, 10, CONVULSION, () -> {
             if (!target.isAlive()) return;

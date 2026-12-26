@@ -48,10 +48,10 @@ public class SupernaturalResistanceAbility extends PassiveAbility {
         if (resistance > 0f) event.setAmount(event.getAmount() * (1f - resistance));
     }
 
-    private static float reduction(int sequence) {
+    public static float reduction(int sequence) {
         return switch (sequence) {
-            case 0 -> 0.75F;
-            case 1 -> 0.65F;
+            case 0 -> 0.95F;
+            case 1 -> 0.75F;
             case 2 -> 0.60F;
             case 3 -> 0.50F;
             case 4 -> 0.45F;

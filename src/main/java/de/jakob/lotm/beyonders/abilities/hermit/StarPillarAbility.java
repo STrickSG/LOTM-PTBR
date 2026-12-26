@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.hermit;
 
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
+import de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.HermitFieldEntity;
 import de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.StarEntity;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -27,7 +28,6 @@ public class StarPillarAbility extends Ability {
     public StarPillarAbility(String id) {
         super(id, 20f);
         canBeCopied = false;
-        canBeReplicated = false;
         canBeUsedInCharm = false;
         canBeUsedInArtifact = false;
         optimalDistance = 16f;
@@ -69,7 +69,7 @@ public class StarPillarAbility extends Ability {
             ServerScheduler.scheduleDelayed(i * 2, () -> star.launch(above, 0.8, s -> {
                 s.discard();
                 FxHandler.play(serverLevel, "hermit_star_form", s.position(), 0.7);
-                if (arrived.incrementAndGet() == count) erupt(serverLevel, entity, ground, count, power);
+                if (arrived.incrementAndGet() == count) erupt(serverLevel, entity, ground, count, power, BeyonderData.getSequence(entity) <= 4 && HermitUtil.isHermit(entity));
             }), serverLevel);
         }
     }
@@ -80,19 +80,25 @@ public class StarPillarAbility extends Ability {
         return Vec3.atBottomCenterOf(pos);
     }
 
-    private static void erupt(ServerLevel level, LivingEntity caster, Vec3 at, int stars, float power) {
+    private static void erupt(ServerLevel level, LivingEntity caster, Vec3 at, int stars, float power, boolean demigod) {
         double radius = 1.6 + 0.3 * stars;
+        int duration = demigod ? 60 : 30;
         FxHandler.play(level, "hermit_star_pillar", at, radius / 3.0);
+        if (demigod) {
+            ServerScheduler.scheduleDelayed(28, () -> FxHandler.play(level, "hermit_star_pillar", at, radius / 3.0), level);
+            HermitFieldEntity.spawn(level, 24, at, (float) radius + 0.5f, duration + 4).owner(caster);
+        }
         level.playSound(null, at.x, at.y, at.z, SoundEvents.BEACON_POWER_SELECT, SoundSource.PLAYERS, 3f, 0.5f);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.5f, 1.6f);
-        float total = 3.5f * stars * power;
-        ServerScheduler.scheduleForDuration(4, 5, 30, () -> {
+        float total = 3.5f * stars * power * duration / 30f;
+        ServerScheduler.scheduleForDuration(4, 5, duration, () -> {
             for (LivingEntity e : AbilityUtil.getNearbyEntities(caster, level, at.add(0, 3, 0), radius + 3)) {
                 double dx = e.getX() - at.x, dz = e.getZ() - at.z;
                 if (dx * dx + dz * dz > radius * radius || e.getY() < at.y - 2 || e.getY() > at.y + 20) continue;
                 if (!AbilityUtil.mayDamage(caster, e)) continue;
                 e.invulnerableTime = 0;
-                e.hurt(ModDamageTypes.source(level, ModDamageTypes.LIGHT, caster), total / 6f);
+                e.hurt(ModDamageTypes.source(level, ModDamageTypes.LIGHT, caster), total / (duration / 5f));
+
             }
         }, null, level);
         if (BeyonderData.isGriefingEnabled(caster)) {

@@ -4,6 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import net.minecraft.core.particles.ParticleTypes;
@@ -104,7 +105,7 @@ public final class Enthrallment {
             bond.will -= Math.min(1.5, now3.distanceTo(bond.last)) * 1.2;
             bond.last = now3;
             if (now % 10 == 0) {
-                player.displayClientMessage(Component.translatable("ability.lotmcraft.charm.struggle", (int) Math.max(0, bond.will)).withColor(DemonessUtil.CHARM_COLOR), true);
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.charm.struggle", (int) Math.max(0, bond.will)).withColor(DemonessUtil.CHARM_COLOR));
             }
             if (bond.will <= 0) free(bond);
         }

@@ -50,9 +50,9 @@ public class DemonicAttributeAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(2, 2, 3, 3, 4, 4, 5, 6, 7));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(290f, 170f, 120f, 85f, 75f, 50f, 40f, 35f, 17f));
+        dynamicSpirituality = new LinkedList<>(List.of(290f, 170f, 120f, 85f, 75f, 50f, 40f, 35f, 13f));
 
-        baseDamage = 8.5f;
+        baseDamage = 13.4f;
     }
     @Override
     public Map<String, Integer> getRequirements() {
@@ -61,7 +61,7 @@ public class DemonicAttributeAbility extends SelectableAbility {
 
     @Override
     public float getSpiritualityCost() {
-        return 17;
+        return 13;
     }
 
     @Override

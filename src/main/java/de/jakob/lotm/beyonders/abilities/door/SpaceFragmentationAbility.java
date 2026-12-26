@@ -38,12 +38,12 @@ public class SpaceFragmentationAbility extends SelectableAbility {
         optimalDistance = 15.0f;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(22500f, 12000f));
+        dynamicSpirituality = new LinkedList<>(List.of(6750f, 3600f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(5, 15));
 
-        baseDamage = 6f;
+        baseDamage = 24f;
 
         isHoldable(40,0);
         isHoldable(80,1);
@@ -56,7 +56,7 @@ public class SpaceFragmentationAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 12000;
+        return 3600;
     }
 
     @Override
@@ -186,19 +186,7 @@ public class SpaceFragmentationAbility extends SelectableAbility {
                         blowDamage, targetLoc, true, true);
 
                 if (BeyonderData.isGriefingEnabled(entity)) {
-                    AbilityUtil.getBlocksInSphereRadius(level, targetLoc, 37, true, true, false).forEach(pos -> {
-                        if (level.getBlockState(pos).getDestroySpeed(level, pos) >= 0
-                                && !pos.getCenter().equals(BlockPos.containing(entity.position().subtract(0, 1, 0)).getCenter())
-                                && level.random.nextFloat() < 0.75f) {
-                            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-                        }
-                    });
-                    AbilityUtil.getBlocksInSphereRadius(level, targetLoc, 32, true, true, false).forEach(pos -> {
-                        if (level.getBlockState(pos).getDestroySpeed(level, pos) >= 0
-                                && !pos.getCenter().equals(BlockPos.containing(entity.position().subtract(0, 1, 0)).getCenter())) {
-                            level.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState());
-                        }
-                    });
+                    blast(level, targetLoc, BlockPos.containing(entity.position().subtract(0, 1, 0)));
                 }
                 tick.getAndIncrement();
                 return;
@@ -243,6 +231,29 @@ public class SpaceFragmentationAbility extends SelectableAbility {
 
             tick.getAndIncrement();
         }, null, level);
+    }
+
+    private static void blast(ServerLevel level, Vec3 center, BlockPos keep) {
+        List<BlockPos> blocks = new ArrayList<>(AbilityUtil.getBlocksInSphereRadius(level, center, 37, true, true, false));
+        blocks.sort(Comparator.comparingDouble(pos -> pos.distToCenterSqr(center)));
+        int waves = 8;
+        int size = (blocks.size() + waves - 1) / waves;
+        for (int wave = 0; wave < waves; wave++) {
+            int from = wave * size;
+            if (from >= blocks.size()) break;
+
+            List<BlockPos> part = blocks.subList(from, Math.min(from + size, blocks.size()));
+            ServerScheduler.scheduleDelayed(wave, () -> {
+                for (BlockPos pos : part) {
+                    if (pos.equals(keep)) continue;
+                    double distance = pos.distToCenterSqr(center);
+                    if (distance > 32 * 32 && level.random.nextFloat() >= 0.75f) continue;
+                    if (level.getBlockState(pos).isAir()) continue;
+                    if (level.getBlockState(pos).getDestroySpeed(level, pos) < 0) continue;
+                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), distance < 30 * 30 ? 2 : 3);
+                }
+            }, level);
+        }
     }
 
     private static Vec3 groundBelow(ServerLevel level, Vec3 pos, int maxDrop) {

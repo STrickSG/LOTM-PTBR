@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.darkness;
 
 import de.jakob.lotm.beyonders.abilities.darkness.bloodline.DarknessBloodline;
+import de.jakob.lotm.beyonders.abilities.darkness.passives.NocturnalityAbility;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.interaction.InteractionHandler;
@@ -38,9 +39,9 @@ public class SurgeOfDarknessAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(5, 7, 9, 12));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(18500f, 8000f, 4500f, 3850f));
+        dynamicSpirituality = new LinkedList<>(List.of(18500f, 7000f, 3500f, 1750f));
 
-        baseDamage = 8;
+        baseDamage = 42;
     }
 
     @Override
@@ -50,7 +51,7 @@ public class SurgeOfDarknessAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 3000;
+        return 1750;
     }
 
     @Override
@@ -58,6 +59,7 @@ public class SurgeOfDarknessAbility extends Ability {
         if (!level.isClientSide) {
             Vec3 center = entity.position();
             float multiplier = multiplier(entity);
+            float damage = baseDamage / 5f;
             FxHandler.play((ServerLevel) level, "surge_of_darkness", center, 1);
             // Affect entities
 
@@ -71,7 +73,7 @@ public class SurgeOfDarknessAbility extends Ability {
                 AbilityUtil.addPotionEffectToNearbyEntities((ServerLevel) level, entity, 45,
                         center, new MobEffectInstance(MobEffects.BLINDNESS, purified ? 20 * 2 : 20 * 10, purified ? 1 : 5, false, false, false));
 
-                AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 45, baseDamage * damageMult, center, true, false, ModDamageTypes.source(level, ModDamageTypes.DARKNESS, entity));
+                AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 45, damage * damageMult, center, true, false, ModDamageTypes.source(level, ModDamageTypes.DARKNESS, entity));
                 AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, center, 45).forEach(e -> DarknessBloodline.onDomainHit(entity, e));
             }, () -> clearArtifactScaling(entity), (ServerLevel) level);
 
@@ -106,6 +108,7 @@ public class SurgeOfDarknessAbility extends Ability {
             int totalSpreadTime = waveNumber;
 
             int restorationTime = (20 * 5) + totalSpreadTime;
+            NocturnalityAbility.shroud((ServerLevel) level, center, 45, restorationTime);
 
             ServerScheduler.scheduleDelayed(restorationTime, () -> {
                 // Send restoration packet to clients

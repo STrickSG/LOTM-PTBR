@@ -191,6 +191,15 @@ public final class ErrorUtil {
         });
     }
 
+    public static void clearOwner(ItemStack stack) {
+        if (stack.has(DataComponents.CUSTOM_DATA)) {
+            CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> {
+                tag.remove(OWNER_UUID_TAG);
+                tag.remove(OWNER_NAME_TAG);
+            });
+        }
+    }
+
     @Nullable
     public static UUID getMarkedOwner(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);

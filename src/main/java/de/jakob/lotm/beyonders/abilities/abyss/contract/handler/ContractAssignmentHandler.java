@@ -14,6 +14,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.ServerChatEvent;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -48,7 +49,7 @@ public class ContractAssignmentHandler {
         ServerPlayer target = event.getPlayer();
         PendingRequest req = pending.get(target.getUUID());
         if (req == null) return;
-        String msg = event.getRawText().trim().toLowerCase();
+        String msg = event.getRawText().trim().toLowerCase(Locale.ROOT);
         if (msg.equals("i accept")) {
             event.setCanceled(true);
             pending.remove(target.getUUID());

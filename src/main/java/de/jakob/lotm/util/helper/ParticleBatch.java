@@ -6,7 +6,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Collects several particles of the same type and sends them in a single packet per player,
@@ -40,17 +44,33 @@ public final class ParticleBatch {
     public void send() {
         if (level == null || size == 0) return;
         for (ServerPlayer player : level.players()) {
-            double[] mine = null;
-            int[] mineCounts = null;
-            int n = 0;
+            // the 1.14.1 ParticleBatchPacket has one count and speed per packet (positions relative to an origin),
+            // so the entries in range are grouped by (count, speed): one packet per group
+            Map<Long, List<Integer>> groups = null;
             for (int e = 0; e < size; e++) {
                 int i = e * 7;
                 if (!player.blockPosition().closerToCenterThan(new Vec3(data[i], data[i + 1], data[i + 2]), RANGE)) continue;
-                if (mine == null) { mine = new double[size * 7]; mineCounts = new int[size]; }
-                System.arraycopy(data, i, mine, n * 7, 7);
-                mineCounts[n++] = counts[e];
+                if (groups == null) groups = new LinkedHashMap<>();
+                long key = ((long) counts[e] << 32) | (Float.floatToIntBits((float) data[i + 6]) & 0xFFFFFFFFL);
+                groups.computeIfAbsent(key, k -> new ArrayList<>()).add(e);
             }
-            if (n > 0) player.connection.send(new ParticleBatchPacket(particle, Arrays.copyOf(mine, n * 7), Arrays.copyOf(mineCounts, n)));
+            if (groups == null) continue;
+            for (List<Integer> group : groups.values()) {
+                int first = group.get(0) * 7;
+                double ox = data[first], oy = data[first + 1], oz = data[first + 2];
+                float[] points = new float[group.size() * 6];
+                int p = 0;
+                for (int e : group) {
+                    int i = e * 7;
+                    points[p++] = (float) (data[i] - ox);
+                    points[p++] = (float) (data[i + 1] - oy);
+                    points[p++] = (float) (data[i + 2] - oz);
+                    points[p++] = (float) data[i + 3];
+                    points[p++] = (float) data[i + 4];
+                    points[p++] = (float) data[i + 5];
+                }
+                player.connection.send(new ParticleBatchPacket(particle, counts[group.get(0)], (float) data[first + 6], ox, oy, oz, points));
+            }
         }
         size = 0;
     }

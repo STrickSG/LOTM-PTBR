@@ -45,6 +45,10 @@ public final class StormFx extends RenderType {
         super(name, format, mode, bufferSize, affectsCrumbling, sortOnUpload, setup, clear);
     }
 
+    public static void restoreWeatherTarget() {
+        if (Minecraft.useShaderTransparency()) WEATHER_TARGET.setupRenderState();
+    }
+
     public static int argb(float r, float g, float b, float a) {
         return (Mth.clamp((int) (a * 255), 0, 255) << 24)
                 | (Mth.clamp((int) (r * 255), 0, 255) << 16)
@@ -143,19 +147,24 @@ public final class StormFx extends RenderType {
     }
 
     public static void bolt(VertexConsumer add, Matrix4f m, Vector3f[] path, int n, Vector3f cam, float width, float intensity) {
-        if (add == null || intensity <= 0.01f) return;
+        bolt(add, m, path, n, cam, width, intensity, BOLT_GLOW, BOLT_CORE);
+    }
+
+    public static void bolt(VertexConsumer add, Matrix4f m, Vector3f[] path, int n, Vector3f cam, float width, float intensity,
+                            float[] glowRgb, float[] coreRgb) {
+        if (add == null || intensity <= 0.01f || n < 2) return;
         float[] w = new float[n];
         int[] col = new int[n];
         for (int i = 0; i < n; i++) {
             float taper = 1f - 0.6f * i / (float) (n - 1);
             w[i] = width * 5f * taper;
-            col[i] = argb(BOLT_GLOW, 0.22f * intensity);
+            col[i] = argb(glowRgb, 0.22f * intensity);
         }
         ribbon(add, m, path, n, cam, w, col);
         for (int i = 0; i < n; i++) {
             float taper = 1f - 0.6f * i / (float) (n - 1);
             w[i] = width * taper;
-            col[i] = argb(BOLT_CORE, 0.95f * intensity);
+            col[i] = argb(coreRgb, 0.95f * intensity);
         }
         ribbon(add, m, path, n, cam, w, col);
     }
@@ -189,6 +198,49 @@ public final class StormFx extends RenderType {
             quad(c, m, x, y, z, mid, x, y, z, mid,
                     x + right.x * c1 + up.x * s1, y + right.y * c1 + up.y * s1, z + right.z * c1 + up.z * s1, rim,
                     x + right.x * c0 + up.x * s0, y + right.y * c0 + up.y * s0, z + right.z * c0 + up.z * s0, rim);
+        }
+    }
+
+    private static Vector3f unit(float seed, Vector3f out) {
+        float z = hash(seed) * 2f - 1f;
+        float a = hash(seed + 7.7f) * Mth.TWO_PI;
+        float r = Mth.sqrt(Math.max(0f, 1f - z * z));
+        return out.set(Mth.cos(a) * r, z, Mth.sin(a) * r);
+    }
+
+    public static void ballLightning(VertexConsumer add, Matrix4f m, Vector3f cam, float x, float y, float z, float R,
+                                     float t, float intensity, float seed, int tendrils, boolean inside) {
+        if (add == null || intensity <= 0.01f) return;
+        float bucket = Mth.floor(t / 2f);
+        float flicker = 0.8f + 0.2f * hash(bucket * 1.37f + seed);
+        if (!inside) {
+            float breathe = 1f + 0.06f * Mth.sin(t * 0.9f + seed);
+            glowSprite(add, m, x, y, z, cam, R * 1.9f * breathe, BOLT_GLOW, 0.16f * intensity * flicker);
+            glowSprite(add, m, x, y, z, cam, R * 1.05f * breathe, BOLT_GLOW, 0.38f * intensity * flicker);
+            glowSprite(add, m, x, y, z, cam, R * 0.5f, FIELD, 0.55f * intensity);
+            glowSprite(add, m, x, y, z, cam, R * 0.22f, BOLT_CORE, 0.95f * intensity);
+        }
+        Vector3f a = new Vector3f(), b = new Vector3f();
+        Vector3f[] path = new Vector3f[11];
+        int arcs = inside ? 3 : 6;
+        for (int k = 0; k < arcs; k++) {
+            float s = bucket * 4.13f + k * 2.71f + seed;
+            unit(s, a).mul(R * 0.92f);
+            unit(s + 3.3f, b);
+            b.lerp(new Vector3f(a).normalize(), 0.45f).normalize().mul(R * 0.92f);
+            jag(a, b, 10, R * 0.18f, s * 1.9f, path);
+            for (int i = 0; i < 11; i++) path[i].normalize(R * (0.88f + 0.12f * hash(s + i))).add(x, y, z);
+            bolt(add, m, path, 11, cam, Math.max(0.025f, R * 0.025f), intensity * (inside ? 0.35f : 0.85f) * flicker);
+        }
+        for (int k = 0; k < tendrils; k++) {
+            float s = bucket * 6.91f + k * 5.17f + seed + 40f;
+            if (hash(s + 0.4f) > 0.55f) continue;
+            unit(s, a);
+            b.set(a).mul(R * (1.7f + 0.8f * hash(s + 1f)));
+            a.mul(R * 0.9f);
+            jag(a, b, 10, R * 0.22f, s * 1.3f, path);
+            for (int i = 0; i < 11; i++) path[i].add(x, y, z);
+            bolt(add, m, path, 11, cam, Math.max(0.02f, R * 0.02f), intensity * (inside ? 0.4f : 0.75f));
         }
     }
 

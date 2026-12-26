@@ -1,5 +1,6 @@
 package de.jakob.lotm.entity.custom.ability_entities.hermit_pathway;
 
+import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.util.helper.AllyUtil;
 import de.jakob.lotm.util.helper.FxHandler;
@@ -10,6 +11,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -17,11 +19,15 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
 import java.util.UUID;
 
+@EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class SpiritBarrierEntity extends Entity {
 
     private static final EntityDataAccessor<Float> RADIUS = SynchedEntityData.defineId(SpiritBarrierEntity.class, EntityDataSerializers.FLOAT);
@@ -94,6 +100,27 @@ public class SpiritBarrierEntity extends Entity {
                 touched(level, c.add(d.normalize().scale(r)));
                 p.discard();
             }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
+        LivingEntity victim = event.getEntity();
+        if (!(victim.level() instanceof ServerLevel level) || event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) return;
+        Entity attacker = event.getSource().getEntity();
+        Vec3 from = attacker != null ? attacker.position().add(0, attacker.getBbHeight() * 0.5, 0) : event.getSource().getSourcePosition();
+        if (from == null) return;
+        Vec3 at = victim.position().add(0, victim.getBbHeight() * 0.5, 0);
+        for (SpiritBarrierEntity barrier : level.getEntitiesOfClass(SpiritBarrierEntity.class, victim.getBoundingBox().inflate(8))) {
+            if (!barrier.isAlive() || !barrier.friendly(victim)) continue;
+            if (attacker != null && barrier.friendly(attacker)) continue;
+            Vec3 c = barrier.position();
+            float r = barrier.radius();
+            if (at.distanceTo(c) > r || from.distanceTo(c) <= r) continue;
+            Vec3 out = from.subtract(c);
+            barrier.touched(level, out.lengthSqr() < 1.0E-4 ? c : c.add(out.normalize().scale(r)));
+            event.setCanceled(true);
+            return;
         }
     }
 

@@ -11,6 +11,7 @@ import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.SanityComponent;
+import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
@@ -50,6 +51,9 @@ public final class PlayableMythicalCreatures {
     private static final String RESET = "lotmcraft_mythical_reset";
     private static final String FREE = "lotmcraft_mythical_free";
     private static final Map<UUID, String> PENDING = new ConcurrentHashMap<>();
+    private static final int SEARCH_PAUSE = 1200;
+    private static final Map<UUID, Integer> NEXT_HOME_SEARCH = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> NEXT_EJECT = new ConcurrentHashMap<>();
 
     private PlayableMythicalCreatures() {
     }
@@ -161,7 +165,7 @@ public final class PlayableMythicalCreatures {
         if (sanityRestricted(player) && sanity.getSanity() > sanityCap(player)) sanity.setSanityAndSync(sanity.getSanity(), player);
 
         ToggleAbility form = form();
-        if (form != null && formLocked(player) && player.isAlive() && !form.isActiveForEntity(player)) {
+        if (form != null && formLocked(player) && player.isAlive() && !form.isActiveForEntity(player) && !otherTransformation(player)) {
             form.onAbilityUse(player.serverLevel(), player);
             ServerScheduler.scheduleDelayed(2, () -> {
                 if (player.isAlive() && !player.hasDisconnected()) unstick(player);
@@ -172,6 +176,12 @@ public final class PlayableMythicalCreatures {
     }
 
     private record Home(ServerLevel level, int x, int z) {
+    }
+
+    private static boolean otherTransformation(ServerPlayer player) {
+        TransformationComponent transformation = player.getData(ModAttachments.TRANSFORMATION_COMPONENT);
+        return transformation.isTransformed()
+                && transformation.getTransformationIndex() != TransformationComponent.TransformationType.MYTHICAL_CREATURE.getIndex();
     }
 
     private static double distance(ServerLevel level, double x, double z) {
@@ -321,10 +331,13 @@ public final class PlayableMythicalCreatures {
     }
 
     private static void eject(ServerPlayer player) {
+        int now = player.server.getTickCount();
+        if (now < NEXT_EJECT.getOrDefault(player.getUUID(), 0)) return;
         ServerLevel level = player.serverLevel();
         Vec3 target = edge(level, player);
         if (target != null) teleport(player, level, target);
         else if (!sendHome(player)) {
+            NEXT_EJECT.put(player.getUUID(), now + SEARCH_PAUSE);
             LOTMCraft.LOGGER.warn("Mythical creature {} could not be moved out of the safe zone at {}", player.getGameProfile().getName(), player.blockPosition());
         }
         AbilityUtil.sendActionBar(player, Component.translatable("lotmcraft.mythical_creature.savezone_blocked").withColor(0xFF5555));
@@ -338,10 +351,15 @@ public final class PlayableMythicalCreatures {
                     : !insideZone(respawnLevel, current.getX() + 0.5, current.getZ() + 0.5);
             if (valid) return;
         }
+        int now = player.server.getTickCount();
+        if (now < NEXT_HOME_SEARCH.getOrDefault(player.getUUID(), 0)) return;
         Home home = home(player);
-        if (home == null) return;
-        Vec3 target = stand(home.level(), player, home.x(), home.z());
-        if (target == null) return;
+        Vec3 target = home == null ? null : stand(home.level(), player, home.x(), home.z());
+        if (target == null) {
+            NEXT_HOME_SEARCH.put(player.getUUID(), now + SEARCH_PAUSE);
+            return;
+        }
+        NEXT_HOME_SEARCH.remove(player.getUUID());
         player.setRespawnPosition(home.level().dimension(), BlockPos.containing(target), player.getYRot(), true, false);
     }
 
@@ -406,5 +424,7 @@ public final class PlayableMythicalCreatures {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         PENDING.remove(event.getEntity().getUUID());
+        NEXT_HOME_SEARCH.remove(event.getEntity().getUUID());
+        NEXT_EJECT.remove(event.getEntity().getUUID());
     }
 }

@@ -3,12 +3,11 @@ package de.jakob.lotm.network.packets.toServer;
 import de.jakob.lotm.beyonders.abilities.abyss.CorruptingVoiceAbility;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.GolemHandler;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeSpiritHandler;
-import de.jakob.lotm.util.LotmText;
-
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.wheel_of_fortune.FateAbility;
 import de.jakob.lotm.beyonders.abilities.door.DimensionSightAbility;
+import de.jakob.lotm.beyonders.abilities.door.PlayerTeleportationAbility;
 import de.jakob.lotm.beyonders.abilities.door.PositionAuthority.PositionFlickerAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.CombatAuthorityAbility;
 import de.jakob.lotm.beyonders.abilities.twilight_giant.ProxyAbility;
@@ -16,7 +15,13 @@ import de.jakob.lotm.beyonders.abilities.twilight_giant.ServantsAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.DreamTraversalAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.beyonders.abilities.visionary.passives.MetaAwarenessAbility;
+import de.jakob.lotm.beyonders.abilities.hermit.high.HermitHigh;
+import de.jakob.lotm.beyonders.abilities.tyrant.DreadfulHeavenAbility;
+import de.jakob.lotm.beyonders.abilities.tyrant.handler.SeaKingdom;
+import de.jakob.lotm.beyonders.abilities.white_tower.OmniscienceAbility;
+import de.jakob.lotm.beyonders.abilities.white_tower.ProphecyAbility;
 import de.jakob.lotm.effect.ModEffects;
+import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.DivinationUtil;
 import de.jakob.lotm.util.data.PlayerSelectionWorkType;
@@ -71,9 +76,20 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
 
+            String kind = switch (packet.types) {
+                case DIVINATION -> "player_divination";
+                case DREAM_TRAVERSAL -> "dream_traversal";
+                case OMNISCIENCE -> "omniscience";
+                case PROPHECY -> "prophecy";
+                default -> null;
+            };
+            if (kind != null && !PendingSelectionRequests.consume(player, kind, packet.selectedPlayerUuid.toString())) return;
+
             switch (packet.types){
                 case DIVINATION -> performDivination(packet, player);
                 case DREAM_TRAVERSAL -> performDreamTraversal(packet, player);
+                case OMNISCIENCE -> OmniscienceAbility.reveal(player, packet.selectedPlayerUuid);
+                case PROPHECY -> ProphecyAbility.select(player, packet.selectedPlayerUuid);
                 case PROXY -> ProxyAbility.select(player, packet.selectedPlayerUuid);
                 case SERVANT_MANAGE -> ServantsAbility.dismiss(player, packet.selectedPlayerUuid);
                 case DIMENSION_SIGHT -> DimensionSightAbility.watchPlayer(player, packet.selectedPlayerUuid);
@@ -82,6 +98,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
                 case FLICKER_ANCHOR -> PositionFlickerAbility.anchor(player, packet.selectedPlayerUuid);
                 case GOLEM_POSSESS -> GolemHandler.possess(player, packet.selectedPlayerUuid);
                 case GOLEM_ANCHOR -> GolemHandler.anchor(player, packet.selectedPlayerUuid);
+                case PLAYER_TELEPORTATION -> PlayerTeleportationAbility.teleport(player, packet.selectedPlayerUuid);
             }
         });
     }
@@ -91,7 +108,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
                 .getPlayer(packet.selectedPlayerUuid);
 
         if(targetPlayer == null){
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.player_not_found", "§cPlayer not found"));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.player_not_found", "§cPlayer not found"));
             return;
         }
 
@@ -104,7 +121,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
         }
 
         if (!(player.level().dimension() == targetPlayer.level().dimension())) {
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.player_not_found", "§cPlayer not found"));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.player_not_found", "§cPlayer not found"));
             return;
         }
 
@@ -131,24 +148,31 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
         ServerPlayer targetPlayer = player.serverLevel().getServer().getPlayerList()
                 .getPlayer(packet.selectedPlayerUuid);
 
-        if (targetPlayer != null && CombatAuthorityAbility.blocksDivination(player, targetPlayer)) {
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatable("ability.lotmcraft.combat_authority.divination_blocked"));
+        if (targetPlayer != null && (CombatAuthorityAbility.blocksDivination(player, targetPlayer) || DreadfulHeavenAbility.blocksDivination(player, targetPlayer))) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.combat_authority.divination_blocked"));
             return;
         }
 
         if (targetPlayer != null && FateAbility.fateHidden(targetPlayer) && !FateAbility.commandsFate(player)) {
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.divination_failed", "§cDivination failed"));
+            return;
+        }
+
+        boolean library = HermitHigh.spiritWorldLibrary(player, targetPlayer);
+
+        if (!library && (ConcealmentAuthorityAbility.undivinable(targetPlayer) || LordOfShadowsAbility.concealed(targetPlayer))) {
             player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.divination_failed", "§cDivination failed"));
             return;
         }
 
-        if (ConcealmentAuthorityAbility.undivinable(targetPlayer) || LordOfShadowsAbility.concealed(targetPlayer)) {
-            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.divination_failed", "§cDivination failed"));
+        if (targetPlayer != null && HermitHigh.undivinable(player, targetPlayer)) {
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.divination_failed", "§cDivination failed"));
             return;
         }
 
         net.minecraft.network.chat.MutableComponent mislead = ConcealmentAuthorityAbility.misleadPlayer(player, targetPlayer);
         if (mislead != null) {
-            player.sendSystemMessage(mislead);
+            AbilityUtil.sendActionBar(player, mislead);
             return;
         }
 
@@ -156,7 +180,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
         Component falseInformation = targetPlayer == null ? null
                 : KnowledgeSpiritHandler.falseResult(player, KnowledgeSpiritHandler.KIND_PLAYER, targetPlayer.getUUID().toString(), targetPlayer.getGameProfile().getName());
         if (falseInformation != null) {
-            player.sendSystemMessage(falseInformation);
+            AbilityUtil.sendActionBar(player, falseInformation);
             return;
         }
 
@@ -165,7 +189,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
         if (de.jakob.lotm.beyonders.abilities.error.handler.DeceitHandler.handleDivination(player, targetPlayer)) return;
 
         if (targetPlayer == null || !(player.level().dimension() == targetPlayer.level().dimension())) {
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.player_not_found", "§cPlayer not found"));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.player_not_found", "§cPlayer not found"));
             return;
         }
 
@@ -173,9 +197,9 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
         int playerSequence = BeyonderData.getSequence(player);
         int targetSequence = BeyonderData.getSequence(targetPlayer);
 
-        int divinationDifference = 3 + DivinationUtil.getDivinationPower(player) - DivinationUtil.getConcealmentPower(targetPlayer);
-        if (divinationDifference <= 0){
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.divination_failed", "§cDivination failed"));
+        int divinationDifference = 3 + DivinationUtil.getDivinationPower(player) + HermitHigh.divinationBonus(player) - DivinationUtil.getConcealmentPower(targetPlayer);
+        if (divinationDifference <= 0 && !library){
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.divination_failed", "§cDivination failed"));
             if(playerSequence < 4 && targetSequence > 3){
                 player.addEffect(new MobEffectInstance(ModEffects.LOOSING_CONTROL, 200, 2));
             }
@@ -183,7 +207,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
         }
 
         BlockPos playerPos = player.blockPosition();
-        BlockPos targetPos = targetPlayer.blockPosition();
+        BlockPos targetPos = SeaKingdom.divinedPosition(player, targetPlayer);
 
         int dx = targetPos.getX() - playerPos.getX();
         int dz = targetPos.getZ() - playerPos.getZ();
@@ -201,17 +225,17 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
             };
 
         if (distance >= maxDistance) {
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.player_is_very_far_from_you", "§cPlayer is very far from you"));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.player_is_very_far_from_you", "§cPlayer is very far from you"));
             return;
         }
 
         if (divinationDifference < 4){
             if(playerSequence < 4 && targetSequence > 3){
-                de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.divination_failed", "§cDivination failed"));
+                AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.divination_failed", "§cDivination failed"));
                 return;
             }
             CorruptingVoiceAbility.onDivination(player, targetPlayer);
-            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.divination_sense_direction",
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.divination_sense_direction",
                     "§5You sense §d%s§5 to the §d%s§5",
                     targetPlayer.getGameProfile().getName(),
                     de.jakob.lotm.util.LotmText.trc(getDirection(dx, dz))
@@ -219,7 +243,7 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
 
         } else if(divinationDifference < 10) {
             CorruptingVoiceAbility.onDivination(player, targetPlayer);
-            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.divination_sense_direction_distance",
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.divination_sense_direction_distance",
                     "§5You sense §d%s§5 to the §d%s§5, about §d%s blocks §5away...",
                     targetPlayer.getGameProfile().getName(),
                     de.jakob.lotm.util.LotmText.trc(getDirection(dx, dz)),
@@ -228,13 +252,13 @@ public record PlayerDivinationSelectedPacket(UUID selectedPlayerUuid, PlayerSele
         }
         else if (divinationDifference >= 10) {
             CorruptingVoiceAbility.onDivination(player, targetPlayer);
-            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.divination_sense_direction_cords",
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.divination_sense_direction_cords",
                     "§5You sense §d%s§5 to the §d%s§5 at cords §d%s, %s, %s§5, about §d%s blocks §5away...",
                     targetPlayer.getGameProfile().getName(),
                     de.jakob.lotm.util.LotmText.trc(getDirection(dx, dz)),
-                    String.valueOf(targetPlayer.blockPosition().getX()),
-                    String.valueOf(targetPlayer.blockPosition().getY()),
-                    String.valueOf(targetPlayer.blockPosition().getZ()),
+                    String.valueOf(targetPos.getX()),
+                    String.valueOf(targetPos.getY()),
+                    String.valueOf(targetPos.getZ()),
                     String.valueOf(distance)
             ));
         }     // Trigger MetaAwareness passive if target has it

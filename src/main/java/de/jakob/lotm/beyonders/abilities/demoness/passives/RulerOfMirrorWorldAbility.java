@@ -30,6 +30,7 @@ public class RulerOfMirrorWorldAbility extends PassiveAbility {
 
     public RulerOfMirrorWorldAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

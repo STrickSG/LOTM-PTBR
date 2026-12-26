@@ -3,12 +3,15 @@ package de.jakob.lotm.util.shapeShifting;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.ShapeShiftComponent;
+import de.jakob.lotm.attachments.TransformationComponent;
 import de.jakob.lotm.beyonders.abilities.visionary.passives.MetaAwarenessAbility;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
 import de.jakob.lotm.network.packets.toClient.IsPlayerModelPacket;
 import de.jakob.lotm.network.packets.toClient.ShapeShiftingSyncPacket;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -31,6 +34,9 @@ import de.jakob.lotm.util.LotmText;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class ShapeShiftingUtil {
 
+    public static final String SCREEN_SELECTION = "shape_shift_screen";
+    public static final String MODEL_SELECTION = "shape_shift_model";
+
     public static void shapeShift(ServerPlayer player, Entity entity, boolean sequenceRestrict) {
         String entityType = getEntityTypeString(entity);
         shapeShift(player, entityType, sequenceRestrict);
@@ -41,10 +47,16 @@ public class ShapeShiftingUtil {
             performShapeShifting(player, entityType, false, false);
             return;
         }
+        PendingSelectionRequests.arm(player, MODEL_SELECTION, 200, List.of(entityType));
         PacketHandler.sendToPlayer(player, new IsPlayerModelPacket(entityType, sequenceRestrict));
     }
 
     public static void performShapeShifting(ServerPlayer player, String entityType, boolean isPlayerModel, boolean sequenceRestrict) {
+        if (!entityType.startsWith("player:") && inMythicalForm(player)) {
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.shapeshift.mythical_form").withColor(0xFF9A7A));
+            return;
+        }
+
         int sequence = BeyonderData.getSequence(player);
         if (sequenceRestrict){
             String cleanEntityType = entityType;
@@ -63,11 +75,11 @@ public class ShapeShiftingUtil {
             float widthDifference = Math.abs(entityWidth - playerWidth) / playerWidth;
 
             if (sequence >= 6 && (!isPlayerModel)) {
-                de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.you_can_t_change_your_shape", "§fYou Can't Change Your Shape To This Entity §b"));
+                AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.you_can_t_change_your_shape", "§fYou Can't Change Your Shape To This Entity §b"));
                 return;
             } else if (sequence >= 5) {
                 if (heightDifference > 0.25 || widthDifference > 0.25) {
-                    de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.you_can_t_change_your_shape", "§fYou Can't Change Your Shape To This Entity §b"));
+                    AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.you_can_t_change_your_shape", "§fYou Can't Change Your Shape To This Entity §b"));
                     return;
                 }
             }
@@ -138,6 +150,11 @@ public class ShapeShiftingUtil {
             );
             blockReachAttribute.addTransientModifier(blockReachModifier);
         }
+    }
+
+    public static boolean inMythicalForm(ServerPlayer player) {
+        TransformationComponent component = player.getData(ModAttachments.TRANSFORMATION_COMPONENT);
+        return component.isTransformed() && component.getTransformationIndex() == TransformationComponent.TransformationType.MYTHICAL_CREATURE.getIndex();
     }
 
     public static void resetShape(ServerPlayer serverPlayer){

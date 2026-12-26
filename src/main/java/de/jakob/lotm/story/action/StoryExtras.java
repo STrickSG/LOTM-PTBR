@@ -2,12 +2,14 @@ package de.jakob.lotm.story.action;
 
 import com.google.gson.JsonObject;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.acting.method.ActingEngine;
 import de.jakob.lotm.beyonders.potions.BeyonderPotion;
 import de.jakob.lotm.beyonders.potions.PotionItemHandler;
 import de.jakob.lotm.beyonders.potions.PotionRecipe;
 import de.jakob.lotm.beyonders.potions.PotionRecipeItem;
 import de.jakob.lotm.beyonders.potions.PotionRecipeItemHandler;
 import de.jakob.lotm.beyonders.potions.PotionRecipes;
+import de.jakob.lotm.dimension.forsaken_land.isle.court.SasrirEncounter;
 import de.jakob.lotm.story.condition.StoryConditions;
 import de.jakob.lotm.story.data.StoryJson;
 import de.jakob.lotm.story.engine.StoryItems;
@@ -64,6 +66,7 @@ public final class StoryExtras {
                 net.minecraft.world.entity.LivingEntity.class, p.getBoundingBox().inflate(32),
                 e -> de.jakob.lotm.util.helper.subordinates.SubordinateUtils.isSubordinateOf(e, p.getUUID()));
         p.fallDistance = 0;
+        SasrirEncounter.grantPassage(p, level);
         p.teleportTo(level, to.x, to.y, to.z, yaw, 0);
         int n = 0;
         for (net.minecraft.world.entity.LivingEntity f : followers) {
@@ -120,6 +123,14 @@ public final class StoryExtras {
                 }
             };
         });
+        StoryActions.register("acting_deed", json -> {
+            String principle = StoryJson.getString(json, "principle", "");
+            String scene = StoryJson.getString(json, "scene", principle);
+            de.jakob.lotm.story.engine.StoryContext.Target t = StoryActions.target(json);
+            return ctx -> {
+                for (ServerPlayer p : ctx.targets(t)) ActingEngine.storyDeed(p, principle, scene);
+            };
+        });
         StoryActions.register("digest", json -> {
             float amount = StoryJson.getFloat(json, "amount", 0.1f);
             de.jakob.lotm.story.engine.StoryContext.Target t = StoryActions.target(json);
@@ -165,6 +176,7 @@ public final class StoryExtras {
                         while (!spirit.getBlockState(pos).isAir() && guard++ < 256) pos = pos.above();
                         if (spirit.getBlockState(pos.below()).isAir())
                             spirit.setBlockAndUpdate(pos.below(), net.minecraft.world.level.block.Blocks.END_STONE.defaultBlockState());
+                        SasrirEncounter.grantPassage(p, spirit);
                         p.teleportTo(spirit, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, p.getYRot(), p.getXRot());
                         spirit.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD, p.getX(), p.getY() + 1, p.getZ(), 120, 1.5, 1, 1.5, 0.01);
                     } else {
@@ -239,6 +251,7 @@ public final class StoryExtras {
                     String[] a = saved.split(" ");
                     ServerLevel level = ctx.server().getLevel(ResourceKey.create(Registries.DIMENSION, ResourceLocation.parse(a[0])));
                     if (level == null) continue;
+                    SasrirEncounter.grantPassage(p, level);
                     p.teleportTo(level, Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3]),
                             Float.parseFloat(a[4]), p.getXRot());
                     p.fallDistance = 0;

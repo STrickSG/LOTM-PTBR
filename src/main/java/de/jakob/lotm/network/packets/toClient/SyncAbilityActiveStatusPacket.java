@@ -11,13 +11,14 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record SyncAbilityActiveStatusPacket(boolean isActive) implements CustomPacketPayload {
+public record SyncAbilityActiveStatusPacket(boolean isActive, boolean sealed) implements CustomPacketPayload {
     public static final Type<SyncAbilityActiveStatusPacket> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "sync_ability_active_status"));
 
     public static final StreamCodec<FriendlyByteBuf, SyncAbilityActiveStatusPacket> STREAM_CODEC =
             StreamCodec.composite(
                     ByteBufCodecs.BOOL, SyncAbilityActiveStatusPacket::isActive,
+                    ByteBufCodecs.BOOL, SyncAbilityActiveStatusPacket::sealed,
                     SyncAbilityActiveStatusPacket::new
             );
 
@@ -29,6 +30,7 @@ public record SyncAbilityActiveStatusPacket(boolean isActive) implements CustomP
     public static void handle(SyncAbilityActiveStatusPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             AbilityIconRenderer.isDeactivated = !packet.isActive();
+            AbilityIconRenderer.isSealed = packet.sealed();
         });
     }
 }

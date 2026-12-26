@@ -97,6 +97,18 @@ public class ConcealedDomainEntity extends Entity {
         ACTIVE_BY_OWNER.put(ownerUUID, entity);
     }
 
+    public static boolean concealsPoint(ResourceKey<Level> dimension, BlockPos pos) {
+        double radiusSq = (RADIUS - SHELL_THICKNESS) * (RADIUS - SHELL_THICKNESS);
+        for (ConcealedDomainEntity domain : ACTIVE_BY_OWNER.values()) {
+            if (!domain.isRemoved()
+                    && domain.level().dimension().equals(dimension)
+                    && Vec3.atCenterOf(pos).distanceToSqr(Vec3.atCenterOf(domain.blockPosition())) <= radiusSq) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static boolean isDomainBlock(Level level, BlockPos pos) {
         Set<BlockPos> blocks = DOMAIN_BLOCKS.get(level.dimension());
         return blocks != null && blocks.contains(pos.immutable());

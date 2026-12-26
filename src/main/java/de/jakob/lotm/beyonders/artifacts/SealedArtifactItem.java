@@ -6,6 +6,7 @@ import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.attachments.DoorAuthorityData;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.paragon.passives.AppraisalPassiveAbility;
+import de.jakob.lotm.beyonders.acting.ActingHandler;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.events.custom.ArtifactUsedEvent;
 import de.jakob.lotm.gamerule.ModGameRules;
@@ -18,6 +19,7 @@ import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.ParticleUtil;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -32,6 +34,8 @@ import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
@@ -65,12 +69,19 @@ import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import java.util.function.Predicate;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 
 public class SealedArtifactItem extends Item {
 
     private static final float[] SANITY_COST = {0.1f, 0.06f, 0.03f, 0.01f};
     private static final float[] UNSEAL_COST = {80000f, 20000f, 5000f, 1000f};
+
+    public static boolean holdsNoCharacteristic(ItemStack stack) {
+        if (stack.has(ModDataComponents.MANUFACTURED_EXPIRES)) return true;
+        CustomData tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+        return tag.contains("VoidSummonTime") || tag.copyTag().getBoolean("DivineManufactured");
+    }
 
     public SealedArtifactItem(Properties properties) {
         super(properties);
@@ -92,6 +103,11 @@ public class SealedArtifactItem extends Item {
     @Override
     public @NotNull InteractionResultHolder<ItemStack> use(@NotNull Level level, @NotNull Player player, @NotNull InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+
+        if (isShield(stack) && !(ArtifactInfluenceHandler.isSealed(stack) && player.isShiftKeyDown())) {
+            player.startUsingItem(hand);
+            return InteractionResultHolder.consume(stack);
+        }
 
         if(level.isClientSide) {
             return InteractionResultHolder.success(stack);
@@ -215,6 +231,21 @@ public class SealedArtifactItem extends Item {
     @Override
     public boolean canBeHurtBy(ItemStack stack, DamageSource source) {
         return source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    public static boolean isShield(ItemStack stack) {
+        SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
+        return data != null && data.type() == ArtifactAbilityType.ARMOR && bondedEquipment(stack).getItem() instanceof ShieldItem;
+    }
+
+    @Override
+    public @NotNull UseAnim getUseAnimation(@NotNull ItemStack stack) {
+        return isShield(stack) ? UseAnim.BLOCK : super.getUseAnimation(stack);
+    }
+
+    @Override
+    public int getUseDuration(@NotNull ItemStack stack, @NotNull LivingEntity entity) {
+        return isShield(stack) ? 72000 : super.getUseDuration(stack, entity);
     }
 
     private static final float WEAPON_DAMAGE = 5f;
@@ -341,7 +372,7 @@ public class SealedArtifactItem extends Item {
             ChatFormatting moodColor = mood == LivingArtifacts.Mood.HIGH ? ChatFormatting.GOLD : mood == LivingArtifacts.Mood.LOW ? ChatFormatting.DARK_RED : ChatFormatting.GRAY;
             tooltipComponents.add(Component.translatable("lotm.sealed_artifact.living").withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
             tooltipComponents.add(label("lotm.sealed_artifact.mood")
-                    .append(Component.translatable("lotm.living_artifact.mood." + mood.name().toLowerCase()).withStyle(moodColor))
+                    .append(Component.translatable("lotm.living_artifact.mood." + mood.name().toLowerCase(Locale.ROOT)).withStyle(moodColor))
                     .append(Component.literal(" (" + LivingArtifacts.mood(stack) + ")").withStyle(ChatFormatting.DARK_GRAY)));
             MutableComponent desires = label("lotm.sealed_artifact.desires");
             List<String> wanted = LivingArtifacts.desires(stack);
@@ -409,6 +440,7 @@ public class SealedArtifactItem extends Item {
             stack.set(ModDataComponents.SEALED_ARTIFACT_DATA, data);
             if (!stack.has(ModDataComponents.SEALED_ARTIFACT_NAME)) stack.set(ModDataComponents.SEALED_ARTIFACT_NAME, SealedArtifactHandler.artifactName(stack));
             stack.set(ModDataComponents.SEALED_ARTIFACT_GENERATED, true);
+            ActingHandler.onActingEvent(player, "create_sealed_artifact");
         }
         else{
             ItemStack newStack = new ItemStack(Objects.requireNonNull(BeyonderCharacteristicItemHandler

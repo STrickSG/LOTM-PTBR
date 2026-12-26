@@ -1,8 +1,7 @@
 package de.jakob.lotm.addons.corruption;
 
 import de.jakob.lotm.LOTMCraft;
-import de.jakob.lotm.beyonders.acting.ActingTask;
-import de.jakob.lotm.beyonders.acting.ActingTaskRegistry;
+import de.jakob.lotm.beyonders.acting.method.PrincipleRegistry;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionSource;
 import de.jakob.lotm.beyonders.corruption.CorruptionTarget;
@@ -141,8 +140,18 @@ public final class DailyCorruption {
 
     /** Se esta tarefa é atuação do Caminho e Sequência do jogador */
     private static boolean isActing(Player player, String taskId) {
-        List<ActingTask> tasks = ActingTaskRegistry.getTasksFor(BeyonderData.getPathway(player), BeyonderData.getSequence(player));
-        for (ActingTask task : tasks) if (task.getId().equals(taskId)) return true;
+        // 1.14.1: acting tasks became deeds of the principles (data/lotmcraft/acting), matched by "event:a|b" conditions
+        for (PrincipleRegistry.Principle principle : PrincipleRegistry.principles(BeyonderData.getPathway(player), BeyonderData.getSequence(player))) {
+            for (PrincipleRegistry.Deed deed : principle.allDeeds()) {
+                if (!"event".equals(deed.trigger())) continue;
+                for (String condition : deed.when()) {
+                    if (!condition.startsWith("event:")) continue;
+                    for (String option : condition.substring("event:".length()).split("\\|")) {
+                        if (option.equals(taskId)) return true;
+                    }
+                }
+            }
+        }
         return false;
     }
 

@@ -23,6 +23,7 @@ public class HandOfLifeAbility extends SelectableAbility {
         super(id, 60f);
         hasOptimalDistance = false;
         canBeShared = false;
+        canBeImitated = false;
     }
 
     @Override

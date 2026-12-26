@@ -4,6 +4,7 @@ import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffectProvider;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffects;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,7 +30,7 @@ public class MinorBlackEmperorCorruptionEffects implements CorruptionEffectProvi
         int extra = Math.max(1, Math.round(price.getCount() * SURCHARGE_FRACTION));
         removeUpTo(player, price, extra);
         player.giveExperiencePoints(-XP_LOSS);
-        player.displayClientMessage(Component.translatableWithFallback("lotmcraft.msg.minor_black_emperor_corruption_effects.you_couldn_t_resist_overpaying", "You couldn't resist overpaying.").withStyle(ChatFormatting.DARK_PURPLE), true);
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.minor_black_emperor_corruption_effects.you_couldn_t_resist_overpaying", "You couldn't resist overpaying.").withStyle(ChatFormatting.DARK_PURPLE));
     }
     private static void removeUpTo(ServerPlayer player, ItemStack type, int amount) {
         for (ItemStack stack : player.getInventory().items) {

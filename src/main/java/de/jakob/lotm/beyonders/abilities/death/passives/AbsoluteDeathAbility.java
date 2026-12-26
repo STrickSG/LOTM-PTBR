@@ -16,6 +16,7 @@ public class AbsoluteDeathAbility extends PassiveAbility {
 
     public AbsoluteDeathAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

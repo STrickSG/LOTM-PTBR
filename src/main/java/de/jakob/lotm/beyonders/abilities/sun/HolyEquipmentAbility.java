@@ -43,7 +43,7 @@ public class HolyEquipmentAbility extends SelectableAbility {
         super(id, 20 * 60 * 5);
         canBeUsedByNPC = false;
         hasDynamicCooldown = true;
-        dynamicCooldown = new LinkedList<>(List.of(0, 0, 0, 0, 6000));
+        dynamicCooldown = new LinkedList<>(List.of(60, 90, 120, 180, 600));
     }
 
     @Override

@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.fool;
 
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.combat.ReflectableShot;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.Location;
@@ -34,7 +35,7 @@ public class FlameControllingAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 1, 2, 2, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(5200f, 2000f, 1400f, 875f, 800f, 475f, 420f, 390f));
+        dynamicSpirituality = new LinkedList<>(List.of(4200f, 1400f, 700f, 350f, 270f, 140f, 130f, 120f));
 
         baseDamage = 6;
     }
@@ -46,7 +47,7 @@ public class FlameControllingAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 100;
+        return 55;
     }
 
     @Override
@@ -64,11 +65,13 @@ public class FlameControllingAbility extends Ability {
 
         float damage = baseDamage;
 
-        ServerScheduler.scheduleForDuration(0, 1, 20 * 20, () -> {
+        ReflectableShot shot = new ReflectableShot(entity, direction);
+        ServerScheduler.scheduleForDuration(0, 1, 20 * 20, shot.during(() -> {
             if(hasHit.get())
                 return;
 
             Vec3 pos = currentPos.get();
+            shot.tryReflect((ServerLevel) level, pos, 2);
 
             if(AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 2f, ModDamageTypes.FIRE, damage, pos, true, false)) {
                 hasHit.set(true);
@@ -77,7 +80,7 @@ public class FlameControllingAbility extends Ability {
 
             if(!level.getBlockState(BlockPos.containing(pos.x, pos.y, pos.z)).isAir()) {
                 if(BeyonderData.isGriefingEnabled(entity)) {
-                    pos = pos.subtract(direction);
+                    pos = pos.subtract(shot.direction());
                     level.setBlockAndUpdate(BlockPos.containing(pos.x, pos.y, pos.z), Blocks.FIRE.defaultBlockState());
                 }
                 hasHit.set(true);
@@ -87,8 +90,9 @@ public class FlameControllingAbility extends Ability {
             ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.FLAME, pos, 20, 0.27, 0.02);
             ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.SMOKE, pos, 12, 0.27, 0.02);
 
-            currentPos.set(pos.add(direction));
-        }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(currentPos.get(), level)));
+            currentPos.set(pos.add(shot.direction()));
+        }), null, (ServerLevel) level,
+ () -> AbilityUtil.getTimeInArea(entity, new Location(currentPos.get(), level)));
     }
 
     @Override

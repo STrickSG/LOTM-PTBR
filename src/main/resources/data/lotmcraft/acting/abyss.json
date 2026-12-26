@@ -1,0 +1,796 @@
+{
+ "pathway": "abyss",
+ "thread": "desire and corruption: crime, devils and the filth beneath every person",
+ "sequences": {
+  "9": [
+   {
+    "id": "abyss_9_surface",
+    "tier": "surface",
+    "name": "Criminal - Surface",
+    "hint": "Do what the name Criminal says, plainly. It has to do with everyday deeds or how you kill.",
+    "rule": "Break a rule: steal, trespass, or hit a villager or golem\nHow: Take items from a container you did not place - in a settlement  OR  Hit a villager or friendly npc  OR  Kill a villager or an iron golem",
+    "realization": "So that is what a Criminal does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:loot",
+       "tag:settlement"
+      ],
+      "base": 1.0,
+      "text": "Break a rule: steal, trespass, or hit a villager or golem"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:hit_subject"
+      ],
+      "base": 1.0,
+      "text": "Break a rule: steal, trespass, or hit a villager or golem"
+     },
+     {
+      "trigger": "kill",
+      "when": [
+       "target:villager|golem"
+      ],
+      "base": 1.0,
+      "text": "Break a rule: steal, trespass, or hit a villager or golem"
+     }
+    ]
+   },
+   {
+    "id": "abyss_9_deeper",
+    "tier": "deeper",
+    "name": "Criminal - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Commit a crime inside a guarded Settlement or story city\nHow: Take items from a container you did not place - in a settlement, inside a structure like city or village",
+    "realization": "A Criminal does not just do it. A Criminal does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:loot",
+       "tag:settlement",
+       "in_settlement",
+       "in_structure:city|village"
+      ],
+      "base": 1.0,
+      "text": "Commit a crime inside a guarded Settlement or story city"
+     }
+    ]
+   },
+   {
+    "id": "abyss_9_core",
+    "tier": "core",
+    "name": "Criminal - Core",
+    "hint": "What does it really mean to be a Criminal? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Commit a crime and stay Unseen by every Subject in range: Take items from a container you did not place - without being seen, at least 3 villagers within 16 blocks\nReversed - Turn yourself in to a story authority (story deed): Drop an item next to an ally or villager (a gift) - the target is a villager or friendly NPC, within 5 min after you looted a container",
+    "realization": "Now I understand what the name means. I am a Criminal.",
+    "readings": [
+     {
+      "name": "Upright: Commit a crime and stay Unseen by every Subject in range",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:loot",
+         "tag:unseen",
+         "num_at_least:subjects_near:3"
+        ],
+        "base": 1.0,
+        "text": "Commit a crime and stay Unseen by every Subject in range"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Turn yourself in to a story authority (story deed)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:gift",
+         "target:npc_subject",
+         "within:looted:6000"
+        ],
+        "base": 1.0,
+        "text": "Turn yourself in to a story authority (story deed)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "abyss_8_surface",
+    "tier": "surface",
+    "name": "Unwinged Angel - Surface",
+    "hint": "Do what the name Unwinged Angel says, plainly. It has to do with how you win fights.",
+    "rule": "Fight on without retreating\nHow: Win a fight - without retreating more than 8 blocks once you were low",
+    "realization": "So that is what a Unwinged Angel does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_no_retreat:8"
+      ],
+      "base": 1.0,
+      "text": "Fight on without retreating"
+     }
+    ]
+   },
+   {
+    "id": "abyss_8_deeper",
+    "tier": "deeper",
+    "name": "Unwinged Angel - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Kill a fleeing enemy (a mob below 20% health running away)\nHow: Kill something - the target was fleeing",
+    "realization": "A Unwinged Angel does not just do it. A Unwinged Angel does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target_fleeing"
+      ],
+      "base": 1.0,
+      "text": "Kill a fleeing enemy (a mob below 20% health running away)"
+     }
+    ]
+   },
+   {
+    "id": "abyss_8_core",
+    "tier": "core",
+    "name": "Unwinged Angel - Core",
+    "hint": "What does it really mean to be a Unwinged Angel? Look past the name. It has to do with everyday deeds or how you kill.",
+    "rule": "Either reading counts until you realize it.\nUpright - Make 3+ Subjects flee on sight from your reputation (new: fear reputation): Have villagers flee from you because of your reputation - out of fear, at least 3 villagers fleeing\nReversed - Hide your cruelty: trade with Subjects within 60 s of a kill they didn't See: kill something - with at least 1 villagers within 16 blocks, while no villager can see you; then trade with a villager - within 60 s after you killed unseen near villagers",
+    "realization": "Now I understand what the name means. I am a Unwinged Angel.",
+    "readings": [
+     {
+      "name": "Upright: Make 3+ Subjects flee on sight from your reputation (new: fear reputation)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:subjects_flee",
+         "tag:fear",
+         "num_at_least:count:3"
+        ],
+        "base": 1.0,
+        "text": "Make 3+ Subjects flee on sight from your reputation (new: fear reputation)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Hide your cruelty: trade with Subjects within 60 s of a kill they didn't See",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "subjects_near:1:16",
+         "unseen_now",
+         "mark:kill_unseen"
+        ],
+        "base": 0.0,
+        "text": "Hide your cruelty: trade with Subjects within 60 s of a kill they didn't See"
+       },
+       {
+        "trigger": "event",
+        "when": [
+         "event:trade",
+         "within:kill_unseen:1200"
+        ],
+        "base": 1.0,
+        "text": "Hide your cruelty: trade with Subjects within 60 s of a kill they didn't See"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "abyss_7_surface",
+    "tier": "surface",
+    "name": "Serial Killer - Surface",
+    "hint": "Do what the name Serial Killer says, plainly. It has to do with how you kill.",
+    "rule": "Kill the same mob type with the same weapon\nHow: Kill something - (only with a new kind of creature - one you have not done it with before)",
+    "realization": "So that is what a Serial Killer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "first:abyss_types:target_type"
+      ],
+      "base": 1.0,
+      "text": "Kill the same mob type with the same weapon"
+     }
+    ]
+   },
+   {
+    "id": "abyss_7_deeper",
+    "tier": "deeper",
+    "name": "Serial Killer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Kill your chosen target type on 3 days running at the same time of day\nHow: Kill something - on 3 days in a row (then every further day)",
+    "realization": "A Serial Killer does not just do it. A Serial Killer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "streak:abyss_ritual:3"
+      ],
+      "base": 1.0,
+      "text": "Kill your chosen target type on 3 days running at the same time of day"
+     }
+    ]
+   },
+   {
+    "id": "abyss_7_core",
+    "tier": "core",
+    "name": "Serial Killer - Core",
+    "hint": "What does it really mean to be a Serial Killer? Look past the name. It has to do with how you kill or walking away from fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Leave a signature: 5 kills with the same method, place and time: Kill something - (every 5th time), time is night\nReversed - Break your own pattern to escape a hunter (hostile Beyonder NPC): Escape a fight (they give up on you) without dealing any damage - against a hostile Beyonder NPC, lasting at least 10 s",
+    "realization": "Now I understand what the name means. I am a Serial Killer.",
+    "readings": [
+     {
+      "name": "Upright: Leave a signature: 5 kills with the same method, place and time",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "count:abyss_signature:5:repeat",
+         "value:time:night"
+        ],
+        "base": 1.0,
+        "text": "Leave a signature: 5 kills with the same method, place and time"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Break your own pattern to escape a hunter (hostile Beyonder NPC)",
+      "deeds": [
+       {
+        "trigger": "escape",
+        "when": [
+         "fight_target:hostile_npc",
+         "fight_duration:200"
+        ],
+        "base": 1.0,
+        "text": "Break your own pattern to escape a hunter (hostile Beyonder NPC)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "abyss_6_surface",
+    "tier": "surface",
+    "name": "Devil - Surface",
+    "hint": "Do what the name Devil says, plainly. It has to do with your powers or everyday deeds.",
+    "rule": "Offer a contract or temptation\nHow: Use Contract or Devil Worship  OR  Accept a temptation",
+    "realization": "So that is what a Devil does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:contract|devil_worship"
+      ],
+      "base": 1.0,
+      "text": "Offer a contract or temptation"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:temptation_accepted"
+      ],
+      "base": 1.0,
+      "text": "Offer a contract or temptation"
+     }
+    ]
+   },
+   {
+    "id": "abyss_6_deeper",
+    "tier": "deeper",
+    "name": "Devil - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "A Subject accepts a devil's bargain (existing NpcDesire contracts)\nHow: Use Contract - the target is a villager, friendly NPC or player or a villager",
+    "realization": "A Devil does not just do it. A Devil does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:contract",
+       "target:subject|villager"
+      ],
+      "base": 1.0,
+      "text": "A Subject accepts a devil's bargain (existing NpcDesire contracts)"
+     }
+    ]
+   },
+   {
+    "id": "abyss_6_core",
+    "tier": "core",
+    "name": "Devil - Core",
+    "hint": "What does it really mean to be a Devil? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head) or vows (/acting vow).",
+    "rule": "Either reading counts until you realize it.\nUpright - Corrupt a Subject through its own wish: grant its desire and collect the price: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the Trouble is a wish for an item, solved through giving the item or a cheaper substitute after deceiving them\nReversed - Honour a contract that costs you more than you gain: Keep a vow (/acting vow <rule> [days]) through another day - the vow is 'promise', for its full length",
+    "realization": "Now I understand what the name means. I am a Devil.",
+    "readings": [
+     {
+      "name": "Upright: Corrupt a Subject through its own wish: grant its desire and collect the price",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "trouble_type:wanting",
+         "credit_kind:item|swindle"
+        ],
+        "base": 1.0,
+        "text": "Corrupt a Subject through its own wish: grant its desire and collect the price"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Honour a contract that costs you more than you gain",
+      "deeds": [
+       {
+        "trigger": "vow_kept",
+        "when": [
+         "value:rule:promise",
+         "tag:complete"
+        ],
+        "base": 1.0,
+        "text": "Honour a contract that costs you more than you gain"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "abyss_5_surface",
+    "tier": "surface",
+    "name": "Desire Apostle - Surface",
+    "hint": "Do what the name Desire Apostle says, plainly. It has to do with your powers.",
+    "rule": "Fuel desire in a target\nHow: Use Desire Control, Avatar Of Desire or Defiling Seed",
+    "realization": "So that is what a Desire Apostle does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:desire_control|avatar_of_desire|defiling_seed"
+      ],
+      "base": 1.0,
+      "text": "Fuel desire in a target"
+     }
+    ]
+   },
+   {
+    "id": "abyss_5_deeper",
+    "tier": "deeper",
+    "name": "Desire Apostle - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Turn an enemy's desire against it (it chases bait into your attack)\nHow: Kill something - within 30 s after you used defiling seed or avatar of desire, the target was attacking you",
+    "realization": "A Desire Apostle does not just do it. A Desire Apostle does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "within:ability_defiling_seed_ability|ability_avatar_of_desire_ability:600",
+       "target_targeting_me"
+      ],
+      "base": 1.0,
+      "text": "Turn an enemy's desire against it (it chases bait into your attack)"
+     }
+    ]
+   },
+   {
+    "id": "abyss_5_core",
+    "tier": "core",
+    "name": "Desire Apostle - Core",
+    "hint": "What does it really mean to be a Desire Apostle? Look past the name. It has to do with your powers or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Spread a desire through 5+ Subjects at once: Use Desire Control or Defiling Seed - at least 5 villagers or NPCs around\nReversed - Resist your strongest desire for a day (new: a temptation prompt you decline): Refuse a temptation",
+    "realization": "Now I understand what the name means. I am a Desire Apostle.",
+    "readings": [
+     {
+      "name": "Upright: Spread a desire through 5+ Subjects at once",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:desire_control|defiling_seed",
+         "num_at_least:affected:5"
+        ],
+        "base": 1.0,
+        "text": "Spread a desire through 5+ Subjects at once"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Resist your strongest desire for a day (new: a temptation prompt you decline)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:temptation_refused"
+        ],
+        "base": 1.0,
+        "text": "Resist your strongest desire for a day (new: a temptation prompt you decline)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "abyss_4_surface",
+    "tier": "surface",
+    "name": "Demon - Surface",
+    "hint": "Do what the name Demon says, plainly. It has to do with your powers.",
+    "rule": "Take demonic form\nHow: Use Devil Transformation, Demonic Spells or Demonic Claws",
+    "realization": "So that is what a Demon does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:devil_transformation|demonic_spells|demonic_claws"
+      ],
+      "base": 1.0,
+      "text": "Take demonic form"
+     }
+    ]
+   },
+   {
+    "id": "abyss_4_deeper",
+    "tier": "deeper",
+    "name": "Demon - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight in demonic form\nHow: Win a fight - in a demonic form",
+    "realization": "A Demon does not just do it. A Demon does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "demonic_form"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight in demonic form"
+     }
+    ]
+   },
+   {
+    "id": "abyss_4_core",
+    "tier": "core",
+    "name": "Demon - Core",
+    "hint": "What does it really mean to be a Demon? Look past the name. It has to do with how you kill or where and how you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - Defeat a Stronger Beyonder through corruption: Kill something - the target is stronger than you, the target is corrupted\nReversed - Stay in demonic form for 10 minutes without losing sanity: Stay in a demonic form for 10 min - with sanity above 50%",
+    "realization": "Now I understand what the name means. I am a Demon.",
+    "readings": [
+     {
+      "name": "Upright: Defeat a Stronger Beyonder through corruption",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target_stronger",
+         "target_corrupted"
+        ],
+        "base": 1.0,
+        "text": "Defeat a Stronger Beyonder through corruption"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Stay in demonic form for 10 minutes without losing sanity",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:demonic:12000",
+         "sanity_above:50"
+        ],
+        "base": 1.0,
+        "text": "Stay in demonic form for 10 minutes without losing sanity"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "abyss_3_surface",
+    "tier": "surface",
+    "name": "Blatherer - Surface",
+    "hint": "Do what the name Blatherer says, plainly. It has to do with your powers.",
+    "rule": "Use corrupting words\nHow: Use Corrupting Voice",
+    "realization": "So that is what a Blatherer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:corrupting_voice"
+      ],
+      "base": 1.0,
+      "text": "Use corrupting words"
+     }
+    ]
+   },
+   {
+    "id": "abyss_3_deeper",
+    "tier": "deeper",
+    "name": "Blatherer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Talk an enemy into harming itself\nHow: Kill something - within 10 s after you used corrupting voice, through your marionette or that you created or control",
+    "realization": "A Blatherer does not just do it. A Blatherer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "within:ability_corrupting_voice_ability:200",
+       "tag:by_marionette|owned"
+      ],
+      "base": 1.0,
+      "text": "Talk an enemy into harming itself"
+     }
+    ]
+   },
+   {
+    "id": "abyss_3_core",
+    "tier": "core",
+    "name": "Blatherer - Core",
+    "hint": "What does it really mean to be a Blatherer? Look past the name. It has to do with your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Turn a Beyonder NPC against its own faction with words: Use Corrupting Voice - the target is a Beyonder NPC\nReversed - Use corrupting words to stop a fight between Subjects: Use Corrupting Voice - the target is a villager, friendly NPC or player, during a fight",
+    "realization": "Now I understand what the name means. I am a Blatherer.",
+    "readings": [
+     {
+      "name": "Upright: Turn a Beyonder NPC against its own faction with words",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:corrupting_voice",
+         "target:beyonder_npc"
+        ],
+        "base": 1.0,
+        "text": "Turn a Beyonder NPC against its own faction with words"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Use corrupting words to stop a fight between Subjects",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:corrupting_voice",
+         "target:subject",
+         "fight"
+        ],
+        "base": 1.0,
+        "text": "Use corrupting words to stop a fight between Subjects"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "abyss_2_surface",
+    "tier": "surface",
+    "name": "Bloody Archduke - Surface",
+    "hint": "Do what the name Bloody Archduke says, plainly. It has to do with your powers.",
+    "rule": "Rule through blood and fear\nHow: Use Blood Sovereign, Blood Domain, Fear Aura or Malice Seed",
+    "realization": "So that is what a Bloody Archduke does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:blood_sovereign|blood_domain|fear_aura|malice_seed"
+      ],
+      "base": 1.0,
+      "text": "Rule through blood and fear"
+     }
+    ]
+   },
+   {
+    "id": "abyss_2_deeper",
+    "tier": "deeper",
+    "name": "Bloody Archduke - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Corrupted followers win a battle for you\nHow: Win a fight - with your allies, summons or marionettes dealing at least 50% of the damage",
+    "realization": "A Bloody Archduke does not just do it. A Bloody Archduke does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_owned_share:0.5"
+      ],
+      "base": 1.0,
+      "text": "Corrupted followers win a battle for you"
+     }
+    ]
+   },
+   {
+    "id": "abyss_2_core",
+    "tier": "core",
+    "name": "Bloody Archduke - Core",
+    "hint": "What does it really mean to be a Bloody Archduke? Look past the name. It has to do with where you spend your time or how you kill.",
+    "rule": "Either reading counts until you realize it.\nUpright - Rule a corrupted region for 3 days: Spend a minute - in abyss, (counts once you have done it with 3 different days, then for each new one)\nReversed - Purge your own corrupted followers: Kill something - the target is your own creature, the target is corrupted",
+    "realization": "Now I understand what the name means. I am a Bloody Archduke.",
+    "readings": [
+     {
+      "name": "Upright: Rule a corrupted region for 3 days",
+      "deeds": [
+       {
+        "trigger": "minute",
+        "when": [
+         "in_dimension:abyss",
+         "distinct:abyss_rule:3:day"
+        ],
+        "base": 1.0,
+        "text": "Rule a corrupted region for 3 days"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Purge your own corrupted followers",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target_owned",
+         "target_corrupted"
+        ],
+        "base": 1.0,
+        "text": "Purge your own corrupted followers"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "abyss_1_surface",
+    "tier": "surface",
+    "name": "Filthy Monarch - Surface",
+    "hint": "Do what the name Filthy Monarch says, plainly. It has to do with your powers.",
+    "rule": "Spread filth and corruption\nHow: Use Monarch Of The Sinful, Corroder or Flames Of The Abyss",
+    "realization": "So that is what a Filthy Monarch does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:monarch_of_the_sinful|corroder|flames_of_the_abyss"
+      ],
+      "base": 1.0,
+      "text": "Spread filth and corruption"
+     }
+    ]
+   },
+   {
+    "id": "abyss_1_deeper",
+    "tier": "deeper",
+    "name": "Filthy Monarch - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Corrupt a whole region\nHow: Use Corroder or Monarch Of The Sinful - at least 5 villagers or NPCs around",
+    "realization": "A Filthy Monarch does not just do it. A Filthy Monarch does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:corroder|monarch_of_the_sinful",
+       "num_at_least:affected:5"
+      ],
+      "base": 1.0,
+      "text": "Corrupt a whole region"
+     }
+    ]
+   },
+   {
+    "id": "abyss_1_hold",
+    "tier": "hold",
+    "name": "Filthy Monarch - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Filthy Monarch from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "keep one Settlement uncorrupted for a week\nHow: Get through a whole in-game day - having no abilities used on villagers today, having at least 0 s of time in settlements today",
+    "realization": "I hold the Filthy Monarch. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:abilities_on_subjects:1",
+       "day_num_at_least:in_settlement:1"
+      ],
+      "base": 1.0,
+      "text": "keep one Settlement uncorrupted for a week"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "abyss_0_surface",
+    "tier": "surface",
+    "name": "Abyss - Surface",
+    "hint": "Do what the name Abyss says, plainly. It has to do with your powers.",
+    "rule": "Become the pit of desire\nHow: Use Degeneration, Abyssal Awakening or Divine Kingdom Abyss",
+    "realization": "So that is what a Abyss does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:degeneration|abyssal_awakening|divine_kingdom_abyss"
+      ],
+      "base": 1.0,
+      "text": "Become the pit of desire"
+     }
+    ]
+   },
+   {
+    "id": "abyss_0_deeper",
+    "tier": "deeper",
+    "name": "Abyss - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Draw 5+ Subjects into desire\nHow: Use Degeneration or Abyssal Awakening - at least 5 villagers or NPCs around",
+    "realization": "A Abyss does not just do it. A Abyss does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:degeneration|abyssal_awakening",
+       "num_at_least:affected:5"
+      ],
+      "base": 1.0,
+      "text": "Draw 5+ Subjects into desire"
+     }
+    ]
+   },
+   {
+    "id": "abyss_0_hold",
+    "tier": "hold",
+    "name": "Abyss - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Abyss from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "decline every temptation offered for a day\nHow: Get through a whole in-game day - having at least 1 temptations offered today, having no temptations accepted today",
+    "realization": "I hold the Abyss. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_at_least:temptation_offered:1",
+       "day_num_below:temptation_accepted:1"
+      ],
+      "base": 1.0,
+      "text": "decline every temptation offered for a day"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "vow_kept",
+   "when": [
+    "value:rule:promise"
+   ],
+   "base": 1.0,
+   "text": "keep a sworn promise to an Ally or Subject for a day (new vow prompt)."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "Take it. Nobody's watching.",
+   "Why should the rules bind me?",
+   "I want. I want. I want.",
+   "They'd say yes if I asked nicely. Or not nicely.",
+   "There's always a price. Make them pay it."
+  ],
+  "effect": "hostile_subjects"
+ }
+}

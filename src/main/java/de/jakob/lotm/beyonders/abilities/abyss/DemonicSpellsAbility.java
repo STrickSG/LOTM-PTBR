@@ -41,7 +41,7 @@ public class DemonicSpellsAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(2, 2, 2, 3, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(1550f, 910f, 640f, 450f, 400f));
+        dynamicSpirituality = new LinkedList<>(List.of(1550f, 910f, 640f, 330f, 260f));
 
         baseDamage = 20.5f;
     }
@@ -53,7 +53,7 @@ public class DemonicSpellsAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 400;
+        return 260;
     }
 
     @Override

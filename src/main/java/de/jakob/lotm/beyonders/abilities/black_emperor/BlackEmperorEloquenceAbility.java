@@ -51,6 +51,11 @@ public class BlackEmperorEloquenceAbility extends ToggleAbility {
             "yield", "surrender", "obey", "let go"
     );
 
+    public static void clearServerState() {
+        ACTIVE_USERS.clear();
+        CHAT_COOLDOWN.clear();
+    }
+
     public BlackEmperorEloquenceAbility(String id) {
         super(id);
         hasOptimalDistance = false;
@@ -124,7 +129,7 @@ public class BlackEmperorEloquenceAbility extends ToggleAbility {
         return false;
     }
     
-    private static void forcefullyAlly(LivingEntity target, LivingEntity caster, double persuasiveness) {
+    private static void forcefullyAlly(LivingEntity target, LivingEntity player, double persuasiveness) {
         if (target instanceof Mob mob) {
             mob.setTarget(null);
         }
@@ -132,25 +137,25 @@ public class BlackEmperorEloquenceAbility extends ToggleAbility {
         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, 1));
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 1));
         target.addEffect(new MobEffectInstance(MobEffects.GLOWING, duration, 1));
-        target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.black_emperor_eloquence_ability.you_are_experiencing_hesitation_with_the", "You are experiencing hesitation with the magic of %s's words", caster.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
-        caster.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.black_emperor_eloquence_ability.your_words_caused_s_to_tremble", "Your words caused %s to tremble", target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
+        AbilityUtil.sendActionBar(target, Component.translatableWithFallback("lotmcraft.msg.black_emperor_eloquence_ability.you_are_experiencing_hesitation_with_the", "You are experiencing hesitation with the magic of %s's words", player.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.black_emperor_eloquence_ability.your_words_caused_s_to_tremble", "Your words caused %s to tremble", target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     private static void applyVillagerDiscount(Villager villager, LivingEntity player, int amplifier) {
         GossipContainer gossip = villager.getGossips();
         gossip.add(player.getUUID(), GossipType.MAJOR_POSITIVE, 20*(amplifier+1));
         ServerScheduler.scheduleDelayed(10*20, () -> gossip.remove(player.getUUID(), GossipType.MAJOR_POSITIVE));
-        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.black_emperor_eloquence_ability.you_successfully_persuaded_the_villager_to", "You successfully persuaded the villager to give you a discount").withStyle(ChatFormatting.DARK_GRAY));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.black_emperor_eloquence_ability.you_successfully_persuaded_the_villager_to", "You successfully persuaded the villager to give you a discount").withStyle(ChatFormatting.DARK_GRAY));
     }
 
-    private static void attemptDisarm(LivingEntity caster, LivingEntity target) {
+    private static void attemptDisarm(LivingEntity player, LivingEntity target) {
         ItemStack mainHand = target.getMainHandItem();
         if (mainHand.isEmpty()) return;
         ItemStack toDrop = mainHand.copy();
         target.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         target.spawnAtLocation(toDrop, 1.0f);
-        target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.black_emperor_eloquence_ability.you_were_influenced_by_s_and", "You were influenced by %s and dropped your stuff", caster.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
-        caster.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.black_emperor_eloquence_ability.you_successfully_persuaded_s_to_drop", "You successfully persuaded %s to drop his stuff", target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
+        AbilityUtil.sendActionBar(target, Component.translatableWithFallback("lotmcraft.msg.black_emperor_eloquence_ability.you_were_influenced_by_s_and", "You were influenced by %s and dropped your stuff", player.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
+        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.black_emperor_eloquence_ability.you_successfully_persuaded_s_to_drop", "You successfully persuaded %s to drop his stuff", target.getDisplayName().getString()).withStyle(ChatFormatting.DARK_GRAY));
     }
 
     @SubscribeEvent
@@ -187,10 +192,10 @@ public class BlackEmperorEloquenceAbility extends ToggleAbility {
             return;
         }
 
-        int casterSeq = BeyonderData.getSequence(speaker);
+        int playerSeq = BeyonderData.getSequence(speaker);
         int targetSeq = BeyonderData.getSequence(target);
 
-        double multiplier = calculateMultiplier(casterSeq, targetSeq);
+        double multiplier = calculateMultiplier(playerSeq, targetSeq);
 
         // 2. Force-ally
         double allyChance = (0.15 + persuasiveness * 0.35) * multiplier;
@@ -210,9 +215,9 @@ public class BlackEmperorEloquenceAbility extends ToggleAbility {
         }
     }
 
-    public static double calculateMultiplier(int casterSeq, int targetSeq) {
+    public static double calculateMultiplier(int playerSeq, int targetSeq) {
         int diff = AbilityUtil.getSequenceDifference(
-                AbilityUtil.getSequenceCategory(casterSeq),
+                AbilityUtil.getSequenceCategory(playerSeq),
                 AbilityUtil.getSequenceCategory(targetSeq)
         );
 
@@ -226,12 +231,12 @@ public class BlackEmperorEloquenceAbility extends ToggleAbility {
         } else if (diff == 1) {
             tierMultiplier = 0.30;     // 9-5 vs 3-4 or 3-4 vs 2 or 2 vs 1 or 1 vs 0 mid resistance
         } else if (diff == 0) {
-            if((targetSeq <= 7 && targetSeq >= 5) && (casterSeq >= 8)) tierMultiplier = 0.3; // 9-8 vs 7-5
+            if((targetSeq <= 7 && targetSeq >= 5) && (playerSeq >= 8)) tierMultiplier = 0.3; // 9-8 vs 7-5
             else tierMultiplier = 1.0;      // full effect
         } else {
             tierMultiplier = 1.0 + Math.min(0.5, -diff * 0.15); // Bonus effect
         }
-        if(targetSeq == 0 && casterSeq != 0) tierMultiplier = 0.0;
+        if(targetSeq == 0 && playerSeq != 0) tierMultiplier = 0.0;
         return tierMultiplier;
     }
 

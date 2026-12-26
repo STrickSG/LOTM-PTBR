@@ -1,6 +1,7 @@
 package de.jakob.lotm.entity.custom.ability_entities.red_priest_pathway;
 
 import de.jakob.lotm.beyonders.abilities.red_priest.weaponize.Payload;
+import de.jakob.lotm.damage.Destruction;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.util.BeyonderData;
@@ -173,7 +174,7 @@ public class ThrownWeaponEntity extends ThrowableItemProjectile {
         }
         Payload payload = payload();
         float hit = damage * (payload == Payload.ARROW ? 1.3f : 1f);
-        victim.hurt(ModDamageTypes.source(level, ModDamageTypes.IMPACT, owner == null ? this : owner), hit);
+        victim.hurt(Destruction.source(level, ModDamageTypes.IMPACT, owner == null ? this : owner, victim), hit);
         Vec3 push = getDeltaMovement().normalize().scale(0.35 + 0.4 * charge);
         victim.push(push.x, 0.15, push.z);
 
@@ -185,7 +186,7 @@ public class ThrownWeaponEntity extends ThrowableItemProjectile {
     }
 
     private void burn(ServerLevel level, LivingEntity victim, @Nullable LivingEntity owner) {
-        victim.hurt(ModDamageTypes.source(level, ModDamageTypes.FIRE, owner == null ? this : owner), damage);
+        victim.hurt(Destruction.source(level, ModDamageTypes.FIRE, owner == null ? this : owner, victim), damage);
         victim.igniteForSeconds(8);
     }
 
@@ -281,7 +282,7 @@ public class ThrownWeaponEntity extends ThrowableItemProjectile {
     private void igniteAround(ServerLevel level, Vec3 at, double radius, @Nullable LivingEntity owner) {
         for (LivingEntity near : AbilityUtil.getNearbyEntities(owner, level, at, radius)) {
             near.igniteForSeconds(6);
-            near.hurt(ModDamageTypes.source(level, ModDamageTypes.FIRE, owner == null ? this : owner), damage * 0.35f);
+            near.hurt(Destruction.source(level, ModDamageTypes.FIRE, owner == null ? this : owner, near), damage * 0.35f);
         }
     }
 

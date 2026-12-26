@@ -68,7 +68,8 @@ public class MirrorHideoutAbility extends ToggleAbility {
     }
 
     public static boolean isHidden(LivingEntity entity) {
-        return HIDDEN_IN.containsKey(entity.getUUID());
+        AttributeInstance speed = entity.getAttribute(Attributes.MOVEMENT_SPEED);
+        return speed != null && speed.hasModifier(HIDDEN);
     }
 
     @Override

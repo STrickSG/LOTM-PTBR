@@ -79,6 +79,20 @@ public class LuckComponent implements INBTSerializable<CompoundTag> {
 
     public void setFatesIre(boolean on) { fatesIre = on; }
 
+    public void calm() {
+        luck = 0;
+        fatesIre = false;
+        nextMisfire = false;
+        sealNext = false;
+        doubleFall = false;
+        stunnedUntil = -1;
+        sinkUntil = -1;
+        doubleUntil = 0;
+        dodges.clear();
+        luckyLeft = 0;
+        luckyMult = 1f;
+    }
+
     public void addLuckWithMax(int amount, int max) {
         amount = scaleGain(amount);
         if (amount >= 0 && this.luck + amount > max) {

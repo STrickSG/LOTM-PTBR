@@ -1,18 +1,8 @@
 package de.jakob.lotm.beyonders.abilities.door.passives;
 
-import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
-import de.jakob.lotm.dimension.ModDimensions;
-import de.jakob.lotm.dimension.spirit_world.SpiritWorldHandler;
-import de.jakob.lotm.util.helper.AbilityUtil;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -29,25 +19,5 @@ public class SpiritWorldAwarenessAbility extends PassiveAbility {
 
     @Override
     public void tick(Level level, LivingEntity entity) {
-        if(!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
-        ResourceKey<Level> spiritWorld = ResourceKey.create(Registries.DIMENSION,
-                ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "spirit_world"));
-        ServerLevel spiritWorldLevel = serverLevel.getServer().getLevel(spiritWorld);
-        if (spiritWorldLevel == null) {
-            return;
-        }
-
-        if(entity.level().dimension().equals(ModDimensions.SPIRIT_WORLD_DIMENSION_KEY)) {
-            Vec3 posInSpiritWorld = entity.position();
-            Vec3 overworldCoords = SpiritWorldHandler.getCoordinatesInOverworld(posInSpiritWorld, serverLevel);
-            // num canto da tela (não na barra de ação, para não esconder as outras mensagens)
-            if (entity instanceof net.minecraft.server.level.ServerPlayer player && player.tickCount % 5 == 0) {
-                de.jakob.lotm.network.PacketHandler.sendToPlayer(player, new SpiritCoordinatesPacket(
-                        (int) overworldCoords.x, (int) overworldCoords.y, (int) overworldCoords.z));
-            }
-        }
     }
 }

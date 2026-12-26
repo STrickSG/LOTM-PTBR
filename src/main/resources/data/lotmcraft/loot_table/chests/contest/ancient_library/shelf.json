@@ -1,0 +1,2781 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 3,
+        "max": 6
+      },
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:paper",
+          "weight": 12,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 2,
+                "max": 8
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:writable_book",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:ink_sac",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:feather",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:candle",
+          "weight": 6,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:glow_ink_sac",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 3,
+          "functions": [
+            {
+              "function": "minecraft:enchant_randomly"
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:map",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:experience_bottle",
+          "weight": 2,
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": {
+                "type": "minecraft:uniform",
+                "min": 1,
+                "max": 3
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bookshelf",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:lantern",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:chiseled_bookshelf",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:name_tag",
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:abyss_silent_whisper"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:alchemists_elixir_of_vigor"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:characteristic_formula"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:crimson_moon_vigil"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:deaths_cold_embrace"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:door_of_embers"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:doors_sealed_ward"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:dream_sanctuary"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:executioners_final_verdict"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:fools_nightmare_carnival"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:frost_mirror_ritual"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:gamblers_winning_streak"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:harvest_blessing"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:hunters_bloodscent"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:lanternbearers_guiding_light"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:listening_beyond_the_veil"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:machinerys_turning_gears"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:marauders_twisted_path"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:mystics_slumbering_veil"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:offering_to_the_true_kin"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:pact_of_the_lurking_shadow"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:pact_with_the_spirit_world"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:painters_vivid_illusion"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:paper_doppelganger"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:philosophers_clear_mind"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:purifiers_cleansing_rite"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:radiant_purification"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:sailors_safe_harbor"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:storms_judgment"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:sun_sovereigns_grace"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:tidecallers_blessing"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:travelers_key"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:tyrants_bloody_crown"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:veil_of_the_hermit"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:veil_of_the_spirit_world"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:verdant_mothers_embrace"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:warm_hearths_comfort"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:warriors_scorched_ground"
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ritual_book",
+          "weight": 1,
+          "functions": [
+            {
+              "function": "minecraft:set_components",
+              "components": {
+                "lotmcraft:ritual_id": "lotmcraft:white_candle_vigil"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 1,
+        "max": 2
+      },
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:nightmare_evil_eye_cornea",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:cursed_crystal",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:rosemary",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mystery_pryer",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mystery_pryer_characteristic",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mystery_pryer_potion",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:iron_armed_therianthrope_spine",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:four_eyed_green_turtle_heart",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:melee_scholar",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:melee_scholar_characteristic",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:melee_scholar_potion",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:deer_headed_therianthrope_antlers",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:grandmother_gray_bird_eyeball",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:warlock",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:warlock_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:warlock_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:purified_water",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:gold_mint_leaves",
+          "weight": 128
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:reader",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:reader_characteristic",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:reader_potion",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lake_water_freshly_reflecting_the_cosmos",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:white_chestnut_balm",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:student_of_ratiocination",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:student_of_ratiocination_characteristic",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:student_of_ratiocination_potion",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:octopus_eyeballs",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:white_mustard_seeds",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:detective",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:detective_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:detective_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:larch_essential_oil",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:citrine",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sapphire",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:candle_devourer_core",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:savant",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:savant_characteristic",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:savant_potion",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lapis_lazuli",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:walnut",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:string_grass_powder",
+          "weight": 96
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:chestnut_spore",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:land_rhinoceros_core_horn_crystal",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:archeologist",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:archeologist_characteristic",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:archeologist_potion",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:droplet_gem_powder",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:celestine",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:moonstone",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lavender_hydrosol",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mirror_dragon_eyes",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:appraiser",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:appraiser_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:appraiser_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:goat_beard_hydrosol",
+          "weight": 112
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ancient_well_water",
+          "weight": 112
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:flower_grown_from_a_corpse",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spirit_world_contaminated_soil",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:illusion_crystal",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:apprentice",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:apprentice_characteristic",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:apprentice_potion",
+          "weight": 10
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:hornbeam_essential_oils",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spirit_eater_stomach_pouch",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:trickmaster",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:trickmaster_characteristic",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:trickmaster_potion",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:clematis_powder",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:withered_grapevine",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:strong_liquor",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:meteorite_crystal",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:astrologer",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:astrologer_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:astrologer_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:crystal_feather_of_a_murderous_black_crow",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:piece_of_ill_gotten_gain",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:bottle_of_blood_from_a_savage_dog",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:drops_of_tears_from_a_crime_victim",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:head_of_a_savage_dog",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:criminal",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:human_heart",
+          "weight": 40
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:twin_flower_hydrolat",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:heart_of_a_skinless_blood_cat",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:bottle_of_blood_from_a_rat_king",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:remains_from_a_rat_king",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:unwinged_angel",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:beak_of_a_man_eating_vulture",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:bottle_of_blood_from_a_shadow_serpent",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:complete_skin_of_a_person",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:fangs_of_a_shadow_serpent",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:serial_killer",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:red_wine",
+          "weight": 192
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:autumn_crocus_essence",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lawyer",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:grass_of_madness",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:land_rhinoceros_core_horn_crystal",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:barbarian",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:weeping_infant_flower",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:strange_faced_cannabis_crystal",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:golden_jimsonweed_juice",
+          "weight": 40
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:black_jimsonweed_juice",
+          "weight": 104
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:briber",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:shadowless_demonic_wolf_blood",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:siskun_demon_worm_nest",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ankh_gate_ashes",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:midnight_beauty_flower",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sleepless",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:walnut",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lake_water_freshly_reflecting_the_cosmos",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:wandering_skin_pus",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:soul_snaring_bell_flower",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:midnight_poet",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mist_watcher_eyelid",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:white_mustard_seeds",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:star_water_from_the_ritual_site",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:dream_eating_raven_heart",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:nightmare",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:deep_grained_walnut",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:fragrance_hornet_grass",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:soaking_poplar_bark_extracted",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:cloth_wrapped_persons_crystal",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:corpse_collector",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:liquor",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:death_calling_crows_eyeball",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:gravedigger",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:daffodil_juice",
+          "weight": 88
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:succubus_hair_complete_remnants",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:feynapotter_fly_powder",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spirit_world_crystal",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spirit_medium",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:purified_water",
+          "weight": 272
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:tornapple_jimsonweed_juice",
+          "weight": 128
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:black_feather_of_monster_bird",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:assassin",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:abyss_demonic_fish_blood",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:instigator",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:agate_peacock_egg",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:witch",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:goat_beard_hydrosol",
+          "weight": 56
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ancient_well_water",
+          "weight": 56
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:flower_grown_from_a_corpse",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spirit_world_contaminated_soil",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:illusion_crystal",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:apprentice",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:hornbeam_essential_oils",
+          "weight": 72
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:string_grass_powder",
+          "weight": 72
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spirit_eater_stomach_pouch",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:trickmaster",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:clematis_powder",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:withered_grapevine",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:octopus_eyeballs",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:strong_liquor",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:meteorite_crystal",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:astrologer",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:another_blood",
+          "weight": 56
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:nail_fragments_from_different_people",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sapphire",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:verbena_powder",
+          "weight": 56
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:blood_speckled_black_mosquito",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:marauder",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:another_tears",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lapis_lazuli",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:white_chestnut_balm",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:human_faced_pitcher_plant",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:swindler",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sphinx_blood",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:soul_bewitching_insect_colony_mucus",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:moonstone",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:wild_rose",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sphinx_brain",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:cryptologist",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:night_vanilla_liquids",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:gold_mint_leaves",
+          "weight": 96
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:poison_hemlock",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lavos_squid_blood",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:seer",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:black_rimmed_sunflower_powder",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:golden_cloak_grass_powder",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:hornacis_gray_mountain_goat_horn",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:clown",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mist_treant_juice",
+          "weight": 40
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:droplet_gem_powder",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:fantasy_grass_essential_oil",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:true_root_of_mist_treant",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:magician",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:secrets_supplicant",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spirit_of_depraved_breath",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:listener",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:human_skined_shadow_characteristic",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:shadow_lizard_scales",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:shadow_ascetic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:nightmare_evil_eye_cornea",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:cursed_crystal",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:rosemary",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mystery_pryer",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:iron_armed_therianthrope_spine",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:four_eyed_green_turtle_heart",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:melee_scholar",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:deer_headed_therianthrope_antlers",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:grandmother_gray_bird_eyeball",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:warlock",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:gold",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:arbiter",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:terror_demon_worm_eyes",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:silver_war_bear_right_palm",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sheriff",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:flash_patterned_black_snake_horn",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:dust_of_a_lake_spirit",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:interrogator",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:flying_unicorn_horn",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:royal_jellyfish_venom_crystal",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:apothecary",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spring_of_the_elves_marrow_crystal",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:silver_maned_wolf_king_fang",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:beast_tamer",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:crimson_bat_king_fang",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:moonshade_lily",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:vampire",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:dragon_blood_grass_powder",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:planter",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:doctor",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:harvest_priest",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:larch_essential_oil",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:citrine",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:candle_devourer_core",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:savant",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:chestnut_spore",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:archeologist",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:celestine",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lavender_hydrosol",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mirror_dragon_eyes",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:appraiser",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:red_chestnut_flower",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:poplar_tree_leaf_powder",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:basil",
+          "weight": 64
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:redcrown_balsam_powder",
+          "weight": 56
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:hunter",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:distilled_liquor",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:honeysuckle_extract",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:grapevine_powder",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:provoker",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:fire_salamander_blood",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:magma_pyroxene_powder",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sun_star_extract",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:fire_salamander_gland",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:pyromaniac",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:midsummer_grass",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:crystal_sunflower",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:bard",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:july_wine_juice",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:elf_dark_leaf",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:powder_of_dazzling_soul",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:light_supplicant",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sun_essential_oil",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:fingered_citron_powder",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:dawn_rooster_red_comb",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:solar_high_priest",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:warrior",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:heart_of_a_magma_titan",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:pugilist",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:dark_patterned_black_panther_spinal_fluid",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:weapon_master",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:deep_sea_marlin_blood",
+          "weight": 48
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:murloc_bladder",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sailor",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:blue_shadow_falcon_feathers",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:dragon_eyed_condor_eyeball",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:folk_of_rage",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:ancient_logbook",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:seafarer",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:matured_manhal_fish_eyeball",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spectator",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:pure_white_elf_flowers",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:rainbow_salamander_pituitary_gland",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:telepathist",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mirror_dragon_blood",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:elf_flower_petals",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:tree_of_elders_fruit",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:psychiatrist",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:cloaked_specter_residual_powder",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:silver_four_leaf_clover",
+          "weight": 32
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:monster",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:tinder",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:dream_eating_rat_blood",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:de_spiritualized_depraved_breath",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:crystal_of_a_young_unicorn",
+          "weight": 24
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:robot",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:another_tears_shed_due_to_shattered_ideals",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:divine_blessed_crystal",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lucky_one",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:reader",
+          "weight": 16
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:student_of_ratiocination",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:detective",
+          "weight": 8
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:criminal_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:criminal_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:unwinged_angel_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:unwinged_angel_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:serial_killer_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:serial_killer_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lawyer_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lawyer_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:barbarian_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:barbarian_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:briber_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:briber_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sleepless_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sleepless_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:midnight_poet_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:midnight_poet_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:nightmare_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:nightmare_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:corpse_collector_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:corpse_collector_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:gravedigger_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:gravedigger_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spirit_medium_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spirit_medium_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:assassin_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:assassin_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:instigator_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:instigator_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:witch_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:witch_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:apprentice_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:apprentice_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:trickmaster_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:trickmaster_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:astrologer_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:astrologer_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:marauder_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:marauder_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:swindler_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:swindler_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:cryptologist_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:cryptologist_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:seer_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:seer_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:clown_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:clown_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:magician_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:magician_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:secrets_supplicant_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:secrets_supplicant_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:listener_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:listener_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:shadow_ascetic_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:shadow_ascetic_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mystery_pryer_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:mystery_pryer_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:melee_scholar_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:melee_scholar_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:warlock_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:warlock_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:arbiter_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:arbiter_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sheriff_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sheriff_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:interrogator_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:interrogator_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:apothecary_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:apothecary_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:beast_tamer_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:beast_tamer_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:vampire_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:vampire_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:planter_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:planter_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:doctor_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:doctor_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:harvest_priest_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:harvest_priest_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:savant_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:savant_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:archeologist_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:archeologist_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:appraiser_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:appraiser_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:hunter_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:hunter_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:provoker_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:provoker_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:pyromaniac_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:pyromaniac_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:bard_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:bard_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:light_supplicant_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:light_supplicant_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:solar_high_priest_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:solar_high_priest_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:warrior_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:warrior_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:pugilist_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:pugilist_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:weapon_master_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:weapon_master_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sailor_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:sailor_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:folk_of_rage_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:folk_of_rage_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:seafarer_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:seafarer_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spectator_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:spectator_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:telepathist_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:telepathist_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:psychiatrist_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:psychiatrist_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:monster_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:monster_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:robot_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:robot_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lucky_one_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:lucky_one_potion",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:reader_characteristic",
+          "weight": 8
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:reader_potion",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:student_of_ratiocination_characteristic",
+          "weight": 6
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:student_of_ratiocination_potion",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:detective_characteristic",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "lotmcraft:detective_potion",
+          "weight": 2
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.25
+        }
+      ]
+    }
+  ],
+  "random_sequence": "lotmcraft:chests/contest/ancient_library/shelf"
+}

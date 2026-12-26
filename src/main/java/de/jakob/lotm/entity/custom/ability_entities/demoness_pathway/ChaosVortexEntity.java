@@ -87,6 +87,7 @@ public class ChaosVortexEntity extends Entity {
 
         if((level() instanceof ServerLevel)) {
             if (source != null) {
+                activeVortices.entrySet().removeIf(entry -> entry.getKey().isRemoved() || entry.getValue().isRemoved());
                 activeVortices.put(source, this);
             }
 

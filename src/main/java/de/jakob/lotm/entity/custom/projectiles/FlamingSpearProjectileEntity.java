@@ -32,11 +32,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 public class FlamingSpearProjectileEntity extends AbstractArrow {
 
     private final Level level;
-    private final LivingEntity owner;
+    private LivingEntity owner;
     private final double damage;
     private final boolean griefing;
     private int ticks = 0;
@@ -120,6 +121,14 @@ public class FlamingSpearProjectileEntity extends AbstractArrow {
 
     private void init() {
         this.setNoGravity(true);
+    }
+
+    @Override
+    public void setOwner(@Nullable Entity entity) {
+        super.setOwner(entity);
+        if (entity instanceof LivingEntity living) {
+            this.owner = living;
+        }
     }
 
     @Override
@@ -221,6 +230,11 @@ public class FlamingSpearProjectileEntity extends AbstractArrow {
     @Override
     protected @NotNull ItemStack getDefaultPickupItem() {
         return new ItemStack(ModItems.FOOL_Card.get());
+    }
+
+    @Override
+    protected boolean tryPickup(Player player) {
+        return false;
     }
 
     @Override

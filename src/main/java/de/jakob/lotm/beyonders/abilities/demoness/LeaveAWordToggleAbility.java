@@ -26,6 +26,7 @@ public class LeaveAWordToggleAbility extends ToggleAbility {
         canBeCopied = false;
         canBeReplicated = false;
         canBeShared = false;
+        canBeImitated = false;
         canBeUsedInArtifact = false;
         hasOptimalDistance = false;
     }

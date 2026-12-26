@@ -58,7 +58,8 @@ public class ChaosAuthorityAbility extends SelectableAbility {
     public ChaosAuthorityAbility(String id) {
         super(id, 20);
         optimalDistance = 12.0f;
-        baseDamage = 6f;
+        canBeImitated = false;
+        baseDamage = 16.8f;
     }
 
     @Override
@@ -68,7 +69,7 @@ public class ChaosAuthorityAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 15000;
+        return 4500;
     }
 
     @Override
@@ -178,7 +179,7 @@ public class ChaosAuthorityAbility extends SelectableAbility {
         event.setCanceled(true);
         if (user.level() instanceof ServerLevel level) {
             Component garbled = Component.literal("<" + user.getName().getString() + "> " + DemonessUtil.garble(event.getAbility().getName().getString())).withColor(0xFF9A7BD1);
-            for (ServerPlayer listener : level.getPlayers(p -> p.distanceTo(user) < 32)) listener.sendSystemMessage(garbled);
+            for (ServerPlayer listener : level.getPlayers(p -> p.distanceTo(user) < 32)) AbilityUtil.sendActionBar(listener, garbled);
         }
     }
 

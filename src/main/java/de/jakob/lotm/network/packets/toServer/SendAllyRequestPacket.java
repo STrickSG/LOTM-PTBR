@@ -1,6 +1,7 @@
 package de.jakob.lotm.network.packets.toServer;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
@@ -33,11 +34,11 @@ public record SendAllyRequestPacket(String allyName) implements CustomPacketPayl
             ServerPlayer player = (ServerPlayer) context.player();
             Player target = player.server.getPlayerList().getPlayerByName(packet.allyName());
             if(target == null) {
-                de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatable("lotm.ally.request.not_found", packet.allyName()).withStyle(style -> style.withColor(0xF44336)));
+                AbilityUtil.sendActionBar(player, Component.translatable("lotm.ally.request.not_found", packet.allyName()).withStyle(style -> style.withColor(0xF44336)));
                 return;
             }
             AllyUtil.sendAllyRequest(player, target);
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatable("lotm.ally.request_sent", packet.allyName()).withStyle(style -> style.withColor(0x4CAF50)));
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.ally.request_sent", packet.allyName()).withStyle(style -> style.withColor(0x4CAF50)));
         });
     }
 }

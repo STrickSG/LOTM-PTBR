@@ -26,6 +26,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import de.jakob.lotm.util.LotmText;
 
@@ -354,7 +355,7 @@ public class MarionetteControlScreen extends AbstractContainerScreen<MarionetteM
             }
 
             private static String niceName(String raw) {
-                String[] parts = raw.toLowerCase().split("_");
+                String[] parts = raw.toLowerCase(Locale.ROOT).split("_");
                 StringBuilder sb = new StringBuilder();
                 for (String part : parts) {
                     if (part.isEmpty()) continue;

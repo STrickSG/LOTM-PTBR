@@ -1,9 +1,11 @@
 package de.jakob.lotm.entity.custom.spirits;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.entity.custom.animated.BbAction;
 import de.jakob.lotm.entity.custom.animated.BbAnimatedMonster;
+import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -69,7 +71,9 @@ public class ThousandEyedEvilEntity extends BbAnimatedMonster {
                 BbAction.melee("Attack", 9),
                 BbAction.of("Put_asleep").impact(10).cooldown(260).range(2, 12).chance(15)
                         .when((m, t) -> !t.hasEffect(ModEffects.ASLEEP))
-                        .then(ThousandEyedEvilEntity::putAsleep));
+                        .then(ThousandEyedEvilEntity::putAsleep),
+                BbAction.of("Put_asleep").impact(10).cooldown(300).range(0, 16).chance(10)
+                        .then(ThousandEyedEvilEntity::thousandGazes));
     }
 
     @Override
@@ -89,6 +93,17 @@ public class ThousandEyedEvilEntity extends BbAnimatedMonster {
         t.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 90, 0), m);
         m.particles(new DustParticleOptions(new Vector3f(0.18f, 0.18f, 0.36f), 1.2f), t.getEyePosition(), 30, 0.4, 0.0);
         m.playSound(SoundEvents.ENDER_EYE_DEATH, 1.5f, 0.5f);
+    }
+
+    private static void thousandGazes(BbAnimatedMonster m, LivingEntity t) {
+        for (LivingEntity e : m.enemiesNear(m.position(), 16)) {
+            if (m.hasLineOfSight(e)) {
+                e.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityWithSequenceDifference(0.08f, e, 5, BeyonderData.getSequence(e));
+                e.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 100, 0), m);
+                m.particles(new DustParticleOptions(new Vector3f(0.55f, 0.1f, 0.2f), 1.2f), e.getEyePosition(), 25, 0.4, 0.0);
+            }
+        }
+        m.playSound(SoundEvents.WARDEN_HEARTBEAT, 2.0f, 0.6f);
     }
 
     @Override

@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.fool;
 
 import de.jakob.lotm.attachments.FlamingJumpData;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.acting.method.FightTracker;
 import de.jakob.lotm.gui.custom.flaming_jump.FlamingJumpMenuProvider;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toServer.AbilitySelectionPacket;
@@ -109,7 +110,12 @@ public class FlamingJumpAbility extends SelectableAbility {
 
         entity.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 20 * 3, 1, false, false, false));
         ServerScheduler.scheduleForDuration(0, 1, 20 * 3, () -> entity.setRemainingFireTicks(0));
+        LivingEntity attacker = entity instanceof ServerPlayer player ? FightTracker.attackerOf(player) : null;
         entity.teleportTo(block.getCenter().x, block.getCenter().y + .75, block.getCenter().z);
+        if (attacker != null) {
+            FightTracker.dodged((ServerPlayer) entity, "flaming_jump", attacker);
+        }
+
 
         level.playSound(null, block, SoundEvents.BLAZE_SHOOT, SoundSource.BLOCKS, 1, 1);
         ParticleUtil.spawnParticles((ServerLevel) level, ParticleTypes.FLAME, block.getCenter().add(0, .8, 0), 60, .3, .8, .3, .05);

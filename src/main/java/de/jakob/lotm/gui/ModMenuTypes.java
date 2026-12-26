@@ -1,6 +1,7 @@
 package de.jakob.lotm.gui;
 
 import net.minecraft.world.flag.FeatureFlags;
+import de.jakob.lotm.beyonders.abilities.moon.potion.MoonLabMenu;
 import de.jakob.lotm.beyonders.abilities.paragon.handler.KnowledgeCraftingMenu;
 import de.jakob.lotm.gui.custom.manufacturing.ModifyKnowledgeMenu;
 import de.jakob.lotm.gui.custom.manufacturing.ArtifactSummonMenu;
@@ -50,6 +51,10 @@ public class ModMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<IntrospectMenu>> INTROSPECT_MENU =
             MENU_TYPES.register("introspect_menu", () ->
                     IMenuTypeExtension.create(IntrospectMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<MoonLabMenu>> MOON_LAB_MENU =
+            MENU_TYPES.register("moon_lab_menu", () ->
+                    IMenuTypeExtension.create(MoonLabMenu::new));
 
     public static final DeferredHolder<MenuType<?>, MenuType<MarionetteMenu>> MARIONETTE_MENU =
             MENU_TYPES.register("marionette_menu", () ->

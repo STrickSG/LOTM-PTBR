@@ -11,6 +11,7 @@ import java.util.Map;
 public class LearningAbility extends PassiveAbility {
     public LearningAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

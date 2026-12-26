@@ -35,12 +35,13 @@ public class DeathFlameAbility extends Ability {
     public DeathFlameAbility(String id) {
         super(id, 10);
         optimalDistance = 6.0f;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(7, 8, 10));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(24500f, 14000f, 10000f));
+        dynamicSpirituality = new LinkedList<>(List.of(18000f, 6000f, 3000f));
 
         baseDamage = 50f;
     }
@@ -202,7 +203,7 @@ public class DeathFlameAbility extends Ability {
 
     @Override
     protected float getSpiritualityCost() {
-        return 10000;
+        return 3000;
     }
 
     @Override

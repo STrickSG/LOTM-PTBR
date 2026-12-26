@@ -4,15 +4,12 @@ import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.abyss.TheCorroderAbility;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
-import de.jakob.lotm.rendering.effectRendering.EffectIds;
-import de.jakob.lotm.rendering.effectRendering.EffectManager;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.ParticleUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -23,7 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
-import org.joml.Vector3f;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -32,9 +29,6 @@ public class ImprisonAbility extends Ability {
 
     public static final Set<UUID> IMPRISONED = ConcurrentHashMap.newKeySet();
     public static final Map<UUID, UUID[]> IMPRISON_DATA = new ConcurrentHashMap<>();
-
-    private static final DustParticleOptions DUST_GOLD = new DustParticleOptions(new Vector3f(1.0f, 0.75f, 0.0f), 1.3f);
-    private static final DustParticleOptions DUST_PALE = new DustParticleOptions(new Vector3f(1.0f, 0.95f, 0.6f), 0.8f);
 
     public ImprisonAbility(String id) {
         super(id, 3f, "imprison");
@@ -60,7 +54,6 @@ public class ImprisonAbility extends Ability {
 
         if (IMPRISON_DATA.containsKey(caster.getUUID())) {
             cancelImprisonment(caster.getUUID());
-            spawnReleaseEffect(serverLevel, caster.position());
             serverLevel.playSound(null, caster.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.0f, 0.7f);
             AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.text.imprisonment_released", "§6⚖ §eImprisonment §7released §6⚖"));
             return;
@@ -83,7 +76,9 @@ public class ImprisonAbility extends Ability {
 
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 127, false, false));
 
-        spawnImprisonEffect(serverLevel, target);
+        FxHandler.playAtFeet(serverLevel, "imprison_cage_rise", target);
+        FxHandler.holdAtFeet(serverLevel, "imprison_hold", target, FxHandler.bodyScale(target), 40, duration, () -> IMPRISONED.contains(targetId));
+        serverLevel.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 0.5f);
         serverLevel.playSound(null, target.blockPosition(), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.PLAYERS, 1.2f, 1.1f);
         serverLevel.playSound(null, target.blockPosition(), SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 0.8f, 0.4f);
         AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.text.imprisoned", "§6⚖ §e%s §fimprisoned §6⚖", String.valueOf(target.getType().getDescription().getString())));
@@ -100,24 +95,6 @@ public class ImprisonAbility extends Ability {
             t.teleportTo(pos.x, pos.y, pos.z);
         }, serverLevel, () -> IMPRISONED.contains(targetId));
 
-        UUID vfxTaskId = ServerScheduler.scheduleRepeating(0, 8, duration, () -> {
-            Entity e = serverLevel.getEntity(targetId);
-            if (!(e instanceof LivingEntity t) || !t.isAlive()) return;
-            Vec3 pos = t.position().add(0, 1, 0);
-            ParticleUtil.spawnCircleParticles(serverLevel, DUST_GOLD, pos, 0.8, 12);
-            ParticleUtil.spawnCircleParticles(serverLevel, DUST_PALE, pos.add(0, 0.5, 0), 0.5, 8);
-            if (serverLevel.getGameTime() % 20 == 0) {
-                ParticleUtil.spawnSphereParticles(serverLevel, DUST_GOLD, pos, 1.0, 10);
-                ParticleUtil.spawnParticles(serverLevel, ParticleTypes.END_ROD, pos, 4, 0.5, 0.3);
-            }
-        }, serverLevel, () -> IMPRISONED.contains(targetId));
-
-        UUID effectTaskId = ServerScheduler.scheduleRepeating(0, 100, duration, () -> {
-            Entity e = serverLevel.getEntity(targetId);
-            if (!(e instanceof LivingEntity t) || !t.isAlive()) return;
-            EffectManager.playEffect(EffectIds.IMPRISON, t.getX(), t.getY() + .3, t.getZ(), serverLevel);
-        }, serverLevel, () -> IMPRISONED.contains(targetId));
-
         UUID drainTaskId = ServerScheduler.scheduleRepeating(80, 80, duration, () -> {
             if (!IMPRISONED.contains(targetId) || !caster.isAlive()) {
                 cancelImprisonment(caster.getUUID());
@@ -126,7 +103,6 @@ public class ImprisonAbility extends Ability {
             float current = BeyonderData.getSpirituality(caster);
             if (current < 300) {
                 cancelImprisonment(caster.getUUID());
-                spawnReleaseEffect(serverLevel, caster.position());
                 serverLevel.playSound(null, caster.blockPosition(), SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 1.0f, 0.5f);
                 AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.text.insufficient_spirituality_imprisonment_collapsed", "§c✗ §fInsufficient spirituality — imprisonment collapsed"));
                 return;
@@ -138,50 +114,38 @@ public class ImprisonAbility extends Ability {
             IMPRISON_DATA.computeIfPresent(casterId, (k, data) -> {
                 if (data[0].equals(targetId)) {
                     cancelImprisonment(casterId);
-                    spawnReleaseEffect(serverLevel, caster.position());
                     AbilityUtil.sendActionBar(caster, Component.translatableWithFallback("lotmcraft.text.imprisonment_has_ended", "§6⚖ §eImprisonment §7has ended §6⚖"));
                 }
                 return IMPRISON_DATA.get(casterId);
             });
         }, serverLevel);
 
-        IMPRISON_DATA.put(caster.getUUID(), new UUID[]{targetId, velTaskId, vfxTaskId, effectTaskId, drainTaskId});
+        IMPRISON_DATA.put(caster.getUUID(), new UUID[]{targetId, velTaskId, drainTaskId});
 
-        EffectManager.playEffect(EffectIds.IMPRISON, target.getX(), target.getY(), target.getZ(), serverLevel);
         NeoForge.EVENT_BUS.post(new AbilityUsedEvent(serverLevel, caster.position(), caster, this, interactionFlags, 15, 0));
-    }
-
-    private void spawnImprisonEffect(ServerLevel level, LivingEntity target) {
-        Vec3 pos = target.position().add(0, 1, 0);
-
-        ServerScheduler.scheduleForDuration(0, 2, 30, () -> {
-            for (int deg = 0; deg < 360; deg += 10) {
-                double rad = Math.toRadians(deg);
-                double x = pos.x + 1.2 * Math.cos(rad);
-                double z = pos.z + 1.2 * Math.sin(rad);
-                level.sendParticles(DUST_GOLD, x, pos.y, z, 1, 0, 0.05, 0, 0);
-            }
-            ParticleUtil.spawnSphereParticles(level, DUST_PALE, pos, 1.5, 8);
-            ParticleUtil.spawnParticles(level, ParticleTypes.END_ROD, pos, 3, 0.6, 0.2);
-        }, level);
-
-        level.playSound(null, target.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 0.5f);
-    }
-
-    private void spawnReleaseEffect(ServerLevel level, Vec3 center) {
-        ParticleUtil.spawnSphereParticles(level, DUST_GOLD, center.add(0, 1, 0), 1.5, 20);
-        ParticleUtil.spawnSphereParticles(level, DUST_PALE, center.add(0, 1, 0), 2.0, 12);
-        ParticleUtil.spawnParticles(level, ParticleTypes.END_ROD, center.add(0, 1, 0), 8, 0.8, 0.3);
     }
 
     private static void cancelImprisonment(UUID casterUUID) {
         UUID[] data = IMPRISON_DATA.remove(casterUUID);
         if (data == null) return;
         IMPRISONED.remove(data[0]);
+        playRelease(data[0]);
         for (int i = 1; i < data.length; i++) {
             if (data[i] != null) ServerScheduler.cancel(data[i]);
         }
     }
+
+    private static void playRelease(UUID targetId) {
+        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return;
+        for (ServerLevel level : server.getAllLevels()) {
+            if (level.getEntity(targetId) instanceof LivingEntity target) {
+                FxHandler.playAtFeet(level, "imprison_release", target);
+                return;
+            }
+        }
+    }
+
     public static void releaseTarget(UUID targetId) {
         for (Map.Entry<UUID, UUID[]> e : new ArrayList<>(IMPRISON_DATA.entrySet())) {
             if (e.getValue()[0].equals(targetId)) cancelImprisonment(e.getKey());

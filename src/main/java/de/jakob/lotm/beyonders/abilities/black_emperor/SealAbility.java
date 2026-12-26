@@ -6,9 +6,12 @@ import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.RoomDetector;
 import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.SealRegistry;
 import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.SealedRegion;
 import de.jakob.lotm.network.packets.toClient.SyncSealPayload;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,6 +19,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.Map;
@@ -28,6 +32,11 @@ public class SealAbility extends ToggleAbility {
         hasOptimalDistance = false; }
 
     public static final Map<UUID, SealedRegion> lastRegionSent = new ConcurrentHashMap<>();
+
+    public static void clearServerState() {
+        lastRegionSent.clear();
+    }
+
     @Override
     public Map<String, Integer> getRequirements() {
         return Map.of("black_emperor", 6);
@@ -40,9 +49,9 @@ public class SealAbility extends ToggleAbility {
     public void tick(Level level, LivingEntity entity) {
         if (!(entity instanceof ServerPlayer player) || !(level instanceof ServerLevel serverLevel)) return;
         SealedRegion region = SealRegistry.getByOwner(player.getUUID());
-        if (region != null && SealRegistry.isBreached(serverLevel, region)) {
+        if (region != null && player.tickCount % 10 == 0 && SealRegistry.isBreached(serverLevel, region)) {
             unseal(player, region);
-            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.seal_ability.your_seal_has_been_breached", "Your seal has been breached!").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.seal.your_seal_has_been_breached").withStyle(ChatFormatting.RED));
             forceOff(player, serverLevel);
         }
         SealedRegion inside = SealRegistry.getRegionContaining(serverLevel, player.position());
@@ -76,21 +85,21 @@ public class SealAbility extends ToggleAbility {
         if (!(entity instanceof ServerPlayer player) || !(level instanceof ServerLevel serverLevel)) return;
 
         if (SealRegistry.getByOwner(player.getUUID()) != null) {
-            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.seal_ability.you_already_have_an_active_seal", "You already have an active seal.").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.seal.you_already_have_an_active").withStyle(ChatFormatting.RED));
             forceOff(player, serverLevel);
             return;
         }
 
         SealedRegion existing = SealRegistry.getRegionContaining(serverLevel, player.position());
         if (existing != null) {
-            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.seal_ability.you_cannot_seal_from_inside_another", "You cannot seal from inside another seal.").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.seal.you_cannot_seal_from_inside").withStyle(ChatFormatting.RED));
             forceOff(player, serverLevel);
             return;
         }
 
         RoomDetector.DetectedRoom room = RoomDetector.detect(serverLevel, player.blockPosition());
         if (room == null) {
-            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.seal_ability.you_are_not_in_an_enclosed", "You are not in an enclosed room (min 3x3x2 max 16x16x16).").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.seal.you_are_not_in_an").withStyle(ChatFormatting.RED));
             forceOff(player, serverLevel);
             return;
         }
@@ -109,8 +118,10 @@ public class SealAbility extends ToggleAbility {
                 serverLevel, serverLevel.getGameTime()
         );
         SealRegistry.add(region);
+        FxHandler.play(serverLevel, "room_sealed", player.position(), 1.0);
 
-        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.seal_ability.seal_established", "Seal established.").withStyle(ChatFormatting.GOLD).append(Component.translatableWithFallback("lotmcraft.msg.seal_ability.air_blocks", " (%s air blocks)", String.valueOf(room.interior().size()))).withStyle(ChatFormatting.GRAY));
+        AbilityUtil.sendActionBar(player, Component.translatable(
+                "lotm.black_emperor.seal.seal_established").withStyle(ChatFormatting.GOLD).append(Component.translatable("lotm.black_emperor.seal.air_blocks", room.interior().size())).withStyle(ChatFormatting.GRAY));
     }
 
     @Override
@@ -122,7 +133,27 @@ public class SealAbility extends ToggleAbility {
 
     private void unseal(ServerPlayer player, SealedRegion region) {
         SealRegistry.remove(region);
-        player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.seal_ability.seal_released", "Seal released.").withStyle(ChatFormatting.GREEN));
+        releaseEveryoneTold(player, region);
+        ServerLevel level = player.server.getLevel(region.dimension);
+        if (level != null) {
+            Vec3 middle = region.interiorBounds.getCenter();
+            FxHandler.play(level, "room_unsealed", new Vec3(middle.x, region.interiorBounds.minY, middle.z), 1.0);
+        }
+        AbilityUtil.sendActionBar(player, Component.translatable("lotm.black_emperor.seal.seal_released").withStyle(ChatFormatting.GREEN));
+    }
+
+    private static void releaseEveryoneTold(ServerPlayer player, SealedRegion region) {
+        MinecraftServer server = player.getServer();
+        if (server == null) return;
+        for (ServerPlayer other : server.getPlayerList().getPlayers()) {
+            SealedRegion remembered = lastRegionSent.remove(other.getUUID());
+            boolean inside = other.level() instanceof ServerLevel otherLevel
+                    && otherLevel.dimension().equals(region.dimension)
+                    && region.contains(other.position());
+            if (remembered == region || inside) {
+                PacketDistributor.sendToPlayer(other, SyncSealPayload.cleared());
+            }
+        }
     }
 
     private void forceOff(ServerPlayer player, ServerLevel level) {

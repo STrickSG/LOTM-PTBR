@@ -2,12 +2,14 @@ package de.jakob.lotm.network.packets.toServer;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.common.DivinationAbility;
+import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 public record SyncDreamDivinationCoordinatesPacket(int x, int y, int z, int id) implements CustomPacketPayload {
@@ -36,6 +38,8 @@ public record SyncDreamDivinationCoordinatesPacket(int x, int y, int z, int id) 
                 }
 
                 if(!LOTMCraft.abilityHandler.getById("divination_ability").canUse(context.player()))
+                    return;
+                if(!(context.player() instanceof ServerPlayer player) || !PendingSelectionRequests.consume(player, "dream_divination"))
                     return;
                 DivinationAbility.performDreamDivination(context.player().level(), context.player(), new BlockPos(packet.x, packet.y, packet.z));
             }

@@ -19,6 +19,7 @@ public class PrinciplesAuthorityAbility extends SelectableAbility {
         super(id, 5f);
         canBeCopied = false;
         canBeShared = false;
+        canBeImitated = false;
     }
 
     @Override

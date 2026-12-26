@@ -21,7 +21,6 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -29,13 +28,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class HandOfDeathAbility extends ToggleAbility {
-    private static final List<Float> SOUL_DAMAGE = List.of(66f, 48f, 40f, 30f);
-
     private static final Set<UUID> activeCasters = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, UUID> auraEffects = new ConcurrentHashMap<>();
 
     public HandOfDeathAbility(String id) {
         super(id);
+        canBeImitated = false;
         hasOptimalDistance = false;
     }
 
@@ -89,9 +87,9 @@ public class HandOfDeathAbility extends ToggleAbility {
         if (!activeCasters.contains(caster.getUUID())) return;
 
         int seq = BeyonderData.getSequence(caster);
-        if (seq < 0 || seq >= SOUL_DAMAGE.size()) return;
+        if (seq < 0 || seq > 3) return;
 
-        float damage = SOUL_DAMAGE.get(seq) * (float) BeyonderData.getMultiplier(caster);
+        float damage = (seq == 0 ? 84f : seq == 1 ? 61f : seq == 2 ? 48f : 34f) * (float) BeyonderData.getMultiplier(caster);
 
         // Next tick, so the melee hit's i-frames don't swallow the soul damage
         ServerScheduler.scheduleDelayed(1, () -> {

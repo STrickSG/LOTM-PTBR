@@ -42,6 +42,7 @@ public class InstigationAbility extends ToggleAbility {
 
     public InstigationAbility(String id) {
         super(id);
+        clientTicks = false;
         tickRate = 20;
         canBeUsedByNPC = false;
         canBeCopied = false;

@@ -193,6 +193,8 @@ public final class ErrorClientHandler {
                 ErrorClientState.fakeInventory = items;
                 ErrorClientState.fakeInventoryUntil = until;
             }
+            case "outfit" -> ErrorClientState.fakeOutfits.put(data.getUUID("player"),
+                    new ErrorClientState.FakeOutfit(data.getString("mob"), data.hasUUID("skin") ? data.getUUID("skin") : null, until));
             case "ally" -> {
                 UUID caster = data.getUUID("caster");
                 boolean wasReal = ErrorClientState.fakeAllies.stream().noneMatch(ally -> ally.uuid().equals(caster))

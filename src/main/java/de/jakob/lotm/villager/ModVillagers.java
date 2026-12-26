@@ -33,8 +33,8 @@ public class ModVillagers {
     public static final Holder<VillagerProfession> EVERNIGHT_PROFESSION = VILLAGER_PROFESSIONS
             .register("evernight_clergyman", () -> new VillagerProfession(
                     "evernight_clergymant",
-                    (holder) -> holder.value() == EVERNIGHT_POI.value(),
-                    (poiHolder) -> poiHolder.value() == EVERNIGHT_POI.value(),
+                    (holder) -> false,
+                    (poiHolder) -> false,
                     ImmutableSet.of(),
                     ImmutableSet.of(),
                     SoundEvents.ENCHANTMENT_TABLE_USE));
@@ -42,8 +42,8 @@ public class ModVillagers {
     public static final Holder<VillagerProfession> BLAZING_SUN_PROFESSION = VILLAGER_PROFESSIONS
             .register("eternal_blazing_sun_clergyman", () -> new VillagerProfession(
                     "eternal_blazing_sun_clergyman",
-                    (holder) -> holder.value() == SUN_POI.value(),
-                    (poiHolder) -> poiHolder.value() == SUN_POI.value(),
+                    (holder) -> false,
+                    (poiHolder) -> false,
                     ImmutableSet.of(),
                     ImmutableSet.of(),
                     SoundEvents.ENCHANTMENT_TABLE_USE));

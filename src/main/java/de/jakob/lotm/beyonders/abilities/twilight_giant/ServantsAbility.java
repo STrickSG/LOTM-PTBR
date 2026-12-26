@@ -14,20 +14,27 @@ import de.jakob.lotm.gui.custom.marionettes.MarionetteMenuProvider;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.util.helper.subordinates.SubordinateUtils;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.saveddata.SavedData;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.ArrayList;
 import java.util.LinkedList;
@@ -44,6 +51,7 @@ public class ServantsAbility extends SelectableAbility {
     private static final int BORROWED = 5;
     private static final String COPY_TYPE = "servant";
     private static final String BOOST = "hand_of_god_servant_boost";
+    private static final String DATA_NAME = "lotm_twilight_servants";
 
     private static final Map<UUID, Map<UUID, Mark>> marks = new HashMap<>();
 
@@ -54,6 +62,7 @@ public class ServantsAbility extends SelectableAbility {
         cannotBeStolen = true;
         canBeReplicated = false;
         hasDynamicSpirituality = true;
+        canBeImitated = false;
         dynamicSpirituality = new LinkedList<>(List.of(8000f, 4000f));
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(10, 20));
@@ -106,6 +115,7 @@ public class ServantsAbility extends SelectableAbility {
         if (mark == null) return;
         clearMark(master, servantId, mark);
         if (owned.isEmpty()) marks.remove(master.getUUID());
+        dirty(master.server);
         AbilityUtil.sendActionBar(master, Component.translatable("ability.lotmcraft.servants.removed", mark.name).withColor(TwilightAging.TWILIGHT_TEXT));
     }
 
@@ -115,9 +125,19 @@ public class ServantsAbility extends SelectableAbility {
             AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.servants.no_target").withColor(TwilightAging.TWILIGHT_TEXT));
             return;
         }
+        if (!(target instanceof Player) && SubordinateUtils.isSubordinate(target) && !SubordinateUtils.isSubordinateOf(target, player.getUUID())) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.servants.claimed", target.getDisplayName()).withColor(TwilightAging.TWILIGHT_TEXT));
+            return;
+        }
         release(player.server, target.getUUID());
+        if (!(target instanceof Player) && !SubordinateUtils.turnEntityIntoSubordinate(target, player)) {
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.servants.claimed", target.getDisplayName()).withColor(TwilightAging.TWILIGHT_TEXT));
+            return;
+        }
         Mark mark = new Mark(target.getDisplayName().getString());
+        mark.player = target instanceof Player;
         marks.computeIfAbsent(player.getUUID(), id -> new HashMap<>()).put(target.getUUID(), mark);
+        dirty(player.server);
         if (target instanceof ServerPlayer servant) {
             Component accept = Component.translatable("ability.lotmcraft.servants.accept")
                     .withStyle(style -> style.withColor(0x4CAF50).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/lotm_servant_accept " + player.getUUID())));
@@ -129,7 +149,7 @@ public class ServantsAbility extends SelectableAbility {
         } else {
             applyBoost(target);
             mark.boost = true;
-            syncAllies(player.server);
+            AllyUtil.addAllyOneWay(target, player);
         }
         AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.servants.marked", mark.name).withColor(TwilightAging.TWILIGHT_TEXT));
     }
@@ -170,13 +190,14 @@ public class ServantsAbility extends SelectableAbility {
         ServerPlayer master = servant.server.getPlayerList().getPlayer(masterUuid);
         if (master == null) return 0;
         mark.accepted = true;
-        syncAllies(servant.server);
+        AllyUtil.addAllyOneWay(servant, master);
+        dirty(servant.server);
         Component boost = Component.translatable("ability.lotmcraft.servants.boost")
                 .withStyle(style -> style.withColor(0x4CAF50).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/lotm_servant_boost " + masterUuid)));
         Component borrow = Component.translatable("ability.lotmcraft.servants.borrow")
                 .withStyle(style -> style.withColor(0xFF6A2A).withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/lotm_servant_borrow " + masterUuid)));
-        de.jakob.lotm.util.helper.MessageUtil.actionBar(servant, Component.translatable("ability.lotmcraft.servants.accepted").append(" ").append(boost).append(" ").append(borrow));
-        de.jakob.lotm.util.helper.MessageUtil.actionBar(master, Component.translatable("ability.lotmcraft.servants.accepted_master", servant.getGameProfile().getName()));
+        servant.sendSystemMessage(Component.translatable("ability.lotmcraft.servants.accepted").append(" ").append(boost).append(" ").append(borrow));
+        AbilityUtil.sendActionBar(master, Component.translatable("ability.lotmcraft.servants.accepted_master", servant.getGameProfile().getName()));
         return 1;
     }
 
@@ -203,7 +224,9 @@ public class ServantsAbility extends SelectableAbility {
             mark.boost = false;
             mark.borrowed = true;
         }
-        de.jakob.lotm.util.helper.MessageUtil.actionBar(servant, Component.translatable(boost ? "ability.lotmcraft.servants.boosted" : "ability.lotmcraft.servants.borrowed"));
+        AllyUtil.addAllyOneWay(servant, master);
+        dirty(servant.server);
+        AbilityUtil.sendActionBar(servant, Component.translatable(boost ? "ability.lotmcraft.servants.boosted" : "ability.lotmcraft.servants.borrowed"));
         return 1;
     }
 
@@ -220,9 +243,10 @@ public class ServantsAbility extends SelectableAbility {
         if (mark == null || mark.accepted || mark.boost || mark.borrowed) return 0;
         owned.remove(servant.getUUID());
         if (owned.isEmpty()) marks.remove(masterUuid);
-        de.jakob.lotm.util.helper.MessageUtil.actionBar(servant, Component.translatable("ability.lotmcraft.servants.declined"));
+        dirty(servant.server);
+        AbilityUtil.sendActionBar(servant, Component.translatable("ability.lotmcraft.servants.declined"));
         ServerPlayer master = servant.server.getPlayerList().getPlayer(masterUuid);
-        if (master != null) de.jakob.lotm.util.helper.MessageUtil.actionBar(master, Component.translatable("ability.lotmcraft.servants.refused", servant.getGameProfile().getName()));
+        if (master != null) AbilityUtil.sendActionBar(master, Component.translatable("ability.lotmcraft.servants.refused", servant.getGameProfile().getName()));
         return 1;
     }
 
@@ -264,7 +288,10 @@ public class ServantsAbility extends SelectableAbility {
 
     private static void clearEffects(MinecraftServer server, UUID masterId, UUID servantId, Mark mark) {
         LivingEntity servant = find(server, servantId);
+        if (!mark.player) SubordinateUtils.release(server, servantId, masterId);
+        if (active(mark) && mark.player) AllyUtil.removeAllyOneWay(server, servantId, masterId);
         if (servant == null) return;
+        if (active(mark) && !mark.player) AllyUtil.removeAllyOneWay(servant, masterId);
         if (mark.boost) BeyonderData.removeModifier(servant, BOOST);
         if (mark.borrowed && servant instanceof ServerPlayer player) ProxyAbility.removeCopies(player, COPY_TYPE, masterId);
     }
@@ -275,6 +302,7 @@ public class ServantsAbility extends SelectableAbility {
             if (mark == null) continue;
             clearEffects(server, entry.getKey(), servantId, mark);
             if (entry.getValue().isEmpty()) marks.remove(entry.getKey());
+            dirty(server);
         }
     }
 
@@ -302,39 +330,6 @@ public class ServantsAbility extends SelectableAbility {
                 || VisionaryHandler.shouldStayInvisible(BeyonderData.getSequence(viewer), servant);
     }
 
-    public static boolean bound(UUID first, UUID second) {
-        if (first == null || second == null || first.equals(second)) return false;
-        for (Map.Entry<UUID, Map<UUID, Mark>> entry : marks.entrySet()) {
-            boolean firstServant = servantOf(entry.getValue(), first);
-            boolean secondServant = servantOf(entry.getValue(), second);
-            boolean firstMaster = entry.getKey().equals(first);
-            boolean secondMaster = entry.getKey().equals(second);
-            if ((firstMaster && secondServant) || (secondMaster && firstServant) || (firstServant && secondServant)) return true;
-        }
-        return false;
-    }
-
-    private static void syncAllies(MinecraftServer server) {
-        for (Map.Entry<UUID, Map<UUID, Mark>> entry : marks.entrySet()) {
-            List<LivingEntity> group = new ArrayList<>();
-            LivingEntity master = find(server, entry.getKey());
-            if (master != null) group.add(master);
-            for (Map.Entry<UUID, Mark> servantEntry : entry.getValue().entrySet()) {
-                if (!active(servantEntry.getValue())) continue;
-                LivingEntity servant = find(server, servantEntry.getKey());
-                if (servant != null) group.add(servant);
-            }
-            for (int i = 0; i < group.size(); i++) {
-                for (int j = i + 1; j < group.size(); j++) link(group.get(i), group.get(j));
-            }
-        }
-    }
-
-    private static void link(LivingEntity first, LivingEntity second) {
-        if (AllyUtil.isAlly(first, second.getUUID()) && AllyUtil.isAlly(second, first.getUUID())) return;
-        AllyUtil.makeAllies(first, second, false);
-    }
-
     private static boolean inGraph(UUID id) {
         if (marks.containsKey(id)) return true;
         for (Map<UUID, Mark> owned : marks.values()) {
@@ -352,17 +347,49 @@ public class ServantsAbility extends SelectableAbility {
         return mark.accepted || mark.boost || mark.borrowed;
     }
 
-    @SubscribeEvent
-    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || !inGraph(player.getUUID())) return;
-        syncAllies(player.server);
+    public static boolean serves(UUID servant, UUID master) {
+        Map<UUID, Mark> owned = marks.get(master);
+        return owned != null && servantOf(owned, servant);
     }
 
     @SubscribeEvent
     public static void onJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || event.getEntity() instanceof ServerPlayer || !(event.getEntity() instanceof LivingEntity living)) return;
-        if (!inGraph(living.getUUID()) || !(living.level() instanceof ServerLevel level)) return;
-        syncAllies(level.getServer());
+        if (inGraph(living.getUUID())) return;
+        if (living.hasData(ModAttachments.MULTIPLIER_MODIFIER_COMPONENT)) BeyonderData.removeModifier(living, BOOST);
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        if (server.getTickCount() % 20 != 0 || marks.isEmpty()) return;
+        for (Map.Entry<UUID, Map<UUID, Mark>> entry : new ArrayList<>(marks.entrySet())) {
+            for (Map.Entry<UUID, Mark> servantEntry : new ArrayList<>(entry.getValue().entrySet())) {
+                if (servantEntry.getValue().player) continue;
+                LivingEntity servant = SubordinateUtils.findLoaded(server, servantEntry.getKey());
+                if (servant == null || SubordinateUtils.isSubordinateOf(servant, entry.getKey())) continue;
+                entry.getValue().remove(servantEntry.getKey());
+                BeyonderData.removeModifier(servant, BOOST);
+                AllyUtil.removeAllyOneWay(servant, entry.getKey());
+                dirty(server);
+            }
+            if (entry.getValue().isEmpty()) marks.remove(entry.getKey());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerStarted(ServerStartedEvent event) {
+        marks.clear();
+        Store.get(event.getServer());
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        marks.clear();
+    }
+
+    private static void dirty(MinecraftServer server) {
+        Store.get(server).setDirty();
     }
 
     @SubscribeEvent
@@ -371,6 +398,7 @@ public class ServantsAbility extends SelectableAbility {
         if (living instanceof ServerPlayer master && marks.containsKey(master.getUUID())) {
             Map<UUID, Mark> owned = new HashMap<>(marks.remove(master.getUUID()));
             for (Map.Entry<UUID, Mark> entry : owned.entrySet()) clearEffects(master.server, master.getUUID(), entry.getKey(), entry.getValue());
+            dirty(master.server);
         }
         release(level.getServer(), living.getUUID());
     }
@@ -380,9 +408,64 @@ public class ServantsAbility extends SelectableAbility {
         private boolean accepted;
         private boolean boost;
         private boolean borrowed;
+        private boolean player;
 
         private Mark(String name) {
             this.name = name;
+        }
+    }
+
+    private static final class Store extends SavedData {
+        private static Store get(MinecraftServer server) {
+            return server.overworld().getDataStorage().computeIfAbsent(
+                    new SavedData.Factory<>(Store::new, Store::load), DATA_NAME);
+        }
+
+        @Override
+        public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+            CompoundTag masters = new CompoundTag();
+            for (Map.Entry<UUID, Map<UUID, Mark>> entry : marks.entrySet()) {
+                CompoundTag servants = new CompoundTag();
+                for (Map.Entry<UUID, Mark> servantEntry : entry.getValue().entrySet()) {
+                    Mark mark = servantEntry.getValue();
+                    CompoundTag data = new CompoundTag();
+                    data.putString("name", mark.name);
+                    data.putBoolean("accepted", mark.accepted);
+                    data.putBoolean("boost", mark.boost);
+                    data.putBoolean("borrowed", mark.borrowed);
+                    data.putBoolean("player", mark.player);
+                    servants.put(servantEntry.getKey().toString(), data);
+                }
+                masters.put(entry.getKey().toString(), servants);
+            }
+            tag.put("masters", masters);
+            return tag;
+        }
+
+        private static Store load(CompoundTag tag, HolderLookup.Provider registries) {
+            marks.clear();
+            CompoundTag masters = tag.getCompound("masters");
+            for (String masterKey : masters.getAllKeys()) {
+                CompoundTag servants = masters.getCompound(masterKey);
+                Map<UUID, Mark> owned = new HashMap<>();
+                for (String servantKey : servants.getAllKeys()) {
+                    CompoundTag data = servants.getCompound(servantKey);
+                    Mark mark = new Mark(data.getString("name"));
+                    mark.accepted = data.getBoolean("accepted");
+                    mark.boost = data.getBoolean("boost");
+                    mark.borrowed = data.getBoolean("borrowed");
+                    mark.player = data.getBoolean("player");
+                    try {
+                        owned.put(UUID.fromString(servantKey), mark);
+                    } catch (IllegalArgumentException ignored) {
+                    }
+                }
+                try {
+                    if (!owned.isEmpty()) marks.put(UUID.fromString(masterKey), owned);
+                } catch (IllegalArgumentException ignored) {
+                }
+            }
+            return new Store();
         }
     }
 }

@@ -7,6 +7,7 @@ import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.characteristic.PathwayConflicts;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
+import de.jakob.lotm.beyonders.corruption.handlers.CorruptionExposureHandler;
 import de.jakob.lotm.beyonders.corruption.source.ArtifactCorruptionSource;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.data.ModDataComponents;
@@ -210,11 +211,12 @@ public final class ArtifactInfluenceHandler {
         else {
             float rate = rate(player, data.pathway()) * aggregation(player, stack) * (isSealed(stack) ? SEALED_RATE : 1f);
             float value = influence.merge(id, rate, Float::sum);
-            if (value > safe) {
+            boolean corrupts = BeyonderData.isBeyonder(player) && CorruptionExposureHandler.shouldCorrupt(data.sequence(), BeyonderData.getSequence(player, false, true));
+            if (corrupts && value > safe) {
                 if (warned.add(id)) AbilityUtil.sendActionBar(player, Component.translatable("lotm.sealed_artifact.overexposed").withStyle(ChatFormatting.DARK_RED));
                 ArtifactCorruptionSource.apply(player, data.pathway(), data.sequence(), rate);
-                if (value > safe * 2f && CorruptedCharacteristics.isCorrupted(stack)) CorruptedCharacteristics.absorb(player, stack);
             }
+            if (value > safe * 2f && CorruptedCharacteristics.isCorrupted(stack)) CorruptedCharacteristics.absorb(player, stack);
         }
 
         if (data == null || isSealed(stack) || immune) return;
@@ -260,7 +262,7 @@ public final class ArtifactInfluenceHandler {
         double angle = Math.toDegrees(Math.atan2(offset.z, offset.x));
         if (angle < 0) angle += 360;
         String direction = DIRECTIONS[(int) Math.floor((angle + 22.5) / 45)];
-        player.sendSystemMessage(Component.translatable("lotm.sealed_artifact.calling", de.jakob.lotm.util.LotmText.trc(direction), (int) Math.sqrt(best)).withStyle(ChatFormatting.DARK_PURPLE));
+        AbilityUtil.sendActionBar(player, Component.translatable("lotm.sealed_artifact.calling", de.jakob.lotm.util.LotmText.trc(direction), (int) Math.sqrt(best)).withStyle(ChatFormatting.DARK_PURPLE));
     }
 
     private static boolean holdsPathway(Entity entity, String pathway) {
@@ -315,7 +317,7 @@ public final class ArtifactInfluenceHandler {
             return;
         }
         if (starvingWarned.add(player.getUUID())) {
-            player.sendSystemMessage(Component.translatable("lotm.sealed_artifact.starving").withStyle(ChatFormatting.DARK_RED));
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.sealed_artifact.starving").withStyle(ChatFormatting.DARK_RED));
         }
         if ((player.tickCount / 20) % STARVING_DAMAGE_INTERVAL_SECONDS == 0) {
             player.hurt(player.damageSources().magic(), 2f + (3 - worstGrade));

@@ -36,6 +36,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.function.BiConsumer;
 
 public class GiantLightningEntity extends Entity {
     private static final EntityDataAccessor<Float> START_X = SynchedEntityData.defineId(GiantLightningEntity.class, EntityDataSerializers.FLOAT);
@@ -68,6 +69,7 @@ public class GiantLightningEntity extends Entity {
 
     public static final java.util.Set<java.util.UUID> PIERCING_TARGETS = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private boolean piercing;
+    private BiConsumer<LivingEntity, Float> striker;
 
     public GiantLightningEntity(EntityType<?> type, Level level) {
         super(type, level);
@@ -494,10 +496,30 @@ public class GiantLightningEntity extends Entity {
     }
 
     private void hurtSplit(Entity target, float amount) {
-        float part = amount / 3f;
-        hurtAs(target, ModDamageTypes.LIGHTNING, part);
-        hurtAs(target, ModDamageTypes.INFORMATION_DESTRUCTION, part);
-        hurtAs(target, ModDamageTypes.PURIFICATION, amount - part * 2f); // remainder, so rounding never loses damage
+        if (striker != null) {
+            if (target instanceof LivingEntity living) {
+                if (piercing) PIERCING_TARGETS.add(living.getUUID());
+                try {
+                    striker.accept(living, amount);
+                } finally {
+                    PIERCING_TARGETS.remove(living.getUUID());
+                }
+                living.invulnerableTime = 0;
+            }
+        } else {
+            float part = amount / 3f;
+            hurtAs(target, ModDamageTypes.LIGHTNING, part);
+            hurtAs(target, ModDamageTypes.INFORMATION_DESTRUCTION, part);
+            hurtAs(target, ModDamageTypes.PURIFICATION, amount - part * 2f); // remainder, so rounding never loses damage
+        }
+    }
+
+    public void setStriker(BiConsumer<LivingEntity, Float> striker) {
+        this.striker = striker;
+    }
+
+    public void clearBranches() {
+        distancesAtWhichToSpawnNewBranches.clear();
     }
 
     public void setPiercing(boolean piercing) {

@@ -19,6 +19,7 @@ public class SetOfPrinciplesAbility extends Ability {
         canBeReplicated = false;
         canBeUsedInArtifact = false;
         cannotBeStolen = true;
+        canBeImitated = false;
     }
 
     @Override

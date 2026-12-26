@@ -1,0 +1,813 @@
+{
+ "pathway": "death",
+ "thread": "the dead, their passage, and the order between life and death",
+ "sequences": {
+  "9": [
+   {
+    "id": "death_9_surface",
+    "tier": "surface",
+    "name": "Corpse Collector - Surface",
+    "hint": "Do what the name Corpse Collector says, plainly. It has to do with everyday deeds.",
+    "rule": "Pick up bones or rotten flesh from undead you killed\nHow: Pick up bones or rotten flesh right after killing an undead",
+    "realization": "So that is what a Corpse Collector does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:collect_corpse"
+      ],
+      "base": 1.0,
+      "text": "Pick up bones or rotten flesh from undead you killed"
+     }
+    ]
+   },
+   {
+    "id": "death_9_deeper",
+    "tier": "deeper",
+    "name": "Corpse Collector - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Clear every undead from a graveyard, crypt or dungeon\nHow: Win a fight - against an undead, killing at least 5, inside a structure like crypt, grave, tomb, mausoleum or ancient city  OR  Win a fight - against an undead, killing at least 5, starting at night",
+    "realization": "A Corpse Collector does not just do it. A Corpse Collector does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_target:undead",
+       "fight_kills:5",
+       "in_structure:crypt|grave|tomb|mausoleum|ancient_city"
+      ],
+      "base": 1.0,
+      "text": "Clear every undead from a graveyard, crypt or dungeon"
+     },
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_target:undead",
+       "fight_kills:5",
+       "fight_at_night"
+      ],
+      "base": 1.0,
+      "text": "Clear every undead from a graveyard, crypt or dungeon"
+     }
+    ]
+   },
+   {
+    "id": "death_9_core",
+    "tier": "core",
+    "name": "Corpse Collector - Core",
+    "hint": "What does it really mean to be a Corpse Collector? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Bury a fallen Subject's or [MP] player's dropped items in a grave you dig: Store items dropped by a dead villager in a chest you placed and buried\nReversed - Keep an item a dead Subject dropped: Pick up an item dropped by a dead villager",
+    "realization": "Now I understand what the name means. I am a Corpse Collector.",
+    "readings": [
+     {
+      "name": "Upright: Bury a fallen Subject's or [MP] player's dropped items in a grave you dig",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:bury_dead_items"
+        ],
+        "base": 1.0,
+        "text": "Bury a fallen Subject's or [MP] player's dropped items in a grave you dig"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Keep an item a dead Subject dropped",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:keep_dead_item"
+        ],
+        "base": 1.0,
+        "text": "Keep an item a dead Subject dropped"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "death_8_surface",
+    "tier": "surface",
+    "name": "Gravedigger - Surface",
+    "hint": "Do what the name Gravedigger says, plainly. It has to do with everyday deeds.",
+    "rule": "Dig a grave; place a gravestone, skull or soul lantern\nHow: Place a mob head, place a soul lantern, place a soul torch or put items into a chest you placed and buried underground",
+    "realization": "So that is what a Gravedigger does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:place_mob_head|place_soul_lantern|place_soul_torch|bury_items"
+      ],
+      "base": 1.0,
+      "text": "Dig a grave; place a gravestone, skull or soul lantern"
+     }
+    ]
+   },
+   {
+    "id": "death_8_deeper",
+    "tier": "deeper",
+    "name": "Gravedigger - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Recover a valuable item from a tomb or burial structure\nHow: Take items from a container you did not place - inside a structure, inside a structure like tomb, grave, crypt, mausoleum or pyramid",
+    "realization": "A Gravedigger does not just do it. A Gravedigger does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:loot",
+       "tag:structure",
+       "in_structure:tomb|grave|crypt|mausoleum|pyramid"
+      ],
+      "base": 1.0,
+      "text": "Recover a valuable item from a tomb or burial structure"
+     }
+    ]
+   },
+   {
+    "id": "death_8_core",
+    "tier": "core",
+    "name": "Gravedigger - Core",
+    "hint": "What does it really mean to be a Gravedigger? Look past the name. It has to do with everyday deeds or how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Mark a nameless story grave (story deed): Place a sign, place a candle or place a mob head - inside a structure like tomb, grave, crypt, mausoleum, pyramid or ancient city  OR  Put items into a chest you placed and buried underground\nReversed - Dig up a sealed grave and survive what's inside: Win a fight - inside a structure like tomb, grave, crypt, mausoleum or pyramid, against an undead  OR  Win a fight - against an undead, killing at least 3, starting at night",
+    "realization": "Now I understand what the name means. I am a Gravedigger.",
+    "readings": [
+     {
+      "name": "Upright: Mark a nameless story grave (story deed)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:place_sign|place_candle|place_mob_head",
+         "in_structure:tomb|grave|crypt|mausoleum|pyramid|ancient_city"
+        ],
+        "base": 1.0,
+        "text": "Mark a nameless story grave (story deed)"
+       },
+       {
+        "trigger": "event",
+        "when": [
+         "event:bury_items"
+        ],
+        "base": 1.0,
+        "text": "Mark a nameless story grave (story deed)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Dig up a sealed grave and survive what's inside",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "in_structure:tomb|grave|crypt|mausoleum|pyramid",
+         "fight_target:undead"
+        ],
+        "base": 1.0,
+        "text": "Dig up a sealed grave and survive what's inside"
+       },
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_target:undead",
+         "fight_kills:3",
+         "fight_at_night"
+        ],
+        "base": 1.0,
+        "text": "Dig up a sealed grave and survive what's inside"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "death_7_surface",
+    "tier": "surface",
+    "name": "Spirit Medium - Surface",
+    "hint": "Do what the name Spirit Medium says, plainly. It has to do with your powers.",
+    "rule": "Speak with a spirit\nHow: Use Spirit Communication, Spirit Channeling or Word Of Spirit",
+    "realization": "So that is what a Spirit Medium does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:spirit_communication|spirit_channeling|word_of_spirit"
+      ],
+      "base": 1.0,
+      "text": "Speak with a spirit"
+     }
+    ]
+   },
+   {
+    "id": "death_7_deeper",
+    "tier": "deeper",
+    "name": "Spirit Medium - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people.",
+    "rule": "Get a Trouble's Answer or a story secret from a spirit\nHow: Find out what a troubled villager needs - by asking the spirits",
+    "realization": "A Spirit Medium does not just do it. A Spirit Medium does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_divined",
+      "when": [
+       "tag:spirit"
+      ],
+      "base": 1.0,
+      "text": "Get a Trouble's Answer or a story secret from a spirit"
+     }
+    ]
+   },
+   {
+    "id": "death_7_core",
+    "tier": "core",
+    "name": "Spirit Medium - Core",
+    "hint": "What does it really mean to be a Spirit Medium? Look past the name. It has to do with everyday deeds or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Carry a dead Subject's last message to a living one (new: spirits of dead villagers hold one): Deliver a dead villager's last message to someone they knew\nReversed - Let a spirit possess you for 60 s: Use Zombie Disguise - in a settlement",
+    "realization": "Now I understand what the name means. I am a Spirit Medium.",
+    "readings": [
+     {
+      "name": "Upright: Carry a dead Subject's last message to a living one (new: spirits of dead villagers hold one)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:deliver_message"
+        ],
+        "base": 1.0,
+        "text": "Carry a dead Subject's last message to a living one (new: spirits of dead villagers hold one)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Let a spirit possess you for 60 s",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:zombie_disguise",
+         "in_settlement"
+        ],
+        "base": 1.0,
+        "text": "Let a spirit possess you for 60 s"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "death_6_surface",
+    "tier": "surface",
+    "name": "Spirit Guide - Surface",
+    "hint": "Do what the name Spirit Guide says, plainly. It has to do with your powers.",
+    "rule": "Guide spirits or command undead\nHow: Use Spirit Channeling, Word Of Spirit or Restruction",
+    "realization": "So that is what a Spirit Guide does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:spirit_channeling|word_of_spirit|restruction"
+      ],
+      "base": 1.0,
+      "text": "Guide spirits or command undead"
+     }
+    ]
+   },
+   {
+    "id": "death_6_deeper",
+    "tier": "deeper",
+    "name": "Spirit Guide - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Undead under your command deal half the damage in a Fight you Win\nHow: Win a fight - with your allies, summons or marionettes dealing at least 50% of the damage",
+    "realization": "A Spirit Guide does not just do it. A Spirit Guide does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_owned_share:0.5"
+      ],
+      "base": 1.0,
+      "text": "Undead under your command deal half the damage in a Fight you Win"
+     }
+    ]
+   },
+   {
+    "id": "death_6_core",
+    "tier": "core",
+    "name": "Spirit Guide - Core",
+    "hint": "What does it really mean to be a Spirit Guide? Look past the name. It has to do with everyday deeds or where and how you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - Guide a lost spirit to the underworld: Follow a spirit's guidance\nReversed - Keep a spirit beside you for a full day: Keep summoned or controlled creatures around (total time) for 20 min",
+    "realization": "Now I understand what the name means. I am a Spirit Guide.",
+    "readings": [
+     {
+      "name": "Upright: Guide a lost spirit to the underworld",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:spirit_guided"
+        ],
+        "base": 1.0,
+        "text": "Guide a lost spirit to the underworld"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Keep a spirit beside you for a full day",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:summons_active:24000"
+        ],
+        "base": 1.0,
+        "text": "Keep a spirit beside you for a full day"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "death_5_surface",
+    "tier": "surface",
+    "name": "Gatekeeper - Surface",
+    "hint": "Do what the name Gatekeeper says, plainly. It has to do with your powers or how you kill.",
+    "rule": "Banish undead\nHow: Use Death Envoy or Door To The Underworld - the target is an undead  OR  Kill an undead - with an ability",
+    "realization": "So that is what a Gatekeeper does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:death_envoy|door_to_the_underworld",
+       "target:undead"
+      ],
+      "base": 1.0,
+      "text": "Banish undead"
+     },
+     {
+      "trigger": "kill",
+      "when": [
+       "target:undead",
+       "tag:ability"
+      ],
+      "base": 1.0,
+      "text": "Banish undead"
+     }
+    ]
+   },
+   {
+    "id": "death_5_deeper",
+    "tier": "deeper",
+    "name": "Gatekeeper - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Stop undead escaping a spawner room: destroy the spawner with no mob leaving\nHow: Break a mob spawner - with no monsters left within 16 blocks",
+    "realization": "A Gatekeeper does not just do it. A Gatekeeper does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:spawner_destroyed",
+       "tag:clean"
+      ],
+      "base": 1.0,
+      "text": "Stop undead escaping a spawner room: destroy the spawner with no mob leaving"
+     }
+    ]
+   },
+   {
+    "id": "death_5_core",
+    "tier": "core",
+    "name": "Gatekeeper - Core",
+    "hint": "What does it really mean to be a Gatekeeper? Look past the name. It has to do with how you win fights or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Hold an underworld gate against a horde or undead boss: Win a fight - against an undead, against at least 8 enemies\nReversed - Open a gate and let something through: Use Door To The Underworld or Internal Underworld - not during a fight",
+    "realization": "Now I understand what the name means. I am a Gatekeeper.",
+    "readings": [
+     {
+      "name": "Upright: Hold an underworld gate against a horde or undead boss",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_target:undead",
+         "fight_enemies:8"
+        ],
+        "base": 1.0,
+        "text": "Hold an underworld gate against a horde or undead boss"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Open a gate and let something through",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:door_to_the_underworld|internal_underworld",
+         "!fight"
+        ],
+        "base": 1.0,
+        "text": "Open a gate and let something through"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "death_4_surface",
+    "tier": "surface",
+    "name": "Undying - Surface",
+    "hint": "Do what the name Undying says, plainly. It has to do with everyday deeds.",
+    "rule": "Survive a killing blow\nHow: Survive a big hit at 1 hp or less",
+    "realization": "So that is what a Undying does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:survived_killing_blow"
+      ],
+      "base": 1.0,
+      "text": "Survive a killing blow"
+     }
+    ]
+   },
+   {
+    "id": "death_4_deeper",
+    "tier": "deeper",
+    "name": "Undying - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds or how you win fights.",
+    "rule": "Win a Fight after surviving a killing blow\nHow: survive a big hit at 1 hp or less; then win a fight - within 60 s after you survived a killing blow",
+    "realization": "A Undying does not just do it. A Undying does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:survived_killing_blow",
+       "mark:survived_blow"
+      ],
+      "base": 0.0,
+      "text": "Win a Fight after surviving a killing blow"
+     },
+     {
+      "trigger": "fight_won",
+      "when": [
+       "within:survived_blow:1200"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight after surviving a killing blow"
+     }
+    ]
+   },
+   {
+    "id": "death_4_core",
+    "tier": "core",
+    "name": "Undying - Core",
+    "hint": "What does it really mean to be a Undying? Look past the name. It has to do with everyday deeds or how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Survive a killing blow while shielding an Ally, then save them: Take a hit from a mob that was attacking someone else - below 10% health, the target is an ally (teammate, tamed or summoned creature) or a villager, friendly NPC or player\nReversed - Die and return within the same Fight: Win a fight - within 2 min after you respawned",
+    "realization": "Now I understand what the name means. I am a Undying.",
+    "readings": [
+     {
+      "name": "Upright: Survive a killing blow while shielding an Ally, then save them",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:took_hit_for",
+         "low_health:0.1",
+         "target:ally|subject"
+        ],
+        "base": 1.0,
+        "text": "Survive a killing blow while shielding an Ally, then save them"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Die and return within the same Fight",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "within:respawned:2400"
+        ],
+        "base": 1.0,
+        "text": "Die and return within the same Fight"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "death_3_surface",
+    "tier": "surface",
+    "name": "Ferryman - Surface",
+    "hint": "Do what the name Ferryman says, plainly. It has to do with your powers.",
+    "rule": "Ferry a soul across\nHow: Use Spirit World Traversal, Pale Eye or Hand Of Death",
+    "realization": "So that is what a Ferryman does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:spirit_world_traversal|pale_eye|hand_of_death"
+      ],
+      "base": 1.0,
+      "text": "Ferry a soul across"
+     }
+    ]
+   },
+   {
+    "id": "death_3_deeper",
+    "tier": "deeper",
+    "name": "Ferryman - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with where you spend your time.",
+    "rule": "Take an Ally into the underworld and back\nHow: Spend a minute - in underworld or spirit, with an ally within 8 blocks, (once per day)",
+    "realization": "A Ferryman does not just do it. A Ferryman does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "minute",
+      "when": [
+       "in_dimension:underworld|spirit",
+       "allies_near:1:8",
+       "daily:death_ferry_ally:1"
+      ],
+      "base": 1.0,
+      "text": "Take an Ally into the underworld and back"
+     }
+    ]
+   },
+   {
+    "id": "death_3_core",
+    "tier": "core",
+    "name": "Ferryman - Core",
+    "hint": "What does it really mean to be a Ferryman? Look past the name. It has to do with your powers or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - Ferry a Stronger soul that resists: Use Hand Of Death, Pale Eye or Spirit World Traversal - on someone stronger than you\nReversed - Ferry no one for a day: Get through a whole in-game day - having no kills today, having no ability uses today",
+    "realization": "Now I understand what the name means. I am a Ferryman.",
+    "readings": [
+     {
+      "name": "Upright: Ferry a Stronger soul that resists",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:hand_of_death|pale_eye|spirit_world_traversal",
+         "stronger_than_me"
+        ],
+        "base": 1.0,
+        "text": "Ferry a Stronger soul that resists"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Ferry no one for a day",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_below:kills:1",
+         "day_num_below:abilities:1"
+        ],
+        "base": 1.0,
+        "text": "Ferry no one for a day"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "death_2_surface",
+    "tier": "surface",
+    "name": "Death Consul - Surface",
+    "hint": "Do what the name Death Consul says, plainly. It has to do with your powers.",
+    "rule": "Pronounce a death sentence\nHow: Use Death Spells, Death Flame or Hand Of Death",
+    "realization": "So that is what a Death Consul does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:death_spells|death_flame|hand_of_death"
+      ],
+      "base": 1.0,
+      "text": "Pronounce a death sentence"
+     }
+    ]
+   },
+   {
+    "id": "death_2_deeper",
+    "tier": "deeper",
+    "name": "Death Consul - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "A Stronger foe dies under your sentence\nHow: Kill something - the target is stronger than you, within 2 min after you used hand of death or death spells",
+    "realization": "A Death Consul does not just do it. A Death Consul does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target_stronger",
+       "within:ability_hand_of_death_ability|ability_death_spells_ability:2400"
+      ],
+      "base": 1.0,
+      "text": "A Stronger foe dies under your sentence"
+     }
+    ]
+   },
+   {
+    "id": "death_2_core",
+    "tier": "core",
+    "name": "Death Consul - Core",
+    "hint": "What does it really mean to be a Death Consul? Look past the name. It has to do with how you win fights or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Rule an underworld region (no hostile undead left in it): Win a fight - against an undead, killing at least 10\nReversed - Return a Subject to life once: Use Hand Of Life - the target is a villager, friendly NPC or player",
+    "realization": "Now I understand what the name means. I am a Death Consul.",
+    "readings": [
+     {
+      "name": "Upright: Rule an underworld region (no hostile undead left in it)",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_target:undead",
+         "fight_kills:10"
+        ],
+        "base": 1.0,
+        "text": "Rule an underworld region (no hostile undead left in it)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Return a Subject to life once",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:hand_of_life",
+         "target:subject"
+        ],
+        "base": 1.0,
+        "text": "Return a Subject to life once"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "death_1_surface",
+    "tier": "surface",
+    "name": "Pale Emperor - Surface",
+    "hint": "Do what the name Pale Emperor says, plainly. It has to do with your powers.",
+    "rule": "Command an army of the dead\nHow: Use Nation Of The Dead or Divine Kingdom",
+    "realization": "So that is what a Pale Emperor does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:nation_of_the_dead|divine_kingdom"
+      ],
+      "base": 1.0,
+      "text": "Command an army of the dead"
+     }
+    ]
+   },
+   {
+    "id": "death_1_deeper",
+    "tier": "deeper",
+    "name": "Pale Emperor - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "An undead army of 10+ wins a battle\nHow: Win a fight - with your allies, summons or marionettes dealing at least 50% of the damage, against at least 10 enemies",
+    "realization": "A Pale Emperor does not just do it. A Pale Emperor does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_owned_share:0.5",
+       "fight_enemies:10"
+      ],
+      "base": 1.0,
+      "text": "An undead army of 10+ wins a battle"
+     }
+    ]
+   },
+   {
+    "id": "death_1_hold",
+    "tier": "hold",
+    "name": "Pale Emperor - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Pale Emperor from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "spend a day in a Settlement trading and eating like the living\nHow: Get through a whole in-game day - having at least 10 min of time in settlements today, having at least 1 trades today, having at least 1 meals today, having no kills today",
+    "realization": "I hold the Pale Emperor. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_at_least:in_settlement:12000",
+       "day_num_at_least:trades:1",
+       "day_num_at_least:ate:1",
+       "day_num_below:kills:1"
+      ],
+      "base": 1.0,
+      "text": "spend a day in a Settlement trading and eating like the living"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "death_0_surface",
+    "tier": "surface",
+    "name": "Death - Surface",
+    "hint": "Do what the name Death says, plainly. It has to do with your powers.",
+    "rule": "End what remains\nHow: Use any Death ability - the target is below 20% health",
+    "realization": "So that is what a Death does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_of:death:-1",
+       "target_low:0.2"
+      ],
+      "base": 1.0,
+      "text": "End what remains"
+     }
+    ]
+   },
+   {
+    "id": "death_0_deeper",
+    "tier": "deeper",
+    "name": "Death - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Kill a boss whose fight lasted 5+ minutes\nHow: Kill a boss - lasting at least 5 min",
+    "realization": "A Death does not just do it. A Death does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target:boss",
+       "fight_duration:6000"
+      ],
+      "base": 1.0,
+      "text": "Kill a boss whose fight lasted 5+ minutes"
+     }
+    ]
+   },
+   {
+    "id": "death_0_hold",
+    "tier": "hold",
+    "name": "Death - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Death from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "spare a target at 1 HP\nHow: Get through a whole in-game day - having no kills today, having at least 2 min of time in settlements today",
+    "realization": "I hold the Death. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:kills:1",
+       "day_num_at_least:in_settlement:2400"
+      ],
+      "base": 1.0,
+      "text": "spare a target at 1 HP"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "event",
+   "when": [
+    "event:eat",
+    "tag:cooked",
+    "allies_near:1:8"
+   ],
+   "base": 1.0,
+   "text": "eat cooked food within 8 blocks of an Ally, or harvest a crop you planted."
+  },
+  {
+   "trigger": "event",
+   "when": [
+    "event:harvest_own"
+   ],
+   "base": 1.0,
+   "text": "eat cooked food within 8 blocks of an Ally, or harvest a crop you planted."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "Everything ends. That's not sad, it's tidy.",
+   "Their breath sounds so loud.",
+   "Food tastes like ash lately.",
+   "The dead are better company. Quieter.",
+   "I could count the heartbeats left in this room."
+  ],
+  "effect": "less_food"
+ }
+}

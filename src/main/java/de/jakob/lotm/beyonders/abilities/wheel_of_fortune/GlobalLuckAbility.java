@@ -45,6 +45,7 @@ public class GlobalLuckAbility extends SelectableAbility {
         canBeReplicated = false;
         canBeShared = false;
         canBeUsedInArtifact = false;
+        canBeImitated = false;
     }
 
     public static int cap(LivingEntity entity) {
@@ -53,6 +54,10 @@ public class GlobalLuckAbility extends SelectableAbility {
 
     public static boolean custom(ServerLevel level) {
         return Rates.get(level.getServer()).custom;
+    }
+
+    public static boolean worldDrift(ServerLevel level) {
+        return level.getServer() != null && Rates.get(level.getServer()).baseGain > 0;
     }
 
     public static boolean hasPersonal(ServerLevel level, UUID id) {
@@ -251,15 +256,19 @@ public class GlobalLuckAbility extends SelectableAbility {
 
     public void savePlayer(ServerPlayer caster, UUID id, String name, int luckChance, int misfortuneChance, int luckMult, int misfortuneMult) {
         Rates rates = Rates.get(caster.server);
-        Rates.Personal personal = new Rates.Personal();
-        personal.luckChance = Math.max(0, Math.min(100, luckChance));
-        personal.misfortuneChance = Math.max(0, Math.min(100, misfortuneChance));
-        personal.luckMult = clampMult(luckMult);
-        personal.misfortuneMult = clampMult(misfortuneMult);
-        rates.players.put(id, personal);
-        rates.setDirty();
-        AbilityUtil.sendActionBar(caster, Component.translatable("ability.lotmcraft.global_luck.player_saved", name).withColor(0xFFc0f6fc));
+        if (caster.server.getPlayerList().getPlayer(id) != null || rates.players.containsKey(id)) {
+            Rates.Personal personal = new Rates.Personal();
+            personal.luckChance = Math.max(0, Math.min(100, luckChance));
+            personal.misfortuneChance = Math.max(0, Math.min(100, misfortuneChance));
+            personal.luckMult = clampMult(luckMult);
+            personal.misfortuneMult = clampMult(misfortuneMult);
+            rates.players.put(id, personal);
+            rates.setDirty();
+            AbilityUtil.sendActionBar(caster, Component.translatable("ability.lotmcraft.global_luck.player_saved", name).withColor(0xFFc0f6fc));
+        }
     }
+
+
 
     public void resetPlayer(ServerPlayer caster, UUID id, String name) {
         Rates rates = Rates.get(caster.server);

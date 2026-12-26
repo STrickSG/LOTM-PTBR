@@ -26,7 +26,7 @@ public class CohortUtil {
 
     public static boolean checkEligible(ServerPlayer player) {
         if (!TeamUtils.isEligibleLeader(player)) {
-            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.only_red_priest_beyonders_at_sequence", "Only Red Priest Beyonders at Sequence %s or higher can lead a cohort.", String.valueOf(TeamUtils.LEADER_SEQUENCE)).withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.cohort_util.only_red_priest_beyonders_at_sequence", "Only Red Priest Beyonders at Sequence %s or higher can lead a cohort.", String.valueOf(TeamUtils.LEADER_SEQUENCE)).withStyle(ChatFormatting.RED));
             return false;
         }
         return true;
@@ -49,14 +49,14 @@ public class CohortUtil {
     public static int addMember(ServerPlayer leader, ServerPlayer target) {
         if (!checkEligible(leader)) return 0;
         if (leader.equals(target)) {
-            leader.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.you_cannot_invite_yourself", "You cannot invite yourself.").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(leader, Component.translatableWithFallback("lotmcraft.text.you_cannot_invite_yourself", "You cannot invite yourself.").withStyle(ChatFormatting.RED));
             return 0;
         }
 
         TeamComponent leaderTeam = TeamUtils.get(leader);
         if (leaderTeam.isInTeam()) {
             if (isActiveMember(leader, leaderTeam)) {
-                leader.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.you_are_part_of_another_cohort", "You are part of another cohort. Leave it before recruiting your own.").withStyle(ChatFormatting.RED));
+                AbilityUtil.sendActionBar(leader, Component.translatableWithFallback("lotmcraft.msg.cohort_util.you_are_part_of_another_cohort", "You are part of another cohort. Leave it before recruiting your own.").withStyle(ChatFormatting.RED));
                 return 0;
             }
             leader.setData(ModAttachments.TEAM_COMPONENT.get(), new TeamComponent());
@@ -70,24 +70,24 @@ public class CohortUtil {
                 leader.setData(ModAttachments.TEAM_COMPONENT.get(), leaderTeam.removeMember(target.getStringUUID()));
                 leaderTeam = TeamUtils.get(leader);
             } else {
-                leader.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_is_already_in_your_cohort", "%s is already in your cohort.", target.getName().getString()).withStyle(ChatFormatting.RED));
+                AbilityUtil.sendActionBar(leader, Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_is_already_in_your_cohort", "%s is already in your cohort.", target.getName().getString()).withStyle(ChatFormatting.RED));
                 return 0;
             }
         }
 
         if (leaderTeam.memberCount() >= maxSize) {
-            leader.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.your_cohort_is_full_s_members", "Your cohort is full (%s members max at your Sequence).", String.valueOf(maxSize)).withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(leader, Component.translatableWithFallback("lotmcraft.msg.cohort_util.your_cohort_is_full_s_members", "Your cohort is full (%s members max at your Sequence).", String.valueOf(maxSize)).withStyle(ChatFormatting.RED));
             return 0;
         }
 
         TeamComponent targetTeam = TeamUtils.get(target);
         if (targetTeam.hasMembers()) {
-            leader.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_leads_a_cohort_of_their", "%s leads a cohort of their own.", target.getName().getString()).withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(leader, Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_leads_a_cohort_of_their", "%s leads a cohort of their own.", target.getName().getString()).withStyle(ChatFormatting.RED));
             return 0;
         }
         if (targetTeam.isInTeam()) {
             if (isActiveMember(target, targetTeam)) {
-                leader.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_is_already_in_another_cohort", "%s is already in another cohort.", target.getName().getString()).withStyle(ChatFormatting.RED));
+                AbilityUtil.sendActionBar(leader, Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_is_already_in_another_cohort", "%s is already in another cohort.", target.getName().getString()).withStyle(ChatFormatting.RED));
                 return 0;
             }
             target.setData(ModAttachments.TEAM_COMPONENT.get(), new TeamComponent());
@@ -96,8 +96,8 @@ public class CohortUtil {
         if (hasPendingInvite(target.getUUID(), leader.getUUID())) {
             removePendingInvite(target.getUUID(), leader.getUUID());
             if (TeamUtils.addMember(leader, target)) {
-                leader.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_joined_your_cohort", "%s joined your cohort.", target.getName().getString()).withStyle(s -> s.withColor(0x4CAF50)));
-                target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.you_joined_s_s_cohort", "You joined %s's cohort.", leader.getName().getString()).withStyle(s -> s.withColor(0x4CAF50)));
+                AbilityUtil.sendActionBar(leader, Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_joined_your_cohort", "%s joined your cohort.", target.getName().getString()).withStyle(s -> s.withColor(0x4CAF50)));
+                AbilityUtil.sendActionBar(target, Component.translatableWithFallback("lotmcraft.msg.cohort_util.you_joined_s_s_cohort", "You joined %s's cohort.", leader.getName().getString()).withStyle(s -> s.withColor(0x4CAF50)));
                 return 1;
             }
             return 0;
@@ -105,7 +105,7 @@ public class CohortUtil {
 
         addPendingInvite(leader.getUUID(), target.getUUID());
         PacketHandler.sendToPlayer(target, new PendingTeamInvitePacket(leader.getUUID(), leader.getName().getString()));
-        leader.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.cohort_invite_sent_to_s", "Cohort invite sent to %s.", target.getName().getString()).withStyle(s -> s.withColor(0x2196F3)));
+        AbilityUtil.sendActionBar(leader, Component.translatableWithFallback("lotmcraft.msg.cohort_util.cohort_invite_sent_to_s", "Cohort invite sent to %s.", target.getName().getString()).withStyle(s -> s.withColor(0x2196F3)));
         return 1;
     }
 
@@ -114,10 +114,10 @@ public class CohortUtil {
         if (senderTeam.hasMember(target.getStringUUID())) {
             TeamUtils.removeMember(sender, target);
             sender.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.removed_s_from_your_cohort", "Removed %s from your cohort.", target.getName().getString()).withStyle(s -> s.withColor(0xFF9800)), false);
-            target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.you_were_removed_from_s_s", "You were removed from %s's cohort.", sender.getName().getString()).withStyle(s -> s.withColor(0xFF9800)));
+            AbilityUtil.sendActionBar(target, Component.translatableWithFallback("lotmcraft.msg.cohort_util.you_were_removed_from_s_s", "You were removed from %s's cohort.", sender.getName().getString()).withStyle(s -> s.withColor(0xFF9800)));
             return 1;
         }
-        sender.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_is_not_in_your_cohort", "%s is not in your cohort.", target.getName().getString()).withStyle(ChatFormatting.RED));
+        AbilityUtil.sendActionBar(sender, Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_is_not_in_your_cohort", "%s is not in your cohort.", target.getName().getString()).withStyle(ChatFormatting.RED));
         return 0;
     }
 
@@ -127,7 +127,7 @@ public class CohortUtil {
 
         TeamComponent senderTeam = TeamUtils.get(sender);
         if (!senderTeam.hasMember(memberId.toString())) {
-            sender.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.that_player_is_not_in_your", "That player is not in your cohort.").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(sender, Component.translatableWithFallback("lotmcraft.msg.cohort_util.that_player_is_not_in_your", "That player is not in your cohort.").withStyle(ChatFormatting.RED));
             return 0;
         }
         TeamComponent updated = senderTeam.removeMember(memberId.toString());
@@ -150,14 +150,14 @@ public class CohortUtil {
             if (senderTeam.hasMembers()) {
                 return disband(sender);
             }
-            sender.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.you_are_not_in_a_cohort", "You are not in a cohort.").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(sender, Component.translatableWithFallback("lotmcraft.msg.cohort_util.you_are_not_in_a_cohort", "You are not in a cohort.").withStyle(ChatFormatting.RED));
             return 0;
         }
 
         ServerPlayer leader = onlinePlayer(sender.getServer(), senderTeam.leaderUUID());
         if (leader != null) {
             TeamUtils.removeMember(leader, sender);
-            leader.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_left_your_cohort", "%s left your cohort.", sender.getName().getString()).withStyle(s -> s.withColor(0xFF9800)));
+            AbilityUtil.sendActionBar(leader, Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_left_your_cohort", "%s left your cohort.", sender.getName().getString()).withStyle(s -> s.withColor(0xFF9800)));
         } else {
             sender.setData(ModAttachments.TEAM_COMPONENT.get(), new TeamComponent());
             PacketHandler.sendToPlayer(sender, emptySharedSync());
@@ -170,18 +170,18 @@ public class CohortUtil {
     public static int disband(ServerPlayer sender) {
         TeamComponent senderTeam = TeamUtils.get(sender);
         if (senderTeam.isInTeam()) {
-            sender.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.only_the_cohort_leader_can_disband", "Only the cohort leader can disband it. Use /rteam leave to leave.").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(sender, Component.translatableWithFallback("lotmcraft.msg.cohort_util.only_the_cohort_leader_can_disband", "Only the cohort leader can disband it. Use /rteam leave to leave.").withStyle(ChatFormatting.RED));
             return 0;
         }
         if (!senderTeam.hasMembers()) {
-            sender.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.you_do_not_have_a_cohort", "You do not have a cohort to disband.").withStyle(ChatFormatting.RED));
+            AbilityUtil.sendActionBar(sender, Component.translatableWithFallback("lotmcraft.msg.cohort_util.you_do_not_have_a_cohort", "You do not have a cohort to disband.").withStyle(ChatFormatting.RED));
             return 0;
         }
 
         for (String uuid : senderTeam.memberUUIDs()) {
             ServerPlayer member = onlinePlayer(sender.getServer(), uuid);
             if (member != null) {
-                member.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_disbanded_the_cohort", "%s disbanded the cohort.", sender.getName().getString()).withStyle(s -> s.withColor(0xF44336)));
+                AbilityUtil.sendActionBar(member, Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_disbanded_the_cohort", "%s disbanded the cohort.", sender.getName().getString()).withStyle(s -> s.withColor(0xF44336)));
             }
         }
         TeamUtils.disbandTeam(sender, sender.getServer());
@@ -249,7 +249,7 @@ public class CohortUtil {
 
         String message = "Reset team data for " + target.getName().getString() + ".";
         if (source != null) source.sendSystemMessage(Component.literal(message).withStyle(s -> s.withColor(0x4CAF50)), true);
-        target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.an_admin_has_reset_your_cohort", "An admin has reset your cohort status.").withStyle(s -> s.withColor(0xFF9800)));
+        AbilityUtil.sendActionBar(target, Component.translatableWithFallback("lotmcraft.msg.cohort_util.an_admin_has_reset_your_cohort", "An admin has reset your cohort status.").withStyle(s -> s.withColor(0xFF9800)));
         return 1;
     }
 
@@ -282,46 +282,46 @@ public class CohortUtil {
 
     public static void acceptInvite(ServerPlayer accepter, UUID leaderUUID) {
         if (!hasPendingInvite(leaderUUID, accepter.getUUID())) {
-            accepter.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.no_pending_invite_from_that_player", "No pending invite from that player.").withStyle(s -> s.withColor(0xF44336)));
+            AbilityUtil.sendActionBar(accepter, Component.translatableWithFallback("lotmcraft.text.no_pending_invite_from_that_player", "No pending invite from that player.").withStyle(s -> s.withColor(0xF44336)));
             return;
         }
         removePendingInvite(leaderUUID, accepter.getUUID());
 
         ServerPlayer leader = accepter.getServer().getPlayerList().getPlayer(leaderUUID);
         if (leader == null) {
-            accepter.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.the_leader_is_no_longer_online", "The leader is no longer online.").withStyle(s -> s.withColor(0xF44336)));
+            AbilityUtil.sendActionBar(accepter, Component.translatableWithFallback("lotmcraft.text.the_leader_is_no_longer_online", "The leader is no longer online.").withStyle(s -> s.withColor(0xF44336)));
             return;
         }
 
         TeamComponent own = TeamUtils.get(accepter);
         if (own.hasMembers()) {
-            accepter.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.disband_your_own_cohort_before_joining", "Disband your own cohort before joining another.").withStyle(s -> s.withColor(0xF44336)));
+            AbilityUtil.sendActionBar(accepter, Component.translatableWithFallback("lotmcraft.msg.cohort_util.disband_your_own_cohort_before_joining", "Disband your own cohort before joining another.").withStyle(s -> s.withColor(0xF44336)));
             return;
         }
         if (own.isInTeam()) {
             if (isActiveMember(accepter, own)) {
-                accepter.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.leave_your_current_cohort_before_joining", "Leave your current cohort before joining another.").withStyle(s -> s.withColor(0xF44336)));
+                AbilityUtil.sendActionBar(accepter, Component.translatableWithFallback("lotmcraft.msg.cohort_util.leave_your_current_cohort_before_joining", "Leave your current cohort before joining another.").withStyle(s -> s.withColor(0xF44336)));
                 return;
             }
             accepter.setData(ModAttachments.TEAM_COMPONENT.get(), new TeamComponent());
         }
 
         if (!TeamUtils.addMember(leader, accepter)) {
-            accepter.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.could_not_join_the_cohort_it", "Could not join the cohort (it may be full).").withStyle(s -> s.withColor(0xF44336)));
+            AbilityUtil.sendActionBar(accepter, Component.translatableWithFallback("lotmcraft.msg.cohort_util.could_not_join_the_cohort_it", "Could not join the cohort (it may be full).").withStyle(s -> s.withColor(0xF44336)));
             return;
         }
 
-        accepter.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.you_joined_s_s_cohort", "You joined %s's cohort.", leader.getName().getString()).withStyle(s -> s.withColor(0x4CAF50)));
-        leader.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_joined_your_cohort", "%s joined your cohort.", accepter.getName().getString()).withStyle(s -> s.withColor(0x4CAF50)));
+        AbilityUtil.sendActionBar(accepter, Component.translatableWithFallback("lotmcraft.msg.cohort_util.you_joined_s_s_cohort", "You joined %s's cohort.", leader.getName().getString()).withStyle(s -> s.withColor(0x4CAF50)));
+        AbilityUtil.sendActionBar(leader, Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_joined_your_cohort", "%s joined your cohort.", accepter.getName().getString()).withStyle(s -> s.withColor(0x4CAF50)));
     }
 
     public static void declineInvite(ServerPlayer decliner, UUID leaderUUID) {
         removePendingInvite(leaderUUID, decliner.getUUID());
-        decliner.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.cohort_invite_declined", "Cohort invite declined.").withStyle(s -> s.withColor(0xFF9800)));
+        AbilityUtil.sendActionBar(decliner, Component.translatableWithFallback("lotmcraft.msg.cohort_util.cohort_invite_declined", "Cohort invite declined.").withStyle(s -> s.withColor(0xFF9800)));
 
         ServerPlayer leader = decliner.getServer().getPlayerList().getPlayer(leaderUUID);
         if (leader != null) {
-            leader.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_declined_your_cohort_invite", "%s declined your cohort invite.", decliner.getName().getString()).withStyle(s -> s.withColor(0xFF9800)));
+            AbilityUtil.sendActionBar(leader, Component.translatableWithFallback("lotmcraft.msg.cohort_util.s_declined_your_cohort_invite", "%s declined your cohort invite.", decliner.getName().getString()).withStyle(s -> s.withColor(0xFF9800)));
         }
     }
 

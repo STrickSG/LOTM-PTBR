@@ -49,7 +49,7 @@ public class FlameCageAbility extends Ability {
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(1050f, 610f, 430f, 310f, 270f, 190f, 150f));
 
-        baseDamage = 13f;
+        baseDamage = 17.3f;
     }
 
     @Override

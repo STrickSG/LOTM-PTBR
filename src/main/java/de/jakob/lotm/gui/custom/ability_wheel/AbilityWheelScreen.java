@@ -1,6 +1,6 @@
 package de.jakob.lotm.gui.custom.ability_wheel;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -13,17 +13,25 @@ import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.data.AbilityWheelClientData;
 import de.jakob.lotm.util.helper.AbilityId;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import org.joml.Matrix4f;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class AbilityWheelScreen extends BaseAbilityWheelScreen<AbilityWheelMenu> {
 
     private static final int MAX_ABILITIES = 27;
+    private static final int ACCENT = 0xc4a8e3;
+    private static final int IDLE = 0x9989ab;
+    private static final Map<String, ResourceLocation> ICONS = new HashMap<>();
 
     public AbilityWheelScreen(AbilityWheelMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
@@ -44,7 +52,7 @@ public class AbilityWheelScreen extends BaseAbilityWheelScreen<AbilityWheelMenu>
 
     @Override
     protected int getLineColor() {
-        return 0x4Dc4a8e3;
+        return 0x66c4a8e3;
     }
 
     @Override
@@ -52,88 +60,62 @@ public class AbilityWheelScreen extends BaseAbilityWheelScreen<AbilityWheelMenu>
         return 0xc4a8e3;
     }
 
+    private static ResourceLocation icon(String baseId) {
+        return ICONS.computeIfAbsent(baseId, id -> ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/abilities/" + id + ".png"));
+    }
+
     @Override
     protected void renderSlot(GuiGraphics guiGraphics, SlotPosition pos, String abilityId, boolean isHovered, int index) {
-        int selectedIndex = AbilityWheelClientData.getSelectedAbility();
-        boolean isSelected = index == selectedIndex;
-
+        boolean isSelected = index == AbilityWheelClientData.getSelectedAbility();
         AbilityId parsed = AbilityId.parse(abilityId);
-        String baseId = parsed.baseId();
-        int subIndex = parsed.subIndex();
-        boolean isCopied = parsed.copied();
 
         int size = isHovered ? SLOT_HOVER_SIZE : SLOT_SIZE;
-        int x = pos.x() - size / 2;
-        int y = pos.y() - size / 2;
+        float r = size / 2f;
+        int x = pos.x();
+        int y = pos.y();
 
-        guiGraphics.fill(x, y, x + size, y + size, 0xCC000000);
+        Matrix4f m = guiGraphics.pose().last().pose();
+        VertexConsumer c = guiGraphics.bufferSource().getBuffer(RenderType.gui());
 
-        int borderColor = isSelected ? 0xFFc4a8e3 : (isHovered ? 0xFFc4a8e3 : 0xFF9989ab);
-        int borderWidth = isSelected ? 2 : 1;
-
-        if (isCopied) {
-            borderColor = 0xFFFFFFFF;
+        if (isSelected) {
+            annulus(c, m, x, y, r, r + 5f, argb(ACCENT, 150), argb(ACCENT, 0));
+        } else if (isHovered) {
+            annulus(c, m, x, y, r, r + 3f, argb(ACCENT, 90), argb(ACCENT, 0));
         }
 
-        if (isHovered || isSelected) {
-            int glowColor = isSelected ? 0x60c4a8e3 : 0x409989ab;
-            guiGraphics.fill(x - 1, y - 1, x + size + 1, y + size + 1, glowColor);
-        }
+        disc(c, m, x, y, r, argb(mix(0x0C0A12, ACCENT, isHovered ? 0.16f : 0.06f), 235), argb(mix(0x141020, ACCENT, isHovered ? 0.24f : 0.10f), 245));
 
-        guiGraphics.fill(x, y, x + size, y + borderWidth, borderColor);
-        guiGraphics.fill(x, y + size - borderWidth, x + size, y + size, borderColor);
-        guiGraphics.fill(x, y, x + borderWidth, y + size, borderColor);
-        guiGraphics.fill(x + size - borderWidth, y, x + size, y + size, borderColor);
+        int border = parsed.copied() ? 0xFFFFFF : !isSelected && !isHovered ? IDLE : ACCENT;
+        float bw = isSelected ? 1.8f : 1.1f;
+        annulus(c, m, x, y, r - bw, r, argb(border, !isSelected && !isHovered ? 190 : 255), argb(border, !isSelected && !isHovered ? 190 : 255));
+        guiGraphics.flush();
 
-        try {
-            ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "textures/abilities/" + baseId + ".png");
-            RenderSystem.setShader(GameRenderer::getPositionTexShader);
-            RenderSystem.setShaderTexture(0, texture);
-
-            int iconPadding = 3;
-            int iconSize = size - iconPadding * 2;
-            guiGraphics.blit(texture,
-                    x + iconPadding,
-                    y + iconPadding,
-                    0, 0,
-                    iconSize,
-                    iconSize,
-                    iconSize,
-                    iconSize);
-        } catch (Exception e) {
-            int padding = size / 5;
-            guiGraphics.fill(x + padding, y + padding, x + size - padding, y + size - padding, 0xFF8B6914);
-        }
+        int iconSize = isHovered ? 22 : 20;
+        guiGraphics.blit(icon(parsed.baseId()), x - iconSize / 2, y - iconSize / 2, 0, 0, iconSize, iconSize, iconSize, iconSize);
 
         // Draw sub-index badge in the bottom-right corner of the slot
-        if (subIndex >= 0) {
-            String badge = String.valueOf(subIndex);
-            int bx = pos.x() + size / 2 - net.minecraft.client.Minecraft.getInstance().font.width(badge) - 2;
-            int by = pos.y() + size / 2 - net.minecraft.client.Minecraft.getInstance().font.lineHeight + 1;
-            guiGraphics.drawString(net.minecraft.client.Minecraft.getInstance().font, badge, bx, by, 0xFFFFFF, false);
+        if (parsed.subIndex() >= 0) {
+            Font font = Minecraft.getInstance().font;
+            String badge = String.valueOf(parsed.subIndex());
+            guiGraphics.drawString(font, badge, x + (int) (r * 0.62f) - font.width(badge) / 2, y + (int) (r * 0.62f) - font.lineHeight / 2, 0xFFFFFF, true);
         }
+    }
 
-        if (isHovered) {
-            Ability ability = LOTMCraft.abilityHandler.getById(baseId);
-            if (ability != null) {
-                Component name;
-                if (subIndex >= 0 && ability instanceof SelectableAbility sa) {
-                    String[] names = sa.getAbilityNamesCopy();
-                    if (subIndex < names.length) {
-                        String pathway = BeyonderData.getPathway(ClientHandler.getPlayer());
-                        int color = BeyonderData.pathwayInfos.containsKey(pathway) ? BeyonderData.pathwayInfos.get(pathway).color() : 0xFFFFFF;
-                        name = Component.translatable(names[subIndex]).withStyle(ChatFormatting.BOLD).withColor(color);
-                    } else {
-                        name = ability.getNameFormatted(ClientHandler.getPlayer());
-                    }
-                } else {
-                    name = ability.getNameFormatted(ClientHandler.getPlayer());
-                }
-                int textWidth = net.minecraft.client.Minecraft.getInstance().font.width(name);
-                guiGraphics.drawString(net.minecraft.client.Minecraft.getInstance().font, name,
-                        pos.x() - textWidth / 2, pos.y() - size / 2 - 12, 0xFFFFFF, true);
+    @Override
+    protected Component getCenterLabel(String abilityId, int index) {
+        AbilityId parsed = AbilityId.parse(abilityId);
+        Ability ability = LOTMCraft.abilityHandler.getById(parsed.baseId());
+        if (ability == null) return null;
+        int subIndex = parsed.subIndex();
+        if (subIndex >= 0 && ability instanceof SelectableAbility sa) {
+            String[] names = sa.getAbilityNamesCopy();
+            if (subIndex < names.length) {
+                String pathway = BeyonderData.getPathway(ClientHandler.getPlayer());
+                int color = BeyonderData.pathwayInfos.containsKey(pathway) ? BeyonderData.pathwayInfos.get(pathway).color() : 0xFFFFFF;
+                return Component.translatable(names[subIndex]).withStyle(ChatFormatting.BOLD).withColor(color);
             }
         }
+        return ability.getNameFormatted(ClientHandler.getPlayer());
     }
 
     @Override
@@ -156,7 +138,7 @@ public class AbilityWheelScreen extends BaseAbilityWheelScreen<AbilityWheelMenu>
         }
         String label = (AbilityWheelClientData.getActiveWheel() + 1) + "/" + AbilityWheelClientData.getWheelCount();
         var font = net.minecraft.client.Minecraft.getInstance().font;
-        guiGraphics.drawString(font, label, leftPos + imageWidth / 2 - font.width(label) / 2, topPos + imageHeight + 24, 0xFFFFFF, true);
+        guiGraphics.drawString(font, label, leftPos + imageWidth / 2 - font.width(label) / 2, wheelBottom(), 0xFFFFFF, true);
     }
 
     @Override

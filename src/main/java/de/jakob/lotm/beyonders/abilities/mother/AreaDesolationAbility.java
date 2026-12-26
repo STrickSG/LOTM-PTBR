@@ -19,14 +19,15 @@ public class AreaDesolationAbility extends Ability {
         super(id, 5);
         optimalDistance = 10.0f;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(4, 8, 14));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(7500f, 4000f, 3400f));
+        dynamicSpirituality = new LinkedList<>(List.of(4000f, 1330f, 1020f));
 
-        baseDamage = 1;
+        baseDamage = 2.7f;
     }
 
     @Override
@@ -36,7 +37,7 @@ public class AreaDesolationAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 1400;
+        return 670;
     }
 
     @Override

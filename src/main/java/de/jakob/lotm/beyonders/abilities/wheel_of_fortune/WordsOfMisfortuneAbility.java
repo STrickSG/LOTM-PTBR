@@ -24,8 +24,9 @@ public class WordsOfMisfortuneAbility extends SelectableAbility {
         canBeUsedByNPC = false;
         canBeShared = false;
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(25000f, 15000f, 10000f));
-        baseDamage = 2f;
+        canBeImitated = false;
+        dynamicSpirituality = new LinkedList<>(List.of(6600f, 4200f, 2550f));
+        baseDamage = 5.3f;
     }
 
     @Override
@@ -35,7 +36,8 @@ public class WordsOfMisfortuneAbility extends SelectableAbility {
 
     @Override
     public float getSpiritualityCost() {
-        return 1000;
+        return 800;
+
     }
 
     public static void near(ServerPlayer player) {

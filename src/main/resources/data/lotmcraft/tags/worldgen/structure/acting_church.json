@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "lotmcraft:evernight_church", "lotmcraft:big_evernight_church", "lotmcraft:blazing_sun_church",
+    "lotmcraft:harvest_church", "lotmcraft:storm_church",
+    "lotmcraft:church_of_combat", "lotmcraft:sea_temple"
+  ]
+}

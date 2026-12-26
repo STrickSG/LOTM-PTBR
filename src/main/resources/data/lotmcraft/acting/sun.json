@@ -1,0 +1,797 @@
+{
+ "pathway": "sun",
+ "thread": "light that gives: praise, purification, contracts, and a sun that never needs shade",
+ "sequences": {
+  "9": [
+   {
+    "id": "sun_9_surface",
+    "tier": "surface",
+    "name": "Bard - Surface",
+    "hint": "Do what the name Bard says, plainly. It has to do with your powers or everyday deeds.",
+    "rule": "Holy Song, a note block or a jukebox while In sunlight\nHow: Use Holy Song - in direct sunlight  OR  Play a note block or use a jukebox - in direct sunlight",
+    "realization": "So that is what a Bard does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:holy_song",
+       "in_sunlight"
+      ],
+      "base": 1.0,
+      "text": "Holy Song, a note block or a jukebox while In sunlight"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:use_note_block|use_jukebox",
+       "in_sunlight"
+      ],
+      "base": 1.0,
+      "text": "Holy Song, a note block or a jukebox while In sunlight"
+     }
+    ]
+   },
+   {
+    "id": "sun_9_deeper",
+    "tier": "deeper",
+    "name": "Bard - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Keep Holy Song active through a Fight in which an Ally deals damage\nHow: Win a fight - using holy song in the fight, with an ally within 16 blocks",
+    "realization": "A Bard does not just do it. A Bard does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_used:holy_song",
+       "fight_allies_near"
+      ],
+      "base": 1.0,
+      "text": "Keep Holy Song active through a Fight in which an Ally deals damage"
+     }
+    ]
+   },
+   {
+    "id": "sun_9_core",
+    "tier": "core",
+    "name": "Bard - Core",
+    "hint": "What does it really mean to be a Bard? Look past the name. It has to do with everyday deeds or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - An Ally or Subject below 30% health survives a Fight you Win while your song plays: Heal someone else (an ally, villager or animal) with an ability - the healed one was below 30% health, within 60 s after you used holy song\nReversed - Sing Holy Song Alone at sunrise: Use Holy Song - with nobody (no player, ally or villager) within 32 blocks, at dawn",
+    "realization": "Now I understand what the name means. I am a Bard.",
+    "readings": [
+     {
+      "name": "Upright: An Ally or Subject below 30% health survives a Fight you Win while your song plays",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:heal_other",
+         "num_below:health:0.3",
+         "within:ability_holy_song_ability:1200"
+        ],
+        "base": 1.0,
+        "text": "An Ally or Subject below 30% health survives a Fight you Win while your song plays"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Sing Holy Song Alone at sunrise",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:holy_song",
+         "alone",
+         "dawn"
+        ],
+        "base": 1.0,
+        "text": "Sing Holy Song Alone at sunrise"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "sun_8_surface",
+    "tier": "surface",
+    "name": "Light Supplicant - Surface",
+    "hint": "Do what the name Light Supplicant says, plainly. It has to do with your powers.",
+    "rule": "Use a light ability at dawn or noon In sunlight\nHow: Use Holy Light or Sun Spells - at dawn, in direct sunlight  OR  Use Holy Light or Sun Spells - around noon, in direct sunlight",
+    "realization": "So that is what a Light Supplicant does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:holy_light|sun_spells",
+       "dawn",
+       "in_sunlight"
+      ],
+      "base": 1.0,
+      "text": "Use a light ability at dawn or noon In sunlight"
+     },
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:holy_light|sun_spells",
+       "noon",
+       "in_sunlight"
+      ],
+      "base": 1.0,
+      "text": "Use a light ability at dawn or noon In sunlight"
+     }
+    ]
+   },
+   {
+    "id": "sun_8_deeper",
+    "tier": "deeper",
+    "name": "Light Supplicant - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Light up a dark area at night with a Subject within 16 blocks\nHow: Use Holy Light - at night, with at least 1 villagers within 16 blocks",
+    "realization": "A Light Supplicant does not just do it. A Light Supplicant does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:holy_light",
+       "night",
+       "subjects_near:1:16"
+      ],
+      "base": 1.0,
+      "text": "Light up a dark area at night with a Subject within 16 blocks"
+     }
+    ]
+   },
+   {
+    "id": "sun_8_core",
+    "tier": "core",
+    "name": "Light Supplicant - Core",
+    "hint": "What does it really mean to be a Light Supplicant? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head) or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - A night-time Threatened Trouble resolves Success with your Credit: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, it was a threat at night\nReversed - Use a light ability at dawn 7 days in a row: Use Holy Light, Sun Spells or Fire Of Light - at dawn, on 7 days in a row (then every further day)",
+    "realization": "Now I understand what the name means. I am a Light Supplicant.",
+    "readings": [
+     {
+      "name": "Upright: A night-time Threatened Trouble resolves Success with your Credit",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "trouble_night"
+        ],
+        "base": 1.0,
+        "text": "A night-time Threatened Trouble resolves Success with your Credit"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Use a light ability at dawn 7 days in a row",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:holy_light|sun_spells|fire_of_light",
+         "dawn",
+         "streak:sun_dawn:7"
+        ],
+        "base": 1.0,
+        "text": "Use a light ability at dawn 7 days in a row"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "sun_7_surface",
+    "tier": "surface",
+    "name": "Solar High Priest - Surface",
+    "hint": "Do what the name Solar High Priest says, plainly. It has to do with your powers.",
+    "rule": "Damage undead or corrupted mobs with purification\nHow: Use Cleave Of Purification, Fire Of Light or Holy Water - the target is an undead or a corrupted creature",
+    "realization": "So that is what a Solar High Priest does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:cleave_of_purification|fire_of_light|holy_water",
+       "target:undead|corrupted"
+      ],
+      "base": 1.0,
+      "text": "Damage undead or corrupted mobs with purification"
+     }
+    ]
+   },
+   {
+    "id": "sun_7_deeper",
+    "tier": "deeper",
+    "name": "Solar High Priest - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Purify a cursed area or remove corruption from an Ally\nHow: Use Purification or Holy Water - the target is an ally (teammate, tamed or summoned creature)  OR  Use Purification - in a dangerous place (dangerous structure, the Abyss or Forsaken Land)",
+    "realization": "A Solar High Priest does not just do it. A Solar High Priest does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:purification|holy_water",
+       "target:ally"
+      ],
+      "base": 1.0,
+      "text": "Purify a cursed area or remove corruption from an Ally"
+     },
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:purification",
+       "in_dangerous"
+      ],
+      "base": 1.0,
+      "text": "Purify a cursed area or remove corruption from an Ally"
+     }
+    ]
+   },
+   {
+    "id": "sun_7_core",
+    "tier": "core",
+    "name": "Solar High Priest - Core",
+    "hint": "What does it really mean to be a Solar High Priest? Look past the name. It has to do with how you kill or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Land the killing purification on an undead or corrupted boss: Kill a boss - with an ability, the target is corrupted\nReversed - Purify 5+ undead with a cast that leaves you below 25% spirituality: Use Purification, Fire Of Light or Cleave - with spirituality below 25%",
+    "realization": "Now I understand what the name means. I am a Solar High Priest.",
+    "readings": [
+     {
+      "name": "Upright: Land the killing purification on an undead or corrupted boss",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "tag:ability",
+         "target:boss",
+         "target_corrupted"
+        ],
+        "base": 1.0,
+        "text": "Land the killing purification on an undead or corrupted boss"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Purify 5+ undead with a cast that leaves you below 25% spirituality",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:purification|fire_of_light|cleave",
+         "spirituality_below:0.25",
+         "num_at_least:affected:0"
+        ],
+        "base": 1.0,
+        "text": "Purify 5+ undead with a cast that leaves you below 25% spirituality"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "sun_6_surface",
+    "tier": "surface",
+    "name": "Notary - Surface",
+    "hint": "Do what the name Notary says, plainly. It has to do with your powers.",
+    "rule": "Create a contract or seal\nHow: Use Notarization, Holy Oath or Notary",
+    "realization": "So that is what a Notary does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:notarization|holy_oath|notary"
+      ],
+      "base": 1.0,
+      "text": "Create a contract or seal"
+     }
+    ]
+   },
+   {
+    "id": "sun_6_deeper",
+    "tier": "deeper",
+    "name": "Notary - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "A Subject or Beyonder NPC agrees to a notarised contract\nHow: Swear a vow (/acting vow <rule> [days]) - notarised (use Notarization right before swearing)",
+    "realization": "A Notary does not just do it. A Notary does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:vow_sworn",
+       "tag:notarised"
+      ],
+      "base": 1.0,
+      "text": "A Subject or Beyonder NPC agrees to a notarised contract"
+     }
+    ]
+   },
+   {
+    "id": "sun_6_core",
+    "tier": "core",
+    "name": "Notary - Core",
+    "hint": "What does it really mean to be a Notary? Look past the name. It has to do with vows (/acting vow).",
+    "rule": "Either reading counts until you realize it.\nUpright - Punish the side that broke a notarised contract, even an Ally: Break a vow you swore - notarised (use Notarization right before swearing)\nReversed - Notarise a vow on yourself and keep it for 3 days: Keep a vow (/acting vow <rule> [days]) through another day - notarised (use Notarization right before swearing), at least 3 days",
+    "realization": "Now I understand what the name means. I am a Notary.",
+    "readings": [
+     {
+      "name": "Upright: Punish the side that broke a notarised contract, even an Ally",
+      "deeds": [
+       {
+        "trigger": "vow_broken",
+        "when": [
+         "tag:notarised"
+        ],
+        "base": 1.0,
+        "text": "Punish the side that broke a notarised contract, even an Ally"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Notarise a vow on yourself and keep it for 3 days",
+      "deeds": [
+       {
+        "trigger": "vow_kept",
+        "when": [
+         "tag:notarised",
+         "num_at_least:days:3"
+        ],
+        "base": 1.0,
+        "text": "Notarise a vow on yourself and keep it for 3 days"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "sun_5_surface",
+    "tier": "surface",
+    "name": "Priest of Light - Surface",
+    "hint": "Do what the name Priest of Light says, plainly. It has to do with your powers.",
+    "rule": "Use a light zone or buff\nHow: Use Light Of Holiness, Purification Halo or Sun Halo",
+    "realization": "So that is what a Priest of Light does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:light_of_holiness|purification_halo|sun_halo"
+      ],
+      "base": 1.0,
+      "text": "Use a light zone or buff"
+     }
+    ]
+   },
+   {
+    "id": "sun_5_deeper",
+    "tier": "deeper",
+    "name": "Priest of Light - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "3+ Allies or Subjects stand in your light zone during a Fight\nHow: Win a fight - with an ally within 16 blocks, using halo or light of holiness in the fight",
+    "realization": "A Priest of Light does not just do it. A Priest of Light does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_allies_near",
+       "fight_used:halo|light_of_holiness"
+      ],
+      "base": 1.0,
+      "text": "3+ Allies or Subjects stand in your light zone during a Fight"
+     }
+    ]
+   },
+   {
+    "id": "sun_5_core",
+    "tier": "core",
+    "name": "Priest of Light - Core",
+    "hint": "What does it really mean to be a Priest of Light? Look past the name. It has to do with everyday deeds or how you win fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Lead 2+ Allies or Subjects through a dangerous structure with none dying: Enter or walk through a place - by entering a structure, in a dangerous place (dangerous structure, the Abyss or Forsaken Land), with 2 allies within 16 blocks\nReversed - Win a Fight against a Stronger foe Alone In sunlight: Win a fight - against someone stronger than you, with nobody (no player, ally or villager) within 32 blocks, fighting in sunlight the whole time",
+    "realization": "Now I understand what the name means. I am a Priest of Light.",
+    "readings": [
+     {
+      "name": "Upright: Lead 2+ Allies or Subjects through a dangerous structure with none dying",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:visit",
+         "tag:entered_structure",
+         "in_dangerous",
+         "allies_near:2"
+        ],
+        "base": 1.0,
+        "text": "Lead 2+ Allies or Subjects through a dangerous structure with none dying"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Win a Fight against a Stronger foe Alone In sunlight",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_stronger",
+         "alone",
+         "fight_in_sunlight"
+        ],
+        "base": 1.0,
+        "text": "Win a Fight against a Stronger foe Alone In sunlight"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "sun_4_surface",
+    "tier": "surface",
+    "name": "Unshadowed - Surface",
+    "hint": "Do what the name Unshadowed says, plainly. It has to do with where and how you spend your time.",
+    "rule": "Stand In sunlight for 5 minutes\nHow: Stand in direct sunlight for 5 min",
+    "realization": "So that is what a Unshadowed does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:in_sunlight:6000"
+      ],
+      "base": 1.0,
+      "text": "Stand In sunlight for 5 minutes"
+     }
+    ]
+   },
+   {
+    "id": "sun_4_deeper",
+    "tier": "deeper",
+    "name": "Unshadowed - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight In sunlight with no blocks within 3 above you\nHow: Win a fight - fighting in sunlight the whole time, under open sky",
+    "realization": "A Unshadowed does not just do it. A Unshadowed does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_in_sunlight",
+       "open_sky:3"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight In sunlight with no blocks within 3 above you"
+     }
+    ]
+   },
+   {
+    "id": "sun_4_core",
+    "tier": "core",
+    "name": "Unshadowed - Core",
+    "hint": "What does it really mean to be a Unshadowed? Look past the name. It has to do with how you kill or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - Defeat a Darkness, Hanged Man or concealment Beyonder (NPC or [MP]): Kill something - the target is a Darkness, Hanged Man or Demoness Beyonder\nReversed - Spend an in-game day using no light ability: Get through a whole in-game day - having no light abilities used today, having at least 5 min of time spent untransformed today",
+    "realization": "Now I understand what the name means. I am a Unshadowed.",
+    "readings": [
+     {
+      "name": "Upright: Defeat a Darkness, Hanged Man or concealment Beyonder (NPC or [MP])",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target_pathway:darkness|hanged_man|demoness"
+        ],
+        "base": 1.0,
+        "text": "Defeat a Darkness, Hanged Man or concealment Beyonder (NPC or [MP])"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Spend an in-game day using no light ability",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_below:cat_light:1",
+         "day_num_at_least:human:6000"
+        ],
+        "base": 1.0,
+        "text": "Spend an in-game day using no light ability"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "sun_3_surface",
+    "tier": "surface",
+    "name": "Justice Mentor - Surface",
+    "hint": "Do what the name Justice Mentor says, plainly. It has to do with your powers.",
+    "rule": "Use a protection ability on a Subject\nHow: Use Wall Of Light, Justice Halo or Holy Equipment - the target is a villager, friendly NPC or player or an ally (teammate, tamed or summoned creature)",
+    "realization": "So that is what a Justice Mentor does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:wall_of_light|justice_halo|holy_equipment",
+       "target:subject|ally"
+      ],
+      "base": 1.0,
+      "text": "Use a protection ability on a Subject"
+     }
+    ]
+   },
+   {
+    "id": "sun_3_deeper",
+    "tier": "deeper",
+    "name": "Justice Mentor - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Kill a mob attacking a Subject before it lands a second hit\nHow: Kill something - the target was attacking a villager or ally",
+    "realization": "A Justice Mentor does not just do it. A Justice Mentor does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target_attacking_subject"
+      ],
+      "base": 1.0,
+      "text": "Kill a mob attacking a Subject before it lands a second hit"
+     }
+    ]
+   },
+   {
+    "id": "sun_3_core",
+    "tier": "core",
+    "name": "Justice Mentor - Core",
+    "hint": "What does it really mean to be a Justice Mentor? Look past the name. It has to do with how you kill or walking away from fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - An Ally you buffed this Fight kills a hostile Beyonder NPC, raid captain or [MP] attacker: Kill a hostile Beyonder NPC or a raid captain - through something you summoned or that you created or control\nReversed - Let a fleeing hostile Beyonder NPC go, dealing no damage for 30 s: Escape a fight (they give up on you) without dealing any damage - against a hostile Beyonder NPC",
+    "realization": "Now I understand what the name means. I am a Justice Mentor.",
+    "readings": [
+     {
+      "name": "Upright: An Ally you buffed this Fight kills a hostile Beyonder NPC, raid captain or [MP] attacker",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "tag:by_summon|owned",
+         "target:hostile_npc|raid_captain"
+        ],
+        "base": 1.0,
+        "text": "An Ally you buffed this Fight kills a hostile Beyonder NPC, raid captain or [MP] attacker"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Let a fleeing hostile Beyonder NPC go, dealing no damage for 30 s",
+      "deeds": [
+       {
+        "trigger": "escape",
+        "when": [
+         "fight_target:hostile_npc",
+         "fight_no_damage_dealt"
+        ],
+        "base": 1.0,
+        "text": "Let a fleeing hostile Beyonder NPC go, dealing no damage for 30 s"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "sun_2_surface",
+    "tier": "surface",
+    "name": "Lightseeker - Surface",
+    "hint": "Do what the name Lightseeker says, plainly. It has to do with your powers.",
+    "rule": "Reveal a hidden or invisible target\nHow: Use Holy Eye, Unshadowed or Evil Detection - the target is a monster or a Beyonder",
+    "realization": "So that is what a Lightseeker does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:holy_eye|unshadowed|evil_detection",
+       "target:monster|beyonder"
+      ],
+      "base": 1.0,
+      "text": "Reveal a hidden or invisible target"
+     }
+    ]
+   },
+   {
+    "id": "sun_2_deeper",
+    "tier": "deeper",
+    "name": "Lightseeker - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "An Ally hits an enemy you revealed\nHow: Win a fight - with an ally within 16 blocks, within 60 s after you used holy eye",
+    "realization": "A Lightseeker does not just do it. A Lightseeker does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_allies_near",
+       "within:ability_holy_eye_ability:1200"
+      ],
+      "base": 1.0,
+      "text": "An Ally hits an enemy you revealed"
+     }
+    ]
+   },
+   {
+    "id": "sun_2_core",
+    "tier": "core",
+    "name": "Lightseeker - Core",
+    "hint": "What does it really mean to be a Lightseeker? Look past the name. It has to do with where and how you spend your time or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Keep a light ability active for 5 minutes in the deep dark or Forsaken Land: Stay in a bright spot (light 10+) inside an ancient city for 5 min\nReversed - Reach an ancient city's centre without placing any light: Enter or walk through a place - inside a structure like ancient city, not carrying torch or lantern",
+    "realization": "Now I understand what the name means. I am a Lightseeker.",
+    "readings": [
+     {
+      "name": "Upright: Keep a light ability active for 5 minutes in the deep dark or Forsaken Land",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:light_in_dark_place:6000"
+        ],
+        "base": 1.0,
+        "text": "Keep a light ability active for 5 minutes in the deep dark or Forsaken Land"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Reach an ancient city's centre without placing any light",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:visit",
+         "in_structure:ancient_city",
+         "!has_item:torch|lantern"
+        ],
+        "base": 1.0,
+        "text": "Reach an ancient city's centre without placing any light"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "sun_1_surface",
+    "tier": "surface",
+    "name": "White Angel - Surface",
+    "hint": "Do what the name White Angel says, plainly. It has to do with your powers.",
+    "rule": "Radiate solar power over an area\nHow: Use Pure White Light, Sun or Divine Kingdom",
+    "realization": "So that is what a White Angel does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:pure_white_light|sun_ability|divine_kingdom"
+      ],
+      "base": 1.0,
+      "text": "Radiate solar power over an area"
+     }
+    ]
+   },
+   {
+    "id": "sun_1_deeper",
+    "tier": "deeper",
+    "name": "White Angel - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Shield a Settlement through a night with no Subject dying\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, it was a threat at night, you get the credit",
+    "realization": "A White Angel does not just do it. A White Angel does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "trouble_night",
+       "credit"
+      ],
+      "base": 1.0,
+      "text": "Shield a Settlement through a night with no Subject dying"
+     }
+    ]
+   },
+   {
+    "id": "sun_1_hold",
+    "tier": "hold",
+    "name": "White Angel - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a White Angel from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "let a night pass without any light ability\nHow: Get through a whole in-game day - having no light abilities used today",
+    "realization": "I hold the White Angel. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:cat_light:1"
+      ],
+      "base": 1.0,
+      "text": "let a night pass without any light ability"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "sun_0_surface",
+    "tier": "surface",
+    "name": "Sun - Surface",
+    "hint": "Do what the name Sun says, plainly. It has to do with where and how you spend your time.",
+    "rule": "Stand In sunlight\nHow: Stand in direct sunlight for 60 s",
+    "realization": "So that is what a Sun does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:in_sunlight:1200"
+      ],
+      "base": 1.0,
+      "text": "Stand In sunlight"
+     }
+    ]
+   },
+   {
+    "id": "sun_0_deeper",
+    "tier": "deeper",
+    "name": "Sun - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you live a whole day.",
+    "rule": "Heal or buff 5+ Allies or Subjects in one day\nHow: Get through a whole in-game day - having at least 5 different creatures healed today",
+    "realization": "A Sun does not just do it. A Sun does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_at_least:healed:5"
+      ],
+      "base": 1.0,
+      "text": "Heal or buff 5+ Allies or Subjects in one day"
+     }
+    ]
+   },
+   {
+    "id": "sun_0_hold",
+    "tier": "hold",
+    "name": "Sun - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Sun from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "stay out of sky light for an hour of daytime\nHow: Get through a whole in-game day - having at least 50 s of daytime spent out of the sky's light today",
+    "realization": "I hold the Sun. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_at_least:out_of_skylight:1000"
+      ],
+      "base": 1.0,
+      "text": "stay out of sky light for an hour of daytime"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "state",
+   "when": [
+    "held:shade_company:2400"
+   ],
+   "base": 1.0,
+   "text": "stand in shade next to an Ally for 2 minutes during the day."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "It's so dark in here. Why is it always so dark?",
+   "Praise the sun. Praise it.",
+   "Shadows are only places the light hasn't reached yet.",
+   "I could make it brighter. Just a little.",
+   "They need warmth. I can give warmth."
+  ],
+  "effect": "dark_drain"
+ }
+}

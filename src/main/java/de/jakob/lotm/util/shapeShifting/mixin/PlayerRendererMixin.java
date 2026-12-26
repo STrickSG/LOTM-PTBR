@@ -5,6 +5,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.ShapeShiftComponent;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.rendering.DiscernmentRenderer;
+import de.jakob.lotm.rendering.error.ErrorClientState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -61,6 +62,23 @@ public abstract class PlayerRendererMixin extends LivingEntityRenderer<AbstractC
     private void renderTransformed(AbstractClientPlayer player, float yaw, float tickDelta,
                                    PoseStack matrices, MultiBufferSource vertexConsumers,
                                    int light, CallbackInfo ci) {
+        ErrorClientState.FakeOutfit outfit = ErrorClientState.fakeOutfit(player.getUUID(), player.level().getGameTime());
+        if (outfit != null && outfit.skin() == null && outfit.entityType() != null && !outfit.entityType().isEmpty()) {
+            ci.cancel();
+            updateCachedEntity(player, outfit.entityType());
+
+            if (cachedRenderEntity != null) {
+                updateEntityState(player, cachedRenderEntity);
+                EntityRenderer<?> outfitRenderer = Minecraft.getInstance()
+                        .getEntityRenderDispatcher().getRenderer(cachedRenderEntity);
+
+                ((EntityRenderer<Entity>) outfitRenderer).render(
+                        cachedRenderEntity, yaw, tickDelta,
+                        matrices, vertexConsumers, light);
+            }
+            return;
+        }
+
         ShapeShiftComponent data = player.getData(ModAttachments.SHAPE_SHIFT);
         String shapeKey = data.getShape();
 

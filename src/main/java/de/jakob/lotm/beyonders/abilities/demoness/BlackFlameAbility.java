@@ -47,13 +47,14 @@ public class BlackFlameAbility extends SelectableAbility {
         optimalDistance = 10.0f;
         postsUsedAbilityEventManually = true;
 
+        canBeImitated = false;
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 2, 3, 3, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(2500f, 1000f, 750f, 360f, 280f, 200f, 150f, 100f, 40f, 40f));
+        dynamicSpirituality = new LinkedList<>(List.of(2500f, 1000f, 670f, 330f, 260f, 130f, 80f, 52f, 13f, 12f));
 
-        baseDamage = 1.4f;
+        baseDamage = 2.9f;
     }
 
     @Override

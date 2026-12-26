@@ -1,0 +1,20 @@
+{
+  "type": "evil_sect",
+  "pathways": [
+    "abyss"
+  ],
+  "structures": [],
+  "enemies": [
+    "#orthodox_church"
+  ],
+  "allies": [
+    "demoness_sect"
+  ],
+  "head_trial": {
+    "target": "eternal_blazing_sun_church",
+    "pathway": "sun",
+    "strongest": 3,
+    "weakest": 4,
+    "count": 2
+  }
+}

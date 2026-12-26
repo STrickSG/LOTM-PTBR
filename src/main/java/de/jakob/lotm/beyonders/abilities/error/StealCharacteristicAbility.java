@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.error;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.IntentDistortion;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.beyonders.abilities.error.handler.ErrorUtil;
@@ -9,6 +10,7 @@ import de.jakob.lotm.beyonders.abilities.error.handler.FateHandler;
 import de.jakob.lotm.beyonders.abilities.error.handler.LoopholeHandler;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
+import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.events.ProhibitionHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -34,6 +36,7 @@ public class StealCharacteristicAbility extends SelectableAbility {
 
     public StealCharacteristicAbility(String id) {
         super(id, 20);
+        canBeImitated = false;
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(10, 15, 20));
 
@@ -127,26 +130,46 @@ public class StealCharacteristicAbility extends SelectableAbility {
             return;
         }
 
-        ItemStack characteristic = extractCharacteristic(target, targetSeq);
+        boolean wrong = IntentDistortion.distorts(target, thief);
+        String pathway = pathwayAtSequence(target, targetSeq);
+        if (wrong) {
+            String other = IntentDistortion.wrongPathway(target, random);
+            if (other != null) pathway = other;
+        }
+
+        ItemStack characteristic = extractCharacteristic(target, targetSeq, pathway);
         if (characteristic.isEmpty()) {
             message(thief, "ability.lotmcraft.steal_characteristic.failed");
             return;
         }
 
+        if (wrong) IntentDistortion.feedback(target, thief);
         ErrorUtil.giveOrDrop(thief, characteristic);
         level.playSound(null, target.blockPosition(), SoundEvents.SOUL_ESCAPE.value(), SoundSource.PLAYERS, 1.5f, 0.4f);
         message(thief, "ability.lotmcraft.steal_characteristic.success", target.getName());
         if (target instanceof ServerPlayer victim) {
-            victim.displayClientMessage(Component.translatable("ability.lotmcraft.steal_characteristic.victim").withColor(ErrorUtil.FATE_COLOR), false);
+            AbilityUtil.sendActionBar(victim, Component.translatable("ability.lotmcraft.steal_characteristic.victim").withColor(ErrorUtil.FATE_COLOR));
         }
     }
 
     public static ItemStack extractCharacteristic(LivingEntity entity, int sequence) {
+        return extractCharacteristic(entity, sequence, pathwayAtSequence(entity, sequence));
+    }
+
+    /** quem trocou de caminho tem, em cada Sequência, a característica do caminho que tinha nela */
+    public static String pathwayAtSequence(LivingEntity entity, int sequence) {
         String pathway = BeyonderData.getPathway(entity);
-        // quem trocou de caminho tem, em cada Sequência, a característica do caminho que tinha nela
         String[] history = BeyonderData.getPathwayHistory(entity);
         if (history != null && sequence >= 0 && sequence < history.length && history[sequence] != null && !history[sequence].isEmpty())
             pathway = history[sequence];
+        return pathway;
+    }
+
+    public static ItemStack extractCharacteristic(LivingEntity entity, int sequence, String pathway) {
+        CompoundTag data = entity.getPersistentData();
+        if (data.contains("VoidSummoned") || data.contains("PuppetSummoned")) return ItemStack.EMPTY;
+
+        String realPathway = BeyonderData.getPathway(entity);
         BeyonderCharacteristicItem item = BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(pathway, sequence);
         if (item == null) return ItemStack.EMPTY;
 
@@ -162,9 +185,12 @@ public class StealCharacteristicAbility extends SelectableAbility {
                 // A regression must never be refused by the sequence limits, or the map and the player drift apart
                 BeyonderData.setBeyonder(player, regressed.pathway(), regressed.sequence(), true, false, true, false);
             } else if (currentSeq >= 9) {
-                BeyonderData.clearBeyonderData(entity);
+                if (entity instanceof BeyonderNPCEntity npc) npc.clearPathway();
+                else BeyonderData.clearBeyonderData(entity);
+            } else if (entity instanceof BeyonderNPCEntity npc) {
+                npc.setPathwayAndSequence(realPathway, currentSeq + 1);
             } else {
-                BeyonderData.setBeyonder(entity, pathway, currentSeq + 1);
+                BeyonderData.setBeyonder(entity, realPathway, currentSeq + 1);
             }
         } else {
             return ItemStack.EMPTY;

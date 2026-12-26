@@ -45,7 +45,13 @@ public class DisabledAbilitiesComponent implements INBTSerializable<CompoundTag>
      * ticking scheduler on a dedicated server, so it stayed sealed forever (and survived death).
      */
     public void disableAbilityUsageForTime(String cause, int ticks, LivingEntity entity) {
-        timedAllDisabled.computeIfAbsent(cause, k -> new ArrayList<>()).add(System.currentTimeMillis() + ticks * 50L);
+        long until = System.currentTimeMillis() + ticks * 50L;
+        List<Long> untils = timedAllDisabled.computeIfAbsent(cause, k -> new ArrayList<>());
+        long current = 0;
+        for (long value : untils) current = Math.max(current, value);
+        if (current >= until - Math.min(ticks * 25L, 1000L)) return;
+        untils.clear();
+        untils.add(Math.max(current, until));
 
         if(entity instanceof ServerPlayer player) {
             PacketHandler.sendToPlayer(player, new DisableAbilityUsageForTimePacket(entity.getId(), cause, ticks));

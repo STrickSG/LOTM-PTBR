@@ -42,15 +42,15 @@ public class EarthAuthorityAbility extends SelectableAbility {
         super(id, 20);
         optimalDistance = 40;
         canBeCopied = false;
-        canBeReplicated = false;
         canBeShared = false;
         cannotBeStolen = true;
         canBeUsedInArtifact = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(20));
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(9000f));
+        dynamicSpirituality = new LinkedList<>(List.of(4000f));
 
         baseDamage = 14;
     }
@@ -62,7 +62,7 @@ public class EarthAuthorityAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 9000;
+        return 4000;
     }
 
     @Override

@@ -4,6 +4,7 @@ import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.util.helper.FxHandler;
 
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.damage.Destruction;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.entity.custom.FireRavenEntity;
 import de.jakob.lotm.entity.custom.projectiles.FlamingSpearProjectileEntity;
@@ -37,9 +38,9 @@ public class PyrokinesisAbility extends SelectableAbility {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 1, 2, 2, 3, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(2400f, 800f, 600f, 400f, 350f, 250f, 225f, 190f));
+        dynamicSpirituality = new LinkedList<>(List.of(2400f, 800f, 600f, 400f, 310f, 150f, 96f, 62f));
 
-        baseDamage = 10f;
+        baseDamage = 23f;
     }
 
     @Override
@@ -95,7 +96,7 @@ public class PyrokinesisAbility extends SelectableAbility {
         level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 1.0f, 1.0f);
         boolean ride = player.isShiftKeyDown() && BeyonderData.getSequence(entity) <= 5;
         if(player.isPassenger()) ride = false;
-        FlamingSpearProjectileEntity spear = new FlamingSpearProjectileEntity(level, entity, baseDamage * 1.25f, BeyonderData.isGriefingEnabled(entity), 2.0f, ride);
+        FlamingSpearProjectileEntity spear = new FlamingSpearProjectileEntity(level, entity, baseDamage * 0.6f, BeyonderData.isGriefingEnabled(entity), 2.0f, ride);
         spear.setPos(startPos.x, startPos.y, startPos.z); // Set initial position
         spear.setVariant(PriestFlameVariants.byId(BeyonderData.getSequence(entity)));
         spear.shoot(direction.x, direction.y, direction.z, 3, 0);
@@ -112,12 +113,12 @@ public class PyrokinesisAbility extends SelectableAbility {
             return;
 
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
-        float damage = baseDamage/2;
+        float damage = baseDamage * 0.75f / Math.clamp(8 - entitySeq, 1, 3);
 
         level.playSound(null, entity.blockPosition(), SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 1.0f, 0.6f);
         level.playSound(null, entity.blockPosition(), SoundEvents.PHANTOM_FLAP, entity.getSoundSource(), 1.5f, 0.8f);
 
-        for(int i = 0; i < 7 - entitySeq; i++) {
+        for(int i = 0; i < 8 - entitySeq; i++) {
             Vec3 startPos = VectorUtil.getRelativePosition(entity.getEyePosition().add(entity.getLookAngle().normalize()), entity.getLookAngle().normalize(), random.nextDouble(.5, 11f), random.nextDouble(-10.5, 10.5), random.nextDouble(.1, 9));
 
             LivingEntity target = AbilityUtil.getTargetEntity(entity, baseDistance, 1.4f);
@@ -164,7 +165,7 @@ public class PyrokinesisAbility extends SelectableAbility {
         java.util.UUID wallFx = FxHandler.playCancellable((ServerLevel) level, "flame_wall_" + variant, targetPos, 1.0, wallRotation);
         level.playSound(null, targetPos.x, targetPos.y, targetPos.z, SoundEvents.FIRECHARGE_USE, entity.getSoundSource(), 2.0f, 0.5f);
 
-        float damage = baseDamage/6;
+        float damage = baseDamage * 0.6f / 8;
 
         ServerScheduler.scheduleForDuration(0, 1, 20 * 20, () -> {
             if(random.nextInt(10) == 0)
@@ -174,7 +175,7 @@ public class PyrokinesisAbility extends SelectableAbility {
                 for(int j = -7; j < 8; j++) {
                     Vec3 pos = targetPos.add(perpendicular.scale(j)).add(0, i, 0);
 
-                    AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 1f, ModDamageTypes.FIRE ,damage, pos, true, false);
+                    Destruction.run(() -> AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 1f, ModDamageTypes.FIRE ,damage, pos, true, false));
 
                     for(LivingEntity target : AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, pos, 1f)) {
                         Vec3 knockback = target.position().subtract(pos).normalize().add(0, .2, 0).scale(0.8f);
@@ -210,7 +211,7 @@ public class PyrokinesisAbility extends SelectableAbility {
 
         Vec3 targetPos = AbilityUtil.getTargetLocation(entity, 80, 1.5f);
         boolean griefing = BeyonderData.isGriefingEnabled(entity);
-        float damage = baseDamage * 5;
+        float damage = baseDamage * (seq <= 0 ? 0.4f : (seq == 1 ? 0.29f : 0.23f));
         float[] rgb = meteorColor(PriestFlameVariants.byId(seq));
         serverLevel.playSound(null, entity.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), net.minecraft.sounds.SoundSource.BLOCKS, 3f, 0.6f);
 
@@ -253,11 +254,11 @@ public class PyrokinesisAbility extends SelectableAbility {
 
         level.playSound(null, startPos.x, startPos.y, startPos.z, SoundEvents.BLAZE_SHOOT, entity.getSoundSource(), 1.0f, 1.0f);
 
-        float damage = baseDamage;
+        float damage = baseDamage * 0.6f;
 
         ServerScheduler.scheduleDelayed(18, () -> {
-            AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 5.5, ModDamageTypes.FIRE, damage / 2, entity.position().add(0, .2, 0), true, false);
-            AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 5.5, ModDamageTypes.SOUL_FIRE, damage / 2, entity.position().add(0, .2, 0), true, false);
+            Destruction.run(() -> AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 5.5, ModDamageTypes.FIRE, damage / 2, entity.position().add(0, .2, 0), true, false));
+            Destruction.run(() -> AbilityUtil.damageNearbyEntities((ServerLevel) level, entity, 5.5, ModDamageTypes.SOUL_FIRE, damage / 2, entity.position().add(0, .2, 0), true, false));
         });
 
         String path = switch(PriestFlameVariants.byId(BeyonderData.getSequence(entity))) {

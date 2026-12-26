@@ -228,9 +228,13 @@ public final class GuideGraphics {
     }
 
     public void entity(LivingEntity e, int x, int y, int w, int h, float yaw) {
+        entity(e, x, y, w, h, yaw, 1f);
+    }
+
+    public void entity(LivingEntity e, int x, int y, int w, int h, float yaw, float fit) {
         float bbH = Math.max(0.3f, e.getBbHeight());
         float bbW = Math.max(0.3f, e.getBbWidth());
-        float scale = Math.min(h / bbH, w / (bbW * 1.4f)) * 0.9f;
+        float scale = Math.min(h / bbH, w / (bbW * 1.4f)) * 0.9f * fit;
 
         e.tickCount = (int) (time * 20);
         e.setYBodyRot(180f + yaw);

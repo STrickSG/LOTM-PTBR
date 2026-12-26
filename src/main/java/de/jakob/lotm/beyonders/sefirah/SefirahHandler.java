@@ -31,6 +31,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.UUID;
 
 public class SefirahHandler {
@@ -47,7 +48,7 @@ public class SefirahHandler {
     }
 
     public static boolean pathwayMatchesSefirot(String pathway, String sefirot) {
-        return pathway != null && Arrays.asList(getPathwaysForSefirot(sefirot)).contains(pathway.toLowerCase());
+        return pathway != null && Arrays.asList(getPathwaysForSefirot(sefirot)).contains(pathway.toLowerCase(Locale.ROOT));
     }
 
     public static boolean canOwnSefirot(ServerPlayer player, String sefirot) {
@@ -407,7 +408,7 @@ public class SefirahHandler {
             PacketHandler.sendToServer(new RequestSefirotSyncPacket());
         }
         String sefirot = player instanceof ServerPlayer ? getClaimedSefirot((ServerPlayer) player) : clientSefirotPlayers.get(player.getUUID());
-        if(sefirot == null || sefirot.isEmpty() || !Arrays.asList(implementedSefirah).contains(sefirot.toLowerCase())) {
+        if(sefirot == null || sefirot.isEmpty() || !Arrays.asList(implementedSefirah).contains(sefirot.toLowerCase(Locale.ROOT))) {
             return 0;
         }
 

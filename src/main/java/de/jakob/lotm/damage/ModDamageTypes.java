@@ -1,6 +1,7 @@
 package de.jakob.lotm.damage;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.combat.Reflection;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -68,6 +69,7 @@ public class ModDamageTypes {
     public static final ResourceKey<DamageType> FIRE = key("fire");
     public static final ResourceKey<DamageType> IMPACT = key("impact");
     public static final ResourceKey<DamageType> SPACE_DESTRUCTION = key("space_destruction");
+    public static final ResourceKey<DamageType> DESTRUCTION = key("destruction");
 
     public static final ResourceKey<DamageType> PLAGUE = key("plague");
 
@@ -132,7 +134,7 @@ public class ModDamageTypes {
         if(attacker == null)
             return source(level, key);
 
-        return new DamageSource(holder(level, key), attacker);
+        return new DamageSource(holder(level, key), Reflection.resolveAttacker(attacker));
     }
 
     public static boolean isModDamage(DamageSource source){

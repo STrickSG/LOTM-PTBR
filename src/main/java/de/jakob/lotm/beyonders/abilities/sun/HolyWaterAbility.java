@@ -51,7 +51,7 @@ public class HolyWaterAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 80;
+        return 69;
     }
 
     @Override
@@ -85,7 +85,7 @@ public class HolyWaterAbility extends SelectableAbility {
         int sunColor = getColorForPathway("sun");
         holy.set(DataComponents.CUSTOM_NAME, Component.translatable("lotmcraft.holy_water_ability.item").withColor(sunColor));
         holy.set(DataComponents.POTION_CONTENTS, new PotionContents(Optional.of(Potions.AWKWARD), Optional.of(sunColor),
-                List.of(new MobEffectInstance(ModEffects.PURIFICATION, 60, (int) baseDamage))));
+                List.of(new MobEffectInstance(ModEffects.PURIFICATION, 60, 1))));
         player.setItemInHand(hand, holy);
     }
 

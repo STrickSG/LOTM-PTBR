@@ -5,6 +5,7 @@ import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.beyonders.corruption.characteristic.CorruptedCharacteristics;
 import de.jakob.lotm.util.BeyonderData;
+import javax.annotation.Nullable;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -34,13 +35,36 @@ public final class CorruptionTransfer {
     }
     public static boolean steal(ServerPlayer caster, ServerPlayer target) {
         if (!roll(caster, STEAL)) return false;
-        CorruptionComponent component = CorruptionManager.get(target);
-        String pathway = highest(component);
-        if (pathway == null || component.getTier(pathway).level() > CorruptionHealing.maxLevel(caster) || !component.canLower(pathway)) return false;
-        CorruptionTier tier = component.getTier(pathway);
-        CorruptionManager.removePermanent(target, pathway);
-        merge(caster, pathway, tier);
+        String pathway = stealablePathway(caster, target);
+        if (pathway == null) return false;
+        int taken = lowerToFloor(target, pathway);
+        if (taken <= 0) return false;
+        merge(caster, pathway, CorruptionTier.fromLevel(taken));
         return true;
+    }
+    @Nullable
+    private static String lowerablePathway(ServerPlayer holder, int max) {
+        CorruptionComponent component = CorruptionManager.get(holder);
+        String best = null;
+        int bestLevel = 0;
+        for (Map.Entry<String, CorruptionTier> e : component.getPermanent().entrySet()) {
+            int level = e.getValue().level();
+            if (level <= max && component.canLower(e.getKey()) && level > bestLevel) {
+                bestLevel = level;
+                best = e.getKey();
+            }
+        }
+        return best;
+    }
+    private static int lowerToFloor(ServerPlayer holder, String pathway) {
+        int start = CorruptionManager.get(holder).getTier(pathway).level();
+        CorruptionComponent component;
+        CorruptionTier before;
+        do {
+            component = CorruptionManager.get(holder);
+            before = component.getTier(pathway);
+        } while (before.isAbove(component.lockedFloor(pathway)) && CorruptionManager.reduceTier(holder, pathway) != before);
+        return start - CorruptionManager.get(holder).getTier(pathway).level();
     }
     public static boolean steal(ServerPlayer caster, ItemStack stack) {
         if (!roll(caster, STEAL)) return false;
@@ -50,14 +74,21 @@ public final class CorruptionTransfer {
         merge(caster, corruption.pathway(), corruption.tier());
         return true;
     }
-    public static boolean gift(ServerPlayer caster, LivingEntity target) {
-        if (!roll(caster, GIFT)) return false;
-        CorruptionComponent component = CorruptionManager.get(caster);
-        String pathway = highest(component);
-        if (pathway == null || component.getTier(pathway).level() > CorruptionHealing.maxLevel(caster) || !component.canLower(pathway)) return false;
-        CorruptionTier tier = component.getTier(pathway);
-        CorruptionManager.removePermanent(caster, pathway);
-        merge(target, pathway, tier);
+    @Nullable
+    public static String giftablePathway(ServerPlayer caster) {
+        return lowerablePathway(caster, CorruptionHealing.maxLevel(caster));
+    }
+    @Nullable
+    public static String stealablePathway(ServerPlayer caster, ServerPlayer target) {
+        return lowerablePathway(target, CorruptionHealing.maxLevel(caster));
+    }
+    public static boolean gift(ServerPlayer caster, @Nullable LivingEntity target) {
+        if (target == null || !roll(caster, GIFT)) return false;
+        String pathway = giftablePathway(caster);
+        if (pathway == null) return false;
+        int given = lowerToFloor(caster, pathway);
+        if (given <= 0) return false;
+        merge(target, pathway, CorruptionTier.fromLevel(given));
         return true;
     }
 }

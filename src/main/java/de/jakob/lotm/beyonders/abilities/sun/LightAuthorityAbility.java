@@ -53,6 +53,7 @@ public class LightAuthorityAbility extends SelectableAbility {
         optimalDistance = 15.0f;
         canBeShared = false;
         canBeCopied = false;
+        canBeImitated = false;
         interactionRadius = BEAM_AREA_RADIUS;
         interactionCacheTicks = BEAM_DURATION;
 
@@ -66,7 +67,7 @@ public class LightAuthorityAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 9000;
+        return 5330;
     }
 
     @Override

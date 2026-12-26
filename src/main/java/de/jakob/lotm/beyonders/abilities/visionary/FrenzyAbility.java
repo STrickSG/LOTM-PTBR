@@ -34,9 +34,9 @@ public class FrenzyAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(1, 2, 3, 3, 4, 5, 5, 6, 10, 10));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(2500f, 1000f, 750f, 360f, 280f, 200f, 150f, 100f, 40f, 40f));
+        dynamicSpirituality = new LinkedList<>(List.of(1710f, 570f, 290f, 140f, 110f, 60f, 45f, 30f, 12f, 12f));
 
-        baseDamage = 5f;
+        baseDamage = 6.5f;
     }
 
     @Override
@@ -48,7 +48,8 @@ public class FrenzyAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 35;
+        return 22;
+
     }
 
     private final DustParticleOptions dust = new DustParticleOptions(

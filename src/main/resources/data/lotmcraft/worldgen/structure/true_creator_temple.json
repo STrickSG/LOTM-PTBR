@@ -1,0 +1,16 @@
+{
+  "type": "lotmcraft:tiled_template",
+  "biomes": "#lotmcraft:has_structure/true_creator_temple_biomes",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "spawn_overrides": {},
+  "template": "lotmcraft:contest/true_creator_temple",
+  "size": [
+    83,
+    44,
+    91
+  ],
+  "placement": "ground",
+  "ground_level": 8,
+  "max_terrain_height_difference": 20
+}

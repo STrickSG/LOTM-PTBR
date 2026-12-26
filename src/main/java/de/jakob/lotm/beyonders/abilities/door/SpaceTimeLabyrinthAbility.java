@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.abilities.door;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.tyrant.NavigationAbility;
 import de.jakob.lotm.entity.custom.ability_entities.door_pathway.MysticalDoorEntity;
 import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
@@ -30,6 +31,7 @@ public class SpaceTimeLabyrinthAbility extends Ability {
     public SpaceTimeLabyrinthAbility(String id) {
         super(id,20);
         optimalDistance = 10.0f;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(40000f, 20000f));
@@ -74,6 +76,7 @@ public class SpaceTimeLabyrinthAbility extends Ability {
             if(spawnPos == null) {
                 return;
             }
+            NavigationAbility.rememberReturn(target);
             target.teleportTo(labyrinthLevel, spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5, Set.of(), target.getYRot(), target.getXRot());
         }, (ServerLevel) level);
     }

@@ -6,9 +6,9 @@ import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -46,6 +46,14 @@ public class ExecutionAbility extends Ability {
         ServerLevel serverLevel = (ServerLevel) level;
         LivingEntity target = AbilityUtil.getTargetEntity(caster, (int) (20 * multiplier(caster)), 1.5f);
 
+        if (target == null) {
+            if (caster instanceof ServerPlayer player) {
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.execution.no_target")
+                        .withStyle(ChatFormatting.RED));
+            }
+            return;
+        }
+
         int targetSeq = BeyonderData.getSequence(target);
         int seq = BeyonderData.getSequence(caster);
 
@@ -62,15 +70,7 @@ public class ExecutionAbility extends Ability {
 
         if (random.nextDouble() < failChance) {
             if (caster instanceof ServerPlayer player) {
-                de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatable("ability.lotmcraft.execution.verdict_failed")
-                        .withStyle(ChatFormatting.RED));
-            }
-            return;
-        }
-
-        if (target == null) {
-            if (caster instanceof ServerPlayer player) {
-                de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatable("ability.lotmcraft.execution.no_target")
+                AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.execution.verdict_failed")
                         .withStyle(ChatFormatting.RED));
             }
             return;
@@ -96,18 +96,14 @@ public class ExecutionAbility extends Ability {
                     target.teleportTo(pos.x, pos.y, pos.z);
                 });
 
-        ServerScheduler.scheduleForDuration(0, 1, 40, () -> {
-            spawnGuillotineFrame(serverLevel, tx, ty, tz);
-        });
+        Vec3 towardsCaster = caster != null && caster != target ? caster.position().subtract(target.position()) : target.getLookAngle();
+        FxHandler.play(serverLevel, "execution_guillotine", target.position(), FxHandler.bodyScale(target), FxHandler.yawTowards(towardsCaster));
 
         AtomicDouble bladeY = new AtomicDouble(ty + 8.0);
-        AtomicDouble[] lastBladeY = { new AtomicDouble(ty + 8.0) };
 
         ServerScheduler.scheduleForDuration(0, 1, 40,
                 () -> {
                     double by = bladeY.get();
-                    spawnBlade(serverLevel, tx, by, tz);
-                    lastBladeY[0].set(by);
                     bladeY.addAndGet(-0.2);
 
                     if (by < ty + 6.0 && by > ty + 1.0) {
@@ -122,8 +118,6 @@ public class ExecutionAbility extends Ability {
                             SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.8f, 1.4f);
                     serverLevel.playSound(null, tx, ty, tz,
                             SoundEvents.WITHER_DEATH, SoundSource.PLAYERS, 0.5f, 1.6f);
-
-                    spawnImpactBurst(serverLevel, tx, ty, tz);
 
                     LawAbility.SOLACE_KILLED.add(target.getUUID());
                     if (target instanceof ServerPlayer) {
@@ -143,48 +137,6 @@ public class ExecutionAbility extends Ability {
                 },
                 serverLevel
         );
-    }
-
-    private static void spawnGuillotineFrame(ServerLevel level, double tx, double ty, double tz) {
-        for (double y = ty; y <= ty + 8.5; y += 0.35) {
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, tx - 1.0, y, tz, 1, 0, 0, 0, 0);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, tx + 1.0, y, tz, 1, 0, 0, 0, 0);
-        }
-
-        for (double x = tx - 1.0; x <= tx + 1.0; x += 0.25) {
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, x, ty + 8.5, tz, 1, 0, 0, 0, 0);
-        }
-
-        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, tx - 1.0, ty, tz, 1, 0.05, 0.05, 0.05, 0.01);
-        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, tx + 1.0, ty, tz, 1, 0.05, 0.05, 0.05, 0.01);
-        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, tx - 1.0, ty + 8.5, tz, 1, 0.05, 0.05, 0.05, 0.01);
-        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, tx + 1.0, ty + 8.5, tz, 1, 0.05, 0.05, 0.05, 0.01);
-    }
-
-    private static void spawnBlade(ServerLevel level, double tx, double bladeY, double tz) {
-        for (double x = tx - 1.0; x <= tx + 1.0; x += 0.1) {
-            level.sendParticles(ParticleTypes.SNOWFLAKE, x, bladeY, tz, 1, 0, 0, 0, 0.01);
-        }
-
-        for (double x = tx - 0.95; x <= tx + 0.95; x += 0.18) {
-            level.sendParticles(ParticleTypes.END_ROD, x, bladeY - 0.08, tz, 1, 0, 0, 0, 0);
-            level.sendParticles(ParticleTypes.END_ROD, x, bladeY + 0.08, tz, 1, 0, 0, 0, 0);
-        }
-
-        for (double x = tx - 0.8; x <= tx + 0.8; x += 0.25) {
-            level.sendParticles(ParticleTypes.ITEM_SNOWBALL, x, bladeY - 0.15, tz, 1, 0.02, 0.01, 0.02, 0.02);
-        }
-
-        level.sendParticles(ParticleTypes.SWEEP_ATTACK, tx, bladeY, tz, 1, 0.8, 0, 0.8, 0);
-    }
-
-    private static void spawnImpactBurst(ServerLevel level, double tx, double ty, double tz) {
-        level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, tx, ty + 1.0, tz, 80, 0.4, 0.6, 0.4, 0.4);
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, tx, ty + 0.5, tz, 30, 0.6, 0.3, 0.6, 0.05);
-        level.sendParticles(ParticleTypes.SOUL, tx, ty + 1.0, tz, 25, 0.5, 0.5, 0.5, 0.15);
-        level.sendParticles(ParticleTypes.FLASH, tx, ty + 1.0, tz, 1, 0, 0, 0, 0);
-        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, tx, ty + 0.5, tz, 3, 0.3, 0.1, 0.3, 0);
-        level.sendParticles(ParticleTypes.SNOWFLAKE, tx, ty + 1.5, tz, 40, 0.8, 0.5, 0.8, 0.2);
     }
 
     @Override

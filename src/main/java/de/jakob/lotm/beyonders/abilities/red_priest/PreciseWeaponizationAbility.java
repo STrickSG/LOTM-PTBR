@@ -41,7 +41,7 @@ public class PreciseWeaponizationAbility extends Ability {
         canBeCopied = false;
         canBeUsedInArtifact = false;
         hasOptimalDistance = false;
-        baseDamage = 20f;
+        baseDamage = 26.5f;
     }
 
     @Override
@@ -114,7 +114,8 @@ public class PreciseWeaponizationAbility extends Ability {
         player.swing(net.minecraft.world.InteractionHand.MAIN_HAND, true);
         setCooldown(player, STRIKE_COOLDOWN);
 
-        float damage = ability.baseDamage * (float) BeyonderData.getMultiplier(player) * Payload.weight(thrown) * 1.5f;
+        float damage = ability.baseDamage * ability.damageScale(player) * (float) BeyonderData.getMultiplier(player) * Payload.weight(thrown) * 1.5f;
+
         int flight = 30 + (int) (distance / 8);
         ServerScheduler.scheduleDelayed(flight, () -> strike(level, player, thrown, x, z, damage), level);
         AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.precise_weaponization.launched", x, z, flight / 20).withColor(0xFFd9ae5b));

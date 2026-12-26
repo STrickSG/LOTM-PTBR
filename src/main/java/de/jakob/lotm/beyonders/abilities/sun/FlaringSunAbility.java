@@ -42,7 +42,7 @@ public class FlaringSunAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(4, 5, 7, 10, 12));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(5000f, 2500f, 1500f, 800f, 780f));
+        dynamicSpirituality = new LinkedList<>(List.of(5000f, 1780f, 890f, 440f, 350f));
 
         baseDamage = 4f;
     }
@@ -54,7 +54,7 @@ public class FlaringSunAbility extends Ability {
 
     @Override
     protected float getSpiritualityCost() {
-        return 800;
+        return 350;
     }
 
     @Override
@@ -103,7 +103,7 @@ public class FlaringSunAbility extends Ability {
                     PacketHandler.sendToNearbyPlayers(new CancelPhotonBlockEffectPacket(effectId), (ServerLevel) level, startPos, 256);
                 }
 
-                scorch((ServerLevel) level, entity, targetPos, startPos);
+                withScaledDamage(entity, () -> scorch((ServerLevel) level, entity, targetPos, startPos));
             }
             else {
                 ParticleUtil.spawnSphereParticles((ServerLevel) level, ParticleTypes.SMOKE, startPos, 5.65f, 300);

@@ -1,6 +1,7 @@
 package de.jakob.lotm.util.mixin;
 
 import de.jakob.lotm.rendering.error.ErrorClientState;
+import de.jakob.lotm.rendering.hermit.HermitHighClient;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,7 +17,7 @@ public abstract class ErrorInvisibilityMixin {
     @Inject(method = "isInvisibleTo", at = @At("HEAD"), cancellable = true)
     private void lotmcraft$decryptionReveal(Player player, CallbackInfoReturnable<Boolean> cir) {
         Entity self = (Entity) (Object) this;
-        if (self.level().isClientSide && ErrorClientState.revealed.containsKey(self.getId())) {
+        if (self.level().isClientSide && (ErrorClientState.revealed.containsKey(self.getId()) || HermitHighClient.revealed(self))) {
             cir.setReturnValue(false);
         }
     }

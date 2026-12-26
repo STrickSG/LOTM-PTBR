@@ -30,7 +30,9 @@ public record SyncAbilityWheelAbilitiesPacket(ArrayList<String> abilities) imple
     public static void handle(SyncAbilityWheelAbilitiesPacket packet, IPayloadContext context) {
         context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
-            AbilityWheelHelper.setAbilities(player, packet.abilities);
+            if (packet.abilities.size() <= 24 && !packet.abilities.stream().anyMatch(id -> id.length() > 128)) {
+                AbilityWheelHelper.setAbilities(player, packet.abilities);
+            }
         });
     }
 }

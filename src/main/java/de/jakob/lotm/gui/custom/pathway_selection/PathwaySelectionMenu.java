@@ -4,8 +4,11 @@ import com.mojang.logging.LogUtils;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.attachments.NewPlayerComponent;
 import de.jakob.lotm.util.PlayableMythicalCreatures;
+import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItem;
 import de.jakob.lotm.beyonders.potions.BeyonderCharacteristicItemHandler;
+import de.jakob.lotm.beyonders.potions.PotionRecipeItem;
 import de.jakob.lotm.beyonders.potions.PotionRecipeItemHandler;
+import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.gui.ModMenuTypes;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.network.FriendlyByteBuf;
@@ -112,13 +115,26 @@ public class PathwaySelectionMenu extends AbstractContainerMenu {
     }
 
     public static void giveStarterItems(ServerPlayer player, String pathwayId) {
-        Item characteristic = BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(pathwayId, 9);
-        Item recipe = PotionRecipeItemHandler.selectRecipeOfPathwayAndSequence(pathwayId, 9);
+        PotionRecipeItem recipe = PotionRecipeItemHandler.selectRecipeOfPathwayAndSequence(pathwayId, 9);
+
+        ItemStack starter = ItemStack.EMPTY;
+        if (recipe != null && recipe.getRecipe() != null) {
+            ItemStack main = recipe.getRecipe().mainIngredient();
+            if (!main.isEmpty() && !(main.getItem() instanceof BeyonderCharacteristicItem)) starter = main.copy();
+        }
+        if (starter.isEmpty()) {
+            Item characteristic = BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(pathwayId, 9);
+            if (characteristic != null) {
+                starter = new ItemStack(characteristic);
+                starter.set(ModDataComponents.NO_DECAY, true);
+            }
+        }
 
         NewPlayerComponent component = player.getData(ModAttachments.BOOK_COMPONENT);
-        if(characteristic != null && recipe != null) {
-            player.addItem(new ItemStack(characteristic));
-            player.addItem(new ItemStack(recipe));
+        if(!starter.isEmpty() && recipe != null) {
+            if (!player.addItem(starter)) player.drop(starter, false);
+            ItemStack recipeStack = new ItemStack(recipe);
+            if (!player.addItem(recipeStack)) player.drop(recipeStack, false);
 
             component.setHasReceivedNewPlayerPerks(true);
         }

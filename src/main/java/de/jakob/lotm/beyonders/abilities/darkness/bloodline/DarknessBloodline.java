@@ -1,9 +1,14 @@
 package de.jakob.lotm.beyonders.abilities.darkness.bloodline;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.attachments.MemorizedRitualsComponent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.black_emperor.BribeAbility;
 import de.jakob.lotm.beyonders.abilities.hanged_man.HangedManUtil;
+import de.jakob.lotm.beyonders.abilities.sun.SunPurity;
+import de.jakob.lotm.beyonders.rituals.RitualManager;
+import de.jakob.lotm.beyonders.rituals.RitualMemory;
+import de.jakob.lotm.beyonders.rituals.RitualRecipe;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.OpenDarknessBloodlineChoicePacket;
@@ -11,6 +16,7 @@ import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,9 +26,13 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -30,6 +40,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public final class DarknessBloodline {
     private static final String KEY = "lotm_darkness_bloodline";
+    private static final String RITUALS = "lotm_darkness_bloodline_rituals";
+    private static final int RITUAL_GRANT = 8;
     private static final List<String> ETERNAL_DARKNESS = List.of("death", "twilight_giant", "demoness", "red_priest");
     private static final Set<UUID> PENDING = ConcurrentHashMap.newKeySet();
     private static final Map<String, Long> DOMAIN_HITS = new ConcurrentHashMap<>();
@@ -61,6 +73,7 @@ public final class DarknessBloodline {
         persisted.putString(KEY, pathway);
         player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
         player.setData(ModAttachments.DARKNESS_BLOODLINE, pathway);
+        if (pathway.equals("hermit") || pathway.equals("white_tower")) teachRituals(player);
         AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.bloodline_inheritance.chosen", Component.translatable("lotm.pathway." + pathway))
                 .withColor(BeyonderData.pathwayInfos.get("darkness").color()));
     }
@@ -95,6 +108,32 @@ public final class DarknessBloodline {
             return;
         }
         if (bloodline.equals("darkness")) BeyonderData.addModifier(player, "darkness_bloodline", 1.1);
+        if ((bloodline.equals("hermit") || bloodline.equals("white_tower")) && !ritualsTaught(player)) teachRituals(player);
+    }
+
+    public static int teachRituals(ServerPlayer player) {
+        if (ritualsTaught(player)) return -1;
+        int sequence = BeyonderData.getSequence(player);
+        MemorizedRitualsComponent memorized = player.getData(ModAttachments.MEMORIZED_RITUALS);
+        List<ResourceLocation> pool = new ArrayList<>();
+        for (Map.Entry<ResourceLocation, RitualRecipe> entry : RitualManager.getRituals().entrySet()) {
+            RitualRecipe ritual = entry.getValue();
+            if (ritual.conditions().minSequence() >= sequence && !memorized.hasMemorized(entry.getKey())) pool.add(entry.getKey());
+        }
+        Collections.shuffle(pool, new Random(player.getRandom().nextLong()));
+        int learned = 0;
+        for (ResourceLocation id : pool) {
+            if (learned >= RITUAL_GRANT) break;
+            if (RitualMemory.memorize(player, id)) learned++;
+        }
+        CompoundTag persisted = player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG);
+        persisted.putBoolean(RITUALS, true);
+        player.getPersistentData().put(Player.PERSISTED_NBT_TAG, persisted);
+        return learned;
+    }
+
+    private static boolean ritualsTaught(ServerPlayer player) {
+        return player.getPersistentData().getCompound(Player.PERSISTED_NBT_TAG).getBoolean(RITUALS);
     }
 
     @SubscribeEvent
@@ -115,7 +154,7 @@ public final class DarknessBloodline {
     }
 
     public static String temptationName(int index) {
-        return TEMPTATIONS[index].name().toLowerCase();
+        return TEMPTATIONS[index].name().toLowerCase(Locale.ROOT);
     }
 
     public static int temptationCount() {
@@ -132,7 +171,10 @@ public final class DarknessBloodline {
         DOMAIN_HITS.put(key, now + 20);
         if (DOMAIN_HITS.size() > 512) DOMAIN_HITS.values().removeIf(until -> until <= now);
         switch (bloodline) {
-            case "sun" -> target.hurt(ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, player), 4f);
+            case "sun" -> {
+                SunPurity.purify(target, player, 100);
+                target.hurt(ModDamageTypes.source(level, ModDamageTypes.PURIFICATION, player), 4f);
+            }
             case "hanged_man" -> HangedManUtil.degenerate(target, 100, 0);
             case "red_priest" -> {
                 target.hurt(ModDamageTypes.source(level, ModDamageTypes.FIRE, player), 4f);

@@ -2,10 +2,12 @@ package de.jakob.lotm.rendering.hermit;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.entity.client.ability_entities.hermit_pathway.HermitFieldRenderer;
 import de.jakob.lotm.entity.client.ability_entities.hermit_pathway.SpiritBarrierRenderer;
 import de.jakob.lotm.entity.client.ability_entities.hermit_pathway.StarDomeRenderer;
 import de.jakob.lotm.entity.client.ability_entities.hermit_pathway.StarRenderer;
 import de.jakob.lotm.entity.client.ability_entities.hermit_pathway.StarlightAmberRenderer;
+import de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.HermitFieldEntity;
 import de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.SpiritBarrierEntity;
 import de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.StarDomeEntity;
 import de.jakob.lotm.entity.custom.ability_entities.hermit_pathway.StarEntity;
@@ -49,7 +51,8 @@ public final class StarlightLateRenderer {
 
         for (Entity e : mc.level.entitiesForRendering()) {
             boolean star = e instanceof StarEntity;
-            if (!star && !(e instanceof StarlightAmberEntity) && !(e instanceof StarDomeEntity) && !(e instanceof SpiritBarrierEntity)) continue;
+            if (!star && !(e instanceof StarlightAmberEntity) && !(e instanceof StarDomeEntity) && !(e instanceof SpiritBarrierEntity)
+                    && !(e instanceof HermitFieldEntity)) continue;
             if (e.distanceToSqr(cam) > MAX_DISTANCE * MAX_DISTANCE) continue;
             // the dome and barrier are far bigger than their hitbox, so only the small ones are frustum-culled
             if ((star || e instanceof StarlightAmberEntity) && frustum != null && !frustum.isVisible(e.getBoundingBox().inflate(2.5))) continue;
@@ -63,6 +66,7 @@ public final class StarlightLateRenderer {
             else if (e instanceof StarlightAmberEntity a) StarlightAmberRenderer.draw(a, partial, poseStack, buffers);
             else if (e instanceof StarDomeEntity d) StarDomeRenderer.draw(d, partial, poseStack, buffers);
             else if (e instanceof SpiritBarrierEntity b) SpiritBarrierRenderer.draw(b, partial, poseStack, buffers);
+            else if (e instanceof HermitFieldEntity h) HermitFieldRenderer.draw(h, partial, poseStack, buffers);
             poseStack.popPose();
             drew = true;
         }

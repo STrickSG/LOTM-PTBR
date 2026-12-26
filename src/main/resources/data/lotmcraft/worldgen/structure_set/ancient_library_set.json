@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "lotmcraft:ancient_library",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 720465183,
+    "spacing": 34,
+    "separation": 8,
+    "exclusion_zone": {
+      "other_set": "minecraft:villages",
+      "chunk_count": 3
+    }
+  }
+}

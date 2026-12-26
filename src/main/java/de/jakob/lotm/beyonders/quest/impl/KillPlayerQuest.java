@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.quest.impl;
 import de.jakob.lotm.beyonders.quest.Quest;
 import de.jakob.lotm.beyonders.quest.QuestManager;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.playerMap.StoredData;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -38,7 +39,7 @@ public class KillPlayerQuest extends Quest {
 
         if (possibleTargets.isEmpty()) {
             QuestManager.discardQuest(player, id);
-            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.no_valid_player_target_found_for", "No valid player target found for this mission."));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.no_valid_player_target_found_for", "No valid player target found for this mission."));
             return;
         }
 
@@ -47,11 +48,11 @@ public class KillPlayerQuest extends Quest {
 
         ServerPlayer targetOnline = player.server.getPlayerList().getPlayer(targetUuid);
         if (targetOnline != null) {
-            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.target_selected", "Target selected: %s", String.valueOf(targetOnline.getName().getString())));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.target_selected", "Target selected: %s", String.valueOf(targetOnline.getName().getString())));
         } else {
             Optional<StoredData> data = BeyonderData.playerMap.get(targetUuid);
             String name = data.isPresent() ? data.get().trueName() : targetUuid.toString();
-            player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.target_selected_offline", "Target selected: %s (offline)", String.valueOf(name)));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.target_selected_offline", "Target selected: %s (offline)", String.valueOf(name)));
         }
     }
 

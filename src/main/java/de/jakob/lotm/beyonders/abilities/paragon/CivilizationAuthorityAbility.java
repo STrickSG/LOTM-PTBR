@@ -62,6 +62,7 @@ public class CivilizationAuthorityAbility extends SelectableAbility {
         super(id, 3f);
         canBeCopied = false;
         canBeShared = false;
+        canBeImitated = false;
         canBeUsedByNPC = false;
     }
 

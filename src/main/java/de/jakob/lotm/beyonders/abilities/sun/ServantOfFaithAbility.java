@@ -23,6 +23,7 @@ public class ServantOfFaithAbility extends SelectableAbility {
         super(id, 45, "morale_boost", "purification");
         hasOptimalDistance = false;
         hasDynamicSpirituality = true;
+        canBeImitated = false;
         dynamicSpirituality = new LinkedList<>(List.of(4000f, 2500f));
     }
 

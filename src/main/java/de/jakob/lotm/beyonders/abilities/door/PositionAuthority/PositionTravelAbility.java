@@ -2,10 +2,15 @@ package de.jakob.lotm.beyonders.abilities.door.PositionAuthority;
 
 import de.jakob.lotm.rendering.effectRendering.EffectIds;
 import de.jakob.lotm.rendering.effectRendering.EffectManager;
+import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.LinkedList;
@@ -49,11 +54,32 @@ public class PositionTravelAbility extends PositionAuthorityAbility {
 
     @Override
     protected void applyAt(ServerPlayer caster, ServerPlayer target, ServerLevel level, Vec3 pos, int seq) {
+        if (overVoid(level, pos)) {
+            AbilityUtil.sendActionBar(caster, Component.translatable("ability.lotmcraft.position_authority.no_ground")
+                    .withColor(BeyonderData.pathwayInfos.get("door").color()));
+            return;
+        }
+
         ServerLevel from = target.serverLevel();
         from.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1, 1);
         target.teleportTo(level, pos.x, pos.y, pos.z, Set.of(), target.getYRot(), target.getXRot());
         target.fallDistance = 0;
         level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1, 1);
         EffectManager.playEffect(EffectIds.WAYPOINT, pos.x, pos.y + 1, pos.z, level);
+    }
+
+    private static boolean overVoid(ServerLevel level, Vec3 pos) {
+        int x = Mth.floor(pos.x);
+        int z = Mth.floor(pos.z);
+        int min = level.getMinBuildHeight();
+        int start = Math.min(Mth.floor(pos.y), level.getMaxBuildHeight() - 1);
+        BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
+        for (int y = start; y >= min; y--) {
+            p.set(x, y, z);
+            if (!level.getBlockState(p).getCollisionShape(level, p).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 }

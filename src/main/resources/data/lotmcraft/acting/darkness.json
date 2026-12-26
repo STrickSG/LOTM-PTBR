@@ -1,0 +1,796 @@
+{
+ "pathway": "darkness",
+ "thread": "night, sleep and the watchers who keep it safe",
+ "sequences": {
+  "9": [
+   {
+    "id": "darkness_9_surface",
+    "tier": "surface",
+    "name": "Sleepless - Surface",
+    "hint": "Do what the name Sleepless says, plainly. It has to do with how you live a whole day.",
+    "rule": "Stay Awake outdoors through a night\nHow: Get through a whole in-game day - having no times slept today, having at least 1 blocks travelled at night today",
+    "realization": "So that is what a Sleepless does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:slept:1",
+       "day_num_at_least:night_travel:1"
+      ],
+      "base": 1.0,
+      "text": "Stay Awake outdoors through a night"
+     }
+    ]
+   },
+   {
+    "id": "darkness_9_deeper",
+    "tier": "deeper",
+    "name": "Sleepless - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you live a whole day.",
+    "rule": "Stay Awake inside a Settlement all night and kill every hostile that enters it\nHow: Get through a whole in-game day - having no times slept today, having at least 1 kills inside settlements today",
+    "realization": "A Sleepless does not just do it. A Sleepless does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:slept:1",
+       "day_num_at_least:kills_in_settlement:1"
+      ],
+      "base": 1.0,
+      "text": "Stay Awake inside a Settlement all night and kill every hostile that enters it"
+     }
+    ]
+   },
+   {
+    "id": "darkness_9_core",
+    "tier": "core",
+    "name": "Sleepless - Core",
+    "hint": "What does it really mean to be a Sleepless? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head) or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - A night Threatened Trouble resolves Success while its Subject slept and never Saw you: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, it was a threat at night, they slept through it, the villager never saw you\nReversed - Walk 2,000 blocks at night Alone without fighting: Get through a whole in-game day - having at least 2000 blocks travelled at night today, having no fights today",
+    "realization": "Now I understand what the name means. I am a Sleepless.",
+    "readings": [
+     {
+      "name": "Upright: A night Threatened Trouble resolves Success while its Subject slept and never Saw you",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "trouble_night",
+         "subject_slept",
+         "subject_unseen"
+        ],
+        "base": 1.0,
+        "text": "A night Threatened Trouble resolves Success while its Subject slept and never Saw you"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Walk 2,000 blocks at night Alone without fighting",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_at_least:night_travel:2000",
+         "day_num_below:fights:1"
+        ],
+        "base": 1.0,
+        "text": "Walk 2,000 blocks at night Alone without fighting"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "darkness_8_surface",
+    "tier": "surface",
+    "name": "Midnight Poet - Surface",
+    "hint": "Do what the name Midnight Poet says, plainly. It has to do with your powers or everyday deeds.",
+    "rule": "Use a poem ability at night; write a book or sign\nHow: Use Midnight Poem - at night  OR  Place a sign - at night  OR  Craft a book - at night",
+    "realization": "So that is what a Midnight Poet does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:midnight_poem",
+       "night"
+      ],
+      "base": 1.0,
+      "text": "Use a poem ability at night; write a book or sign"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:place_sign",
+       "night"
+      ],
+      "base": 1.0,
+      "text": "Use a poem ability at night; write a book or sign"
+     },
+     {
+      "trigger": "event",
+      "when": [
+       "event:craft_book",
+       "night"
+      ],
+      "base": 1.0,
+      "text": "Use a poem ability at night; write a book or sign"
+     }
+    ]
+   },
+   {
+    "id": "darkness_8_deeper",
+    "tier": "deeper",
+    "name": "Midnight Poet - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights or walking away from fights.",
+    "rule": "A poem ability turns a night Fight (enemy flees, or you Win below 50% health)\nHow: Win a fight - starting at night, using midnight poem in the fight, dropping below 50% health  OR  Escape a fight (they give up on you) without dealing any damage - starting at night, using midnight poem in the fight",
+    "realization": "A Midnight Poet does not just do it. A Midnight Poet does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_at_night",
+       "fight_used:midnight_poem",
+       "fight_min_health:0.5"
+      ],
+      "base": 1.0,
+      "text": "A poem ability turns a night Fight (enemy flees, or you Win below 50% health)"
+     },
+     {
+      "trigger": "escape",
+      "when": [
+       "fight_at_night",
+       "fight_used:midnight_poem"
+      ],
+      "base": 1.0,
+      "text": "A poem ability turns a night Fight (enemy flees, or you Win below 50% health)"
+     }
+    ]
+   },
+   {
+    "id": "darkness_8_core",
+    "tier": "core",
+    "name": "Midnight Poet - Core",
+    "hint": "What does it really mean to be a Midnight Poet? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head) or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Leave a signed poem as a Clue that a Subject follows to resolve its Trouble: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, you left a clue (sign, item frame, lectern or dropped map/book) near it\nReversed - Write 3 signed books at night with no one near: Sign a book you wrote - at night, with nobody (no player, ally or villager) within 32 blocks",
+    "realization": "Now I understand what the name means. I am a Midnight Poet.",
+    "readings": [
+     {
+      "name": "Upright: Leave a signed poem as a Clue that a Subject follows to resolve its Trouble",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "clue_by_me"
+        ],
+        "base": 1.0,
+        "text": "Leave a signed poem as a Clue that a Subject follows to resolve its Trouble"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Write 3 signed books at night with no one near",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:write_book",
+         "night",
+         "alone"
+        ],
+        "base": 1.0,
+        "text": "Write 3 signed books at night with no one near"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "darkness_7_surface",
+    "tier": "surface",
+    "name": "Nightmare - Surface",
+    "hint": "Do what the name Nightmare says, plainly. It has to do with your powers.",
+    "rule": "Enter or shape a nightmare\nHow: Use Nightmare",
+    "realization": "So that is what a Nightmare does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:nightmare"
+      ],
+      "base": 1.0,
+      "text": "Enter or shape a nightmare"
+     }
+    ]
+   },
+   {
+    "id": "darkness_7_deeper",
+    "tier": "deeper",
+    "name": "Nightmare - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Defeat an enemy inside a nightmare\nHow: Kill something - within 30 s after you used nightmare",
+    "realization": "A Nightmare does not just do it. A Nightmare does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "within:ability_nightmare_ability:600"
+      ],
+      "base": 1.0,
+      "text": "Defeat an enemy inside a nightmare"
+     }
+    ]
+   },
+   {
+    "id": "darkness_7_core",
+    "tier": "core",
+    "name": "Nightmare - Core",
+    "hint": "What does it really mean to be a Nightmare? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head) or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Free a Sick Subject from a nightmare (cures it): Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the Trouble is an illness, solved through a nightmare\nReversed - A hostile Beyonder NPC wakes from your nightmare and stays non-hostile for a day: Use Nightmare - the target is a hostile Beyonder NPC",
+    "realization": "Now I understand what the name means. I am a Nightmare.",
+    "readings": [
+     {
+      "name": "Upright: Free a Sick Subject from a nightmare (cures it)",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "trouble_type:sick",
+         "credit_kind:nightmare"
+        ],
+        "base": 1.0,
+        "text": "Free a Sick Subject from a nightmare (cures it)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: A hostile Beyonder NPC wakes from your nightmare and stays non-hostile for a day",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:nightmare",
+         "target:hostile_npc"
+        ],
+        "base": 1.0,
+        "text": "A hostile Beyonder NPC wakes from your nightmare and stays non-hostile for a day"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "darkness_6_surface",
+    "tier": "surface",
+    "name": "Soul Assurer - Surface",
+    "hint": "Do what the name Soul Assurer says, plainly. It has to do with your powers.",
+    "rule": "Calm or protect a soul\nHow: Use Requiem",
+    "realization": "So that is what a Soul Assurer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:requiem"
+      ],
+      "base": 1.0,
+      "text": "Calm or protect a soul"
+     }
+    ]
+   },
+   {
+    "id": "darkness_6_deeper",
+    "tier": "deeper",
+    "name": "Soul Assurer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Shield an Ally's sanity through a Fight (no sanity loss)\nHow: Win a fight - with an ally within 16 blocks, using requiem in the fight",
+    "realization": "A Soul Assurer does not just do it. A Soul Assurer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_allies_near",
+       "fight_used:requiem"
+      ],
+      "base": 1.0,
+      "text": "Shield an Ally's sanity through a Fight (no sanity loss)"
+     }
+    ]
+   },
+   {
+    "id": "darkness_6_core",
+    "tier": "core",
+    "name": "Soul Assurer - Core",
+    "hint": "What does it really mean to be a Soul Assurer? Look past the name. It has to do with how you kill or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Put a haunting or restless spirit to rest: Kill an undead - with an ability\nReversed - Keep a dying Subject's spirit from passing on: Use Requiem - the target is a villager, friendly NPC or player, the target is below 20% health",
+    "realization": "Now I understand what the name means. I am a Soul Assurer.",
+    "readings": [
+     {
+      "name": "Upright: Put a haunting or restless spirit to rest",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target:undead",
+         "tag:ability"
+        ],
+        "base": 1.0,
+        "text": "Put a haunting or restless spirit to rest"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Keep a dying Subject's spirit from passing on",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:requiem",
+         "target:subject",
+         "target_low:0.2"
+        ],
+        "base": 1.0,
+        "text": "Keep a dying Subject's spirit from passing on"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "darkness_5_surface",
+    "tier": "surface",
+    "name": "Spirit Warlock - Surface",
+    "hint": "Do what the name Spirit Warlock says, plainly. It has to do with your powers.",
+    "rule": "Command spirits\nHow: Use Spirit Commanding",
+    "realization": "So that is what a Spirit Warlock does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:spirit_commanding"
+      ],
+      "base": 1.0,
+      "text": "Command spirits"
+     }
+    ]
+   },
+   {
+    "id": "darkness_5_deeper",
+    "tier": "deeper",
+    "name": "Spirit Warlock - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Night spirits you summoned deal half the damage in a Fight you Win\nHow: Win a fight - starting at night, with your allies, summons or marionettes dealing at least 50% of the damage",
+    "realization": "A Spirit Warlock does not just do it. A Spirit Warlock does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_at_night",
+       "fight_owned_share:0.5"
+      ],
+      "base": 1.0,
+      "text": "Night spirits you summoned deal half the damage in a Fight you Win"
+     }
+    ]
+   },
+   {
+    "id": "darkness_5_core",
+    "tier": "core",
+    "name": "Spirit Warlock - Core",
+    "hint": "What does it really mean to be a Spirit Warlock? Look past the name. It has to do with your powers or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Bind a Stronger spirit with a contract: Use Spirit Commanding - on someone stronger than you\nReversed - Release a bound spirit: Set your own creature free (shift + right-click it with an empty hand) - that you created or control",
+    "realization": "Now I understand what the name means. I am a Spirit Warlock.",
+    "readings": [
+     {
+      "name": "Upright: Bind a Stronger spirit with a contract",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:spirit_commanding",
+         "stronger_than_me"
+        ],
+        "base": 1.0,
+        "text": "Bind a Stronger spirit with a contract"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Release a bound spirit",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:release_owned",
+         "tag:owned"
+        ],
+        "base": 1.0,
+        "text": "Release a bound spirit"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "darkness_4_surface",
+    "tier": "surface",
+    "name": "Nightwatcher - Surface",
+    "hint": "Do what the name Nightwatcher says, plainly. It has to do with your powers.",
+    "rule": "Watch over an area at night\nHow: Use Night Domain - at night",
+    "realization": "So that is what a Nightwatcher does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:night_domain",
+       "night"
+      ],
+      "base": 1.0,
+      "text": "Watch over an area at night"
+     }
+    ]
+   },
+   {
+    "id": "darkness_4_deeper",
+    "tier": "deeper",
+    "name": "Nightwatcher - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Kill a raid captain or Beyonder NPC before it reaches any Subject\nHow: Kill a raid captain or a hostile Beyonder NPC - in a settlement, the target was not attacking anyone else",
+    "realization": "A Nightwatcher does not just do it. A Nightwatcher does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "target:raid_captain|hostile_npc",
+       "in_settlement",
+       "!target_attacking_subject"
+      ],
+      "base": 1.0,
+      "text": "Kill a raid captain or Beyonder NPC before it reaches any Subject"
+     }
+    ]
+   },
+   {
+    "id": "darkness_4_core",
+    "tier": "core",
+    "name": "Nightwatcher - Core",
+    "hint": "What does it really mean to be a Nightwatcher? Look past the name. It has to do with how you win fights or how you live a whole day.",
+    "rule": "Either reading counts until you realize it.\nUpright - Protect a Settlement through a raid with no Subject dying and none Seeing you: Win a fight - against a raider, in a settlement, without any enemy seeing you\nReversed - Watch a Settlement's night disaster unfold and stay out: Get through a whole in-game day - having no fights today, having at least 2 min of time in settlements today",
+    "realization": "Now I understand what the name means. I am a Nightwatcher.",
+    "readings": [
+     {
+      "name": "Upright: Protect a Settlement through a raid with no Subject dying and none Seeing you",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_target:raider",
+         "in_settlement",
+         "fight_unseen"
+        ],
+        "base": 1.0,
+        "text": "Protect a Settlement through a raid with no Subject dying and none Seeing you"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Watch a Settlement's night disaster unfold and stay out",
+      "deeds": [
+       {
+        "trigger": "day_end",
+        "when": [
+         "day_num_below:fights:1",
+         "day_num_at_least:in_settlement:2400"
+        ],
+        "base": 1.0,
+        "text": "Watch a Settlement's night disaster unfold and stay out"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "darkness_3_surface",
+    "tier": "surface",
+    "name": "Horror Bishop - Surface",
+    "hint": "Do what the name Horror Bishop says, plainly. It has to do with your powers.",
+    "rule": "Spread fear\nHow: Use Horror Aura",
+    "realization": "So that is what a Horror Bishop does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:horror_aura"
+      ],
+      "base": 1.0,
+      "text": "Spread fear"
+     }
+    ]
+   },
+   {
+    "id": "darkness_3_deeper",
+    "tier": "deeper",
+    "name": "Horror Bishop - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with walking away from fights.",
+    "rule": "Make 5+ enemies flee at once\nHow: Escape a fight (they give up on you) without dealing any damage - against at least 5 enemies, using horror in the fight",
+    "realization": "A Horror Bishop does not just do it. A Horror Bishop does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "escape",
+      "when": [
+       "fight_enemies:5",
+       "fight_used:horror"
+      ],
+      "base": 1.0,
+      "text": "Make 5+ enemies flee at once"
+     }
+    ]
+   },
+   {
+    "id": "darkness_3_core",
+    "tier": "core",
+    "name": "Horror Bishop - Core",
+    "hint": "What does it really mean to be a Horror Bishop? Look past the name. It has to do with walking away from fights or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Fear drives off a hostile that would have killed a Subject: Escape a fight (they give up on you) without dealing any damage - using horror in the fight, against a monster or a hostile mob\nReversed - Make 3+ Subjects flee from you in fear: Have villagers flee from you because of your reputation - out of fear, at least 3 villagers fleeing",
+    "realization": "Now I understand what the name means. I am a Horror Bishop.",
+    "readings": [
+     {
+      "name": "Upright: Fear drives off a hostile that would have killed a Subject",
+      "deeds": [
+       {
+        "trigger": "escape",
+        "when": [
+         "fight_used:horror",
+         "fight_target:monster|hostile"
+        ],
+        "base": 1.0,
+        "text": "Fear drives off a hostile that would have killed a Subject"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Make 3+ Subjects flee from you in fear",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:subjects_flee",
+         "tag:fear",
+         "num_at_least:count:3"
+        ],
+        "base": 1.0,
+        "text": "Make 3+ Subjects flee from you in fear"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "darkness_2_surface",
+    "tier": "surface",
+    "name": "Servant of Concealment - Surface",
+    "hint": "Do what the name Servant of Concealment says, plainly. It has to do with your powers.",
+    "rule": "Conceal yourself and others\nHow: Use Concealment or Concealed Domain",
+    "realization": "So that is what a Servant of Concealment does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:concealment|concealed_domain"
+      ],
+      "base": 1.0,
+      "text": "Conceal yourself and others"
+     }
+    ]
+   },
+   {
+    "id": "darkness_2_deeper",
+    "tier": "deeper",
+    "name": "Servant of Concealment - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with walking away from fights.",
+    "rule": "Hide an Ally from enemies for 60 s (they lose target)\nHow: Escape a fight (they give up on you) without dealing any damage - with an ally within 16 blocks, using concealment in the fight",
+    "realization": "A Servant of Concealment does not just do it. A Servant of Concealment does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "escape",
+      "when": [
+       "fight_allies_near",
+       "fight_used:concealment"
+      ],
+      "base": 1.0,
+      "text": "Hide an Ally from enemies for 60 s (they lose target)"
+     }
+    ]
+   },
+   {
+    "id": "darkness_2_core",
+    "tier": "core",
+    "name": "Servant of Concealment - Core",
+    "hint": "What does it really mean to be a Servant of Concealment? Look past the name. It has to do with how you talk to troubled villagers (shift + right-click them).",
+    "rule": "Either reading counts until you realize it.\nUpright - Conceal a story truth at a story choice (story deed): Shift + right-click a troubled villager (marker over their head) and choose \"Say nothing\"\nReversed - Reveal one instead: Shift + right-click a troubled villager (marker over their head) and choose \"Advise them\"",
+    "realization": "Now I understand what the name means. I am a Servant of Concealment.",
+    "readings": [
+     {
+      "name": "Upright: Conceal a story truth at a story choice (story deed)",
+      "deeds": [
+       {
+        "trigger": "dialogue",
+        "when": [
+         "value:option:withhold"
+        ],
+        "base": 1.0,
+        "text": "Conceal a story truth at a story choice (story deed)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Reveal one instead",
+      "deeds": [
+       {
+        "trigger": "dialogue",
+        "when": [
+         "value:option:advise"
+        ],
+        "base": 1.0,
+        "text": "Reveal one instead"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "darkness_1_surface",
+    "tier": "surface",
+    "name": "Knight of Misfortune - Surface",
+    "hint": "Do what the name Knight of Misfortune says, plainly. It has to do with your powers.",
+    "rule": "Spread misfortune to enemies\nHow: Use Misfortune",
+    "realization": "So that is what a Knight of Misfortune does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:misfortune"
+      ],
+      "base": 1.0,
+      "text": "Spread misfortune to enemies"
+     }
+    ]
+   },
+   {
+    "id": "darkness_1_deeper",
+    "tier": "deeper",
+    "name": "Knight of Misfortune - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill.",
+    "rule": "Win a Fight where misfortune caused the enemy's death\nHow: Kill something - within 30 s after you used misfortune authority or curse of misfortune",
+    "realization": "A Knight of Misfortune does not just do it. A Knight of Misfortune does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "within:ability_misfortune_authority_ability|ability_curse_of_misfortune_ability:600"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight where misfortune caused the enemy's death"
+     }
+    ]
+   },
+   {
+    "id": "darkness_1_hold",
+    "tier": "hold",
+    "name": "Knight of Misfortune - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Knight of Misfortune from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "let a stranger's luck event (rare drop, lucky catch) happen near you untouched\nHow: Get through a whole in-game day - having no luck abilities used today, having at least 2 min of time in settlements today",
+    "realization": "I hold the Knight of Misfortune. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:cat_luck:1",
+       "day_num_at_least:in_settlement:2400"
+      ],
+      "base": 1.0,
+      "text": "let a stranger's luck event (rare drop, lucky catch) happen near you untouched"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "darkness_0_surface",
+    "tier": "surface",
+    "name": "Darkness - Surface",
+    "hint": "Do what the name Darkness says, plainly. It has to do with your powers.",
+    "rule": "Bring the eternal night\nHow: Use Darkness Authority or Concealment Authority",
+    "realization": "So that is what a Darkness does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:darkness_authority|concealment_authority"
+      ],
+      "base": 1.0,
+      "text": "Bring the eternal night"
+     }
+    ]
+   },
+   {
+    "id": "darkness_0_deeper",
+    "tier": "deeper",
+    "name": "Darkness - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Put every Subject in a Settlement to sleep\nHow: Use Darkness Authority - at least 5 villagers or NPCs around",
+    "realization": "A Darkness does not just do it. A Darkness does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:darkness_authority",
+       "num_at_least:affected:5"
+      ],
+      "base": 1.0,
+      "text": "Put every Subject in a Settlement to sleep"
+     }
+    ]
+   },
+   {
+    "id": "darkness_0_hold",
+    "tier": "hold",
+    "name": "Darkness - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Darkness from becoming only the role? It has to do with where and how you spend your time.",
+    "rule": "stand In sunlight for an hour\nHow: Stand in direct sunlight for 3 min",
+    "realization": "I hold the Darkness. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:in_sunlight:3600"
+      ],
+      "base": 1.0,
+      "text": "stand In sunlight for an hour"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "event",
+   "when": [
+    "event:wake",
+    "tag:company"
+   ],
+   "base": 1.0,
+   "text": "sleep a full night within 16 blocks of an Ally or a Subject you protected."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "The night is long. Good.",
+   "Sleep is for those who don't watch.",
+   "Quiet. Let them dream.",
+   "Something is out there. I'll see it first.",
+   "Daylight feels too loud."
+  ],
+  "effect": "no_sleep"
+ }
+}

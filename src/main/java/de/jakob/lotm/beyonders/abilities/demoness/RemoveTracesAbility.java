@@ -29,6 +29,7 @@ public class RemoveTracesAbility extends ToggleAbility {
         tickRate = 20;
         hasOptimalDistance = false;
         canBeUsedByNPC = false;
+        canBeImitated = false;
     }
 
     @Override

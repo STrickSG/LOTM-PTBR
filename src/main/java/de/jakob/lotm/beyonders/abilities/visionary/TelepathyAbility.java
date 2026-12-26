@@ -24,6 +24,7 @@ public class TelepathyAbility extends ToggleAbility {
 
     public TelepathyAbility(String id) {
         super(id);
+        clientTicks = false;
         autoClear = false;
         canBeUsedByNPC = false;
         canBeShared = false;

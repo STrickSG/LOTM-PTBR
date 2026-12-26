@@ -1,44 +1,36 @@
 package de.jakob.lotm.beyonders.acting;
 
-import de.jakob.lotm.network.PacketHandler;
-import de.jakob.lotm.network.packets.toClient.PlayActingEffectPacket;
+import de.jakob.lotm.addons.corruption.DailyCorruption;
+import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.acting.method.ActingEngine;
+import de.jakob.lotm.beyonders.acting.method.ActingState;
+import de.jakob.lotm.beyonders.acting.method.trouble.TroubleInteractions;
 import de.jakob.lotm.util.BeyonderData;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.List;
-
 public class ActingHandler {
 
     public static void onActingEvent(Player player, String taskId) {
-        String pathway = BeyonderData.getPathway(player);
-        int sequence = BeyonderData.getSequence(player);
-
-        List<ActingTask> tasks = ActingTaskRegistry.getTasksFor(pathway, sequence);
-
-        tasks.stream()
-                .filter(task -> task.getId().equals(taskId))
-                .filter(task -> !ActingHelper.isOnCooldown(player, task.getId()))
-                .findFirst()
-                .ifPresent(task -> {
-                    float amount = task.getScaledAmount(sequence);
-                    float digestionBefore = BeyonderData.getDigestionProgress(player);
-                    BeyonderData.digest(player, amount, true);
-                    if (player instanceof ServerPlayer serverPlayer)
-                        de.jakob.lotm.addons.corruption.DailyCorruption.onActing(serverPlayer, digestionBefore, amount);
-                    ActingHelper.setCooldown(player, task.getId(), task.getCooldownTicks());
-
-                    if(!ActingHelper.isTriggerUnlocked(pathway, sequence, player, task.getId())) {
-                        if(!player.level().isClientSide) {
-                            ActingHelper.unlockTrigger(pathway, sequence, player, task.getId());
-                            ActingCapHelper.onActingUnlocked(player, pathway, sequence, task.getId());
-                            PacketHandler.sendToPlayer((ServerPlayer) player, new PlayActingEffectPacket());
-                        }
-                    }
-                });
-
-        if (!player.level().isClientSide) {
-            ActingCapHelper.tryCompleteMissedActing(player, taskId);
+        if (player instanceof ServerPlayer sp) {
+            // Daily corruption: acting that counted (a deed matched, so evidence went up) eases or raises corruption
+            int evidenceBefore = totalEvidence(sp);
+            float digestionBefore = BeyonderData.getDigestionProgress(sp);
+            ActingEngine.event(sp, taskId);
+            if (totalEvidence(sp) > evidenceBefore) {
+                float gained = Math.max(0f, BeyonderData.getDigestionProgress(sp) - digestionBefore);
+                DailyCorruption.onActing(sp, digestionBefore, gained);
+            }
+            if (taskId.equals("read_written_book") || taskId.equals("use_lectern")) {
+                TroubleInteractions.readNearby(sp);
+            }
         }
+    }
+
+    private static int totalEvidence(ServerPlayer player) {
+        ActingState state = player.getData(ModAttachments.ACTING_STATE);
+        int total = 0;
+        for (int value : state.evidence.values()) total += value;
+        return total;
     }
 }

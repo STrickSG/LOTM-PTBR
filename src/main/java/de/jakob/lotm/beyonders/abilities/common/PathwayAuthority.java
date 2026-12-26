@@ -2,6 +2,8 @@ package de.jakob.lotm.beyonders.abilities.common;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
+import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.PathwayAuthoritySyncPacket;
 import de.jakob.lotm.util.BeyonderData;
@@ -19,6 +21,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -27,8 +30,9 @@ public final class PathwayAuthority {
     public static final int TOGGLE = 0;
     public static final int MAX_SHIFT = 2;
     private static final Set<String> ALWAYS_ON = Set.of("angel_authority_ability", "angel_authority_flight", "mythical_creature_form_ability",
-            "divination_ability", "spirit_vision_ability", "cogitation_ability");
+            "divination_ability", "spirit_vision_ability", "cogitation_ability", "danger_premonition_ability", "danger_premonition_divination_ability");
     private static final String NAME = "lotmcraft_pathway_authority";
+    private static Set<String> locked;
 
     private static Map<String, String> disabled = new HashMap<>();
     private static Map<String, Integer> shifts = new HashMap<>();
@@ -64,7 +68,17 @@ public final class PathwayAuthority {
     }
 
     public static boolean canDisable(String abilityId) {
-        return !ALWAYS_ON.contains(abilityId);
+        if (locked == null) {
+            Set<String> ids = new HashSet<>(ALWAYS_ON);
+            for (Ability ability : LOTMCraft.abilityHandler.getAbilities()) {
+                if (ability.getRequirements().containsValue(0)) ids.add(ability.getId());
+            }
+            for (PassiveAbility passive : PassiveAbilityHandler.passiveAbilities) {
+                if (passive.getRequirements().containsValue(0)) ids.add(passive.getId());
+            }
+            locked = ids;
+        }
+        return !locked.contains(abilityId);
     }
 
     public static boolean isDisabled(String pathway, String abilityId) {
@@ -87,31 +101,47 @@ public final class PathwayAuthority {
     }
 
     public static Boolean shiftedAccess(LivingEntity entity, Ability ability) {
+        return shiftedAccess(entity, ability.getId(), ability.getRequirements());
+    }
+
+    public static Boolean shiftedAccess(LivingEntity entity, String abilityId, Map<String, Integer> requirements) {
         if (shifts.isEmpty() || !BeyonderData.isBeyonder(entity)) return null;
         String pathway = BeyonderData.getPathway(entity, true);
-        Integer base = ability.getRequirements().get(pathway);
+        Integer base = requirements.get(pathway);
         if (base == null) return null;
-        if (!canDisable(ability.getId())) return null;
-        int shift = shift(pathway, ability.getId());
+        if (!canDisable(abilityId)) return null;
+        int shift = shift(pathway, abilityId);
         if (shift == 0) return null;
         return BeyonderData.getSequence(entity, false, true) <= effectiveSequence(base, shift);
     }
 
     public static boolean canEdit(ServerPlayer player, Ability ability) {
-        if (ability == null || ability instanceof PathwayAuthorityAbility || !BeyonderData.isBeyonder(player)) return false;
+        if (ability == null || ability instanceof PathwayAuthorityAbility) return false;
+        return canEdit(player, ability.getRequirements());
+    }
+
+    private static boolean canEdit(ServerPlayer player, Map<String, Integer> requirements) {
+        if (requirements == null || !BeyonderData.isBeyonder(player)) return false;
         if (BeyonderData.getSequence(player, false, true) > 0) return false;
-        return ability.getRequirements().containsKey(BeyonderData.getPathway(player, true));
+        return requirements.containsKey(BeyonderData.getPathway(player, true));
+    }
+
+    private static Map<String, Integer> requirements(String abilityId) {
+        Ability ability = LOTMCraft.abilityHandler.getById(abilityId);
+        if (ability != null) return ability instanceof PathwayAuthorityAbility ? null : ability.getRequirements();
+        PassiveAbility passive = PassiveAbilityHandler.getById(abilityId);
+        return passive == null ? null : passive.getRequirements();
     }
 
     public static void act(ServerPlayer player, String abilityId, int action) {
-        Ability ability = LOTMCraft.abilityHandler.getById(abilityId);
-        if (!canEdit(player, ability) || !canDisable(abilityId)) return;
+        Map<String, Integer> requirements = requirements(abilityId);
+        if (!canEdit(player, requirements) || !canDisable(abilityId)) return;
         String pathway = BeyonderData.getPathway(player, true);
         if (action == TOGGLE) {
             if (disabled.remove(key(pathway, abilityId)) == null) disabled.put(key(pathway, abilityId), player.getUUID().toString());
         }
         else {
-            int base = ability.getRequirements().get(pathway);
+            int base = requirements.get(pathway);
             int shift = Math.clamp(shift(pathway, abilityId) + Integer.signum(action), -MAX_SHIFT, MAX_SHIFT);
             if (effectiveSequence(base, shift) != base + shift) return;
             if (shift == 0) shifts.remove(key(pathway, abilityId));

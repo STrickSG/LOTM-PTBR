@@ -7,6 +7,8 @@ import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.beyonders.abilities.black_emperor.passives.StrataAbility;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
+import de.jakob.lotm.util.helper.FxHandler;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -30,10 +32,15 @@ public class GigantificationAbility extends ToggleAbility {
     private static final ResourceLocation JUMP_ID       = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "gigantification_jump");
     private static final ResourceLocation BLOCK_REACH_ID  = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "gigantification_block_reach");
     private static final ResourceLocation ENTITY_REACH_ID = ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "gigantification_entity_reach");
-    private static final HashMap<UUID, Integer> ticks = new HashMap<>();
+    private static final HashMap<UUID, Integer> ticks = EntityCleanup.track(new HashMap<>());
+
+    public static void clearServerState() {
+        ticks.clear();
+    }
 
     public GigantificationAbility(String id) {
         super(id);
+        clientTicks = false;
         hasOptimalDistance = false;
         canBeCopied = false;
         canBeReplicated = false;
@@ -42,6 +49,7 @@ public class GigantificationAbility extends ToggleAbility {
         cannotBeStolen=true;
         hasDynamicCooldown = true;
         hasDynamicSpirituality = true;
+        canBeImitated = false;
         dynamicSpirituality = new LinkedList<>(List.of(300f, 120f, 70f, 30f));
         dynamicCooldown = new LinkedList<>(List.of(10, 15, 15, 20));
     }
@@ -113,8 +121,12 @@ public class GigantificationAbility extends ToggleAbility {
                        ResourceLocation id, double amount, AttributeModifier.Operation op) {
         var instance = entity.getAttribute(attr);
         if (instance == null) return;
+        AttributeModifier existing = instance.getModifier(id);
+        boolean wanted = Math.abs(amount) > 0.001;
+        if (existing == null && !wanted) return;
+        if (existing != null && wanted && existing.operation() == op && Math.abs(existing.amount() - amount) < 1.0E-4) return;
         instance.removeModifier(id);
-        if (Math.abs(amount) > 0.001) {
+        if (wanted) {
             instance.addTransientModifier(new AttributeModifier(id, amount, op));
         }
     }
@@ -127,11 +139,7 @@ public class GigantificationAbility extends ToggleAbility {
     @Override
     public void start(Level level, LivingEntity entity) {
         if (!level.isClientSide()) {
-            ((net.minecraft.server.level.ServerLevel) level).sendParticles(
-                    net.minecraft.core.particles.ParticleTypes.CLOUD,
-                    entity.getX(), entity.getY() + 1, entity.getZ(),
-                    30, 1.0, 1.0, 1.0, 0.1
-            );
+            FxHandler.playAtFeet((ServerLevel) level, "gigantify", entity);
             if(entity instanceof ServerPlayer player) AbilityUtil.refund(player, this, true, false);
             List<LivingEntity> entities = AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, entity.position(), 10).stream().filter(e -> e instanceof ServerPlayer || e instanceof BeyonderNPCEntity).toList();
             int newStacks = entities.size()*3;
@@ -148,6 +156,10 @@ public class GigantificationAbility extends ToggleAbility {
     @Override
     public void stop(Level level, LivingEntity entity) {
         if (level.isClientSide()) return;
+
+        if (level instanceof ServerLevel serverLevel) {
+            FxHandler.playAtFeet(serverLevel, "gigantify_end", entity);
+        }
 
         remove(entity, Attributes.SCALE, SCALE_ID);
         remove(entity, Attributes.MOVEMENT_SPEED, SPEED_ID);

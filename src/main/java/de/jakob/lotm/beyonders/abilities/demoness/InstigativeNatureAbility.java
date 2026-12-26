@@ -20,6 +20,7 @@ import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -49,7 +50,7 @@ public class InstigativeNatureAbility extends ToggleAbility {
     private static final int WORD_COOLDOWN = 20 * 3;
 
     private static final Map<String, Long> SEVERED = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> LAST_WORDS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_WORDS = EntityCleanup.track(new ConcurrentHashMap<>());
 
     public InstigativeNatureAbility(String id) {
         super(id);
@@ -188,8 +189,8 @@ public class InstigativeNatureAbility extends ToggleAbility {
                     AllyUtil.removeAllies(a, b);
                 } else {
                     SEVERED.put(key(a.getUUID(), b.getUUID()), System.currentTimeMillis() + seconds * 1000L);
-                    a.displayClientMessage(Component.translatable("ability.lotmcraft.instigative_nature.doubt", b.getName()).withColor(DemonessUtil.COLOR), true);
-                    b.displayClientMessage(Component.translatable("ability.lotmcraft.instigative_nature.doubt", a.getName()).withColor(DemonessUtil.COLOR), true);
+                    AbilityUtil.sendActionBar(a, Component.translatable("ability.lotmcraft.instigative_nature.doubt", b.getName()).withColor(DemonessUtil.COLOR));
+                    AbilityUtil.sendActionBar(b, Component.translatable("ability.lotmcraft.instigative_nature.doubt", a.getName()).withColor(DemonessUtil.COLOR));
                 }
             }
         }

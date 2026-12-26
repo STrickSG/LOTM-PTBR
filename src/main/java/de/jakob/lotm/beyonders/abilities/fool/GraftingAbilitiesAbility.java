@@ -10,6 +10,7 @@ import de.jakob.lotm.events.custom.AbilitySealedEvent;
 import de.jakob.lotm.events.custom.LuckSetEvent;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffect;
@@ -29,7 +30,7 @@ import java.util.*;
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public class GraftingAbilitiesAbility extends ToggleAbility {
 
-    private static Map<UUID, Integer> cooldownTimer = new HashMap<>();
+    private static Map<UUID, Integer> cooldownTimer = EntityCleanup.track(new HashMap<>());
     private static final Map<UUID, Map<Holder<MobEffect>, Integer>> effectSpCooldowns = new HashMap<>();
     private static final Map<UUID, Map<String, Integer>> sealGraceTimers = new HashMap<>();
     private static final Map<UUID, Integer> damageGraceTimers = new HashMap<>();
@@ -42,7 +43,9 @@ public class GraftingAbilitiesAbility extends ToggleAbility {
     public GraftingAbilitiesAbility(String id) {
         super(id);
         hasOptimalDistance = false;
+        canBeImitated = false;
     }
+
 
     @Override
     public float getSpiritualityCost() {

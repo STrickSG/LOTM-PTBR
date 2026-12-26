@@ -126,6 +126,21 @@ public final class StorytellingHandler {
         return any;
     }
 
+    public static boolean escape(ServerPlayer player) {
+        if (!player.level().dimension().equals(STORY_WORLD) || !player.getPersistentData().hasUUID(BANISHED_KEY)) return false;
+        player.getPersistentData().remove(BANISHED_KEY);
+        ServerLevel home = player.server.getLevel(player.getRespawnDimension());
+        if (home == null) home = player.server.overworld();
+        BlockPos spawn = player.getRespawnPosition() != null ? player.getRespawnPosition() : home.getSharedSpawnPos();
+        returning = true;
+        try {
+            player.teleportTo(home, spawn.getX() + 0.5, spawn.getY() + 1, spawn.getZ() + 0.5, player.getYRot(), player.getXRot());
+        } finally {
+            returning = false;
+        }
+        return true;
+    }
+
     @SubscribeEvent
     public static void onChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (returning) return;

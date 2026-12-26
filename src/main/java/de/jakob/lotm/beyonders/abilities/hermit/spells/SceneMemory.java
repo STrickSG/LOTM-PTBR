@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.hermit.spells;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.core.AbilityUsedEvent;
 import de.jakob.lotm.beyonders.abilities.hermit.HermitUtil;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.hermit.HermitScenePacket;
@@ -34,7 +35,7 @@ import java.util.Set;
 public final class SceneMemory {
 
     private static final int SAMPLE_TICKS = 20;
-    private static final int KEEP = 40;
+    private static final int KEEP = 1800;
     private static final int SHOW_SECONDS = 30;
     private static final double WATCH_RADIUS = 48;
     private static final double DEPICT_RADIUS = 12;
@@ -43,7 +44,11 @@ public final class SceneMemory {
     private record Sample(long tick, int id, HermitScenePacket.Ghost ghost) {
     }
 
+    public record Cast(long tick, ResourceKey<Level> dimension, Vec3 pos, String user, String ability) {
+    }
+
     private static final Map<ResourceKey<Level>, ArrayDeque<List<Sample>>> MEMORY = new HashMap<>();
+    private static final ArrayDeque<Cast> CASTS = new ArrayDeque<>();
 
     private SceneMemory() {
     }
@@ -75,9 +80,60 @@ public final class SceneMemory {
         MEMORY.clear();
     }
 
+    @SubscribeEvent
+    public static void onAbilityUsed(AbilityUsedEvent event) {
+        if (event.getLevel() == null || event.getEntity() == null || event.getAbility() == null) return;
+        ServerLevel level = event.getLevel();
+        if (level.players().stream().noneMatch(p -> HermitUtil.atLeast(p, 3))) return;
+        synchronized (CASTS) {
+            CASTS.addLast(new Cast(level.getGameTime(), level.dimension(), event.getPosition(), event.getEntity().getName().getString(), event.getAbility().getId()));
+            while (CASTS.size() > 600) CASTS.removeFirst();
+        }
+    }
+
+    public static List<Cast> castsNear(ServerLevel level, Vec3 at, double radius, long maxAge) {
+        List<Cast> out = new ArrayList<>();
+        long now = level.getGameTime();
+        synchronized (CASTS) {
+            for (Cast c : CASTS) {
+                if (c.dimension() != level.dimension() || now - c.tick() > maxAge || c.pos().distanceToSqr(at) > radius * radius) continue;
+                out.add(c);
+            }
+        }
+        java.util.Collections.reverse(out);
+        return out;
+    }
+
+    public static int wipe(ServerLevel level, Vec3 at, double radius, int id) {
+        int removed = 0;
+        ArrayDeque<List<Sample>> history = MEMORY.get(level.dimension());
+        if (history != null) {
+            for (List<Sample> snapshot : history) {
+                int before = snapshot.size();
+                snapshot.removeIf(s -> (id < 0 || s.id == id) && at.distanceToSqr(s.ghost.x(), s.ghost.y(), s.ghost.z()) <= radius * radius);
+                removed += before - snapshot.size();
+            }
+        }
+        if (id < 0) {
+            synchronized (CASTS) {
+                int before = CASTS.size();
+                CASTS.removeIf(c -> c.dimension() == level.dimension() && c.pos().distanceToSqr(at) <= radius * radius);
+                removed += before - CASTS.size();
+            }
+        }
+        return removed;
+    }
+
     public static boolean depict(ServerLevel level, LivingEntity caster, Vec3 at) {
-        FxHandler.play(level, "hermit_scene_powder", at, 1);
+        return depict(level, caster, at, SHOW_SECONDS, DEPICT_RADIUS, MAX_GHOSTS, true);
+    }
+
+    public static boolean depict(ServerLevel level, LivingEntity caster, Vec3 at, int showSeconds, double depictRadius, int maxGhosts, boolean powder) {
+        if (powder) FxHandler.play(level, "hermit_scene_powder", at, 1);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS, 1.2f, 1.5f);
+        int SHOW_SECONDS = showSeconds;
+        double DEPICT_RADIUS = depictRadius;
+        int MAX_GHOSTS = maxGhosts;
         long now = level.getGameTime();
         List<HermitScenePacket.Ghost> ghosts = new ArrayList<>();
         Map<Integer, Integer> perEntity = new HashMap<>();

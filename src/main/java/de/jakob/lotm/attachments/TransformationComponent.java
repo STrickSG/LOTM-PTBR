@@ -27,7 +27,7 @@ public class TransformationComponent {
 
     public void setTransformedAndSync(boolean transformed, LivingEntity entity) {
         isTransformed = transformed;
-        PacketHandler.sendToAllPlayers(new SyncTransformationPacket(entity.getId(), isTransformed, transformationIndex, additionalData));
+        PacketHandler.sendToTrackingAndSelf(entity, new SyncTransformationPacket(entity.getId(), isTransformed, transformationIndex, additionalData));
     }
 
     public int getTransformationIndex() {
@@ -44,12 +44,12 @@ public class TransformationComponent {
 
     public void setTransformationIndexAndSync(int transformationIndex, LivingEntity entity) {
         this.transformationIndex = transformationIndex;
-        PacketHandler.sendToAllPlayers(new SyncTransformationPacket(entity.getId(), isTransformed, transformationIndex, additionalData));
+        PacketHandler.sendToTrackingAndSelf(entity, new SyncTransformationPacket(entity.getId(), isTransformed, transformationIndex, additionalData));
     }
 
     public void setTransformationIndexAndSync(TransformationType type, LivingEntity entity) {
         this.transformationIndex = type.getIndex();
-        PacketHandler.sendToAllPlayers(new SyncTransformationPacket(entity.getId(), isTransformed, transformationIndex, additionalData));
+        PacketHandler.sendToTrackingAndSelf(entity, new SyncTransformationPacket(entity.getId(), isTransformed, transformationIndex, additionalData));
     }
 
     public String getAdditionalData() {
@@ -62,7 +62,7 @@ public class TransformationComponent {
 
     public void setAdditionalDataAndSync(String additionalData, LivingEntity entity) {
         this.additionalData = additionalData;
-        PacketHandler.sendToAllPlayers(new SyncTransformationPacket(entity.getId(), isTransformed, transformationIndex, additionalData));
+        PacketHandler.sendToTrackingAndSelf(entity, new SyncTransformationPacket(entity.getId(), isTransformed, transformationIndex, additionalData));
     }
 
     public void reset() {
@@ -73,7 +73,7 @@ public class TransformationComponent {
 
     public boolean shouldCancelDefaultRendering() {
         return switch (transformationIndex) {
-            case 4 -> false;
+            case 4, 12 -> false;
             default -> true;
         };
     }
@@ -114,6 +114,11 @@ public class TransformationComponent {
         COFFIN(9),
         DREAM_DIVINATION(10),
         FLAME_TRANSFORMATION(11),
+        MOON_WINGS(12),
+        MOONLIGHT(13),
+        BAT_SWARM(14),
+        MOONLIGHT_VEILED(15),
+        BAT_SCATTER(16),
         DOOR_TRANSFIGURATION(200), // In the ability another number gets added to the 200 to convey door scale
         MYTHICAL_CREATURE(101);
 

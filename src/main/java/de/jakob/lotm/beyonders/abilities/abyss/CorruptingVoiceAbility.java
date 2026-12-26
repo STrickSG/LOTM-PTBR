@@ -78,6 +78,7 @@ public class CorruptingVoiceAbility extends SelectableAbility {
         canBeUsedByNPC = false;
         cannotBeStolen = false;
         canBeCopied = false;
+        canBeImitated = false;
         canBeShared = true;
         canBeReplicated = true;
     }
@@ -129,7 +130,7 @@ public class CorruptingVoiceAbility extends SelectableAbility {
         ServerPlayer player = event.getPlayer();
         if (!(player.level() instanceof ServerLevel level)) return;
         String message = event.getRawText();
-        checkNameConnection(player, message.toLowerCase());
+        checkNameConnection(player, message.toLowerCase(Locale.ROOT));
         UUID echoTargetId = ARMED_ECHO.remove(player.getUUID());
         if (echoTargetId != null) {
             event.setCanceled(true);
@@ -138,7 +139,7 @@ public class CorruptingVoiceAbility extends SelectableAbility {
                 AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.echo_transmission_failed", "Echo transmission failed.").withColor(0x9932cc));
                 return;
             }
-            target.sendSystemMessage(Component.literal("<" + player.getGameProfile().getName() + "> " + message));
+            AbilityUtil.sendChat(target, Component.literal("<" + player.getGameProfile().getName() + "> " + message));
             echoVoice(player, target, message);
             return;
         }
@@ -167,7 +168,7 @@ public class CorruptingVoiceAbility extends SelectableAbility {
             if (strike(speaker, target, damage, 1.0, keywords)) total++;
         }
         total += echoHits(player, speaker, damage, keywords, hit);
-        AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.corrupting_voice_s_chars_s_struck", "Corrupting Voice: %s chars, %s struck", String.valueOf(charCount), String.valueOf(total)).withColor(0x6600cc));
+        AbilityUtil.sendChat(player, Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.corrupting_voice_s_chars_s_struck", "Corrupting Voice: %s chars, %s struck", String.valueOf(charCount), String.valueOf(total)).withColor(0x6600cc));
     }
 
     private static int echoHits(ServerPlayer player, LivingEntity speaker, float damage, Map<String, Integer> keywords, Set<UUID> alreadyHit) {
@@ -216,12 +217,12 @@ public class CorruptingVoiceAbility extends SelectableAbility {
         }
     }
     private static Map<String, Integer> detectCorruptionKeywords(String message) {
-        String lower = message.toLowerCase();
+        String lower = message.toLowerCase(Locale.ROOT);
         Map<String, Integer> counts = new LinkedHashMap<>();
         for (String pathway : BeyonderData.pathways) {
             int count = 0;
             for (String word : HonorificName.getMustHaveWords(pathway)) {
-                Matcher m = Pattern.compile("(?<![a-z])" + Pattern.quote(word.toLowerCase()) + "(?![a-z])").matcher(lower);
+                Matcher m = Pattern.compile("(?<![a-z])" + Pattern.quote(word.toLowerCase(Locale.ROOT)) + "(?![a-z])").matcher(lower);
                 if (m.find()) count++;
             }
             if (count > 0) counts.put(pathway, count);
@@ -292,7 +293,7 @@ public class CorruptingVoiceAbility extends SelectableAbility {
         if (link.connected) return;
         link.divinations++;
         if (link.divinations == LINK_NOTIFY_AT) {
-            target.sendSystemMessage(Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.abyss_gazes_at_you", "Abyss gazes at you").withColor(0xA3070C));
+            AbilityUtil.sendActionBar(target, Component.translatableWithFallback("lotmcraft.msg.corrupting_voice_ability.abyss_gazes_at_you", "Abyss gazes at you").withColor(0xA3070C));
         }
         if (link.divinations >= LINK_DIVINATIONS_NEEDED) {
             connect(caster, target, link);
@@ -313,7 +314,7 @@ public class CorruptingVoiceAbility extends SelectableAbility {
         if (server == null) return;
         for (ServerPlayer caster : server.getPlayerList().getPlayers()) {
             if (caster == speaker || !hasAbility(caster)) continue;
-            if (!lowerMessage.contains(caster.getGameProfile().getName().toLowerCase())) continue;
+            if (!lowerMessage.contains(caster.getGameProfile().getName().toLowerCase(Locale.ROOT))) continue;
             if (caster.level() != speaker.level() || caster.distanceTo(speaker) > NAME_LINK_RANGE) continue;
 
             Link link = linkOf(caster.getUUID(), speaker.getUUID());

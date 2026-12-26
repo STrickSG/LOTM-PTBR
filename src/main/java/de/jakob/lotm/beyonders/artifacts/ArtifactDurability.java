@@ -29,6 +29,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -80,7 +81,7 @@ public final class ArtifactDurability {
 
     private static ItemStack remains(ItemStack stack) {
         SealedArtifactData data = stack.get(ModDataComponents.SEALED_ARTIFACT_DATA);
-        if (data == null) return ItemStack.EMPTY;
+        if (data == null || SealedArtifactItem.holdsNoCharacteristic(stack)) return ItemStack.EMPTY;
         BeyonderCharacteristicItem characteristic = BeyonderCharacteristicItemHandler.selectCharacteristicOfPathwayAndSequence(data.pathway(), data.sequence());
         if (characteristic == null) return ItemStack.EMPTY;
         ItemStack result = new ItemStack(characteristic);
@@ -100,7 +101,7 @@ public final class ArtifactDurability {
             if (inventory.getItem(i) != stack) continue;
             inventory.setItem(i, remains(stack));
             breakEffects(player.serverLevel(), player);
-            player.sendSystemMessage(Component.translatable("lotm.sealed_artifact.broken").withStyle(ChatFormatting.DARK_RED));
+            AbilityUtil.sendActionBar(player, Component.translatable("lotm.sealed_artifact.broken").withStyle(ChatFormatting.DARK_RED));
             return;
         }
     }

@@ -8,6 +8,7 @@ import de.jakob.lotm.beyonders.abilities.common.DivinationAbility;
 import de.jakob.lotm.beyonders.abilities.darkness.ConcealmentAuthorityAbility;
 import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AsyncSearch;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
@@ -49,7 +50,7 @@ public record StructureDivinationSelectedPacket(String structureId) implements C
 
         Component falseInformation = KnowledgeSpiritHandler.falseResult(player, KnowledgeSpiritHandler.KIND_STRUCTURE, packet.structureId(), KnowledgeSpiritHandler.readable(packet.structureId()));
         if (falseInformation != null) {
-            player.sendSystemMessage(falseInformation);
+            AbilityUtil.sendActionBar(player, falseInformation);
             return;
         }
 
@@ -57,7 +58,7 @@ public record StructureDivinationSelectedPacket(String structureId) implements C
         ResourceLocation structureKey = ResourceLocation.tryParse(packet.structureId());
 
         if (structureKey == null) {
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.invalid_structure_id", "§cInvalid structure id"));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.invalid_structure_id", "§cInvalid structure id"));
             return;
         }
 
@@ -84,7 +85,7 @@ public record StructureDivinationSelectedPacket(String structureId) implements C
 
             context.enqueueWork(() -> {
                 if (result == null) {
-                    de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.no_structure_nearby_in_blocks", "§cNo structure nearby in %s blocks", String.valueOf(maxDistance)));
+                    AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.no_structure_nearby_in_blocks", "§cNo structure nearby in %s blocks", String.valueOf(maxDistance)));
                     return;
                 }
 
@@ -97,7 +98,7 @@ public record StructureDivinationSelectedPacket(String structureId) implements C
 
                 net.minecraft.network.chat.MutableComponent mislead = ConcealmentAuthorityAbility.misleadPlace(player, structurePos);
                 if (mislead != null) {
-                    player.sendSystemMessage(mislead);
+                    AbilityUtil.sendActionBar(player, mislead);
                     return;
                 }
 
@@ -110,7 +111,7 @@ public record StructureDivinationSelectedPacket(String structureId) implements C
                 }
                 structureName = structureName.replace('_', ' ');
 
-                player.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.divination_sense_direction_distance", "§5You sense §d%s§5 to the §d%s§5, about §d%s blocks §5away...", structureName, LotmText.trc(direction), String.valueOf(distance)));
+                AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.divination_sense_direction_distance", "§5You sense §d%s§5 to the §d%s§5, about §d%s blocks §5away...", structureName, LotmText.trc(direction), String.valueOf(distance)));
             });
         }, AsyncSearch.EXECUTOR);
     }

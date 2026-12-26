@@ -11,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -99,13 +100,21 @@ public class WarBannerEntity extends Entity {
         if (skipEffects) return;
 
         Entity casterEntity = getCasterEntity();
+        UUID casterUUID = getCasterUUID();
+        SimpleParticleType flame = casterUUID != null && casterEntity != null
+                ? PriestFlameParticle.byId(BeyonderData.getSequence(level().getPlayerByUUID(casterUUID))).getType()
+                : null;
+        boolean refresh = lifetime % 10 == 0;
 
         AbilityUtil.getNearbyEntities(null, (ServerLevel) level(), position(), getRadius()).forEach(e -> {
-            if(this.getCasterUUID() != null && this.getCasterEntity() != null)
-                ParticleUtil.spawnParticles((ServerLevel) level(), PriestFlameParticle.byId(BeyonderData.getSequence(level().getPlayerByUUID(this.getCasterUUID()))).getType(), e.position().add(0, e.getBbHeight() / 2, 0), 1, .4, 1, .4, 0);
+            if(flame != null)
+                ParticleUtil.spawnParticles((ServerLevel) level(), flame, e.position().add(0, e.getBbHeight() / 2, 0), 1, .4, 1, .4, 0);
             ParticleUtil.spawnParticles((ServerLevel) level(), dust, e.position().add(0, e.getBbHeight() / 2, 0), 7, .4, 1, .4, 0);
 
-            boolean isCaster = e.getUUID().equals(getCasterUUID());
+            if(!refresh)
+                return;
+
+            boolean isCaster = e.getUUID().equals(casterUUID);
             boolean isAlly = !isCaster && casterEntity instanceof LivingEntity livingCaster && !AbilityUtil.mayTarget(livingCaster, e);
 
             if(isCaster || isAlly) {
@@ -117,7 +126,7 @@ public class WarBannerEntity extends Entity {
                     }
                 });
                 SanityComponent sanityComponent = e.getData(ModAttachments.SANITY_COMPONENT);
-                sanityComponent.increaseSanityAndSync(0.0006f, e);
+                sanityComponent.increaseSanityAndSync(0.006f, e);
                 e.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 20, 7, false, false, false));
                 e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 20, 7, false, false, false));
                 return;

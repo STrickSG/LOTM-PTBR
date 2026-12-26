@@ -6,14 +6,16 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingShieldBlockEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 
 @EventBusSubscriber(modid = LOTMCraft.MOD_ID)
 public final class ArtifactTriggerHandler {
-    private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND};
+    private static final EquipmentSlot[] ARMOR_SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     private ArtifactTriggerHandler() {
     }
@@ -39,5 +41,13 @@ public final class ArtifactTriggerHandler {
             if (!ArtifactInfluenceHandler.isArtifact(armor) || typeOf(armor) != ArtifactAbilityType.ARMOR) continue;
             SealedArtifactItem.activate(level, player, armor);
         }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onShieldBlock(LivingShieldBlockEvent event) {
+        if (!event.getBlocked() || !(event.getEntity() instanceof ServerPlayer player) || !(player.level() instanceof ServerLevel level)) return;
+        ItemStack shield = player.getUseItem();
+        if (!ArtifactInfluenceHandler.isArtifact(shield) || !SealedArtifactItem.isShield(shield)) return;
+        SealedArtifactItem.activate(level, player, shield);
     }
 }

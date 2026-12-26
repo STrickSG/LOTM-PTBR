@@ -141,6 +141,8 @@ public class DreamMazeAbility extends SelectableAbility {
 
         for (LivingEntity target : nearby) {
             if (!target.hasEffect(ModEffects.ASLEEP)) continue;
+            if (target.hasEffect(ModEffects.ANTI_DREAMING)) continue;
+
             if (target.getUUID().equals(caster.getUUID())) continue;
             if (data.isOccupant(target.getUUID())) continue;
 

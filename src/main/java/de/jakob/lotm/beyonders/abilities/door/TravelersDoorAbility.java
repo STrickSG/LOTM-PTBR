@@ -4,6 +4,7 @@ import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
 import de.jakob.lotm.entity.ModEntities;
 import de.jakob.lotm.entity.custom.ability_entities.door_pathway.TravelersDoorEntity;
 import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.handlers.PendingSelectionRequests;
 import de.jakob.lotm.network.packets.toClient.OpenCoordinateScreenTravelersDoorPacket;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -29,6 +30,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public class TravelersDoorAbility extends SelectableAbility {
 
     public static final HashMap<UUID, BlockPos> travelersDoorUsers = new HashMap<>();
+    public static final String COORDINATE_SELECTION = "travelers_door_coordinates";
 
     public TravelersDoorAbility(String id) {
         super(id, 3);
@@ -107,6 +109,8 @@ public class TravelersDoorAbility extends SelectableAbility {
     }
 
     private void createDoorWithCoordinates(ServerLevel serverLevel, ServerPlayer player, Vec3 targetLoc) {
+        travelersDoorUsers.remove(player.getUUID());
+        PendingSelectionRequests.arm(player, COORDINATE_SELECTION, 6000);
         PacketHandler.sendToPlayer(player, new OpenCoordinateScreenTravelersDoorPacket());
 
         AtomicBoolean hasInputCoordinates = new AtomicBoolean(false);

@@ -1,6 +1,7 @@
 package de.jakob.lotm.beyonders.rituals;
 
 import de.jakob.lotm.data.ModDataComponents;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -47,7 +48,7 @@ public class RitualBookItem extends Item {
         ResourceLocation id = getRitualId(stack);
         RitualRecipe ritual = id == null ? null : RitualManager.getRituals().get(id);
         if (ritual == null) {
-            player.displayClientMessage(Component.translatable("ritual.lotmcraft.book.illegible").withStyle(ChatFormatting.GRAY), true);
+            AbilityUtil.sendActionBar(player, Component.translatable("ritual.lotmcraft.book.illegible").withStyle(ChatFormatting.GRAY));
             return InteractionResultHolder.fail(stack);
         }
 
@@ -55,8 +56,8 @@ public class RitualBookItem extends Item {
             level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1.0F, 0.8F);
             level.playSound(null, player.blockPosition(), SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 0.6F, 1.2F);
         } else {
-            player.displayClientMessage(Component.translatable("ritual.lotmcraft.book.already_memorized", RitualMemory.getDisplayName(id))
-                    .withStyle(ChatFormatting.GRAY), true);
+            AbilityUtil.sendActionBar(player, Component.translatable("ritual.lotmcraft.book.already_memorized", RitualMemory.getDisplayName(id))
+                    .withStyle(ChatFormatting.GRAY));
         }
         return InteractionResultHolder.consume(stack);
     }

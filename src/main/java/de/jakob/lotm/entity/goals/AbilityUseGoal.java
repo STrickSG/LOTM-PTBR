@@ -1,6 +1,7 @@
 package de.jakob.lotm.entity.goals;
 
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.Definitions;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
@@ -192,6 +193,7 @@ public class AbilityUseGoal extends Goal {
     }
 
     public static ArrayList<Ability> getUsableAbilities(LivingEntity entity) {
+        if (Definitions.isDefinedSubstitute(entity)) return new ArrayList<>();
 
         String pathway = BeyonderData.getPathway(entity);
         int sequence = BeyonderData.getSequence(entity);

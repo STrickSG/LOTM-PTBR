@@ -273,9 +273,25 @@ public abstract class BbAnimatedMonster extends Monster {
         }
 
         @Override
+        public boolean canUse() {
+            if (super.canUse()) return true;
+            LivingEntity target = mob.getTarget();
+            return target != null && target.isAlive() && inReach(target);
+        }
+
+        @Override
         public void tick() {
             if (mob.isActing()) return;
             super.tick();
+        }
+
+        @Override
+        protected boolean canPerformAttack(LivingEntity target) {
+            return super.canPerformAttack(target) ? true : isTimeToAttack() && inReach(target) && mob.getSensing().hasLineOfSight(target);
+        }
+
+        private boolean inReach(LivingEntity target) {
+            return mob.distanceTo(target) <= mob.getBbWidth() * 0.5 + target.getBbWidth() * 0.5 + 2.0;
         }
 
         @Override

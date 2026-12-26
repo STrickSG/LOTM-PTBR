@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.red_priest;
 
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
+import de.jakob.lotm.damage.Destruction;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -37,9 +38,9 @@ public class WarCryAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(5, 7, 8, 10));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(3000f, 1100f, 800f, 570f));
+        dynamicSpirituality = new LinkedList<>(List.of(3000f, 1100f, 800f, 400f));
 
-        baseDamage = 12f;
+        baseDamage = 22.4f;
     }
 
     @Override
@@ -63,7 +64,8 @@ public class WarCryAbility extends Ability {
         level.playSound(null, BlockPos.containing(startPos), SoundEvents.ENDER_DRAGON_GROWL, SoundSource.BLOCKS, 3, 1);
 
         AbilityUtil.getNearbyEntities(entity, (ServerLevel) level, startPos, 20).forEach(e -> {
-            e.hurt(ModDamageTypes.source(level, ModDamageTypes.AWE, entity), baseDamage);
+            e.hurt(Destruction.source(level, ModDamageTypes.AWE, entity, e), baseDamage);
+
             Vec3 knockBack = new Vec3(e.position().subtract(startPos).normalize().x, .75, e.position().subtract(startPos).normalize().z).normalize().scale(1.5);
             e.setDeltaMovement(knockBack);
         });

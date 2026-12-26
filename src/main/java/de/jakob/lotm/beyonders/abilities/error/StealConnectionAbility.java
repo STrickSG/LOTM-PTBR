@@ -12,6 +12,7 @@ import de.jakob.lotm.events.ProhibitionHandler;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -28,10 +29,11 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class StealConnectionAbility extends SelectableAbility {
 
-    private static final Map<UUID, Long> threadImmunity = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> threadImmunity = EntityCleanup.track(new ConcurrentHashMap<>());
 
     public StealConnectionAbility(String id) {
         super(id, 12);
+        canBeImitated = false;
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(6, 9, 12));
 
@@ -123,7 +125,7 @@ public class StealConnectionAbility extends SelectableAbility {
     }
 
     private void severStrings(ServerLevel level, ServerPlayer player) {
-        LivingEntity target = AbilityUtil.getTargetEntity(player, 40, 2, false, false, true, false);
+        LivingEntity target = AbilityUtil.getTargetEntity(player, 40, 2, false, false, false, false);
         if (target == null) {
             message(player, "ability.lotmcraft.steal_connection.no_target");
             return;

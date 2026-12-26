@@ -6,6 +6,7 @@ import de.jakob.lotm.beyonders.abilities.core.PassiveAbility;
 import de.jakob.lotm.beyonders.abilities.core.PassiveAbilityHandler;
 import de.jakob.lotm.beyonders.abilities.demoness.common.Catastrophe;
 import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
+import de.jakob.lotm.beyonders.abilities.tyrant.passives.FearResistanceAbility;
 import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -32,6 +33,7 @@ public class FearfulNameAbility extends PassiveAbility {
 
     public FearfulNameAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override
@@ -66,8 +68,8 @@ public class FearfulNameAbility extends PassiveAbility {
         double resistance = AbilityUtil.getSequenceResistanceFactor(demonessSeq, speakerSeq);
         int ticks = (int) (20 * 20 * (1 - resistance));
         int amplifier = speakerSeq >= 5 ? 2 : speakerSeq >= 3 ? 1 : 0;
-        speaker.addEffect(new MobEffectInstance(ModEffects.FEAR, Math.max(60, ticks), amplifier, false, true, true));
-        speaker.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityWithSequenceDifference(0.04f, speaker, demonessSeq, speakerSeq);
+        speaker.addEffect(FearResistanceAbility.weaken(speaker, new MobEffectInstance(ModEffects.FEAR, Math.max(60, ticks), amplifier, false, true, true)));
+        speaker.getData(ModAttachments.SANITY_COMPONENT).decreaseSanityWithSequenceDifference(0.04f * FearResistanceAbility.factor(speaker), speaker, demonessSeq, speakerSeq);
         speaker.playNotifySound(SoundEvents.WARDEN_NEARBY_CLOSER, SoundSource.HOSTILE, 1f, 0.6f);
         Catastrophe.mark(speaker);
         DemonessUtil.msg(speaker, "ability.lotmcraft.fearful_name.feared", demoness.getName());

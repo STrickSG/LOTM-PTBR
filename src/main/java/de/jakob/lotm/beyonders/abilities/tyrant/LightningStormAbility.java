@@ -13,12 +13,10 @@ import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -44,6 +42,7 @@ public class LightningStormAbility extends Ability {
     private static final double CLOUD_SPREAD = 28;
     private static final int CAST_DELAY = 8;
     private static final int BOLT_COLOR = 0xB8CCEB;
+    private static final float GRIEF_EXPLOSION = 1.5f;
     private static final List<Storm> storms = new CopyOnWriteArrayList<>();
     private static final Set<UUID> delayed = ConcurrentHashMap.newKeySet();
     private static final Set<UUID> replaying = ConcurrentHashMap.newKeySet();
@@ -59,7 +58,7 @@ public class LightningStormAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(15, 17, 19, 20));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(15000f, 7000f, 4000f, 3000f));
+        dynamicSpirituality = new LinkedList<>(List.of(4500f, 2100f, 1200f, 620f));
 
         baseDamage = 30f;
     }
@@ -71,21 +70,12 @@ public class LightningStormAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 1500;
+        return 450;
     }
 
     private static List<TornadoEntity> hurricanes(LivingEntity entity) {
         return entity.level().getEntitiesOfClass(TornadoEntity.class, entity.getBoundingBox().inflate(HURRICANE_RANGE), t -> t.isAlive() && entity.getUUID().equals(t.getCasterUUID()))
                 .stream().sorted(Comparator.comparingDouble(entity::distanceToSqr)).limit(HURRICANES_NEEDED).toList();
-    }
-
-    @Override
-    public boolean canUse(LivingEntity entity, boolean hasToHaveAbility, boolean doesConsumeSpirituality, boolean isCopied) {
-        if (entity instanceof Player && !entity.level().isClientSide && hurricanes(entity).size() < HURRICANES_NEEDED) {
-            AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.lightning_storm.no_hurricanes").withColor(0xFF4a23e8));
-            return false;
-        }
-        return super.canUse(entity, hasToHaveAbility, doesConsumeSpirituality, isCopied);
     }
 
     private Vec3 ground(Level level, Vec3 loc) {
@@ -143,7 +133,7 @@ public class LightningStormAbility extends Ability {
                 serverLevel.sendParticles(ParticleTypes.CLOUD, cloud.x, cloud.y + CLOUD_HEIGHT, cloud.z, 10, CLOUD_SPREAD * 0.5, 1, CLOUD_SPREAD * 0.5, 0.01);
                 for(int j = 0; j < random.nextInt(2, 5); j++) {
                     Vec3 loc = ground(level, cloud.add(random.nextDouble(-CLOUD_SPREAD, CLOUD_SPREAD), 6, random.nextDouble(-CLOUD_SPREAD, CLOUD_SPREAD)));
-                    StrongLightningEntity lightning = new StrongLightningEntity(level, entity, loc, 65, 10, damage, griefing, 0, 200, BOLT_COLOR);
+                    StrongLightningEntity lightning = new StrongLightningEntity(level, entity, loc, 65, 10, damage, griefing, griefing ? GRIEF_EXPLOSION : 0, 200, BOLT_COLOR);
                     level.addFreshEntity(lightning);
                 }
             }

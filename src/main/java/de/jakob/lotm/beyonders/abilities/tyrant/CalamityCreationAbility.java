@@ -43,14 +43,15 @@ public class CalamityCreationAbility extends SelectableAbility {
         optimalDistance = 15.0f;
         postsUsedAbilityEventManually = true;
         canBeShared = false;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(20000f, 8000f, 5000f));
+        dynamicSpirituality = new LinkedList<>(List.of(6000f, 2400f, 1250f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(15, 20, 25));
 
-        baseDamage = 7f;
+        baseDamage = 8f;
     }
 
     @Override
@@ -60,7 +61,7 @@ public class CalamityCreationAbility extends SelectableAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 1200;
+        return 670;
     }
 
     @Override

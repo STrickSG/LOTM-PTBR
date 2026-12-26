@@ -11,6 +11,7 @@ public class PraiseTheSunAbility extends SolarAuraAbility {
 
     public PraiseTheSunAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

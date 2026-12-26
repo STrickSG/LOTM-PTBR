@@ -37,6 +37,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.*;
 import de.jakob.lotm.beyonders.abilities.hanged_man.passives.LordOfShadowsAbility;
+import de.jakob.lotm.beyonders.abilities.hermit.high.HermitHigh;
+import de.jakob.lotm.beyonders.abilities.tyrant.DreadfulHeavenAbility;
 import de.jakob.lotm.beyonders.artifacts.SealedArtifactData;
 import de.jakob.lotm.data.ModDataComponents;
 import de.jakob.lotm.util.helper.AbilityUtil;
@@ -49,6 +51,11 @@ public class DivinationAbility extends SelectableAbility {
     public static final Set<UUID> DIVINATION_IMMUNE = Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<>());
     public static final String STRUCTURE_DIVINATION = "structure_divination";
     public static final String BIOME_DIVINATION = "biome_divination";
+    public static final String PLAYER_DIVINATION = "player_divination";
+    public static final String DREAM_DIVINATION = "dream_divination";
+    public static final String DREAM_TRAVERSAL = "dream_traversal";
+    public static final String OMNISCIENCE = "omniscience";
+    public static final String PROPHECY = "prophecy";
     public static final int SELECTION_TIMEOUT_TICKS = 20 * 120;
     private DangerPremonitionDivinationAbility divinationAbility;
 
@@ -78,6 +85,8 @@ public class DivinationAbility extends SelectableAbility {
 
         reqs.put("paragon", 6);
         reqs.put("hanged_man", 9);
+        reqs.put("moon", 5);
+        reqs.put("white_tower", 9);
 
         for(String pathway : BeyonderData.pathways) {
             if (!reqs.containsKey(pathway) && !pathway.equalsIgnoreCase("death"))
@@ -139,6 +148,7 @@ public class DivinationAbility extends SelectableAbility {
             return;
         }
 
+        PendingSelectionRequests.arm(player, DREAM_DIVINATION, SELECTION_TIMEOUT_TICKS);
         PacketHandler.sendToPlayer(player, new OpenCoordinateScreenPacket("dream_divination"));
     }
 
@@ -197,13 +207,16 @@ public class DivinationAbility extends SelectableAbility {
                 .filter(p -> p != player)
                 .filter(p -> !ConcealmentAbility.peaceful(p))
                 .filter(p -> !ConcealmentAuthorityAbility.undivinable(p))
+                .filter(p -> !HermitHigh.undivinable(player, p))
                 .filter(p -> FateAbility.commandsFate(player) || !FateAbility.fateHidden(p))
                 .filter(p -> FateAbility.commandsFate(player) || !DIVINATION_IMMUNE.contains(p.getUUID()))
                 .filter(p -> !LordOfShadowsAbility.concealed(p))
+                .filter(p -> !DreadfulHeavenAbility.blocksDivination(player, p))
                 .filter(p -> !DIVINATION_IMMUNE.contains(p.getUUID()))
                 .map(p -> new PlayerInfo(p.getUUID(), p.getGameProfile().getName()))
                 .toList();
 
+        PendingSelectionRequests.arm(player, PLAYER_DIVINATION, SELECTION_TIMEOUT_TICKS, players.stream().map(info -> info.uuid().toString()).toList());
         PacketDistributor.sendToPlayer(
                 player,
                 new OpenPlayerDivinationScreenPacket(players, PlayerSelectionWorkType.DIVINATION)

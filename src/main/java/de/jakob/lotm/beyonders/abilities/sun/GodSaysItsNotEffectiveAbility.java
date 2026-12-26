@@ -75,7 +75,7 @@ public class GodSaysItsNotEffectiveAbility extends SelectableAbility {
     protected void castSelectedAbility(Level level, LivingEntity entity, int selected) {
         if (!(level instanceof ServerLevel serverLevel)) return;
         int seq = AbilityUtil.getSeqWithArt(entity, this);
-        String[] names = getSequenceDependantAbilityNames(seq);
+        String[] names = getSequenceDependantAbilityNames(listSequence(entity));
         if (selected < 0 || selected >= names.length) return;
         Decree decree = Decree.values()[Arrays.asList(getAllAbilityNames()).indexOf(names[selected])];
         boolean demigod = seq <= DEMIGOD;

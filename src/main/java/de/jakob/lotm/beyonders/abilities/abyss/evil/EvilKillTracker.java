@@ -2,13 +2,12 @@ package de.jakob.lotm.beyonders.abilities.abyss.evil;
 
 import de.jakob.lotm.beyonders.abilities.abyss.MonarchOfTheSinfulAbility;
 import de.jakob.lotm.LOTMCraft;
-import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.util.helper.AllyUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -74,7 +73,7 @@ public class EvilKillTracker {
         }
         float gain;
         if (dead instanceof Villager) gain = VILLAGER_KILL;
-        else if (!(dead instanceof Player) && BeyonderData.isBeyonder(dead)) gain = BEYONDER_NPC_KILL;
+        else if (dead instanceof BeyonderNPCEntity) gain = BEYONDER_NPC_KILL;
         else return;
         if (EvilStacks.isEvil(killer)) return;
         EvilStacks.add(killer, gain);

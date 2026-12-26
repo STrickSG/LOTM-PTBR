@@ -21,6 +21,7 @@ public class ProfaneLanguageAbility extends Ability {
     public ProfaneLanguageAbility(String id) {
         super(id, 25f, "words");
         optimalDistance = 12.0f;
+        canBeImitated = false;
     }
 
     @Override
@@ -49,9 +50,9 @@ public class ProfaneLanguageAbility extends Ability {
             return;
         }
         ProfaneWords.mark(entity, target, serverLevel.getGameTime());
-        AbilityUtil.sendActionBar(entity, Component.translatable("ability.lotmcraft.profane_language.marked", target.getDisplayName()).withColor(0xC8243A));
+        AbilityUtil.sendChat(entity, Component.translatable("ability.lotmcraft.profane_language.marked", target.getDisplayName()).withColor(0xC8243A));
         if (target instanceof ServerPlayer player) {
-            player.displayClientMessage(Component.translatable("ability.lotmcraft.profane_language.victim_marked").withColor(0x8A1A2A), true);
+            AbilityUtil.sendChat(player, Component.translatable("ability.lotmcraft.profane_language.victim_marked").withColor(0x8A1A2A));
         }
     }
 

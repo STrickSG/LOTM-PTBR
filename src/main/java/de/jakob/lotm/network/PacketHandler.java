@@ -66,6 +66,11 @@ public class PacketHandler {
                 de.jakob.lotm.network.packets.toClient.hermit.HermitSightPacket.STREAM_CODEC,
                 de.jakob.lotm.network.packets.toClient.hermit.HermitSightPacket::handle);
         registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.hermit.HermitHighPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.hermit.HermitHighPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.hermit.HermitHighPacket::handle
+        );
+        registrar.playToClient(
                 de.jakob.lotm.network.packets.toClient.DemonessStatusPacket.TYPE,
                 de.jakob.lotm.network.packets.toClient.DemonessStatusPacket.STREAM_CODEC,
                 de.jakob.lotm.network.packets.toClient.DemonessStatusPacket::handle);
@@ -109,6 +114,61 @@ public class PacketHandler {
                 (payload, context) -> context.enqueueWork(() -> {
                     de.jakob.lotm.network.packets.handlers.ClientHandler.handleSealSync(payload);
                 })
+        );
+        registrar.playToClient(
+                ObservationTracesPacket.TYPE,
+                ObservationTracesPacket.STREAM_CODEC,
+                ObservationTracesPacket::handle
+        );
+        registrar.playToClient(
+                DeductionCardPacket.TYPE,
+                DeductionCardPacket.STREAM_CODEC,
+                DeductionCardPacket::handle
+        );
+        registrar.playToClient(
+                ReconstructionPacket.TYPE,
+                ReconstructionPacket.STREAM_CODEC,
+                ReconstructionPacket::handle
+        );
+        registrar.playToClient(
+                ReconstructionFramesPacket.TYPE,
+                ReconstructionFramesPacket.STREAM_CODEC,
+                ReconstructionFramesPacket::handle
+        );
+        registrar.playToClient(
+                OpenReconstructionPacket.TYPE,
+                OpenReconstructionPacket.STREAM_CODEC,
+                OpenReconstructionPacket::handle
+        );
+        registrar.playToServer(
+                ReconstructionStartPacket.TYPE,
+                ReconstructionStartPacket.STREAM_CODEC,
+                ReconstructionStartPacket::handle
+        );
+        registrar.playToServer(
+                ReconstructionAimPacket.TYPE,
+                ReconstructionAimPacket.STREAM_CODEC,
+                ReconstructionAimPacket::handle
+        );
+        registrar.playToClient(
+                OpenImitationPacket.TYPE,
+                OpenImitationPacket.STREAM_CODEC,
+                OpenImitationPacket::handle
+        );
+        registrar.playToServer(
+                ImitationTogglePacket.TYPE,
+                ImitationTogglePacket.STREAM_CODEC,
+                ImitationTogglePacket::handle
+        );
+        registrar.playToClient(
+                OpenGrimoirePacket.TYPE,
+                OpenGrimoirePacket.STREAM_CODEC,
+                OpenGrimoirePacket::handle
+        );
+        registrar.playToServer(
+                GrimoireActionPacket.TYPE,
+                GrimoireActionPacket.STREAM_CODEC,
+                GrimoireActionPacket::handle
         );
         registrar.playToClient(
                 de.jakob.lotm.network.packets.toClient.HangedManSensePayload.TYPE,
@@ -185,6 +245,16 @@ public class PacketHandler {
                 CameraShakePacket.STREAM_CODEC,
                 CameraShakePacket::handle
         );
+        registrar.playToClient(
+                AbilityFeedPacket.TYPE,
+                AbilityFeedPacket.STREAM_CODEC,
+                AbilityFeedPacket::handle
+        );
+        registrar.playToClient(
+                AbilityStatusPacket.TYPE,
+                AbilityStatusPacket.STREAM_CODEC,
+                AbilityStatusPacket::handle
+        );
 
         registrar.playToClient(
                 HoldCastProgressPacket.TYPE,
@@ -196,12 +266,6 @@ public class PacketHandler {
                 SyncDimensionSightPacket.TYPE,
                 SyncDimensionSightPacket.STREAM_CODEC,
                 SyncDimensionSightPacket::handle
-        );
-
-        registrar.playToClient(
-                de.jakob.lotm.network.packets.toClient.ParticleBatchPacket.TYPE,
-                de.jakob.lotm.network.packets.toClient.ParticleBatchPacket.STREAM_CODEC,
-                de.jakob.lotm.network.packets.toClient.ParticleBatchPacket::handle
         );
 
         registrar.playToClient(
@@ -239,6 +303,11 @@ public class PacketHandler {
                 PlayCancellablePhotonBlockEffectPacket.TYPE,
                 PlayCancellablePhotonBlockEffectPacket.STREAM_CODEC,
                 PlayCancellablePhotonBlockEffectPacket::handle
+        );
+        registrar.playToClient(
+                PlayTintedPhotonEffectPacket.TYPE,
+                PlayTintedPhotonEffectPacket.STREAM_CODEC,
+                PlayTintedPhotonEffectPacket::handle
         );
 
         registrar.playToClient(
@@ -318,6 +387,16 @@ public class PacketHandler {
                 SyncToggleAbilityPacket.TYPE,
                 SyncToggleAbilityPacket.STREAM_CODEC,
                 SyncToggleAbilityPacket::handle
+        );
+        registrar.playToClient(
+                TroubleMarkerPacket.TYPE,
+                TroubleMarkerPacket.STREAM_CODEC,
+                TroubleMarkerPacket::handle
+        );
+        registrar.playToClient(
+                SyncActingStatePacket.TYPE,
+                SyncActingStatePacket.STREAM_CODEC,
+                SyncActingStatePacket::handle
         );
 
         registrar.playToClient(
@@ -495,6 +574,76 @@ public class PacketHandler {
                 SyncRagePacket.STREAM_CODEC,
                 SyncRagePacket::handle
         );
+        registrar.playToClient(
+                SyncNavigationPacket.TYPE,
+                SyncNavigationPacket.STREAM_CODEC,
+                SyncNavigationPacket::handle
+        );
+        registrar.playToClient(
+                OpenRhythmGamePacket.TYPE,
+                OpenRhythmGamePacket.STREAM_CODEC,
+                OpenRhythmGamePacket::handle
+        );
+        registrar.playToClient(
+                SyncTyrantVoicePacket.TYPE,
+                SyncTyrantVoicePacket.STREAM_CODEC,
+                SyncTyrantVoicePacket::handle
+        );
+        registrar.playToServer(
+                RhythmGameResultPacket.TYPE,
+                RhythmGameResultPacket.STREAM_CODEC,
+                RhythmGameResultPacket::handle
+        );
+        registrar.playToClient(
+                OpenSeaMasterMenuPacket.TYPE,
+                OpenSeaMasterMenuPacket.STREAM_CODEC,
+                OpenSeaMasterMenuPacket::handle
+        );
+        registrar.playToClient(
+                OpenMatterCreationPacket.TYPE,
+                OpenMatterCreationPacket.STREAM_CODEC,
+                OpenMatterCreationPacket::handle
+        );
+        registrar.playToServer(
+                CreateMatterPacket.TYPE,
+                CreateMatterPacket.STREAM_CODEC,
+                CreateMatterPacket::handle
+        );
+        registrar.playToClient(
+                OpenAquaticLifePacket.TYPE,
+                OpenAquaticLifePacket.STREAM_CODEC,
+                OpenAquaticLifePacket::handle
+        );
+        registrar.playToServer(
+                DesignAquaticLifePacket.TYPE,
+                DesignAquaticLifePacket.STREAM_CODEC,
+                DesignAquaticLifePacket::handle
+        );
+        registrar.playToClient(
+                AdvancementUnlocksPacket.TYPE,
+                AdvancementUnlocksPacket.STREAM_CODEC,
+                AdvancementUnlocksPacket::handle
+        );
+        registrar.playToClient(
+                OpenCalamitiesPacket.TYPE,
+                OpenCalamitiesPacket.STREAM_CODEC,
+                OpenCalamitiesPacket::handle
+        );
+        registrar.playToServer(
+                ConfigureCalamityPacket.TYPE,
+                ConfigureCalamityPacket.STREAM_CODEC,
+                ConfigureCalamityPacket::handle
+        );
+        registrar.playToClient(
+                OpenSeaReportsPacket.TYPE,
+                OpenSeaReportsPacket.STREAM_CODEC,
+                OpenSeaReportsPacket::handle
+        );
+        registrar.playToServer(
+                SeaMasterSelectPacket.TYPE,
+                SeaMasterSelectPacket.STREAM_CODEC,
+                SeaMasterSelectPacket::handle
+        );
 
         registrar.playToClient(
                 LubricateZonePacket.TYPE,
@@ -583,6 +732,11 @@ public class PacketHandler {
                 SyncConcealmentVeilsPacket.TYPE,
                 SyncConcealmentVeilsPacket.STREAM_CODEC,
                 SyncConcealmentVeilsPacket::handle
+        );
+        registrar.playToClient(
+                SyncDistortionHidingPacket.TYPE,
+                SyncDistortionHidingPacket.STREAM_CODEC,
+                SyncDistortionHidingPacket::handle
         );
 
         registrar.playToClient(
@@ -714,6 +868,11 @@ public class PacketHandler {
                 RingEffectPacket.STREAM_CODEC,
                 RingEffectPacket::handle
         );
+        registrar.playToClient(
+                DodgeStartedPacket.TYPE,
+                DodgeStartedPacket.STREAM_CODEC,
+                DodgeStartedPacket::handle
+        );
 
         registrar.playToClient(
                 SyncGriefingStatePacket.TYPE,
@@ -837,12 +996,6 @@ public class PacketHandler {
         );
 
         registrar.playToClient(
-                SyncPlayerTeleportationPlayerNamesPacket.TYPE,
-                SyncPlayerTeleportationPlayerNamesPacket.STREAM_CODEC,
-                SyncPlayerTeleportationPlayerNamesPacket::handle
-        );
-
-        registrar.playToClient(
                 SyncPsychologicalInvisibilityPacket.TYPE,
                 SyncPsychologicalInvisibilityPacket.STREAM_CODEC,
                 SyncPsychologicalInvisibilityPacket::handle
@@ -852,12 +1005,6 @@ public class PacketHandler {
                 AddEntityTagPacket.TYPE,
                 AddEntityTagPacket.STREAM_CODEC,
                 AddEntityTagPacket::handle
-        );
-
-        registrar.playToClient(
-                SyncPlayerTeleportationOnlinePlayersPacket.TYPE,
-                SyncPlayerTeleportationOnlinePlayersPacket.STREAM_CODEC,
-                SyncPlayerTeleportationOnlinePlayersPacket::handle
         );
 
         registrar.playToClient(
@@ -967,6 +1114,11 @@ public class PacketHandler {
                 PlayPhotonBlockEffectPacket.STREAM_CODEC,
                 PlayPhotonBlockEffectPacket::handle
         );
+        registrar.playToClient(
+                ParticleBatchPacket.TYPE,
+                ParticleBatchPacket.STREAM_CODEC,
+                ParticleBatchPacket::handle
+        );
 
         registrar.playToClient(
                 PlayPhotonEntityEffectPacket.TYPE,
@@ -1012,6 +1164,16 @@ public class PacketHandler {
                 SyncControlsInversionPacket.TYPE,
                 SyncControlsInversionPacket.STREAM_CODEC,
                 SyncControlsInversionPacket::handle
+        );
+        registrar.playToClient(
+                SyncOrderSightPacket.TYPE,
+                SyncOrderSightPacket.STREAM_CODEC,
+                SyncOrderSightPacket::handle
+        );
+        registrar.playToClient(
+                SyncForcedInversionPacket.TYPE,
+                SyncForcedInversionPacket.STREAM_CODEC,
+                SyncForcedInversionPacket::handle
         );
     }
 
@@ -1120,6 +1282,11 @@ public class PacketHandler {
                 HandleSefirotGuestPacket.STREAM_CODEC,
                 HandleSefirotGuestPacket::handle
         );
+        registrar.playToServer(
+                RitualPrepareMemorizedPacket.TYPE,
+                RitualPrepareMemorizedPacket.STREAM_CODEC,
+                RitualPrepareMemorizedPacket::handle
+        );
 
         registrar.playToServer(
                 RitualSaveLinesPacket.TYPE,
@@ -1204,6 +1371,66 @@ public class PacketHandler {
                 QuestAcceptanceResponsePacket.STREAM_CODEC,
                 QuestAcceptanceResponsePacket::handle
         );
+        registrar.playToServer(
+                NpcDialogueChoicePacket.TYPE,
+                NpcDialogueChoicePacket.STREAM_CODEC,
+                NpcDialogueChoicePacket::handle
+        );
+        registrar.playToClient(
+                OpenNpcDialoguePacket.TYPE,
+                OpenNpcDialoguePacket.STREAM_CODEC,
+                OpenNpcDialoguePacket::handle
+        );
+        registrar.playToClient(
+                OpenShopPacket.TYPE,
+                OpenShopPacket.STREAM_CODEC,
+                OpenShopPacket::handle
+        );
+        registrar.playToServer(
+                ShopBuyPacket.TYPE,
+                ShopBuyPacket.STREAM_CODEC,
+                ShopBuyPacket::handle
+        );
+        registrar.playToClient(
+                OpenMissionsPacket.TYPE,
+                OpenMissionsPacket.STREAM_CODEC,
+                OpenMissionsPacket::handle
+        );
+        registrar.playToServer(
+                MissionActionPacket.TYPE,
+                MissionActionPacket.STREAM_CODEC,
+                MissionActionPacket::handle
+        );
+        registrar.playToServer(
+                CallForHelpPacket.TYPE,
+                CallForHelpPacket.STREAM_CODEC,
+                CallForHelpPacket::handle
+        );
+        registrar.playToServer(
+                CommandMembersPacket.TYPE,
+                CommandMembersPacket.STREAM_CODEC,
+                CommandMembersPacket::handle
+        );
+        registrar.playToClient(
+                SyncFactionsPacket.TYPE,
+                SyncFactionsPacket.STREAM_CODEC,
+                SyncFactionsPacket::handle
+        );
+        registrar.playToServer(
+                ParryPacket.TYPE,
+                ParryPacket.STREAM_CODEC,
+                ParryPacket::handle
+        );
+        registrar.playToServer(
+                BlockPacket.TYPE,
+                BlockPacket.STREAM_CODEC,
+                BlockPacket::handle
+        );
+        registrar.playToServer(
+                DodgePacket.TYPE,
+                DodgePacket.STREAM_CODEC,
+                DodgePacket::handle
+        );
 
         registrar.playToServer(
                 NextArtifactAbilityPacket.TYPE,
@@ -1227,6 +1454,16 @@ public class PacketHandler {
                 SyncAbilityBarAbilitiesPacket.TYPE,
                 SyncAbilityBarAbilitiesPacket.STREAM_CODEC,
                 SyncAbilityBarAbilitiesPacket::handle
+        );
+        registrar.playToServer(
+                SetAbilityBarSizePacket.TYPE,
+                SetAbilityBarSizePacket.STREAM_CODEC,
+                SetAbilityBarSizePacket::handle
+        );
+        registrar.playToServer(
+                SwitchScatterBatPacket.TYPE,
+                SwitchScatterBatPacket.STREAM_CODEC,
+                SwitchScatterBatPacket::handle
         );
 
         registrar.playToServer(
@@ -1514,6 +1751,96 @@ public class PacketHandler {
                 PathwayAuthorityActionPacket.TYPE,
                 PathwayAuthorityActionPacket.STREAM_CODEC,
                 PathwayAuthorityActionPacket::handle);
+        registrar.playToClient(
+                OpenDefinitionScreenPacket.TYPE,
+                OpenDefinitionScreenPacket.STREAM_CODEC,
+                OpenDefinitionScreenPacket::handle
+        );
+        registrar.playToClient(
+                KingdomModelsPacket.TYPE,
+                KingdomModelsPacket.STREAM_CODEC,
+                KingdomModelsPacket::handle
+        );
+        registrar.playToClient(
+                OpenSubAbilityWheelPacket.TYPE,
+                OpenSubAbilityWheelPacket.STREAM_CODEC,
+                OpenSubAbilityWheelPacket::handle
+        );
+        registrar.playToServer(
+                SubAbilityWheelChoicePacket.TYPE,
+                SubAbilityWheelChoicePacket.STREAM_CODEC,
+                SubAbilityWheelChoicePacket::handle
+        );
+        registrar.playToServer(
+                DefinitionActionPacket.TYPE,
+                DefinitionActionPacket.STREAM_CODEC,
+                DefinitionActionPacket::handle
+        );
+        registrar.playToClient(
+                SyncHitboxScalePacket.TYPE,
+                SyncHitboxScalePacket.STREAM_CODEC,
+                SyncHitboxScalePacket::handle
+        );
+        registrar.playToClient(
+                SyncPressureTowardPacket.TYPE,
+                SyncPressureTowardPacket.STREAM_CODEC,
+                SyncPressureTowardPacket::handle
+        );
+        registrar.playToClient(
+                OpenSubstituteExchangePacket.TYPE,
+                OpenSubstituteExchangePacket.STREAM_CODEC,
+                OpenSubstituteExchangePacket::handle
+        );
+        registrar.playToServer(
+                ExchangeSubstitutePacket.TYPE,
+                ExchangeSubstitutePacket.STREAM_CODEC,
+                ExchangeSubstitutePacket::handle
+        );
+        registrar.playToClient(
+                OpenAbolishSealScreenPacket.TYPE,
+                OpenAbolishSealScreenPacket.STREAM_CODEC,
+                OpenAbolishSealScreenPacket::handle
+        );
+        registrar.playToServer(
+                AbolishSealActionPacket.TYPE,
+                AbolishSealActionPacket.STREAM_CODEC,
+                AbolishSealActionPacket::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.moon.MoonOldOnePacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.moon.MoonOldOnePacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.moon.MoonOldOnePacket::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.moon.MoonFieldsPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.moon.MoonFieldsPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.moon.MoonFieldsPacket::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.moon.MoonSkyPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.moon.MoonSkyPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.moon.MoonSkyPacket::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.moon.MoonFxPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.moon.MoonFxPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.moon.MoonFxPacket::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.moon.OpenMoonChoicePacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.moon.OpenMoonChoicePacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.moon.OpenMoonChoicePacket::handle
+        );
+        registrar.playToClient(
+                de.jakob.lotm.network.packets.toClient.moon.SpiritConditionsPacket.TYPE,
+                de.jakob.lotm.network.packets.toClient.moon.SpiritConditionsPacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toClient.moon.SpiritConditionsPacket::handle
+        );
+        registrar.playToServer(
+                de.jakob.lotm.network.packets.toServer.moon.MoonChoicePacket.TYPE,
+                de.jakob.lotm.network.packets.toServer.moon.MoonChoicePacket.STREAM_CODEC,
+                de.jakob.lotm.network.packets.toServer.moon.MoonChoicePacket::handle
+        );
 
         registrar.playToClient(
                 OpenSchematicScreenPacket.TYPE,

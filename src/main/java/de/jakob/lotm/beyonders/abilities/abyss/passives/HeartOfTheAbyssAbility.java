@@ -51,7 +51,10 @@ public class HeartOfTheAbyssAbility extends PassiveAbility {
     private static final int MIN_NAME_MATCH = 5;
     private static final String ABYSS_WORD = "abyss";
 
-    public HeartOfTheAbyssAbility(String id) {super(id);}
+    public HeartOfTheAbyssAbility(String id) {
+        super(id);
+        canBeImitated = false;
+    }
     @Override
     public Map<String, Integer> getRequirements() {return new HashMap<>(Map.of("abyss", 0));}
     private static boolean hasHeart(LivingEntity e) {

@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:ancient_city", "minecraft:stronghold", "minecraft:trial_chambers", "minecraft:mansion",
+    "minecraft:fortress", "minecraft:bastion_remnant", "minecraft:monument", "minecraft:end_city",
+    "minecraft:pillager_outpost",
+    "lotmcraft:brood_hive_leak", "lotmcraft:uniqueness_temple", "lotmcraft:red_priest_castle",
+    "lotmcraft:beyonder_hideout", "lotmcraft:seven_lights_sanctum"
+  ]
+}

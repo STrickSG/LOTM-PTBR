@@ -28,6 +28,7 @@ public class ChaosHuntingAbility extends PassiveAbility {
 
     public ChaosHuntingAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

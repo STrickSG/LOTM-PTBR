@@ -181,7 +181,10 @@ public class DoorTransfigurationAbility extends ToggleAbility {
         ServerScheduler.scheduleDelayed(20, () ->
                 level.playSound(null, oldLoc.x, oldLoc.y, oldLoc.z, SoundEvents.WOODEN_DOOR_OPEN, SoundSource.PLAYERS, .8f, .6f), level);
         DoorTransfigurationAbility ability = (DoorTransfigurationAbility) LOTMCraft.abilityHandler.getById("door_transfiguration_ability");
-        double burstDamage = ability.baseDamage * getBurstDamageScale(BeyonderData.getSequence(entity)) * ability.multiplier(entity);
+        double burstDamage = ability.baseDamage
+                * ability.damageScale(entity)
+                * getBurstDamageScale(BeyonderData.getSequence(entity))
+                * ability.multiplier(entity);
         Vec3 burstCenter = oldLoc.add(0, 1.65 * scale, 0);
         ServerScheduler.scheduleDelayed(DOOR_BURST_DELAY, () -> {
             AbilityUtil.damageNearbyEntities(level, entity, BURST_RADIUS * scale, ModDamageTypes.SPACE_DESTRUCTION, burstDamage, burstCenter, true, true);

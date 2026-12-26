@@ -14,6 +14,7 @@ import de.jakob.lotm.beyonders.abilities.demoness.common.DemonessUtil;
 import de.jakob.lotm.entity.custom.BeyonderNPCEntity;
 import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -49,7 +50,7 @@ public class MirrorEyesAbility extends SelectableAbility {
     private static final int ALERT_GAP = 20 * 15;
 
     private static final Map<UUID, List<GlobalPos>> WATCHED = new ConcurrentHashMap<>();
-    private static final Map<UUID, Integer> RADIUS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> RADIUS = EntityCleanup.track(new ConcurrentHashMap<>());
     private static final Map<String, Long> ALERTED = new ConcurrentHashMap<>();
     private static final Map<UUID, Voice> PENDING_VOICE = new ConcurrentHashMap<>();
 
@@ -211,7 +212,7 @@ public class MirrorEyesAbility extends SelectableAbility {
             ServerLevel level = speaker.server.getLevel(mirror.dimension());
             if (level == null) continue;
             for (ServerPlayer listener : level.getPlayers(p -> p != speaker && p.blockPosition().distSqr(mirror.pos()) <= VOICE_RANGE * VOICE_RANGE)) {
-                listener.sendSystemMessage(line);
+                AbilityUtil.sendActionBar(listener, line);
                 listener.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 0.8f);
                 heard++;
             }
@@ -243,7 +244,7 @@ public class MirrorEyesAbility extends SelectableAbility {
                     Long last = ALERTED.get(key);
                     if (last != null && now - last < ALERT_GAP) continue;
                     ALERTED.put(key, now);
-                    owner.sendSystemMessage(Component.translatable("ability.lotmcraft.mirror_eyes.alert", visitor.getName(),
+                    AbilityUtil.sendActionBar(owner, Component.translatable("ability.lotmcraft.mirror_eyes.alert", visitor.getName(),
                             mirror.pos().getX(), mirror.pos().getY(), mirror.pos().getZ()).withColor(DemonessUtil.COLOR));
                     owner.playNotifySound(SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1f, 1.5f);
                 }

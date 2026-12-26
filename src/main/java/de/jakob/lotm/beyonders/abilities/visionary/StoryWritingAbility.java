@@ -2,6 +2,7 @@ package de.jakob.lotm.beyonders.abilities.visionary;
 
 import de.jakob.lotm.beyonders.abilities.paragon.passives.AnalysisAbility;
 import de.jakob.lotm.LOTMCraft;
+import de.jakob.lotm.beyonders.abilities.black_emperor.handlers.IntentDistortion;
 import de.jakob.lotm.beyonders.abilities.core.ToggleAbility;
 import de.jakob.lotm.beyonders.abilities.visionary.handlers.VisionaryHandler;
 import de.jakob.lotm.beyonders.abilities.visionary.prophecy.Prophecy;
@@ -155,6 +156,11 @@ public class StoryWritingAbility extends ToggleAbility {
             return;
         }
 
+        if (target != null && IntentDistortion.distorts(target, player)) {
+            trigger = IntentDistortion.wrongCue(trigger, player.level().registryAccess(), player.getRandom());
+            IntentDistortion.feedback(target, player);
+        }
+
         BeyonderData.playerMap.addProphecy(trigger.getTarget(), new Prophecy(trigger.getTarget(), trigger, trigger.getType(), player.getUUID()));
     }
 
@@ -167,6 +173,8 @@ public class StoryWritingAbility extends ToggleAbility {
         var op = BeyonderData.playerMap.get(player);
         if (op.isPresent()) {
             var prophecies = op.get().prophecies();
+            if (prophecies.isEmpty()) return;
+
 
             LinkedList<Prophecy> buff1 = new LinkedList<>();
             LinkedList<Prophecy> buff2 = new LinkedList<>(prophecies);

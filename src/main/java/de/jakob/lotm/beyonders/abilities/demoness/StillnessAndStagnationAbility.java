@@ -28,6 +28,7 @@ public class StillnessAndStagnationAbility extends Ability {
         hasOptimalDistance = false;
         canBeCopied = false;
         canBeShared = false;
+        canBeImitated = false;
     }
 
     @Override

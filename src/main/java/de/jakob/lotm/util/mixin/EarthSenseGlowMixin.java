@@ -1,5 +1,6 @@
 package de.jakob.lotm.util.mixin;
 
+import de.jakob.lotm.rendering.hermit.HermitHighClient;
 import de.jakob.lotm.rendering.mother.EarthTravelClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
@@ -15,5 +16,6 @@ public abstract class EarthSenseGlowMixin {
     private void lotm$earthSense(Entity entity, CallbackInfoReturnable<Boolean> cir) {
         if (EarthTravelClient.senseColor(entity) != null) cir.setReturnValue(true);
         else if (de.jakob.lotm.rendering.red_priest.RedPriestClient.glowColor(entity) != null) cir.setReturnValue(true);
+        else if (HermitHighClient.glowColor(entity) != null) cir.setReturnValue(true);
     }
 }

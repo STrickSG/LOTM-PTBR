@@ -14,12 +14,18 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 public record WhipSlashPayload() implements CustomPacketPayload {
     public static final CustomPacketPayload.Type<WhipSlashPayload> TYPE =
             new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "whip_slash"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, WhipSlashPayload> STREAM_CODEC =
             StreamCodec.unit(new WhipSlashPayload());
+
+    private static final Map<UUID, Long> LAST_SLASH = new ConcurrentHashMap<>();
 
     @Override
     public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
@@ -30,6 +36,11 @@ public record WhipSlashPayload() implements CustomPacketPayload {
         ServerPlayer player = (ServerPlayer) context.player();
         ServerLevel level = player.serverLevel();
         if (!player.getMainHandItem().is(ModItems.CONJURED_WHIP)) return;
+
+        long now = level.getGameTime();
+        Long last = LAST_SLASH.get(player.getUUID());
+        if (last != null && now - last < 5) return;
+        LAST_SLASH.put(player.getUUID(), now);
 
         Vec3 start = ConjureAbility.whipStart(player);
         double reach = 6.0;

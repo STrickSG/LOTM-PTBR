@@ -91,7 +91,9 @@ public class IngredientDrops {
                 && sl.structureManager().getStructureWithPieceAt(v.blockPosition(), StructureTags.MINESHAFT).isValid();
     }
     private static boolean isBeyonderNpc(LivingEntity v) {
-        return BuiltInRegistries.ENTITY_TYPE.getKey(v.getType()).equals(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "beyonder_npc"));
+        ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(v.getType());
+        return id.getNamespace().equals(LOTMCraft.MOD_ID)
+                && (id.getPath().equals("beyonder_npc") || id.getPath().equals("faction_npc") || id.getPath().equals("trader_npc"));
     }
     private static final MobCheck IS_BEYONDER = (v, k) -> v instanceof Player || isBeyonderNpc(v);
     private static final MobCheck IS_PERSON   = (v, k) -> v instanceof Player || v instanceof Villager || isBeyonderNpc(v);
@@ -154,7 +156,12 @@ public class IngredientDrops {
         m (EntityType.WARDEN,          "tentacle_of_the_mind_wanderer",     0.08f),
         // Overworld routes for ingredients that low sequences need but that otherwise only drop in the Spirit World / Forsaken Land
         m (EntityType.FROG,            "shadow_lizard_scales",              0.12f),
-        m (EntityType.PHANTOM,         "grandmother_gray_bird_eyeball",     0.08f)
+        m (EntityType.PHANTOM,         "grandmother_gray_bird_eyeball",     0.08f),
+        mc(EntityType.WOLF,            "silver_maned_wolf_king_fang",       0.10f, ANGRY_WOLF),
+        m (EntityType.BAT,             "crimson_bat_king_fang",             0.06f),
+        m (EntityType.WITCH,           "five_colored_glowcap",              0.05f),
+        m (EntityType.PHANTOM,         "silver_eyed_night_owl_feather",     0.04f),
+        m (EntityType.WARDEN,          "spirit_devouring_wolf_king_skull",  0.10f)
     );
 
     @SubscribeEvent

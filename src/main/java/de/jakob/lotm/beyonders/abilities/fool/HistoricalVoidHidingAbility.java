@@ -99,11 +99,19 @@ public class HistoricalVoidHidingAbility extends ToggleAbility {
             return;
         }
 
+        if(!level.dimension().location().equals(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "historical_void"))) {
+            dontReturnOnStop.add(entity.getUUID());
+            locations.remove(entity.getUUID());
+            cancel((ServerLevel) level, entity);
+            return;
+        }
+
         // Fog effect
         FogComponent fogComponent = entity.getData(ModAttachments.FOG_COMPONENT);
-        fogComponent.setActiveAndSync(true, entity);
-        fogComponent.setFogIndexAndSync(FogComponent.FOG_TYPE.FOG_OF_HISTORY, entity);
-        fogComponent.setFogColorAndSync(new Vec3f(1, 1, 1), entity);
+        if(!fogComponent.isActive() || fogComponent.getFogIndex() != FogComponent.FOG_TYPE.FOG_OF_HISTORY.getIndex() || entity.tickCount % 20 < tickRate) {
+            fogComponent.showFor(FogComponent.FOG_TYPE.FOG_OF_HISTORY, new Vec3f(1, 1, 1), 2000L, entity);
+        }
+
 
     }
 

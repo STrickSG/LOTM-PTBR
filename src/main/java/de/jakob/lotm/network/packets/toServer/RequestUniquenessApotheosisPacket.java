@@ -8,6 +8,7 @@ import de.jakob.lotm.gamerule.ModGameRules;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.SyncApotheosisPacket;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -47,18 +48,16 @@ public record RequestUniquenessApotheosisPacket() implements CustomPacketPayload
         UniquenessComponent comp = player.getData(ModAttachments.UNIQUENESS_COMPONENT);
 
         if (!comp.hasUniqueness()) {
-            player.displayClientMessage(
-                    Component.translatable("lotm.uniqueness.fail"),
-                    true
+            AbilityUtil.sendActionBar(player,
+                    Component.translatable("lotm.uniqueness.fail")
             );
             return;
         }
 
         String pathway = comp.getUniquenessPathway();
         if (pathway.isEmpty() || !pathway.equalsIgnoreCase(BeyonderData.getPathway(player))) {
-            player.displayClientMessage(
-                    Component.translatable("lotm.uniqueness.fail"),
-                    true
+            AbilityUtil.sendActionBar(player,
+                    Component.translatable("lotm.uniqueness.fail")
             );
             return;
         }
@@ -68,17 +67,15 @@ public record RequestUniquenessApotheosisPacket() implements CustomPacketPayload
 //        boolean isRitualCompleted = player.getData(ModAttachments.RITUALS.get()).isCompleted();
 
         if (charStack < requiredStack) {
-            player.displayClientMessage(
-                    Component.translatable("lotm.uniqueness.fail"),
-                    true
+            AbilityUtil.sendActionBar(player,
+                    Component.translatable("lotm.uniqueness.fail")
             );
             return;
         }
 
         if (!player.serverLevel().dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) {
-            player.displayClientMessage(
-                    Component.translatable("lotm.uniqueness.overworld"),
-                    true
+            AbilityUtil.sendActionBar(player,
+                    Component.translatable("lotm.uniqueness.overworld")
             );
             return;
         }
@@ -89,11 +86,10 @@ public record RequestUniquenessApotheosisPacket() implements CustomPacketPayload
 
         int color = BeyonderData.pathwayInfos.get(pathway).color();
         player.level().players().forEach(p ->
-                p.displayClientMessage(
+                AbilityUtil.sendActionBar(p,
                         Component.literal(player.getName().getString())
                                 .append(Component.translatable("lotm.uniqueness.start"))
-                                .withColor(color),
-                        false
+                                .withColor(color)
                 )
         );
 

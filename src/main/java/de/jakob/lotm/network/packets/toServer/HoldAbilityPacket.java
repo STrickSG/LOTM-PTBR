@@ -6,6 +6,7 @@ import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.core.Ability;
 import de.jakob.lotm.beyonders.abilities.core.AbilityHoldEvent;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
+import de.jakob.lotm.beyonders.abilities.hanged_man.grazing.GrazingHandler;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.HoldCastProgressPacket;
 import net.minecraft.network.FriendlyByteBuf;
@@ -22,6 +23,7 @@ import java.util.UUID;
 
 public record HoldAbilityPacket(String abilityId, int state, boolean start) implements CustomPacketPayload {
     private static final HashMap<UUID, Float> charge = new HashMap<>();
+    private static final HashMap<UUID, Integer> lastTick = new HashMap<>();
 
     public static final Type<HoldAbilityPacket> TYPE =
             new Type<>(ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "hold_ability"));
@@ -48,6 +50,10 @@ public record HoldAbilityPacket(String abilityId, int state, boolean start) impl
             String[] parts = packet.abilityId().split(":");
             Ability ability = LOTMCraft.abilityHandler.getById(parts[0]);
             if (ability == null || !ability.hasAbility(player, false)) return;
+            if (!ability.hasNativeAbility(player, false) && GrazingHandler.grants(player, ability) && GrazingHandler.soulFor(player, ability) == null) {
+                if (packet.start()) GrazingHandler.notifyNotLed(player, ability);
+                return;
+            }
             if (player.getData(ModAttachments.COOLDOWN_COMPONENT).isOnCooldown(ability.getId())) return;
             int subIndex = -1;
             if (parts.length > 1) {
@@ -68,20 +74,28 @@ public record HoldAbilityPacket(String abilityId, int state, boolean start) impl
                 PacketHandler.sendToPlayer(player, new HoldCastProgressPacket(charge.getOrDefault(id, 0f), needed));
                 return;
             }
+            if (packet.state() > 0) {
+                int tick = player.server.getTickCount();
+                Integer last = lastTick.put(id, tick);
+                if (last != null && last == tick) return;
+            }
             AbilityHoldEvent event = new AbilityHoldEvent(player, ability, subIndex, (int) Math.min(needed, charge.getOrDefault(id, 0f)));
             NeoForge.EVENT_BUS.post(event);
             float next = Math.min(needed, charge.getOrDefault(id, 0f) + event.getSpeed());
             charge.put(id, next);
             if(packet.state() > 0) {
-                ability.onHolding(player.serverLevel(), player, subIndex, (int) next, needed);
+                int holdIndex = subIndex;
+                ability.withScaledDamage(player, () -> ability.onHolding(player.serverLevel(), player, holdIndex, (int) next, needed));
                 PacketHandler.sendToPlayer(player, new HoldCastProgressPacket(next, needed));
             } else {
-                ability.onRelease(player.serverLevel(), player, subIndex, (int) next, needed);
+                int holdIndex = subIndex;
+                ability.withScaledDamage(player, () -> ability.onRelease(player.serverLevel(), player, holdIndex, (int) next, needed));
             }
 
         });
     }
     public static void resetCharge(UUID id) {
         charge.remove(id);
+        lastTick.remove(id);
     }
 }

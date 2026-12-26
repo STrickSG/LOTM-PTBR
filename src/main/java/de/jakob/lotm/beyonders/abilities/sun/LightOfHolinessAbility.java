@@ -32,6 +32,7 @@ public class LightOfHolinessAbility extends Ability {
         optimalDistance = 12.0f;
         postsUsedAbilityEventManually = true;
         interactionRadius = 10;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 3, 4));
@@ -79,7 +80,7 @@ public class LightOfHolinessAbility extends Ability {
 
         double multiplier = multiplier(entity);
         int entitySeq = AbilityUtil.getSeqWithArt(entity, this);
-        ServerScheduler.scheduleForDuration(0, 1, 22, () -> {
+        ServerScheduler.scheduleForDuration(0, 1, 22, () -> withScaledDamage(entity, () -> {
             Vec3 pos = currentPos.get();
 
             BlockPos blockPos = BlockPos.containing(pos);
@@ -98,7 +99,7 @@ public class LightOfHolinessAbility extends Ability {
             }
 
             currentPos.set(pos.subtract(0, 2.5, 0));
-        }, null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
+        }), null, (ServerLevel) level, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
 
         ServerScheduler.scheduleDelayed(22, () -> {
             NeoForge.EVENT_BUS.post(new AbilityUsedEvent((ServerLevel) level, initialPos.subtract(0, 18, 0), entity, this, interactionFlags, interactionRadius, interactionCacheTicks));

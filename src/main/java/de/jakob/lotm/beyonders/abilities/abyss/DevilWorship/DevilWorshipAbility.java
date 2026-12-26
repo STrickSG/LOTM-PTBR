@@ -608,7 +608,7 @@ public class DevilWorshipAbility extends SelectableAbility {
         for (ServerPlayer other : owner.server.getPlayerList().getPlayers()) {
             if (other == owner || canHear(other, owner)) continue;
             String where = other.level() == owner.level() ? LotmText.f("lotmcraft.text.to_the_blocks", "to the %s (%s blocks)", direction(other, owner), Math.round(other.distanceTo(owner))) : LotmText.t("lotmcraft.text.in_another_dimension", "in another dimension");
-            say(other, Component.translatableWithFallback("lotmcraft.text.you_feel_a_devil_worship_ritual", "You feel a Devil Worship ritual %s. Use Projection within %s seconds to answer it.", String.valueOf(where), String.valueOf(SUMMON_DELAY_TICKS / 20)), 0xB22222);
+            other.sendSystemMessage(Component.translatableWithFallback("lotmcraft.text.you_feel_a_devil_worship_ritual", "You feel a Devil Worship ritual %s. Use Projection within %s seconds to answer it.", String.valueOf(where), String.valueOf(SUMMON_DELAY_TICKS / 20)).withColor(0xB22222));
         }
     }
     private static String direction(ServerPlayer from, ServerPlayer to) {
@@ -861,13 +861,7 @@ public class DevilWorshipAbility extends SelectableAbility {
         else {say(owner, Component.translatableWithFallback("lotmcraft.text.the_devil_returns_from_with", "The Devil returns from %s with: %s.", String.valueOf(mission.title()), String.valueOf(String.join(", ", got))), 0xFFD700);}
     }
     //helpers
-    // Short status lines go above the hotbar; longer ones stay in chat, where they can be read in full
-    private static void say(ServerPlayer player, net.minecraft.network.chat.MutableComponent text, int color) {
-        Component message = text.withColor(color);
-        String plain = text.getString();
-        if (plain.length() <= 70 && !plain.contains("\n")) player.displayClientMessage(message, true);
-        else player.sendSystemMessage(message);
-    }
+    private static void say(ServerPlayer player, net.minecraft.network.chat.MutableComponent text, int color) { AbilityUtil.sendActionBar(player, text.withColor(color)); }
     private static String typeId(LivingEntity entity) { return BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString(); }
     private static String displayName(String typeId) {return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.parse(typeId)).map(t -> t.getDescription().getString()).orElse(typeId);}
     private static String formatTicks(long ticks) {

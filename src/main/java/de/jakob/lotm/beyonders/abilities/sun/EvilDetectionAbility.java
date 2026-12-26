@@ -21,6 +21,7 @@ public class EvilDetectionAbility extends ToggleAbility {
 
     public EvilDetectionAbility(String id) {
         super(id);
+        clientTicks = false;
 
         canBeUsedByNPC = false;
     }
@@ -32,7 +33,7 @@ public class EvilDetectionAbility extends ToggleAbility {
 
     @Override
     protected float getSpiritualityCost() {
-        return 2;
+        return 0.75f;
     }
 
     @Override

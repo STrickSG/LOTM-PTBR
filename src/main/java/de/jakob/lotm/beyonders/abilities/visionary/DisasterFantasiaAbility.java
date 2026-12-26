@@ -41,9 +41,10 @@ public class DisasterFantasiaAbility extends SelectableAbility {
     public DisasterFantasiaAbility(String id) {
         super(id, 30f);
         optimalDistance = 15.0f;
+        canBeImitated = false;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(18000f, 7500f));
+        dynamicSpirituality = new LinkedList<>(List.of(5400f, 2250f));
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(24, 30));
@@ -58,7 +59,7 @@ public class DisasterFantasiaAbility extends SelectableAbility {
 
     @Override
     public float getSpiritualityCost() {
-        return 7500;
+        return 2250;
     }
 
     @Override
@@ -142,7 +143,7 @@ public class DisasterFantasiaAbility extends SelectableAbility {
 
         int seq = AbilityUtil.getSeqWithArt(entity, this);
 
-        ServerScheduler.scheduleForDuration(0, 20, 20 * 20, () -> {
+        ServerScheduler.scheduleForDuration(0, 20, 20 * 20, () -> withScaledDamage(entity, () -> {
             if (entity.level().isClientSide)
                 return;
 
@@ -167,7 +168,7 @@ public class DisasterFantasiaAbility extends SelectableAbility {
             AbilityUtil.damageNearbyEntities((ServerLevel) entity.level(), entity, 45*multiplier(entity), damage/2, entity.position(), true, false, true, 0, ModDamageTypes.source(level, ModDamageTypes.IMAGINATION, entity));
             AbilityUtil.damageNearbyEntities((ServerLevel) entity.level(), entity, 45*multiplier(entity), damage/2 * damageMult, entity.position(), true, false, true, 0, ModDamageTypes.source(level, ModDamageTypes.PLAGUE, entity));
 
-            }, null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
+            }), null, serverLevel, () -> AbilityUtil.getTimeInArea(entity, new Location(entity.position(), level)));
     }
 
     @Override

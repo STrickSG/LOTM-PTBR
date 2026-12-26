@@ -19,6 +19,7 @@ public class AncientCourtOfJudgmentAbility extends Ability {
         super(id, 20 * 100, "purification", "light_source", "light_strong", "light_weak");
         canBeUsedByNPC = false;
         canBeShared = false;
+        canBeImitated = false;
 
     }
 
@@ -42,6 +43,7 @@ public class AncientCourtOfJudgmentAbility extends Ability {
                 BeyonderData.isGriefingEnabled(entity));
 
         court.setPos(entity.getX(), entity.getY(), entity.getZ());
+        court.setYRot(Math.round(entity.getYRot() / 45f) * 45f);
         serverLevel.addFreshEntity(court);
     }
 }

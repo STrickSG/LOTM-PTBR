@@ -24,7 +24,7 @@ public enum ArtifactAbilityType {
     private static final List<String> WEAPON_WORDS = List.of("sword", "blade", "spear", "lance", "slash", "cleave", "strike", "punch", "fist", "claw",
             "bite", "arrow", "bolt", "bullet", "shot", "axe", "whip", "dagger", "cut", "pierce", "weapon", "hammer", "scythe", "knife", "stab");
     private static final List<String> ARMOR_WORDS = List.of("armor", "armour", "shield", "barrier", "skin", "defen", "protect", "ward", "guard",
-            "resist", "immun", "halo", "aegis", "flesh", "scale", "shell", "mail");
+            "resist", "immun", "halo", "aegis", "flesh", "scale", "shell", "mail", "wall");
 
     private static boolean matches(String id, List<String> words) {
         for (String word : words) {

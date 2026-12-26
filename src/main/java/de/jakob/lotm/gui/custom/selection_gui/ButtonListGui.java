@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
+import java.util.Locale;
 
 public abstract class ButtonListGui<T> extends Screen {
     protected int panelWidth = 220;
@@ -51,9 +52,9 @@ public abstract class ButtonListGui<T> extends Screen {
         if (search.getValue().isEmpty()) {
             list.update(items);
         } else {
-            String query = search.getValue().toLowerCase();
+            String query = search.getValue().toLowerCase(Locale.ROOT);
             List<T> filtered = items.stream()
-                    .filter(item -> getItemName(item).getString().toLowerCase().contains(query))
+                    .filter(item -> getItemName(item).getString().toLowerCase(Locale.ROOT).contains(query))
                     .toList();
             list.update(filtered);
         }

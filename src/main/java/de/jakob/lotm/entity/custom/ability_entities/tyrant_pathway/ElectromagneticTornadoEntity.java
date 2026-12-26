@@ -1,5 +1,6 @@
 package de.jakob.lotm.entity.custom.ability_entities.tyrant_pathway;
 
+import de.jakob.lotm.combat.TargetLock;
 import de.jakob.lotm.damage.ModDamageTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -25,7 +26,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public class ElectromagneticTornadoEntity extends Entity {
+public class ElectromagneticTornadoEntity extends Entity implements TargetLock.Grip {
     private static final EntityDataAccessor<Float> SPEED = SynchedEntityData.defineId(ElectromagneticTornadoEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DAMAGE = SynchedEntityData.defineId(ElectromagneticTornadoEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Optional<UUID>> CASTER_UUID = SynchedEntityData.defineId(ElectromagneticTornadoEntity.class, EntityDataSerializers.OPTIONAL_UUID);
@@ -127,6 +128,21 @@ public class ElectromagneticTornadoEntity extends Entity {
             return serverLevel.getEntity(uuid);
         }
         return null;
+    }
+
+    @Override
+    public boolean isHolding(Entity entity) {
+        return entity.getUUID().equals(getTargetUUID());
+    }
+
+    @Override
+    public UUID holderId() {
+        return getCasterUUID();
+    }
+
+    @Override
+    public void letGo() {
+        setTargetUUID(null);
     }
 
     @Nullable

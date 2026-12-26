@@ -1,0 +1,23 @@
+{
+  "type": "orthodox_church",
+  "pathways": [
+    "tyrant"
+  ],
+  "structures": [
+    "lotmcraft:storm_church"
+  ],
+  "enemies": [
+    "demoness_sect",
+    "blood_sanctify_sect"
+  ],
+  "allies": [
+    "eternal_blazing_sun_church"
+  ],
+  "head_trial": {
+    "target": "blood_sanctify_sect",
+    "pathway": "abyss",
+    "strongest": 3,
+    "weakest": 4,
+    "count": 2
+  }
+}

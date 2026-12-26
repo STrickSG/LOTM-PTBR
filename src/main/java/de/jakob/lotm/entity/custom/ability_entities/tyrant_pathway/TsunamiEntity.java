@@ -43,6 +43,9 @@ public class TsunamiEntity extends Entity {
     private int petrifiedTicks = 0;
     private boolean hasAdjustedPosition = false;
     private float speed = .65f;
+    private int lifetime = MAX_LIFETIME;
+    private boolean carry = false;
+    private boolean hitAllies = false;
 
     public TsunamiEntity(EntityType<?> entityType, Level level) {
         super(entityType, level);
@@ -183,7 +186,7 @@ public class TsunamiEntity extends Entity {
 
             // Check lifetime
             ticksExisted++;
-            if (ticksExisted >= MAX_LIFETIME) {
+            if (ticksExisted >= lifetime) {
                 this.discard();
             }
         }
@@ -218,7 +221,7 @@ public class TsunamiEntity extends Entity {
                     Vec3 pos = VectorUtil.getRelativePosition(position(), direction, forward, side, up);
                     BlockPos blockPos = BlockPos.containing(pos);
                     BlockState current = level().getBlockState(blockPos);
-                    if(current.isAir() || current.is(Blocks.WATER))
+                    if(current.isAir() || current.is(Blocks.WATER) || current.getDestroySpeed(level(), blockPos) < 0)
                         continue;
                     level().setBlockAndUpdate(blockPos, random.nextInt(10) == 0 ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState());
                 }
@@ -260,7 +263,7 @@ public class TsunamiEntity extends Entity {
         double height = 18 * getSize();
         Vec3 center = position().add(flat.scale(1.5)).add(0, height / 2, 0);
         double radius = Math.sqrt(halfWidth * halfWidth + height * height / 4 + 49);
-        for (LivingEntity entity : AbilityUtil.getNearbyEntities(this.shooter, (ServerLevel) level(), center, radius)) {
+        for (LivingEntity entity : AbilityUtil.getNearbyEntities(hitAllies ? null : this.shooter, (ServerLevel) level(), center, radius)) {
             if (entity instanceof LivingEntity livingEntity) {
                 Vec3 relative = livingEntity.position().subtract(position());
                 double forward = relative.dot(flat);
@@ -268,6 +271,11 @@ public class TsunamiEntity extends Entity {
                 // Create damage source
                 DamageSource damageSource = ModDamageTypes.source(this.level(), ModDamageTypes.WATER, shooter);
                 livingEntity.hurt(damageSource, this.getDamage());
+                if (carry) {
+                    Vec3 drift = flat.scale(SPEED * speed * 1.3);
+                    livingEntity.setDeltaMovement(drift.x, Math.max(0.15, livingEntity.getDeltaMovement().y), drift.z);
+                    livingEntity.hurtMarked = true;
+                }
 
                 // Add knockback effect in the direction the tsunami is moving
                 //Vec3 knockbackDirection = getDirectionFacing().normalize().scale(2.0D);
@@ -286,6 +294,22 @@ public class TsunamiEntity extends Entity {
     public void setSize(float size) {
         this.entityData.set(DATA_SIZE, size);
         this.setBoundingBox(this.makeBoundingBox());
+    }
+
+    public void setLifetime(int lifetime) {
+        this.lifetime = Math.max(1, Math.min(MAX_LIFETIME, lifetime));
+    }
+
+    public void setCarry(boolean carry) {
+        this.carry = carry;
+    }
+
+    public void setHitAllies(boolean hitAllies) {
+        this.hitAllies = hitAllies;
+    }
+
+    public double travelPerTick() {
+        return SPEED * speed;
     }
 
     public float getDamage() {

@@ -26,9 +26,9 @@ public class SunCreationAbility extends Ability {
         this.trueSun = trueSun;
         hasOptimalDistance = false;
         canBeCopied = false;
-        canBeReplicated = false;
         cannotBeStolen = true;
         canBeUsedByNPC = false;
+        canBeImitated = false;
     }
 
     @Override

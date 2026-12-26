@@ -72,8 +72,8 @@ public class CurseAbility extends Ability {
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 3, 4, 5, 7, 10, 15, 20));
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(5000f, 2300f, 1400f, 800f, 780f, 475f, 400f, 390f));
-        baseDamage = 6f;
+        dynamicSpirituality = new LinkedList<>(List.of(5000f, 2300f, 1400f, 670f, 520f, 250f, 160f, 100f));
+        baseDamage = 12.5f;
     }
 
     @Override
@@ -83,7 +83,7 @@ public class CurseAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 300;
+        return 100;
     }
 
     @Override

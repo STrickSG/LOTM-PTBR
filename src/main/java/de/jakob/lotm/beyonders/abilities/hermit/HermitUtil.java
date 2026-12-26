@@ -54,8 +54,17 @@ public final class HermitUtil {
             case 8 -> 300;
             case 7 -> 500;
             case 6 -> 750;
-            default -> 1000;
+            case 5 -> 1000;
+            case 4 -> 1500;
+            case 3 -> 2000;
+            case 2 -> 3000;
+            case 1 -> 4000;
+            default -> 5000;
         };
+    }
+
+    public static float highPower(LivingEntity entity) {
+        return power(entity) / 2.2f;
     }
 
     public static float knowledgeFactor(LivingEntity entity) {
@@ -74,7 +83,9 @@ public final class HermitUtil {
             case 4 -> 2.2f;
             case 3 -> 2.6f;
             case 2 -> 3.2f;
-            default -> 4f;
+            case 1 -> 4f;
+            default -> 5f;
+
         };
     }
 

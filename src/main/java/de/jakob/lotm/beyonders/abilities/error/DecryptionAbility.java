@@ -158,16 +158,16 @@ public class DecryptionAbility extends ToggleAbility {
 
         LivingEntity ownerEntity = ErrorUtil.findLiving(level, owner);
         if (ownerEntity == null) {
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.decryption.trace_lost").withStyle(ChatFormatting.DARK_PURPLE));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.decryption.trace_lost").withStyle(ChatFormatting.DARK_PURPLE));
             return;
         }
 
         if (ErrorUtil.seqOf(ownerEntity) <= seq) {
-            player.sendSystemMessage(Component.translatable("ability.lotmcraft.decryption.trace_too_strong").withStyle(ChatFormatting.DARK_PURPLE));
+            AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.decryption.trace_too_strong").withStyle(ChatFormatting.DARK_PURPLE));
             return;
         }
 
-        player.sendSystemMessage(Component.translatable("ability.lotmcraft.decryption.trace_found",
+        AbilityUtil.sendActionBar(player, Component.translatable("ability.lotmcraft.decryption.trace_found",
                 ownerEntity.getName(),
                 ownerEntity.blockPosition().getX(), ownerEntity.blockPosition().getY(), ownerEntity.blockPosition().getZ(),
                 ownerEntity.level().dimension().location().getPath()).withColor(ErrorUtil.ERROR_COLOR));

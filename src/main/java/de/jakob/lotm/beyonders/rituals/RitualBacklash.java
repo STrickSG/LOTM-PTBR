@@ -1,8 +1,10 @@
 package de.jakob.lotm.beyonders.rituals;
 
 import de.jakob.lotm.attachments.ModAttachments;
+import de.jakob.lotm.beyonders.abilities.white_tower.passives.RitualisticMagicExpertAbility;
 import de.jakob.lotm.damage.ModDamageTypes;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -43,9 +45,9 @@ public final class RitualBacklash {
         Component reason = cause == Cause.SEQUENCE_TOO_LOW
                 ? Component.translatable("ritual.lotmcraft.failed.sequence", name, ritual.conditions().minSequence())
                 : Component.translatable("ritual.lotmcraft.failed.chance", name);
-        player.displayClientMessage(reason.copy().withStyle(ChatFormatting.DARK_RED), false);
-        player.displayClientMessage(Component.translatable("ritual.lotmcraft.backlash." + backlash.type())
-                .withStyle(ChatFormatting.RED, ChatFormatting.ITALIC), true);
+        AbilityUtil.sendActionBar(player, reason.copy().withStyle(ChatFormatting.DARK_RED));
+        AbilityUtil.sendActionBar(player, Component.translatable("ritual.lotmcraft.backlash." + backlash.type())
+                .withStyle(ChatFormatting.RED, ChatFormatting.ITALIC));
 
         level.sendParticles(ParticleTypes.LARGE_SMOKE, tablePos.getX() + .5, tablePos.getY() + 1.2, tablePos.getZ() + .5, 40, .4, .3, .4, .02);
         level.playSound(null, tablePos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 0.6F);
@@ -166,7 +168,7 @@ public final class RitualBacklash {
                 sound(level, player, SoundEvents.ILLUSIONER_MIRROR_MOVE, 0.6F);
                 hurt(player, ModDamageTypes.SPIRITUAL, power);
                 BeyonderData.reduceSpirituality(player,
-                        BeyonderData.getMaxSpirituality(BeyonderData.getPathway(player), BeyonderData.getSequence(player)) * 0.08f * power);
+                        BeyonderData.getMaxSpirituality(BeyonderData.getPathway(player), BeyonderData.getSequence(player)) * 0.08f * power * RitualisticMagicExpertAbility.backlashFactor(player));
                 player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 20 * (4 + power), 0));
             }
         }
@@ -176,6 +178,7 @@ public final class RitualBacklash {
         if (power <= 0) return;
         float damage = Math.max(power * 2f, player.getMaxHealth() * 0.06f * power);
         damage = Math.min(damage, player.getMaxHealth() * 0.7f);
+        damage *= RitualisticMagicExpertAbility.backlashFactor(player);
         player.hurt(ModDamageTypes.source(player.level(), type), damage);
     }
 

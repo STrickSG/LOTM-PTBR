@@ -16,6 +16,7 @@ public class FloatAbility extends ToggleAbility {
     private static final double SEARCH_PADDING = 0.1; // how far out to look for water please keep this low or else it will activate on land
     public FloatAbility(String id) {
         super(id);
+        clientTicks = false;
         tickRate = 1;
     }
     @Override

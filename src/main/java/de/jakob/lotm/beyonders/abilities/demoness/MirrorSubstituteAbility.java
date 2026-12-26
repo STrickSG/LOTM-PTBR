@@ -189,7 +189,7 @@ public class MirrorSubstituteAbility extends SelectableAbility {
         UUID id = entity.getUUID();
         boolean hasAny = figurineNumbers.getOrDefault(id, 0) > 0 || !MARKED_MIRRORS.getOrDefault(id, List.of()).isEmpty()
                 || !ALLY_SUBSTITUTES.getOrDefault(id, List.of()).isEmpty();
-        if (!hasAny || !mayEscape(entity, event, level)) return;
+        if (!hasAny || SubstitutionHelper.bypassed(entity) || !mayEscape(entity, event, level)) return;
 
         Vec3 from = entity.position();
         if (escapeToMirror(level, entity)) {

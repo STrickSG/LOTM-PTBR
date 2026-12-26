@@ -2,17 +2,19 @@ package de.jakob.lotm.beyonders.abilities.black_emperor.handlers;
 
 import de.jakob.lotm.LOTMCraft;
 import de.jakob.lotm.beyonders.abilities.black_emperor.BlackEmperorEloquenceAbility;
-import de.jakob.lotm.particle.ModParticles;
 import de.jakob.lotm.util.BeyonderData;
 import de.jakob.lotm.util.helper.AbilityUtil;
-import de.jakob.lotm.util.helper.RingEffectManager;
+import de.jakob.lotm.util.helper.FxHandler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
-import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,25 +22,89 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 
 public final class AuthoritySupport {
 
     public static final int AUTHORITY_COLOR = 0xFF3D2A9C;
 
-    private static final ResourceLocation AUTHORITY_SCALE_ID =
-            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "authority_scale");
-    private static final ResourceLocation AUTHORITY_HEALTH_ID =
-            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "authority_health");
+    private static final ResourceLocation AUTHORITY_DEFINED_HEALTH_ID =
+            ResourceLocation.fromNamespaceAndPath(LOTMCraft.MOD_ID, "authority_defined_health");
+
+    private static final float LAW_DAMAGE = 6.0f;
+    private static final Set<Integer> BREAKING = new HashSet<>();
 
     private AuthoritySupport() {
     }
 
-    public static void bar(LivingEntity entity, net.minecraft.network.chat.MutableComponent text) {
+    public static boolean breaking(LivingEntity entity) {
+        return entity != null && BREAKING.contains(entity.getId());
+    }
+
+    public static void brokenLaw(@Nullable LivingEntity breaker, @Nullable LivingEntity writer) {
+        if (breaker == null || breaker.level().isClientSide()) return;
+        if (!(breaker.level() instanceof ServerLevel level)) return;
+        if (!BREAKING.add(breaker.getId())) return;
+
+        try {
+            DamageSource source = writer instanceof ServerPlayer writerPlayer && writerPlayer.level() == level
+                    ? level.damageSources().indirectMagic(breaker, writerPlayer)
+                    : breaker.damageSources().magic();
+            if (writer != null && BeyonderData.isBeyonder(breaker) && BeyonderData.isBeyonder(writer)
+                    && BeyonderData.getSequence(breaker) < BeyonderData.getSequence(writer)) return;
+
+            breaker.hurt(source, LAW_DAMAGE);
+            negationBurst(breaker);
+            if (breaker instanceof ServerPlayer player) {
+                bar(player, "lotm.black_emperor.authority_support.law_turns_on_breaker");
+            }
+        } finally {
+            BREAKING.remove(breaker.getId());
+        }
+    }
+
+    public static void bar(LivingEntity entity, String text, Object... args) {
+        AbilityUtil.sendActionBar(entity, message(text, args).withColor(AUTHORITY_COLOR));
+    }
+
+    public static void bar(LivingEntity entity, MutableComponent text) {
         AbilityUtil.sendActionBar(entity, text.withColor(AUTHORITY_COLOR));
+    }
+
+    public static MutableComponent message(String text, Object... args) {
+        return text.startsWith("lotm.") ? Component.translatable(text, args) : Component.literal(text);
+    }
+
+    public static void sendAuthorityMessage(ServerPlayer sender, ServerPlayer recipient, String text) {
+        CommandSourceStack senderSource = sender.createCommandSourceStack();
+        ChatType.Bound boundChat = ChatType.bind(ChatType.CHAT, senderSource);
+        Component formatted = boundChat.decorate(message(text).withColor(AUTHORITY_COLOR));
+        recipient.sendSystemMessage(formatted);
+    }
+
+    public static boolean atCrown(LivingEntity entity) {
+        return entity != null
+                && BeyonderData.isBeyonder(entity)
+                && "black_emperor".equals(BeyonderData.getPathway(entity, true))
+                && BeyonderData.getSequence(entity, false, true) <= 0;
+    }
+
+    public static int reach(LivingEntity entity, int base) {
+        return atCrown(entity) ? Math.max(base, 40) : base;
+    }
+
+    public static double reach(LivingEntity entity, double base) {
+        return atCrown(entity) ? Math.max(base, 40.0) : base;
+    }
+
+    public static int targets(LivingEntity entity, int base) {
+        return atCrown(entity) ? Math.max(base, 3) : base;
     }
 
     
@@ -51,6 +117,27 @@ public final class AuthoritySupport {
         if (targetSeq < playerSeq) return true;
 
         return !(target.level().random.nextDouble() < BlackEmperorEloquenceAbility.calculateMultiplier(playerSeq, targetSeq));
+    }
+
+    public static boolean peerResists(LivingEntity player, LivingEntity target) {
+        if (target == player) return false;
+        if (!BeyonderData.isBeyonder(target)) return false;
+
+        int playerSeq = BeyonderData.getSequence(player);
+        int targetSeq = BeyonderData.getSequence(target);
+        boolean sameSequence = playerSeq == targetSeq;
+        boolean sameRank = definitionRank(playerSeq) == definitionRank(targetSeq) && definitionRank(playerSeq) <= 1;
+        if (!sameSequence && !sameRank) return false;
+
+        double chance = BlackEmperorEloquenceAbility.calculateMultiplier(playerSeq, targetSeq) * (sameSequence ? 0.2 : 0.5);
+        return !(target.level().random.nextDouble() < chance);
+    }
+
+    private static int definitionRank(int sequence) {
+        if (sequence <= 0) return 0;
+        if (sequence <= 2) return 1;
+        if (sequence <= 4) return 2;
+        return 3;
     }
 
     public static List<LivingEntity> enemiesNear(LivingEntity player, ServerLevel level, Vec3 center, double radius) {
@@ -67,47 +154,22 @@ public final class AuthoritySupport {
         return found;
     }
 
-    public static int stripBeneficial(LivingEntity target) {
-        List<MobEffectInstance> beneficial = effectsOf(target, MobEffectCategory.BENEFICIAL);
-        beneficial.forEach(instance -> target.removeEffect(instance.getEffect()));
-        return beneficial.size();
-    }
-
-    public static void stripHarmful(LivingEntity target) {
-        List<MobEffectInstance> harmful = effectsOf(target, MobEffectCategory.HARMFUL);
-        harmful.forEach(instance -> target.removeEffect(instance.getEffect()));
-    }
-
-    public static void warpScale(LivingEntity target, double delta, int ticks) {
+    public static void defineMaxHealth(LivingEntity target, double fraction, int ticks) {
         if (!(target.level() instanceof ServerLevel level)) return;
 
-        AttributeInstance scale = target.getAttribute(Attributes.SCALE);
-        if (scale == null) return;
+        AttributeInstance attribute = target.getAttribute(Attributes.MAX_HEALTH);
+        if (attribute == null) return;
 
-        scale.removeModifier(AUTHORITY_SCALE_ID);
-        scale.addTransientModifier(new AttributeModifier(
-                AUTHORITY_SCALE_ID, delta, AttributeModifier.Operation.ADD_VALUE));
-
-        ServerScheduler.scheduleDelayed(ticks, () -> {
-            AttributeInstance current = target.getAttribute(Attributes.SCALE);
-            if (current != null) current.removeModifier(AUTHORITY_SCALE_ID);
-        }, level);
-    }
-
-    public static void warpHealth(LivingEntity target, double fraction, int ticks) {
-        if (!(target.level() instanceof ServerLevel level)) return;
-
-        AttributeInstance health = target.getAttribute(Attributes.MAX_HEALTH);
-        if (health == null) return;
-
-        health.removeModifier(AUTHORITY_HEALTH_ID);
-        health.addTransientModifier(new AttributeModifier(
-                AUTHORITY_HEALTH_ID, -target.getMaxHealth() * fraction, AttributeModifier.Operation.ADD_VALUE));
+        attribute.removeModifier(AUTHORITY_DEFINED_HEALTH_ID);
+        if (fraction != 0.0) {
+            attribute.addTransientModifier(new AttributeModifier(
+                    AUTHORITY_DEFINED_HEALTH_ID, fraction, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
         clampHealth(target);
 
         ServerScheduler.scheduleDelayed(ticks, () -> {
             AttributeInstance current = target.getAttribute(Attributes.MAX_HEALTH);
-            if (current != null) current.removeModifier(AUTHORITY_HEALTH_ID);
+            if (current != null) current.removeModifier(AUTHORITY_DEFINED_HEALTH_ID);
             clampHealth(target);
         }, level);
     }
@@ -116,45 +178,15 @@ public final class AuthoritySupport {
         target.setHealth(Mth.clamp(target.getHealth(), 1.0f, target.getMaxHealth()));
     }
 
-    public static void ring(ServerLevel level, Vec3 center, float radius, int duration) {
-        RingEffectManager.createRingForAll(center, radius, duration,
-                0.24f, 0.16f, 0.61f, 0.95f, 0.45f, 0.4f, 0.9f, true, level);
-    }
-
-    public static void groundCircle(ServerLevel level, Vec3 center, double radius, int points) {
-        for (int i = 0; i < points; i++) {
-            double angle = (2.0 * Math.PI * i) / points;
-            double x = center.x + Math.cos(angle) * radius;
-            double z = center.z + Math.sin(angle) * radius;
-            level.sendParticles(ModParticles.PURPLE_FLAME.get(), x, center.y + 0.1, z, 1, 0, 0, 0, 0);
-        }
-    }
-
-    public static void pillar(ServerLevel level, Vec3 base, double height, int points) {
-        for (int i = 0; i < points; i++) {
-            double y = base.y + (height * i) / points;
-            level.sendParticles(ModParticles.DARKER_FLAME.get(), base.x, y, base.z, 1, 0.05, 0, 0.05, 0);
-        }
-    }
-
-    public static void sphere(ServerLevel level, Vec3 center, double radius, ParticleOptions particle, int count) {
-        for (int i = 0; i < count; i++) {
-            double theta = 2 * Math.PI * level.random.nextDouble();
-            double phi = Math.acos(2 * level.random.nextDouble() - 1);
-            double x = center.x + radius * Math.sin(phi) * Math.cos(theta);
-            double y = center.y + radius * Math.sin(phi) * Math.sin(theta);
-            double z = center.z + radius * Math.cos(phi);
-            level.sendParticles(particle, x, y, z, 1, 0, 0, 0, 0);
-        }
+    public static void defined(LivingEntity author, LivingEntity target) {
+        if (!(target.level() instanceof ServerLevel level)) return;
+        FxHandler.playAtFeet(level, author == target ? "definition_self" : "definition_mark", target);
     }
 
     // Quick burst used when an authority negates something.
     public static void negationBurst(LivingEntity entity) {
         if (!(entity.level() instanceof ServerLevel level)) return;
-        level.sendParticles(ParticleTypes.REVERSE_PORTAL, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5,
-                entity.getZ(), 12, 0.3, 0.4, 0.3, 0.08);
-        level.sendParticles(ParticleTypes.SQUID_INK, entity.getX(), entity.getY() + entity.getBbHeight() * 0.5,
-                entity.getZ(), 8, 0.25, 0.3, 0.25, 0.02);
+        FxHandler.playOnBody(level, "emperor_negation", entity);
     }
 
     // Distorts a projectile's heading, keeping its speed.

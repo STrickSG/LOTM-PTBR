@@ -9,6 +9,7 @@ import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Supplier;
 
 public enum HermitSpell {
@@ -46,7 +47,8 @@ public enum HermitSpell {
         VIOLET, SCARLET, GOLD, BLUE, GREEN, WHITE;
 
         public String fx() {
-            return "hermit_sigil_" + name().toLowerCase();
+            return "hermit_sigil_" + name().toLowerCase(Locale.ROOT);
+
         }
     }
 

@@ -112,6 +112,8 @@ public class SpiritVisionAbility extends ToggleAbility {
 
         reqs.put("paragon", 8);
         reqs.put("hanged_man", 9);
+        reqs.put("white_tower", 9);
+        reqs.put("moon", 9);
 
         for (String pathway : BeyonderData.pathways) {
             if (!reqs.containsKey(pathway))

@@ -33,5 +33,7 @@ public class LavaSwordItem extends Item {
         return true;
     }
     @Override
+    public boolean canFitInsideContainerItems() {return false;}
+    @Override
     public boolean isFoil(@NotNull ItemStack stack) {return true;}
 }

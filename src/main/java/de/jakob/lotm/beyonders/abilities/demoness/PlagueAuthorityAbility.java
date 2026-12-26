@@ -44,6 +44,7 @@ public class PlagueAuthorityAbility extends SelectableAbility {
         canBeCopied = false;
         canBeReplicated = false;
         canBeShared = false;
+        canBeImitated = false;
         canBeUsedByNPC = false;
     }
 

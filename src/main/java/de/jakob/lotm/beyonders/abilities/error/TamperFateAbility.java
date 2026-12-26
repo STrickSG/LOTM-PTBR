@@ -35,6 +35,7 @@ public class TamperFateAbility extends SelectableAbility {
         super(id, 6);
         optimalDistance = 15.0f;
 
+        canBeImitated = false;
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(3, 4, 6));
 

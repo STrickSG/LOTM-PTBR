@@ -7,6 +7,7 @@ public class SolarEnvoyAbility extends SolarFormAbility {
 
     public SolarEnvoyAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

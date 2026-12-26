@@ -18,6 +18,7 @@ public class ConcealedDomainAbility extends Ability {
     public ConcealedDomainAbility(String id) {
         super(id, 2f);
         this.canBeUsedByNPC = false;
+        canBeImitated = false;
 
         hasDynamicCooldown = true;
         dynamicCooldown = new LinkedList<>(List.of(2, 4, 5));

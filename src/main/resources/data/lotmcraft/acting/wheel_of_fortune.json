@@ -1,0 +1,812 @@
+{
+ "pathway": "wheel_of_fortune",
+ "thread": "luck and fate: sensing, riding and turning the wheel",
+ "sequences": {
+  "9": [
+   {
+    "id": "wheel_of_fortune_9_surface",
+    "tier": "surface",
+    "name": "Monster - Surface",
+    "hint": "Do what the name Monster says, plainly. It has to do with your powers.",
+    "rule": "Get a danger-sense warning (existing premonition)\nHow: Use Danger Premonition or Spirit Vision",
+    "realization": "So that is what a Monster does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:danger_premonition|spirit_vision"
+      ],
+      "base": 1.0,
+      "text": "Get a danger-sense warning (existing premonition)"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_9_deeper",
+    "tier": "deeper",
+    "name": "Monster - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with walking away from fights.",
+    "rule": "Move away after a warning and the danger strikes where you were\nHow: Escape a fight (they give up on you) without dealing any damage - without taking any damage  OR  Escape a fight (they give up on you) without dealing any damage - within 30 s after you used spirit vision",
+    "realization": "A Monster does not just do it. A Monster does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "escape",
+      "when": [
+       "fight_no_damage_taken"
+      ],
+      "base": 1.0,
+      "text": "Move away after a warning and the danger strikes where you were"
+     },
+     {
+      "trigger": "escape",
+      "when": [
+       "within:ability_spirit_vision_ability:600"
+      ],
+      "base": 1.0,
+      "text": "Move away after a warning and the danger strikes where you were"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_9_core",
+    "tier": "core",
+    "name": "Monster - Core",
+    "hint": "What does it really mean to be a Monster? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Follow a hunch to a spot with no visible reason and find something there (new: hidden luck caches): Find a cache your hunch led you to\nReversed - Ignore a warning and survive what comes: Survive a big hit at 1 hp or less",
+    "realization": "Now I understand what the name means. I am a Monster.",
+    "readings": [
+     {
+      "name": "Upright: Follow a hunch to a spot with no visible reason and find something there (new: hidden luck caches)",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:luck_cache"
+        ],
+        "base": 1.0,
+        "text": "Follow a hunch to a spot with no visible reason and find something there (new: hidden luck caches)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Ignore a warning and survive what comes",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:survived_killing_blow"
+        ],
+        "base": 1.0,
+        "text": "Ignore a warning and survive what comes"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "wheel_of_fortune_8_surface",
+    "tier": "surface",
+    "name": "Robot - Surface",
+    "hint": "Do what the name Robot says, plainly. It has to do with how you live a whole day.",
+    "rule": "Repeat the same routine 3 days running (same places, same times)\nHow: Get through a whole in-game day - having at least 3 times you were in the same place at the same time as yesterday today",
+    "realization": "So that is what a Robot does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_at_least:routine_match:3"
+      ],
+      "base": 1.0,
+      "text": "Repeat the same routine 3 days running (same places, same times)"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_8_deeper",
+    "tier": "deeper",
+    "name": "Robot - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Win a Fight against 5+ enemies without dropping below 50% health\nHow: Win a fight - against at least 5 enemies, never dropping below 50% health",
+    "realization": "A Robot does not just do it. A Robot does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_enemies:5",
+       "!fight_min_health:0.5"
+      ],
+      "base": 1.0,
+      "text": "Win a Fight against 5+ enemies without dropping below 50% health"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_8_core",
+    "tier": "core",
+    "name": "Robot - Core",
+    "hint": "What does it really mean to be a Robot? Look past the name. It has to do with how you win fights or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Stay calm through Stakes: keep sanity unchanged across a Fight below 25% health: Win a fight - dropping below 25% health, with sanity above 80%\nReversed - Break your routine once, at the right moment, to save an Ally: Take a hit from a mob that was attacking someone else - the target is an ally (teammate, tamed or summoned creature), having no times you were in the same place at the same time as yesterday today",
+    "realization": "Now I understand what the name means. I am a Robot.",
+    "readings": [
+     {
+      "name": "Upright: Stay calm through Stakes: keep sanity unchanged across a Fight below 25% health",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_min_health:0.25",
+         "sanity_above:80"
+        ],
+        "base": 1.0,
+        "text": "Stay calm through Stakes: keep sanity unchanged across a Fight below 25% health"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Break your routine once, at the right moment, to save an Ally",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:took_hit_for",
+         "target:ally",
+         "day_num_below:routine_match:1"
+        ],
+        "base": 1.0,
+        "text": "Break your routine once, at the right moment, to save an Ally"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "wheel_of_fortune_7_surface",
+    "tier": "surface",
+    "name": "Lucky One - Surface",
+    "hint": "Do what the name Lucky One says, plainly. It has to do with everyday deeds or your powers.",
+    "rule": "Get a rare drop, catch or loot\nHow: Take items from a container you did not place - inside a structure  OR  Use Lucky Sense or Luck Perception",
+    "realization": "So that is what a Lucky One does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:loot",
+       "tag:structure"
+      ],
+      "base": 1.0,
+      "text": "Get a rare drop, catch or loot"
+     },
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:lucky_sense|luck_perception"
+      ],
+      "base": 1.0,
+      "text": "Get a rare drop, catch or loot"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_7_deeper",
+    "tier": "deeper",
+    "name": "Lucky One - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Turn a lucky event into a win (a lucky dodge or crit decides a Fight)\nHow: Win a fight - with at least 2 enemy attacks missing you",
+    "realization": "A Lucky One does not just do it. A Lucky One does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_misses:2"
+      ],
+      "base": 1.0,
+      "text": "Turn a lucky event into a win (a lucky dodge or crit decides a Fight)"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_7_core",
+    "tier": "core",
+    "name": "Lucky One - Core",
+    "hint": "What does it really mean to be a Lucky One? Look past the name. It has to do with everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Hand a lucky reward to an Ally or Subject: Drop an item next to an ally or villager (a gift) - that is a golden apple, golden carrot or cake, the target is an ally (teammate, tamed or summoned creature) or a villager, friendly NPC or player\nReversed - Push your luck: open 5 ominous vaults or trial spawners in a row without healing: Take items from a container you did not place - inside a structure like trial or vault, (every 5th time)",
+    "realization": "Now I understand what the name means. I am a Lucky One.",
+    "readings": [
+     {
+      "name": "Upright: Hand a lucky reward to an Ally or Subject",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:gift",
+         "tag:rare_food",
+         "target:ally|subject"
+        ],
+        "base": 1.0,
+        "text": "Hand a lucky reward to an Ally or Subject"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Push your luck: open 5 ominous vaults or trial spawners in a row without healing",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:loot",
+         "in_structure:trial|vault",
+         "count:wof_vaults:5:repeat"
+        ],
+        "base": 1.0,
+        "text": "Push your luck: open 5 ominous vaults or trial spawners in a row without healing"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "wheel_of_fortune_6_surface",
+    "tier": "surface",
+    "name": "Calamity Priest - Surface",
+    "hint": "Do what the name Calamity Priest says, plainly. It has to do with your powers.",
+    "rule": "Sense a coming calamity\nHow: Use Calamity Attraction, Psyche Storm or Danger Premonition",
+    "realization": "So that is what a Calamity Priest does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:calamity_attraction|psyche_storm|danger_premonition"
+      ],
+      "base": 1.0,
+      "text": "Sense a coming calamity"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_6_deeper",
+    "tier": "deeper",
+    "name": "Calamity Priest - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Warn a Subject before its Threatened Trouble; it resolves as Success\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the Trouble is a threat, solved through warning them",
+    "realization": "A Calamity Priest does not just do it. A Calamity Priest does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "credit",
+       "trouble_type:threatened",
+       "credit_kind:warn"
+      ],
+      "base": 1.0,
+      "text": "Warn a Subject before its Threatened Trouble; it resolves as Success"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_6_core",
+    "tier": "core",
+    "name": "Calamity Priest - Core",
+    "hint": "What does it really mean to be a Calamity Priest? Look past the name. It has to do with your powers or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Steer a calamity onto an enemy camp: Use Calamity Attraction - the target is a hostile Beyonder NPC or a raider\nReversed - Stand in a calamity's path and survive: Survive a big hit at 1 hp or less - in a dangerous place (dangerous structure, the Abyss or Forsaken Land)",
+    "realization": "Now I understand what the name means. I am a Calamity Priest.",
+    "readings": [
+     {
+      "name": "Upright: Steer a calamity onto an enemy camp",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:calamity_attraction",
+         "target:hostile_npc|raider"
+        ],
+        "base": 1.0,
+        "text": "Steer a calamity onto an enemy camp"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Stand in a calamity's path and survive",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:survived_killing_blow",
+         "in_dangerous"
+        ],
+        "base": 1.0,
+        "text": "Stand in a calamity's path and survive"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "wheel_of_fortune_5_surface",
+    "tier": "surface",
+    "name": "Winner - Surface",
+    "hint": "Do what the name Winner says, plainly. It has to do with everyday deeds.",
+    "rule": "Win a game, bet or competition (new: villager wagers)\nHow: Win a wager with a villager (hold emeralds and shift + right-click them)",
+    "realization": "So that is what a Winner does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:wager_won"
+      ],
+      "base": 1.0,
+      "text": "Win a game, bet or competition (new: villager wagers)"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_5_deeper",
+    "tier": "deeper",
+    "name": "Winner - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds or how you win fights.",
+    "rule": "Win a contest against a Beyonder NPC or [MP] player\nHow: Win a wager with a villager (hold emeralds and shift + right-click them) - the target is a Beyonder NPC  OR  Win a fight - within 5 min after you challenged someone to a duel (/acting duel), against a Beyonder NPC",
+    "realization": "A Winner does not just do it. A Winner does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:wager_won",
+       "target:beyonder_npc"
+      ],
+      "base": 1.0,
+      "text": "Win a contest against a Beyonder NPC or [MP] player"
+     },
+     {
+      "trigger": "fight_won",
+      "when": [
+       "within:duel:6000",
+       "fight_target:beyonder_npc"
+      ],
+      "base": 1.0,
+      "text": "Win a contest against a Beyonder NPC or [MP] player"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_5_core",
+    "tier": "core",
+    "name": "Winner - Core",
+    "hint": "What does it really mean to be a Winner? Look past the name. It has to do with how you win fights or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Win a Fight against a Stronger foe that started with you below 50% health: Win a fight - against someone stronger than you, after being close to losing\nReversed - Lose a wager on purpose, then win a bigger one: lose a wager with a villager (hold emeralds and shift + right-click them) - on purpose; then win a wager with a villager (hold emeralds and shift + right-click them) - within 20 min after you threw a wager, at least 4 emeralds at stake",
+    "realization": "Now I understand what the name means. I am a Winner.",
+    "readings": [
+     {
+      "name": "Upright: Win a Fight against a Stronger foe that started with you below 50% health",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_stronger",
+         "fight_was_losing"
+        ],
+        "base": 1.0,
+        "text": "Win a Fight against a Stronger foe that started with you below 50% health"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Lose a wager on purpose, then win a bigger one",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:wager_lost",
+         "tag:thrown",
+         "mark:wager_thrown"
+        ],
+        "base": 0.0,
+        "text": "Lose a wager on purpose, then win a bigger one"
+       },
+       {
+        "trigger": "event",
+        "when": [
+         "event:wager_won",
+         "within:wager_thrown:24000",
+         "num_at_least:stake:4"
+        ],
+        "base": 1.0,
+        "text": "Lose a wager on purpose, then win a bigger one"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "wheel_of_fortune_4_surface",
+    "tier": "surface",
+    "name": "Misfortune Mage - Surface",
+    "hint": "Do what the name Misfortune Mage says, plainly. It has to do with your powers.",
+    "rule": "Gift misfortune to an enemy\nHow: Use Misfortune Gifting, Curse Of Misfortune or Misfortune Field",
+    "realization": "So that is what a Misfortune Mage does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:misfortune_gifting|curse_of_misfortune|misfortune_field"
+      ],
+      "base": 1.0,
+      "text": "Gift misfortune to an enemy"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_4_deeper",
+    "tier": "deeper",
+    "name": "Misfortune Mage - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Misfortune causes the enemy's mistake at the key moment (a miss or stumble that decides the Fight)\nHow: Win a fight - with at least 1 enemy attack missing you, using misfortune in the fight",
+    "realization": "A Misfortune Mage does not just do it. A Misfortune Mage does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_misses:1",
+       "fight_used:misfortune"
+      ],
+      "base": 1.0,
+      "text": "Misfortune causes the enemy's mistake at the key moment (a miss or stumble that decides the Fight)"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_4_core",
+    "tier": "core",
+    "name": "Misfortune Mage - Core",
+    "hint": "What does it really mean to be a Misfortune Mage? Look past the name. It has to do with how you kill or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - A Stronger Beyonder dies to its own bad luck: Kill a Beyonder - the target is stronger than you, within 60 s after you used misfortune gifting or curse of misfortune\nReversed - Take a Subject's misfortune onto yourself: Use Misfortune Gifting - the target is a villager, friendly NPC or player, on someone with a Trouble",
+    "realization": "Now I understand what the name means. I am a Misfortune Mage.",
+    "readings": [
+     {
+      "name": "Upright: A Stronger Beyonder dies to its own bad luck",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target_stronger",
+         "target:beyonder",
+         "within:ability_misfortune_gifting_ability|ability_curse_of_misfortune_ability:1200"
+        ],
+        "base": 1.0,
+        "text": "A Stronger Beyonder dies to its own bad luck"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Take a Subject's misfortune onto yourself",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:misfortune_gifting",
+         "target:subject",
+         "target_has_trouble"
+        ],
+        "base": 1.0,
+        "text": "Take a Subject's misfortune onto yourself"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "wheel_of_fortune_3_surface",
+    "tier": "surface",
+    "name": "Chaoswalker - Surface",
+    "hint": "Do what the name Chaoswalker says, plainly. It has to do with your powers.",
+    "rule": "Walk through chaos unharmed\nHow: Use Disorder, Shatter Fate or Spiritual Baptism",
+    "realization": "So that is what a Chaoswalker does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:disorder|shatter_fate|spiritual_baptism"
+      ],
+      "base": 1.0,
+      "text": "Walk through chaos unharmed"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_3_deeper",
+    "tier": "deeper",
+    "name": "Chaoswalker - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Survive a battle or disaster with no damage taken by chance\nHow: Win a fight - without taking any damage, in a dangerous place (dangerous structure, the Abyss or Forsaken Land)",
+    "realization": "A Chaoswalker does not just do it. A Chaoswalker does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_no_damage_taken",
+       "in_dangerous"
+      ],
+      "base": 1.0,
+      "text": "Survive a battle or disaster with no damage taken by chance"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_3_core",
+    "tier": "core",
+    "name": "Chaoswalker - Core",
+    "hint": "What does it really mean to be a Chaoswalker? Look past the name. It has to do with how you win fights or walking away from fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Win a Fight in which 3+ random events changed the outcome: Win a fight - using at least 3 different abilities, using disorder or fate in the fight\nReversed - Leave a Fight by chance alone (a random teleport or event takes you out): Escape a fight (they give up on you) without dealing any damage - within 10 s after you used disorder fate or disorder authority",
+    "realization": "Now I understand what the name means. I am a Chaoswalker.",
+    "readings": [
+     {
+      "name": "Upright: Win a Fight in which 3+ random events changed the outcome",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_abilities:3",
+         "fight_used:disorder|fate"
+        ],
+        "base": 1.0,
+        "text": "Win a Fight in which 3+ random events changed the outcome"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Leave a Fight by chance alone (a random teleport or event takes you out)",
+      "deeds": [
+       {
+        "trigger": "escape",
+        "when": [
+         "within:ability_disorder_fate_ability|ability_disorder_authority_ability:200"
+        ],
+        "base": 1.0,
+        "text": "Leave a Fight by chance alone (a random teleport or event takes you out)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "wheel_of_fortune_2_surface",
+    "tier": "surface",
+    "name": "Soothsayer - Surface",
+    "hint": "Do what the name Soothsayer says, plainly. It has to do with your powers.",
+    "rule": "Read a target's fate (Prediction)\nHow: Use Prophecy, Revelation Of Fate or Connection Of Fate",
+    "realization": "So that is what a Soothsayer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:prophecy|revelation_of_fate|connection_of_fate"
+      ],
+      "base": 1.0,
+      "text": "Read a target's fate (Prediction)"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_2_deeper",
+    "tier": "deeper",
+    "name": "Soothsayer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Change a fate you predicted\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, you predicted its outcome by divining it first, it did not end the way you predicted",
+    "realization": "A Soothsayer does not just do it. A Soothsayer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "credit",
+       "prediction",
+       "!predicted_true"
+      ],
+      "base": 1.0,
+      "text": "Change a fate you predicted"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_2_core",
+    "tier": "core",
+    "name": "Soothsayer - Core",
+    "hint": "What does it really mean to be a Soothsayer? Look past the name. It has to do with how you talk to troubled villagers (shift + right-click them) or the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Either reading counts until you realize it.\nUpright - Read a Subject's fate and let it choose (resolve its Trouble only after it picks): shift + right-click a troubled villager (marker over their head) and choose \"Let them choose\"; then have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, within 20 min after you let a sick villager choose\nReversed - A Prediction you voiced comes true through your own action: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, it ended the way your divination predicted",
+    "realization": "Now I understand what the name means. I am a Soothsayer.",
+    "readings": [
+     {
+      "name": "Upright: Read a Subject's fate and let it choose (resolve its Trouble only after it picks)",
+      "deeds": [
+       {
+        "trigger": "dialogue",
+        "when": [
+         "value:option:let_choose",
+         "mark:choice_given"
+        ],
+        "base": 0.0,
+        "text": "Read a Subject's fate and let it choose (resolve its Trouble only after it picks)"
+       },
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "within:choice_given:24000"
+        ],
+        "base": 1.0,
+        "text": "Read a Subject's fate and let it choose (resolve its Trouble only after it picks)"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: A Prediction you voiced comes true through your own action",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "predicted_true"
+        ],
+        "base": 1.0,
+        "text": "A Prediction you voiced comes true through your own action"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "wheel_of_fortune_1_surface",
+    "tier": "surface",
+    "name": "Snake of Mercury - Surface",
+    "hint": "Do what the name Snake of Mercury says, plainly. It has to do with your powers.",
+    "rule": "Turn the wheel of fate\nHow: Use Cycle Of Fate, Reboot or Mercury Reboot",
+    "realization": "So that is what a Snake of Mercury does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:cycle_of_fate|reboot|mercury_reboot"
+      ],
+      "base": 1.0,
+      "text": "Turn the wheel of fate"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_1_deeper",
+    "tier": "deeper",
+    "name": "Snake of Mercury - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Rewrite an outcome that already happened (undo a death or loss)\nHow: Survive a big hit at 1 hp or less - within 10 s after you used reboot or mercury reboot",
+    "realization": "A Snake of Mercury does not just do it. A Snake of Mercury does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:survived_killing_blow",
+       "within:ability_reboot_ability|ability_mercury_reboot_ability:200"
+      ],
+      "base": 1.0,
+      "text": "Rewrite an outcome that already happened (undo a death or loss)"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_1_hold",
+    "tier": "hold",
+    "name": "Snake of Mercury - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Snake of Mercury from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "let a bad outcome stand for a day\nHow: Get through a whole in-game day - having at least 1 troubles that ended badly today, having no ability uses today",
+    "realization": "I hold the Snake of Mercury. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_at_least:troubles_failed:1",
+       "day_num_below:abilities:1"
+      ],
+      "base": 1.0,
+      "text": "let a bad outcome stand for a day"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "wheel_of_fortune_0_surface",
+    "tier": "surface",
+    "name": "Wheel of Fortune - Surface",
+    "hint": "Do what the name Wheel of Fortune says, plainly. It has to do with your powers.",
+    "rule": "Become fate itself\nHow: Use Murphys Law, Global Luck, Probability or Tunnel Effect",
+    "realization": "So that is what a Wheel of Fortune does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:murphys_law|global_luck|probability|tunnel_effect"
+      ],
+      "base": 1.0,
+      "text": "Become fate itself"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_0_deeper",
+    "tier": "deeper",
+    "name": "Wheel of Fortune - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with your powers.",
+    "rule": "Spin the wheel for others (luck events for 5+ Subjects)\nHow: Use Global Luck or Blessing - at least 5 villagers or NPCs around",
+    "realization": "A Wheel of Fortune does not just do it. A Wheel of Fortune does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:global_luck|blessing",
+       "num_at_least:affected:5"
+      ],
+      "base": 1.0,
+      "text": "Spin the wheel for others (luck events for 5+ Subjects)"
+     }
+    ]
+   },
+   {
+    "id": "wheel_of_fortune_0_hold",
+    "tier": "hold",
+    "name": "Wheel of Fortune - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Wheel of Fortune from becoming only the role? It has to do with how you live a whole day.",
+    "rule": "a day with no luck or fate ability used\nHow: Get through a whole in-game day - having no luck abilities used today",
+    "realization": "I hold the Wheel of Fortune. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "day_end",
+      "when": [
+       "day_num_below:cat_luck:1"
+      ],
+      "base": 1.0,
+      "text": "a day with no luck or fate ability used"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "event",
+   "when": [
+    "event:craft",
+    "allies_near:1:8",
+    "num_at_least:distinct_today:9",
+    "day_num_below:cat_luck:1"
+   ],
+   "base": 1.0,
+   "text": "finish a planned task with an Ally (craft a 9-step recipe chain, or complete a build) using no luck ability."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "Something is about to happen. I can feel it.",
+   "Heads or tails? Doesn't matter. Both are mine.",
+   "Luck is just fate with good manners.",
+   "Again. Same time, same place.",
+   "The wheel turns. Get out of the way."
+  ],
+  "effect": "luck_swing"
+ }
+}

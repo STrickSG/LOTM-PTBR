@@ -13,6 +13,8 @@ import de.jakob.lotm.effect.ModEffects;
 import de.jakob.lotm.network.PacketHandler;
 import de.jakob.lotm.network.packets.toClient.OpenDivinationMisleadScreenPacket;
 import de.jakob.lotm.util.BeyonderData;
+import de.jakob.lotm.util.helper.AbilityUtil;
+import de.jakob.lotm.util.helper.EntityCleanup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -40,6 +42,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -52,13 +55,14 @@ public class ConcealmentAuthorityAbility extends SelectableAbility {
     private static final Set<UUID> hiddenNames = new HashSet<>();
     private static final String BLOCKS = "█████";
     private static final List<Rule> rules = new ArrayList<>();
-    private static final Map<UUID, Long> told = new HashMap<>();
-    private static final Map<UUID, Long> prayed = new HashMap<>();
+    private static final Map<UUID, Long> told = EntityCleanup.track(new HashMap<>());
+    private static final Map<UUID, Long> prayed = EntityCleanup.track(new HashMap<>());
 
     public ConcealmentAuthorityAbility(String id) {
         super(id, 5);
         canBeUsedByNPC = false;
         canBeShared = false;
+        canBeImitated = false;
     }
 
     @Override
@@ -320,7 +324,7 @@ public class ConcealmentAuthorityAbility extends SelectableAbility {
             if (match) break;
         }
         boolean honorific = BeyonderData.playerMap != null && BeyonderData.playerMap.containsHonorificNameWithLine(text);
-        if (!match && !text.toLowerCase().contains(username.toLowerCase()) && !honorific) return text;
+        if (!match && !text.toLowerCase(Locale.ROOT).contains(username.toLowerCase(Locale.ROOT)) && !honorific) return text;
         if (honorific) return BLOCKS;
         String result = text.replaceAll("(?i)" + Pattern.quote(username), BLOCKS);
         for (int length = username.length(); length >= 2; length--) {
@@ -352,7 +356,7 @@ public class ConcealmentAuthorityAbility extends SelectableAbility {
         if (now - told.getOrDefault(owner.getUUID(), 0L) < 60) return;
         told.put(owner.getUUID(), now);
         String who = writer == null ? LotmText.k("lotmcraft.text.someone", "Someone") : writer.getGameProfile().getName();
-        de.jakob.lotm.util.helper.MessageUtil.actionBar(owner, Component.translatableWithFallback("lotmcraft.text.tried_to_write_your_name", "%s tried to write your name.", LotmText.comp(who)).withColor(0xFF3300b5));
+        AbilityUtil.sendActionBar(owner, Component.translatableWithFallback("lotmcraft.text.tried_to_write_your_name", "%s tried to write your name.", LotmText.comp(who)).withColor(0xFF3300b5));
     }
 
     private static void pray(ServerPlayer owner, ServerPlayer writer) {
@@ -370,7 +374,7 @@ public class ConcealmentAuthorityAbility extends SelectableAbility {
                 writer.getX(), writer.getY(), writer.getZ()
         ));
         HonorificNamesEventHandler.answerState.add(new Pair<>(owner.getUUID(), writer.getUUID()));
-        owner.sendSystemMessage(HonorificNamesEventHandler.formNotification(writer));
+        AbilityUtil.sendActionBar(owner, HonorificNamesEventHandler.formNotification(writer));
     }
 
     private static void bar(ServerPlayer player, net.minecraft.network.chat.MutableComponent text) {

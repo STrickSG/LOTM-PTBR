@@ -6,7 +6,10 @@
   "quote": "guide.lotmcraft.advancing.quote",
   "elements": [
     "guide.lotmcraft.advancing.intro",
-    { "type": "heading", "text": "guide.lotmcraft.advancing.acting_heading" },
+    {
+      "type": "heading",
+      "text": "guide.lotmcraft.advancing.acting_heading"
+    },
     "guide.lotmcraft.advancing.acting",
     {
       "type": "steps",
@@ -17,7 +20,60 @@
         "guide.lotmcraft.advancing.acting_4"
       ]
     },
-    { "type": "heading", "text": "guide.lotmcraft.advancing.safe_heading" },
+    {
+      "type": "heading",
+      "text": "guide.lotmcraft.advancing.core_heading"
+    },
+    "guide.lotmcraft.advancing.core",
+    "guide.lotmcraft.advancing.hold",
+    {
+      "type": "heading",
+      "text": "guide.lotmcraft.advancing.weight_heading"
+    },
+    "guide.lotmcraft.advancing.weight",
+    {
+      "type": "heading",
+      "text": "guide.lotmcraft.advancing.troubles_heading"
+    },
+    "guide.lotmcraft.advancing.troubles",
+    {
+      "type": "steps",
+      "steps": [
+        "guide.lotmcraft.advancing.troubles_1",
+        "guide.lotmcraft.advancing.troubles_2",
+        "guide.lotmcraft.advancing.troubles_3",
+        "guide.lotmcraft.advancing.troubles_4"
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "guide.lotmcraft.advancing.other_heading"
+    },
+    {
+      "type": "steps",
+      "steps": [
+        "guide.lotmcraft.advancing.other_1",
+        "guide.lotmcraft.advancing.other_2",
+        "guide.lotmcraft.advancing.other_3",
+        "guide.lotmcraft.advancing.other_4"
+      ]
+    },
+    {
+      "type": "note",
+      "style": "warning",
+      "title": "guide.lotmcraft.advancing.immersion_title",
+      "text": "guide.lotmcraft.advancing.immersion"
+    },
+    "guide.lotmcraft.advancing.anchors",
+    {
+      "type": "heading",
+      "text": "guide.lotmcraft.advancing.lessons_heading"
+    },
+    "guide.lotmcraft.advancing.lessons",
+    {
+      "type": "heading",
+      "text": "guide.lotmcraft.advancing.safe_heading"
+    },
     "guide.lotmcraft.advancing.safe",
     {
       "type": "steps",
@@ -27,10 +83,25 @@
         "guide.lotmcraft.advancing.safe_3"
       ]
     },
-    { "type": "note", "style": "warning", "text": "guide.lotmcraft.advancing.warning" },
-    { "type": "heading", "text": "guide.lotmcraft.advancing.switch_heading" },
+    {
+      "type": "note",
+      "style": "warning",
+      "text": "guide.lotmcraft.advancing.warning"
+    },
+    {
+      "type": "heading",
+      "text": "guide.lotmcraft.advancing.switch_heading"
+    },
     "guide.lotmcraft.advancing.switch",
-    { "type": "note", "style": "lore", "text": "guide.lotmcraft.advancing.switch_groups" },
-    { "type": "link", "chapter": "abilities", "text": "guide.lotmcraft.advancing.link" }
+    {
+      "type": "note",
+      "style": "lore",
+      "text": "guide.lotmcraft.advancing.switch_groups"
+    },
+    {
+      "type": "link",
+      "chapter": "abilities",
+      "text": "guide.lotmcraft.advancing.link"
+    }
   ]
 }

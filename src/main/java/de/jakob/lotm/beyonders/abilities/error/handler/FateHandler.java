@@ -82,12 +82,12 @@ public class FateHandler {
         String trigger = prophecy.triggerType() == null ? "?" : ObservationHandler.prettify(prophecy.triggerType().name().toLowerCase(Locale.ROOT));
         String action = prophecy.trigger() == null ? "?" : ObservationHandler.prettify(prophecy.trigger().getActionType().name().toLowerCase(Locale.ROOT));
 
-        target.sendSystemMessage(Component.translatable("ability.lotmcraft.fate.prophecy_sensed", casterName, trigger, action)
+        AbilityUtil.sendActionBar(target, Component.translatable("ability.lotmcraft.fate.prophecy_sensed", casterName, trigger, action)
                 .withStyle(ChatFormatting.DARK_PURPLE));
 
         if (casterSeq > targetSeq) {
             counterable.computeIfAbsent(targetId, k -> Collections.synchronizedList(new ArrayList<>())).add(prophecy);
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(target, Component.translatable("ability.lotmcraft.fate.prophecy_counterable").withStyle(ChatFormatting.LIGHT_PURPLE));
+            AbilityUtil.sendActionBar(target, Component.translatable("ability.lotmcraft.fate.prophecy_counterable").withStyle(ChatFormatting.LIGHT_PURPLE));
         }
     }
 
@@ -104,7 +104,7 @@ public class FateHandler {
                     new Prophecy(prophecy.casterId(), prophecy.trigger(), prophecy.triggerType(), player.getUUID()));
             ServerPlayer caster = onlinePlayer(prophecy.casterId());
             if (caster != null) {
-                de.jakob.lotm.util.helper.MessageUtil.actionBar(caster, Component.translatable("ability.lotmcraft.fate.prophecy_returned").withStyle(ChatFormatting.DARK_RED));
+                AbilityUtil.sendActionBar(caster, Component.translatable("ability.lotmcraft.fate.prophecy_returned").withStyle(ChatFormatting.DARK_RED));
             }
             returned++;
         }
@@ -229,7 +229,7 @@ public class FateHandler {
 
         Entity killer = event.getSource().getEntity();
         String killerName = killer == null ? "?" : killer.getName().getString();
-        ownerPlayer.sendSystemMessage(Component.translatable("ability.lotmcraft.fate.death_sensed_" + kind, killerName,
+        AbilityUtil.sendActionBar(ownerPlayer, Component.translatable("ability.lotmcraft.fate.death_sensed_" + kind, killerName,
                 dead.blockPosition().getX(), dead.blockPosition().getY(), dead.blockPosition().getZ()).withStyle(ChatFormatting.DARK_PURPLE));
     }
 

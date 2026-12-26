@@ -24,12 +24,12 @@ public class SunHaloAbility extends ToggleAbility {
 
     public SunHaloAbility(String id) {
         super(id, "morale_boost");
+        clientTicks = false;
         hasOptimalDistance = false;
         canBeCopied = false;
-        canBeReplicated = false;
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(40f, 35f, 30f, 25f, 20f, 15f, 10f, 5f));
+        dynamicSpirituality = new LinkedList<>(List.of(4f, 4f, 4f, 4f, 4f, 4f, 4f, 4f));
 
     }
 

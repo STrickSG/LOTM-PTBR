@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Predicate;
 
 // player is null when the engine itself triggered this (e.g. a timer).
@@ -51,7 +52,7 @@ public record StoryContext(MinecraftServer server, StoryDefinition story, StoryP
 
         public static Target parse(String s, Target fallback) {
             if (s == null) return fallback;
-            return switch (s.toLowerCase()) {
+            return switch (s.toLowerCase(Locale.ROOT)) {
                 case "self", "player", "triggering" -> SELF;
                 case "all", "group", "everyone" -> ALL;
                 default -> fallback;

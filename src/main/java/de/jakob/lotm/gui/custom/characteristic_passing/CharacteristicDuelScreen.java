@@ -67,6 +67,14 @@ public class CharacteristicDuelScreen extends Screen {
         PacketHandler.sendToServer(new CharacteristicPassingActionPacket(tag));
     }
 
+    private void submit(int phase, int[] inputs) {
+        CompoundTag tag = kind("game");
+        tag.putInt("phase", phase);
+        tag.putIntArray("inputs", inputs);
+        if (phase == 1) tag.putInt("steps", snake.steps());
+        action(tag);
+    }
+
     private static CompoundTag kind(String kind) {
         CompoundTag tag = new CompoundTag();
         tag.putString("kind", kind);
@@ -104,6 +112,10 @@ public class CharacteristicDuelScreen extends Screen {
         if (phase == Phase.RHYTHM) {
             rhythm.tick();
             if (rhythm.done()) {
+                CompoundTag tag = kind("game");
+                tag.putInt("phase", 0);
+                tag.putLongArray("inputs", rhythm.inputs());
+                action(tag);
                 snake = new SnakeGame(new Random(snakeSeed));
                 phase = Phase.SNAKE;
             }
@@ -111,6 +123,7 @@ public class CharacteristicDuelScreen extends Screen {
         else if (phase == Phase.SNAKE) {
             snake.tick();
             if (snake.done()) {
+                submit(1, snake.inputs());
                 memory = new MemoryGame(new Random(memorySeed));
                 phase = Phase.MEMORY;
             }
@@ -118,6 +131,7 @@ public class CharacteristicDuelScreen extends Screen {
         else if (phase == Phase.MEMORY) {
             memory.tick();
             if (memory.done()) {
+                submit(2, memory.inputs());
                 puzzle = new SlidingPuzzleGame(new Random(puzzleSeed));
                 phase = Phase.PUZZLE;
             }
@@ -125,6 +139,7 @@ public class CharacteristicDuelScreen extends Screen {
         else if (phase == Phase.PUZZLE) {
             puzzle.tick();
             if (puzzle.done()) {
+                submit(3, puzzle.inputs());
                 maze = new MazeGame(new Random(mazeSeed));
                 phase = Phase.MAZE;
             }
@@ -133,13 +148,7 @@ public class CharacteristicDuelScreen extends Screen {
             maze.tick();
             if (maze.done()) {
                 phase = Phase.WAITING;
-                CompoundTag tag = kind("scores");
-                tag.putFloat("rhythm", rhythm.score());
-                tag.putInt("snake", snake.apples());
-                tag.putFloat("memory", memory.score());
-                tag.putFloat("puzzle", puzzle.score());
-                tag.putFloat("maze", maze.score());
-                action(tag);
+                submit(4, maze.inputs());
             }
         }
     }

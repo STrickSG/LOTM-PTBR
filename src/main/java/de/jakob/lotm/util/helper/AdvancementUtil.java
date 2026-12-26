@@ -5,6 +5,7 @@ import de.jakob.lotm.addons.rituals.RitualChecks;
 import de.jakob.lotm.addons.rituals.RitualEffectHandlerEvent;
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.beyonders.abilities.fool.marionettes.ControllingUtils;
+import de.jakob.lotm.beyonders.abilities.hermit.high.IndoctrinationAbility;
 import de.jakob.lotm.beyonders.corruption.CorruptionAdvancementPenalty;
 import de.jakob.lotm.beyonders.corruption.CorruptionManager;
 import de.jakob.lotm.beyonders.corruption.characteristic.PathwayConflicts;
@@ -121,7 +122,9 @@ public class AdvancementUtil {
         }
 
         if (entity instanceof Player player && player.isCreative()) {
+            AdvancementUnlocks.Snapshot before = entity instanceof ServerPlayer sp ? AdvancementUnlocks.capture(sp) : null;
             setBeyonder(entity, pathway, sequence);
+            if (before != null) AdvancementUnlocks.sendNew((ServerPlayer) entity, before);
             return;
         }
 
@@ -163,6 +166,9 @@ public class AdvancementUtil {
         int difference = Math.abs(prevSequence - sequence);
         double failureChance = difference >= 2? 1.0f : calculateFailureChance(difference, digestionProgress, sanity);
         if (BeyonderData.hasSwitchedPathway(entity)) failureChance = Math.min(1.0, failureChance + 0.1);
+        if (failureChance < 1.0) {
+            failureChance = Math.max(0.0, Math.min(1.0, failureChance + IndoctrinationAbility.advancementModifier(entity, pathway, sequence)));
+        }
 
         if(prevSequence == sequence) {
             advanceSameSequence(entity, pathway, sequence, failureChance);
@@ -359,6 +365,7 @@ public class AdvancementUtil {
                 drunkPotions.remove(entity.getUUID());
                 return;
             }
+            AdvancementUnlocks.Snapshot unlocksBefore = entity instanceof ServerPlayer sp ? AdvancementUnlocks.capture(sp) : null;
             if (onSuccessPreSet != null) onSuccessPreSet.run();
 
             setBeyonder(entity, finalPathway, finalSequence);
@@ -370,6 +377,7 @@ public class AdvancementUtil {
             absorbPotionCorruption(entity, potion);
             sendAscension(entity, finalPathway, finalSequence, finalDuration, AscensionVisualPacket.SUCCESS);
             sendThirdPersonPacket(entity);
+            if (unlocksBefore != null) AdvancementUnlocks.sendNew((ServerPlayer) entity, unlocksBefore);
 
             entity.resetFallDistance();
             entity.fallDistance = 0;

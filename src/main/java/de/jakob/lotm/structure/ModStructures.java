@@ -5,6 +5,8 @@ import de.jakob.lotm.LOTMCraft;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -24,6 +26,25 @@ public class ModStructures {
     public static final DeferredHolder<StructureType<?>, StructureType<PairedStructure>> PAIRED_STRUCTURE =
             DEFERRED_REGISTRY_STRUCTURE.register("paired_structure", () -> () -> PairedStructure.CODEC);
 
+    public static final DeferredHolder<StructureType<?>, StructureType<TiledTemplateStructure>> TILED_TEMPLATE =
+            DEFERRED_REGISTRY_STRUCTURE.register("tiled_template", () -> () -> TiledTemplateStructure.CODEC);
+
+    public static final DeferredRegister<StructurePieceType> DEFERRED_REGISTRY_PIECE = DeferredRegister.create(Registries.STRUCTURE_PIECE, LOTMCraft.MOD_ID);
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> TILED_TEMPLATE_PIECE =
+            DEFERRED_REGISTRY_PIECE.register("tiled_template", () -> (StructurePieceType.StructureTemplateType) TiledTemplatePiece::new);
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> TILED_TERRAIN_PIECE =
+            DEFERRED_REGISTRY_PIECE.register("tiled_terrain", () -> (StructurePieceType.ContextlessType) TiledTerrainPiece::new);
+
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> TILED_PLATFORM_PIECE =
+            DEFERRED_REGISTRY_PIECE.register("tiled_platform", () -> (StructurePieceType.ContextlessType) TiledPlatformPiece::new);
+
+    public static final DeferredRegister<StructurePlacementType<?>> DEFERRED_REGISTRY_PLACEMENT = DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, LOTMCraft.MOD_ID);
+
+    public static final DeferredHolder<StructurePlacementType<?>, StructurePlacementType<SatellitePlacement>> SATELLITE_PLACEMENT =
+            DEFERRED_REGISTRY_PLACEMENT.register("satellite", () -> () -> SatellitePlacement.CODEC);
+
     public static final DeferredRegister<StructureProcessorType<?>> DEFERRED_REGISTRY_PROCESSOR = DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, LOTMCraft.MOD_ID);
 
     public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<FloodAirProcessor>> FLOOD_AIR_PROCESSOR =
@@ -41,6 +62,8 @@ public class ModStructures {
     public static void register(IEventBus eventBus) {
         DEFERRED_REGISTRY_STRUCTURE.register(eventBus);
         DEFERRED_REGISTRY_PROCESSOR.register(eventBus);
+        DEFERRED_REGISTRY_PIECE.register(eventBus);
+        DEFERRED_REGISTRY_PLACEMENT.register(eventBus);
     }
 
 }

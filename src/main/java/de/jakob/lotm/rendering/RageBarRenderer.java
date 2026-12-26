@@ -32,8 +32,9 @@ public final class RageBarRenderer {
     public static void render(GuiGraphics g, int x, int y, int height) {
         Minecraft mc = Minecraft.getInstance();
         if (!visible(mc)) return;
-        int rage = Math.max(0, Math.min(RageHandler.MAX, RageHandler.clientRage));
-        boolean full = rage >= RageHandler.MAX;
+        int max = Math.max(1, RageHandler.cap(ClientBeyonderCache.getSequence(mc.player.getUUID())));
+        int rage = Math.max(0, Math.min(max, RageHandler.clientRage));
+        boolean full = rage >= max;
 
         if (full) {
             float pulse = 0.5f + 0.5f * (float) Math.sin(Util.getMillis() / 160.0);
@@ -44,18 +45,20 @@ public final class RageBarRenderer {
         g.fill(x + 1, y + 1, x + WIDTH - 1, y + height - 1, TRACK);
 
         int inner = height - 2;
-        int filled = Math.round(inner * rage / (float) RageHandler.MAX);
+        int filled = Math.round(inner * rage / (float) max);
         if (filled > 0) {
             int top = y + 1 + inner - filled;
             g.fillGradient(x + 1, top, x + WIDTH - 1, y + height - 1, full ? FULL : HIGH, LOW);
             g.fill(x + 1, top, x + WIDTH - 1, top + 1, 0xC0FFFFFF);
             g.fill(x + 2, top + 1, x + 3, y + height - 2, 0x40FFFFFF);
         }
-        for (int quarter = 1; quarter < 4; quarter++) {
-            int tick = y + 1 + inner - inner * quarter / 4;
+        for (int quarter = 1; quarter < max * 4 / RageHandler.THRESHOLD; quarter++) {
+            int tick = y + 1 + inner - Math.round(inner * quarter * (RageHandler.THRESHOLD / 4) / (float) max);
             g.fill(x + 1, tick, x + WIDTH - 1, tick + 1, TICK);
         }
-        int threshold = y + 1 + inner - Math.round(inner * RageHandler.RAGING_BLOW_MIN / (float) RageHandler.MAX);
-        g.fill(x - 1, threshold, x + WIDTH + 1, threshold + 1, 0xE0FFFFFF);
+        for (int step = RageHandler.THRESHOLD; step < max; step += RageHandler.THRESHOLD) {
+            int line = y + 1 + inner - Math.round(inner * step / (float) max);
+            g.fill(x - 1, line, x + WIDTH + 1, line + 1, 0xE0FFFFFF);
+        }
     }
 }

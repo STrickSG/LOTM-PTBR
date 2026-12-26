@@ -65,7 +65,7 @@ public class TwilightSwordAbility extends ToggleAbility {
     private static final double STRIKE_WIDTH = 8.0D;
     private static final double STRIKE_HIT_RADIUS = 2.5D;
     private static final int STRIKE_TICKS = 12;
-    private static final int STRIKE_DAMAGE = 10;
+    private static final int STRIKE_DAMAGE = 53;
     private static final float UPKEEP = 80f;
 
     private static final Map<UUID, Charge> charges = new HashMap<>();
@@ -74,6 +74,7 @@ public class TwilightSwordAbility extends ToggleAbility {
     public TwilightSwordAbility(String id) {
         super(id);
         canBeUsedByNPC = false;
+        canBeImitated = false;
         tickRate = 20;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(10000f, 6000f, 3000f));

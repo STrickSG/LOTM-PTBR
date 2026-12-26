@@ -119,10 +119,24 @@ public class ModBlocks {
                     .dynamicShape()
                     .isRedstoneConductor((s, l, p) -> false)));
 
+    public static final DeferredBlock<Block> BOUNTY_BOARD = registerBlock("bounty_board",
+            () -> new BountyBoardBlock(BlockBehaviour.Properties.of()
+                    .strength(-1.0f, 3600000f)
+                    .sound(SoundType.WOOD)
+                    .noOcclusion()
+            ));
+
     public static final DeferredBlock<Block> SEALING_CASE = registerBlock("sealing_case",
             () -> new SealingCaseBlock(BlockBehaviour.Properties.of()
                     .strength(3.0f, 1200f)
                     .sound(SoundType.METAL)
+                    .noOcclusion()
+            ));
+
+    public static final DeferredBlock<Block> MAUSOLEUM_ANCHOR = registerBlock("mausoleum_anchor",
+            () -> new MausoleumAnchorBlock(BlockBehaviour.Properties.of()
+                    .strength(50.0f, 1200f)
+                    .sound(SoundType.STONE)
                     .noOcclusion()
             ));
 
@@ -228,6 +242,30 @@ public class ModBlocks {
                     .isRedstoneConductor((s, l, p) -> false)
                     .isSuffocating((s, l, p) -> false)
                     .isViewBlocking((s, l, p) -> false)));
+
+    public static final DeferredBlock<Block> THRONE_GATE = BLOCKS.register("throne_gate",
+            () -> new ThroneGateBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .sound(SoundType.NETHERITE_BLOCK)
+                    .isValidSpawn((s, l, p, e) -> false)
+                    .isSuffocating((s, l, p) -> false)
+                    .pushReaction(PushReaction.BLOCK)));
+
+    public static final DeferredBlock<Block> MYSTERIOUS_BARRIER = BLOCKS.register("mysterious_barrier",
+            () -> new MysteriousBarrierBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_PURPLE)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .noOcclusion()
+                    .sound(SoundType.AMETHYST)
+                    .lightLevel(state -> 9)
+                    .isValidSpawn((s, l, p, e) -> false)
+                    .isRedstoneConductor((s, l, p) -> false)
+                    .isSuffocating((s, l, p) -> false)
+                    .isViewBlocking((s, l, p) -> false)
+                    .pushReaction(PushReaction.BLOCK)));
 
     private static <T extends Block> DeferredBlock<T> registerBlock(String name, Supplier<T> block) {
         DeferredBlock<T> toReturn = BLOCKS.register(name, block);

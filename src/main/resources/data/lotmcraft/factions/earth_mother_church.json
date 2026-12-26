@@ -1,0 +1,23 @@
+{
+  "type": "orthodox_church",
+  "pathways": [
+    "mother"
+  ],
+  "structures": [
+    "lotmcraft:harvest_church"
+  ],
+  "enemies": [
+    "demoness_sect",
+    "blood_sanctify_sect"
+  ],
+  "allies": [
+    "evernight_church"
+  ],
+  "head_trial": {
+    "target": "blood_sanctify_sect",
+    "pathway": "abyss",
+    "strongest": 3,
+    "weakest": 4,
+    "count": 2
+  }
+}

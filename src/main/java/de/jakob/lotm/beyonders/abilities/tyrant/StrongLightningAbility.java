@@ -25,9 +25,9 @@ public class StrongLightningAbility extends Ability {
         dynamicCooldown = new LinkedList<>(List.of(1, 1, 1, 2, 3));
 
         hasDynamicSpirituality = true;
-        dynamicSpirituality = new LinkedList<>(List.of(5000f, 2500f, 1500f, 1000f, 800f));
+        dynamicSpirituality = new LinkedList<>(List.of(4000f, 1330f, 670f, 330f, 260f));
 
-        baseDamage = 26f;
+        baseDamage = 35.3f;
     }
 
     @Override
@@ -37,7 +37,7 @@ public class StrongLightningAbility extends Ability {
 
     @Override
     public float getSpiritualityCost() {
-        return 1200;
+        return 360;
     }
 
     @Override

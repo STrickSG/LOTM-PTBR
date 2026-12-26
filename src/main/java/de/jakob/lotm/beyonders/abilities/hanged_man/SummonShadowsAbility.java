@@ -27,7 +27,8 @@ public class SummonShadowsAbility extends Ability {
     public SummonShadowsAbility(String id) {
         super(id, 45f, "shadow");
         hasOptimalDistance = false;
-        baseDamage = 9f;
+        baseDamage = 10.2f;
+        canBeImitated = false;
     }
 
     @Override

@@ -58,6 +58,7 @@ public class CurseOfDestinyAbility extends SelectableAbility {
         canBeUsedByNPC = false;
         canBeCopied = false;
         canBeShared = false;
+        canBeImitated = false;
         hasDynamicSpirituality = true;
         dynamicSpirituality = new LinkedList<>(List.of(4200f, 2800f, 1750f));
     }

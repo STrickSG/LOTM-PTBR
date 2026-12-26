@@ -37,6 +37,10 @@ public class ModBlockEntities {
             BLOCK_ENTITIES.register("sealing_case_be", () ->
                     BlockEntityType.Builder.of(SealingCaseBlockEntity::new, ModBlocks.SEALING_CASE.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MausoleumAnchorBlockEntity>> MAUSOLEUM_ANCHOR_BE =
+            BLOCK_ENTITIES.register("mausoleum_anchor_be", () ->
+                    BlockEntityType.Builder.of(MausoleumAnchorBlockEntity::new, ModBlocks.MAUSOLEUM_ANCHOR.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ArtifactGateBlockEntity>> ARTIFACT_GATE_BE =
             BLOCK_ENTITIES.register("artifact_gate_be", () ->
                     BlockEntityType.Builder.of(ArtifactGateBlockEntity::new, ModBlocks.ARTIFACT_GATE.get(),

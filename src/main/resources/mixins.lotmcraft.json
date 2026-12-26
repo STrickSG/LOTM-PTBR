@@ -15,6 +15,11 @@
     "AnvilArtifactMixin",
     "EntityPhantomMixin",
     "EarthTravelPlayerMixin",
+    "AuthorityPhasePlayerMixin",
+    "DefinitionHitboxMixin",
+    "DistortVisionLagMixin",
+    "TeleportOrderMixin",
+    "HermitInformationPlayerMixin",
     "LivingEntityJumpAccessor",
     "RandomStateAccessor",
     "MultiNoiseBiomeSourceMixin",
@@ -24,7 +29,10 @@
     "HallucinationVisibilityMixin",
     "ChunkMapAccessor",
     "TrackedEntityAccessor",
-    "ForgottenItemClickMixin"
+    "ForgottenItemClickMixin",
+    "BookSignActingMixin",
+    "HopperCycleMixin",
+    "EnderChestSlotMixin"
   ],
   "client": [
     "EntityGlowMixin",
@@ -40,6 +48,8 @@
     "IsleStormWeatherMixin",
     "IsleDuskSkyMixin",
     "NightmareSkyMixin",
+    "NightmareSunMixin",
+    "MoonAppearanceMixin",
     "SpectatorFocusPauseMixin",
     "ArtifactArmorLayerMixin",
     "CreateWorldGameTabMixin",
@@ -47,6 +57,8 @@
     "ForgottenItemHotbarMixin",
     "LivingEntityRendererFregoliMixin",
     "AbstractClientPlayerFregoliMixin",
+    "NationSkinMixin",
+    "NationTurnMixin",
     "EyeOfOrderGlowMixin",
     "EarthSenseGlowMixin",
     "EvilSpiritRenderMixin"

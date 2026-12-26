@@ -60,6 +60,7 @@ public class ConnectionOfFateAbility extends SelectableAbility {
         canBeReplicated = false;
         cannotBeStolen = true;
         canBeShared = false;
+        canBeImitated = false;
         canBeUsedInArtifact = false;
         dynamicSpirituality = new LinkedList<>(List.of(22000f, 16000f, 8000f));
     }
@@ -399,7 +400,8 @@ public class ConnectionOfFateAbility extends SelectableAbility {
         long now = holder.serverLevel().getGameTime();
         if (now < attackNotice.getOrDefault(soothsayer.getUUID(), 0L)) return;
         attackNotice.put(soothsayer.getUUID(), now + 20 * 5);
-        soothsayer.sendSystemMessage(Component.translatable("ability.lotmcraft.connection_of_fate.attacked", holder.getName()).withColor(0xFFc0f6fc));
+        AbilityUtil.sendActionBar(soothsayer, Component.translatable("ability.lotmcraft.connection_of_fate.attacked", holder.getName()).withColor(0xFFc0f6fc));
+
     }
 
     @SubscribeEvent

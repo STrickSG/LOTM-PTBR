@@ -1,6 +1,8 @@
 package de.jakob.lotm.util.helper;
 
 import com.google.common.util.concurrent.AtomicDouble;
+import de.jakob.lotm.network.PacketHandler;
+import de.jakob.lotm.network.packets.toClient.ParticleBatchPacket;
 import de.jakob.lotm.util.data.Location;
 import de.jakob.lotm.util.scheduling.ClientScheduler;
 import de.jakob.lotm.util.scheduling.ServerScheduler;
@@ -13,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -27,17 +30,13 @@ public class ParticleUtil {
         RandomSource random = level.random;
 
         ServerScheduler.scheduleForDuration(0, interval, duration, () -> {
-            ParticleBatch batch = new ParticleBatch(level, particleType);
+            Batch batch = new Batch(level, particleType, particlesPerSpawn, 0, position);
             for (int i = 0; i < particlesPerSpawn; i++) {
                 double offsetX = (random.nextDouble() - 0.5) * spread;
                 double offsetY = (random.nextDouble() - 0.5) * spread;
                 double offsetZ = (random.nextDouble() - 0.5) * spread;
 
-                batch.add(
-                        position.x,
-                        position.y,
-                        position.z,
-                        particlesPerSpawn, offsetX, offsetY, offsetZ, 0);
+                batch.add(position.x, position.y, position.z, offsetX, offsetY, offsetZ);
             }
             batch.send();
         }, level);
@@ -48,8 +47,8 @@ public class ParticleUtil {
         if (level == null) return;
 
         RandomSource random = level.random;
+        Batch batch = new Batch(level, particleType, 1, 0, center);
 
-        ParticleBatch batch = new ParticleBatch(level, particleType);
         for (int i = 0; i < particleCount; i++) {
             double theta = 2 * Math.PI * random.nextDouble(); // Azimuthal angle
             double phi = Math.acos(2 * random.nextDouble() - 1); // Polar angle
@@ -58,7 +57,7 @@ public class ParticleUtil {
             double y = center.y + radius * Math.sin(phi) * Math.sin(theta);
             double z = center.z + radius * Math.cos(phi);
 
-            batch.add(x, y, z, 1, 0, 0, 0, 0);
+            batch.add(x, y, z, 0, 0, 0);
         }
         batch.send();
     }
@@ -86,8 +85,8 @@ public class ParticleUtil {
         if (level == null) return;
 
         RandomSource random = level.random;
+        Batch batch = new Batch(level, particleType, 1, speed, center);
 
-        ParticleBatch batch = new ParticleBatch(level, particleType);
         for (int i = 0; i < particleCount; i++) {
             double theta = 2 * Math.PI * random.nextDouble(); // Azimuthal angle
             double phi = Math.acos(2 * random.nextDouble() - 1); // Polar angle
@@ -96,7 +95,7 @@ public class ParticleUtil {
             double y = center.y + radius * Math.sin(phi) * Math.sin(theta);
             double z = center.z + radius * Math.cos(phi);
 
-            batch.add(x, y, z, 1, 0, 0, 0, speed);
+            batch.add(x, y, z, 0, 0, 0);
         }
         batch.send();
     }
@@ -107,13 +106,13 @@ public class ParticleUtil {
         Vec3 direction = end.subtract(start).normalize();
         double distance = start.distanceTo(end);
         int steps = (int) Math.ceil(distance / step);
+        Batch batch = new Batch(level, particleType, particleCount, 0, start);
 
-        ParticleBatch batch = new ParticleBatch(level, particleType);
         for (int i = 0; i < steps; i++) {
             double t = (double) i / (steps - 1);
             Vec3 position = start.add(direction.scale(t * distance));
 
-            batch.add(position.x, position.y, position.z, particleCount, 0, 0, 0, 0);
+            batch.add(position.x, position.y, position.z, 0, 0, 0);
         }
         batch.send();
     }
@@ -124,13 +123,13 @@ public class ParticleUtil {
         Vec3 direction = end.subtract(start).normalize();
         double distance = start.distanceTo(end);
         int steps = (int) Math.ceil(distance / step);
+        Batch batch = new Batch(level, particleType, particleCount, 0, start);
 
-        ParticleBatch batch = new ParticleBatch(level, particleType);
         for (int i = 0; i < steps; i++) {
             double t = (double) i / (steps - 1);
             Vec3 position = start.add(direction.scale(t * distance));
 
-            batch.add(position.x, position.y, position.z, particleCount, offset, offset, offset, 0);
+            batch.add(position.x, position.y, position.z, offset, offset, offset);
         }
         batch.send();
     }
@@ -155,13 +154,13 @@ public class ParticleUtil {
         if (level == null) return;
 
         ServerScheduler.scheduleForDuration(0, interval, duration, () -> {
-            ParticleBatch batch = new ParticleBatch(level, particleType);
+            Batch batch = new Batch(level, particleType, 1, 0, center);
             for (int i = 0; i < particleCount; i++) {
                 double angle = (2 * Math.PI * i) / particleCount;
                 double x = center.x + radius * Math.cos(angle);
                 double z = center.z + radius * Math.sin(angle);
 
-                batch.add(x, center.y, z, 1, 0, 0, 0, 0);
+                batch.add(x, center.y, z, 0, 0, 0);
             }
             batch.send();
         }, level);
@@ -182,8 +181,8 @@ public class ParticleUtil {
         }
 
         tangent2 = normal.cross(tangent1).normalize();
+        Batch batch = new Batch(level, particleType, 1, 0, center);
 
-        ParticleBatch batch = new ParticleBatch(level, particleType);
         for (int i = 0; i < particleCount; i++) {
             double angle = (2 * Math.PI * i) / particleCount;
             double cosAngle = Math.cos(angle);
@@ -192,7 +191,7 @@ public class ParticleUtil {
             Vec3 offset = tangent1.scale(radius * cosAngle).add(tangent2.scale(radius * sinAngle));
             Vec3 particlePos = center.add(offset);
 
-            batch.add(particlePos.x, particlePos.y, particlePos.z, 1, 0, 0, 0, 0);
+            batch.add(particlePos.x, particlePos.y, particlePos.z, 0, 0, 0);
         }
         batch.send();
     }
@@ -586,17 +585,28 @@ public class ParticleUtil {
                 particlesPerSpawn, spreadX, spreadY, spreadZ, speed);
     }
 
+    public static void spawnPoints(ServerLevel level, ParticleOptions particleType, Vec3 origin, List<Vec3> points,
+                                   int count, double dx, double dy, double dz, double speed) {
+        if (level == null || points.isEmpty()) return;
+
+        Batch batch = new Batch(level, particleType, count, speed, origin);
+        for (Vec3 point : points) {
+            batch.add(point.x, point.y, point.z, dx, dy, dz);
+        }
+        batch.send();
+    }
+
     public static void spawnCircleParticles(ServerLevel level, ParticleOptions particleType, Vec3 center,
                                                        double radius, int particleCount) {
         if (level == null) return;
 
-        ParticleBatch batch = new ParticleBatch(level, particleType);
+        Batch batch = new Batch(level, particleType, 0, 0, center);
         for (int i = 0; i < particleCount; i++) {
             double angle = (2 * Math.PI * i) / particleCount;
             double x = center.x + radius * Math.cos(angle);
             double z = center.z + radius * Math.sin(angle);
 
-            batch.add(x, center.y, z,0, 0, 0, 0, 0);
+            batch.add(x, center.y, z, 0, 0, 0);
         }
         batch.send();
     }
@@ -620,7 +630,7 @@ public class ParticleUtil {
         tangent2 = normal.cross(tangent1).normalize();
 
         ServerScheduler.scheduleForDuration(0, interval, duration, () -> {
-            ParticleBatch batch = new ParticleBatch(level, particleType);
+            Batch batch = new Batch(level, particleType, particleCount, 0, center);
             for (int i = 0; i < particleCount; i++) {
                 double angle = (2 * Math.PI * i) / particleCount;
                 double cosAngle = Math.cos(angle);
@@ -629,7 +639,7 @@ public class ParticleUtil {
                 Vec3 offset = tangent1.scale(radius * cosAngle).add(tangent2.scale(radius * sinAngle));
                 Vec3 particlePos = center.add(offset);
 
-                batch.add(particlePos.x, particlePos.y, particlePos.z, particleCount, 0, 0, 0, 0);
+                batch.add(particlePos.x, particlePos.y, particlePos.z, 0, 0, 0);
             }
             batch.send();
         }, level);
@@ -814,4 +824,44 @@ public class ParticleUtil {
         });
     }
 
+    private static final class Batch {
+        private final ServerLevel level;
+        private final ParticleOptions particle;
+        private final int count;
+        private final float speed;
+        private final double x, y, z;
+        private float[] points = new float[96];
+        private int size;
+        private double reach;
+
+        private Batch(ServerLevel level, ParticleOptions particle, int count, double speed, Vec3 origin) {
+            this.level = level;
+            this.particle = particle;
+            this.count = count;
+            this.speed = (float) speed;
+            this.x = origin.x;
+            this.y = origin.y;
+            this.z = origin.z;
+        }
+
+        private void add(double px, double py, double pz, double dx, double dy, double dz) {
+            if (size + 6 > points.length) points = Arrays.copyOf(points, points.length * 2);
+            points[size++] = (float) (px - x);
+            points[size++] = (float) (py - y);
+            points[size++] = (float) (pz - z);
+            points[size++] = (float) dx;
+            points[size++] = (float) dy;
+            points[size++] = (float) dz;
+            reach = Math.max(reach, Math.sqrt((px - x) * (px - x) + (py - y) * (py - y) + (pz - z) * (pz - z)));
+        }
+
+        private void send() {
+            if (size == 0) return;
+            ParticleBatchPacket packet = new ParticleBatchPacket(particle, count, speed, x, y, z, Arrays.copyOf(points, size));
+            double range = 34 + reach;
+            for (ServerPlayer player : level.players()) {
+                if (player.distanceToSqr(x, y, z) <= range * range) PacketHandler.sendToPlayer(player, packet);
+            }
+        }
+    }
 }

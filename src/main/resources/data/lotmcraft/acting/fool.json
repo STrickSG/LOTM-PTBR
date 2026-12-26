@@ -1,0 +1,820 @@
+{
+ "pathway": "fool",
+ "thread": "mystery, performance, and pulling strings from behind a curtain",
+ "sequences": {
+  "9": [
+   {
+    "id": "fool_9_surface",
+    "tier": "surface",
+    "name": "Seer - Surface",
+    "hint": "Do what the name Seer says, plainly. It has to do with your powers.",
+    "rule": "Use any divination ability\nHow: Use a divination ability (Divination, Spirit Vision, ...)",
+    "realization": "So that is what a Seer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "divining"
+      ],
+      "base": 1.0,
+      "text": "Use any divination ability"
+     }
+    ]
+   },
+   {
+    "id": "fool_9_deeper",
+    "tier": "deeper",
+    "name": "Seer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Divine a Subject's Trouble; it resolves Success with your Credit\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, you divined it first",
+    "realization": "A Seer does not just do it. A Seer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "credit",
+       "divined"
+      ],
+      "base": 1.0,
+      "text": "Divine a Subject's Trouble; it resolves Success with your Credit"
+     }
+    ]
+   },
+   {
+    "id": "fool_9_core",
+    "tier": "core",
+    "name": "Seer - Core",
+    "hint": "What does it really mean to be a Seer? Look past the name. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Either reading counts until you realize it.\nUpright - Trouble resolves Success with your Credit and Prediction while you stayed Unseen after divining: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, you predicted its outcome by divining it first, the villager never saw you after you divined it\nReversed - It Fails as your Prediction said and you dealt no damage, gave nothing and placed no Clue within 48 blocks (worked example): Have a villager's Trouble (the marker over their head) end - it ends badly, it ended the way your divination predicted, you did not touch it and were within 48 blocks",
+    "realization": "Now I understand what the name means. I am a Seer.",
+    "readings": [
+     {
+      "name": "Upright: Trouble resolves Success with your Credit and Prediction while you stayed Unseen after divining",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "success",
+         "credit",
+         "prediction",
+         "unseen_since_divine"
+        ],
+        "base": 1.0,
+        "text": "Trouble resolves Success with your Credit and Prediction while you stayed Unseen after divining"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: It Fails as your Prediction said and you dealt no damage, gave nothing and placed no Clue within 48 blocks (worked example)",
+      "deeds": [
+       {
+        "trigger": "trouble_resolved",
+        "when": [
+         "fail",
+         "predicted_true",
+         "no_interference"
+        ],
+        "base": 1.0,
+        "text": "It Fails as your Prediction said and you dealt no damage, gave nothing and placed no Clue within 48 blocks (worked example)"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "8": [
+   {
+    "id": "fool_8_surface",
+    "tier": "surface",
+    "name": "Clown - Surface",
+    "hint": "Do what the name Clown says, plainly. It has to do with everyday deeds.",
+    "rule": "Firework, note block or jukebox with an Audience of 3+\nHow: Launch a firework, play a note block or use a jukebox - while at least 3 villagers watch you",
+    "realization": "So that is what a Clown does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:use_firework|use_note_block|use_jukebox",
+       "audience:3"
+      ],
+      "base": 1.0,
+      "text": "Firework, note block or jukebox with an Audience of 3+"
+     }
+    ]
+   },
+   {
+    "id": "fool_8_deeper",
+    "tier": "deeper",
+    "name": "Clown - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "Drop below 25% health in a Fight and Win it without eating, drinking or retreating 16+ blocks\nHow: Win a fight - dropping below 25% health, without eating or drinking during the fight, without retreating more than 16 blocks once you were low",
+    "realization": "A Clown does not just do it. A Clown does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_min_health:0.25",
+       "fight_no_heal",
+       "fight_no_retreat:16"
+      ],
+      "base": 1.0,
+      "text": "Drop below 25% health in a Fight and Win it without eating, drinking or retreating 16+ blocks"
+     }
+    ]
+   },
+   {
+    "id": "fool_8_core",
+    "tier": "core",
+    "name": "Clown - Core",
+    "hint": "What does it really mean to be a Clown? Look past the name. It has to do with how you win fights or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Win against a Stronger foe while below 50% health, no healing used: Win a fight - against someone stronger than you, dropping below 50% health, without eating or drinking during the fight\nReversed - After a Stakes Win, perform (firework, note block) for an Audience within 60 s while still below 50%: win a fight - dropping below 50% health, below 50% health; then launch a firework or play a note block - within 60 s after you won a fight at low health, while at least 3 villagers watch you, below 50% health",
+    "realization": "Now I understand what the name means. I am a Clown.",
+    "readings": [
+     {
+      "name": "Upright: Win against a Stronger foe while below 50% health, no healing used",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_stronger",
+         "fight_min_health:0.5",
+         "fight_no_heal"
+        ],
+        "base": 1.0,
+        "text": "Win against a Stronger foe while below 50% health, no healing used"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: After a Stakes Win, perform (firework, note block) for an Audience within 60 s while still below 50%",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_min_health:0.5",
+         "low_health:0.5",
+         "mark:clown_stakes"
+        ],
+        "base": 0.0,
+        "text": "After a Stakes Win, perform (firework, note block) for an Audience within 60 s while still below 50%"
+       },
+       {
+        "trigger": "event",
+        "when": [
+         "event:use_firework|use_note_block",
+         "within:clown_stakes:1200",
+         "audience:3",
+         "low_health:0.5"
+        ],
+        "base": 1.0,
+        "text": "After a Stakes Win, perform (firework, note block) for an Audience within 60 s while still below 50%"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "7": [
+   {
+    "id": "fool_7_surface",
+    "tier": "surface",
+    "name": "Magician - Surface",
+    "hint": "Do what the name Magician says, plainly. It has to do with your powers.",
+    "rule": "Flaming Jump, paper substitute or air bullet\nHow: Use Flaming Jump, Paper Figurine, Air Bullet or Paper Equipment",
+    "realization": "So that is what a Magician does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:flaming_jump|paper_figurine|air_bullet|paper_equipment"
+      ],
+      "base": 1.0,
+      "text": "Flaming Jump, paper substitute or air bullet"
+     }
+    ]
+   },
+   {
+    "id": "fool_7_deeper",
+    "tier": "deeper",
+    "name": "Magician - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "In a Fight, a hit is absorbed by a paper substitute, or misses because you Flaming-Jumped in the last second\nHow: Win a fight - in which a paper substitute took a hit for you or you flaming-jumped away from an enemy attacking you",
+    "realization": "A Magician does not just do it. A Magician does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_dodged:paper_figurine|flaming_jump"
+      ],
+      "base": 1.0,
+      "text": "In a Fight, a hit is absorbed by a paper substitute, or misses because you Flaming-Jumped in the last second"
+     }
+    ]
+   },
+   {
+    "id": "fool_7_core",
+    "tier": "core",
+    "name": "Magician - Core",
+    "hint": "What does it really mean to be a Magician? Look past the name. It has to do with how you win fights or walking away from fights.",
+    "rule": "Either reading counts until you realize it.\nUpright - Win against a Stronger foe after it had you below 25%: Win a fight - against someone stronger than you, dropping below 25% health\nReversed - In a Fight with a Stronger foe, stay Unseen by it for 30 s until it drops its target on you: Escape a fight (they give up on you) without dealing any damage - against someone stronger than you, without any enemy seeing you, lasting at least 30 s",
+    "realization": "Now I understand what the name means. I am a Magician.",
+    "readings": [
+     {
+      "name": "Upright: Win against a Stronger foe after it had you below 25%",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_stronger",
+         "fight_min_health:0.25"
+        ],
+        "base": 1.0,
+        "text": "Win against a Stronger foe after it had you below 25%"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: In a Fight with a Stronger foe, stay Unseen by it for 30 s until it drops its target on you",
+      "deeds": [
+       {
+        "trigger": "escape",
+        "when": [
+         "fight_stronger",
+         "fight_unseen",
+         "fight_duration:600"
+        ],
+        "base": 1.0,
+        "text": "In a Fight with a Stronger foe, stay Unseen by it for 30 s until it drops its target on you"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "6": [
+   {
+    "id": "fool_6_surface",
+    "tier": "surface",
+    "name": "Faceless - Surface",
+    "hint": "Do what the name Faceless says, plainly. It has to do with your powers.",
+    "rule": "Shapeshift\nHow: Use Shapeshifting",
+    "realization": "So that is what a Faceless does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:shapeshifting"
+      ],
+      "base": 1.0,
+      "text": "Shapeshift"
+     }
+    ]
+   },
+   {
+    "id": "fool_6_deeper",
+    "tier": "deeper",
+    "name": "Faceless - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with everyday deeds.",
+    "rule": "Trade with or talk to a Subject while Disguised\nHow: Trade with a villager or talk to a villager or friendly npc (right-click) - while shapeshifted",
+    "realization": "A Faceless does not just do it. A Faceless does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:trade|talk",
+       "tag:disguised"
+      ],
+      "base": 1.0,
+      "text": "Trade with or talk to a Subject while Disguised"
+     }
+    ]
+   },
+   {
+    "id": "fool_6_core",
+    "tier": "core",
+    "name": "Faceless - Core",
+    "hint": "What does it really mean to be a Faceless? Look past the name. It has to do with where and how you spend your time or everyday deeds.",
+    "rule": "Either reading counts until you realize it.\nUpright - Disguised as one form for 24,000 ticks, talk or trade with 3+ Subjects, never Recognised: Stay shapeshifted without being hurt or sleeping for 20 min - having at least 3 people talked to while disguised today\nReversed - Disguised as a named NPC or [MP] player, talk to 3 Subjects in their home Settlement without being Recognised: Talk to a villager or friendly npc (right-click) - while shapeshifted, in a settlement, the target is a villager or friendly NPC, (every third time)",
+    "realization": "Now I understand what the name means. I am a Faceless.",
+    "readings": [
+     {
+      "name": "Upright: Disguised as one form for 24,000 ticks, talk or trade with 3+ Subjects, never Recognised",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:disguised:24000",
+         "day_set_at_least:talked_disguised:3"
+        ],
+        "base": 1.0,
+        "text": "Disguised as one form for 24,000 ticks, talk or trade with 3+ Subjects, never Recognised"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Disguised as a named NPC or [MP] player, talk to 3 Subjects in their home Settlement without being Recognised",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:talk",
+         "tag:disguised",
+         "in_settlement",
+         "target:npc_subject",
+         "count:fool_named_disguise:3:repeat"
+        ],
+        "base": 1.0,
+        "text": "Disguised as a named NPC or [MP] player, talk to 3 Subjects in their home Settlement without being Recognised"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "fool_5_surface",
+    "tier": "surface",
+    "name": "Marionettist - Surface",
+    "hint": "Do what the name Marionettist says, plainly. It has to do with your powers.",
+    "rule": "Turn a mob into a marionette\nHow: Use Puppeteering or Marionette",
+    "realization": "So that is what a Marionettist does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:puppeteering|marionette"
+      ],
+      "base": 1.0,
+      "text": "Turn a mob into a marionette"
+     }
+    ]
+   },
+   {
+    "id": "fool_5_deeper",
+    "tier": "deeper",
+    "name": "Marionettist - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill or how you win fights.",
+    "rule": "A marionette gets a kill or takes 20+ damage meant for you\nHow: Kill something - through your marionette  OR  Win a fight - with your allies, summons or marionettes dealing at least 50% of the damage",
+    "realization": "A Marionettist does not just do it. A Marionettist does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "tag:by_marionette"
+      ],
+      "base": 1.0,
+      "text": "A marionette gets a kill or takes 20+ damage meant for you"
+     },
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_owned_share:0.5"
+      ],
+      "base": 1.0,
+      "text": "A marionette gets a kill or takes 20+ damage meant for you"
+     }
+    ]
+   },
+   {
+    "id": "fool_5_core",
+    "tier": "core",
+    "name": "Marionettist - Core",
+    "hint": "What does it really mean to be a Marionettist? Look past the name. It has to do with how you win fights or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - Win a Fight where every point of damage came from marionettes and the enemy never Saw you: Win a fight - with your allies, summons or marionettes dealing at least 99% of the damage, without any enemy seeing you\nReversed - Turn a Stronger target into a marionette: Use Puppeteering or Marionette Controlling - on someone stronger than you",
+    "realization": "Now I understand what the name means. I am a Marionettist.",
+    "readings": [
+     {
+      "name": "Upright: Win a Fight where every point of damage came from marionettes and the enemy never Saw you",
+      "deeds": [
+       {
+        "trigger": "fight_won",
+        "when": [
+         "fight_owned_share:0.99",
+         "fight_unseen"
+        ],
+        "base": 1.0,
+        "text": "Win a Fight where every point of damage came from marionettes and the enemy never Saw you"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Turn a Stronger target into a marionette",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:puppeteering|marionette_controlling",
+         "stronger_than_me"
+        ],
+        "base": 1.0,
+        "text": "Turn a Stronger target into a marionette"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "fool_4_surface",
+    "tier": "surface",
+    "name": "Bizarro Sorcerer - Surface",
+    "hint": "Do what the name Bizarro Sorcerer says, plainly. It has to do with your powers.",
+    "rule": "Use a Spirit Body Thread ability in darkness\nHow: Use any Fool ability - in darkness",
+    "realization": "So that is what a Bizarro Sorcerer does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_of:fool:-1",
+       "in_darkness"
+      ],
+      "base": 1.0,
+      "text": "Use a Spirit Body Thread ability in darkness"
+     }
+    ]
+   },
+   {
+    "id": "fool_4_deeper",
+    "tier": "deeper",
+    "name": "Bizarro Sorcerer - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you win fights.",
+    "rule": "An enemy spends 10 s attacking a marionette or substitute instead of you\nHow: Win a fight - using paper figurine, puppeteering or marionette in the fight, without taking any damage",
+    "realization": "A Bizarro Sorcerer does not just do it. A Bizarro Sorcerer does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_used:paper_figurine|puppeteering|marionette",
+       "fight_no_damage_taken"
+      ],
+      "base": 1.0,
+      "text": "An enemy spends 10 s attacking a marionette or substitute instead of you"
+     }
+    ]
+   },
+   {
+    "id": "fool_4_core",
+    "tier": "core",
+    "name": "Bizarro Sorcerer - Core",
+    "hint": "What does it really mean to be a Bizarro Sorcerer? Look past the name. It has to do with where and how you spend your time or how you kill.",
+    "rule": "Either reading counts until you realize it.\nUpright - Spend a full night inside a dangerous structure or the Forsaken Land without dropping below 50%: Spend the night in a dangerous place at more than 50% health for 10 min - at or above 50% health\nReversed - Unseal a sealed artifact or summon and kill or reseal it within 5 minutes: Kill a boss - within 5 min after you looted a container",
+    "realization": "Now I understand what the name means. I am a Bizarro Sorcerer.",
+    "readings": [
+     {
+      "name": "Upright: Spend a full night inside a dangerous structure or the Forsaken Land without dropping below 50%",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:dangerous_night:12000",
+         "!low_health:0.5"
+        ],
+        "base": 1.0,
+        "text": "Spend a full night inside a dangerous structure or the Forsaken Land without dropping below 50%"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Unseal a sealed artifact or summon and kill or reseal it within 5 minutes",
+      "deeds": [
+       {
+        "trigger": "kill",
+        "when": [
+         "target:boss",
+         "within:looted:6000"
+        ],
+        "base": 1.0,
+        "text": "Unseal a sealed artifact or summon and kill or reseal it within 5 minutes"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "fool_3_surface",
+    "tier": "surface",
+    "name": "Scholar of Yore - Surface",
+    "hint": "Do what the name Scholar of Yore says, plainly. It has to do with everyday deeds.",
+    "rule": "Read a written book or story document, brush a suspicious block, use a lectern\nHow: Read a found document, read a written book, use a lectern or brush a suspicious block",
+    "realization": "So that is what a Scholar of Yore does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "event",
+      "when": [
+       "event:read_document|read_written_book|use_lectern|brush_suspicious_block"
+      ],
+      "base": 1.0,
+      "text": "Read a written book or story document, brush a suspicious block, use a lectern"
+     }
+    ]
+   },
+   {
+    "id": "fool_3_deeper",
+    "tier": "deeper",
+    "name": "Scholar of Yore - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with how you kill or how you win fights.",
+    "rule": "A Historical Void summon gets a kill or takes a hit for you in a Fight\nHow: Kill something - through something you summoned  OR  Win a fight - using historical void in the fight",
+    "realization": "A Scholar of Yore does not just do it. A Scholar of Yore does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "kill",
+      "when": [
+       "tag:by_summon"
+      ],
+      "base": 1.0,
+      "text": "A Historical Void summon gets a kill or takes a hit for you in a Fight"
+     },
+     {
+      "trigger": "fight_won",
+      "when": [
+       "fight_used:historical_void"
+      ],
+      "base": 1.0,
+      "text": "A Historical Void summon gets a kill or takes a hit for you in a Fight"
+     }
+    ]
+   },
+   {
+    "id": "fool_3_core",
+    "tier": "core",
+    "name": "Scholar of Yore - Core",
+    "hint": "What does it really mean to be a Scholar of Yore? Look past the name. It has to do with everyday deeds or where and how you spend your time.",
+    "rule": "Either reading counts until you realize it.\nUpright - Complete a story document set in the Known tab, or recover every archaeology item in one ruin: Read a found document - (every 15th time)  OR  Brush a suspicious block - (every 10th time)\nReversed - Keep historical summons active for a full in-game day in total: Keep summoned or controlled creatures around (total time) for 20 min",
+    "realization": "Now I understand what the name means. I am a Scholar of Yore.",
+    "readings": [
+     {
+      "name": "Upright: Complete a story document set in the Known tab, or recover every archaeology item in one ruin",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:read_document",
+         "count:fool_docs:15"
+        ],
+        "base": 1.0,
+        "text": "Complete a story document set in the Known tab, or recover every archaeology item in one ruin"
+       },
+       {
+        "trigger": "event",
+        "when": [
+         "event:brush_suspicious_block",
+         "count:fool_digs:10"
+        ],
+        "base": 1.0,
+        "text": "Complete a story document set in the Known tab, or recover every archaeology item in one ruin"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Keep historical summons active for a full in-game day in total",
+      "deeds": [
+       {
+        "trigger": "state",
+        "when": [
+         "held:summons_active:24000"
+        ],
+        "base": 1.0,
+        "text": "Keep historical summons active for a full in-game day in total"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "2": [
+   {
+    "id": "fool_2_surface",
+    "tier": "surface",
+    "name": "Miracle Invoker - Surface",
+    "hint": "Do what the name Miracle Invoker says, plainly. It has to do with your powers.",
+    "rule": "Use Miracle Creation\nHow: Use Miracle",
+    "realization": "So that is what a Miracle Invoker does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "ability",
+      "when": [
+       "ability_kw:miracle"
+      ],
+      "base": 1.0,
+      "text": "Use Miracle Creation"
+     }
+    ]
+   },
+   {
+    "id": "fool_2_deeper",
+    "tier": "deeper",
+    "name": "Miracle Invoker - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "A miracle resolves a Subject's Trouble as Success with your Credit\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, solved through a miracle",
+    "realization": "A Miracle Invoker does not just do it. A Miracle Invoker does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "credit",
+       "credit_kind:miracle"
+      ],
+      "base": 1.0,
+      "text": "A miracle resolves a Subject's Trouble as Success with your Credit"
+     }
+    ]
+   },
+   {
+    "id": "fool_2_core",
+    "tier": "core",
+    "name": "Miracle Invoker - Core",
+    "hint": "What does it really mean to be a Miracle Invoker? Look past the name. It has to do with everyday deeds or your powers.",
+    "rule": "Either reading counts until you realize it.\nUpright - A miracle keeps an Ally or Subject below 20% health alive for 10 s more: Heal someone else (an ally, villager or animal) with an ability - the healed one was below 20% health, within 10 s after you used miracle creation\nReversed - Use Miracle Creation while below 25% spirituality and it succeeds: Use Miracle - with spirituality below 25%",
+    "realization": "Now I understand what the name means. I am a Miracle Invoker.",
+    "readings": [
+     {
+      "name": "Upright: A miracle keeps an Ally or Subject below 20% health alive for 10 s more",
+      "deeds": [
+       {
+        "trigger": "event",
+        "when": [
+         "event:heal_other",
+         "num_below:health:0.2",
+         "within:ability_miracle_creation_ability:200"
+        ],
+        "base": 1.0,
+        "text": "A miracle keeps an Ally or Subject below 20% health alive for 10 s more"
+       }
+      ]
+     },
+     {
+      "name": "Reversed: Use Miracle Creation while below 25% spirituality and it succeeds",
+      "deeds": [
+       {
+        "trigger": "ability",
+        "when": [
+         "ability_kw:miracle",
+         "spirituality_below:0.25"
+        ],
+        "base": 1.0,
+        "text": "Use Miracle Creation while below 25% spirituality and it succeeds"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "1": [
+   {
+    "id": "fool_1_surface",
+    "tier": "surface",
+    "name": "Attendant of Mysteries - Surface",
+    "hint": "Do what the name Attendant of Mysteries says, plainly. It has to do with where and how you spend your time.",
+    "rule": "Stay Unseen by all Subjects within 32 blocks for 10 minutes inside a Settlement\nHow: Stay in a settlement without any villager seeing you for 10 min",
+    "realization": "So that is what a Attendant of Mysteries does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:unseen_settlement:12000"
+      ],
+      "base": 1.0,
+      "text": "Stay Unseen by all Subjects within 32 blocks for 10 minutes inside a Settlement"
+     }
+    ]
+   },
+   {
+    "id": "fool_1_deeper",
+    "tier": "deeper",
+    "name": "Attendant of Mysteries - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Resolve 3 Troubles in one day, each while Unseen\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, you get the credit, the villager did not see you since you helped",
+    "realization": "A Attendant of Mysteries does not just do it. A Attendant of Mysteries does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "credit",
+       "unseen_since_touch"
+      ],
+      "base": 1.0,
+      "text": "Resolve 3 Troubles in one day, each while Unseen"
+     }
+    ]
+   },
+   {
+    "id": "fool_1_hold",
+    "tier": "hold",
+    "name": "Attendant of Mysteries - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Attendant of Mysteries from becoming only the role? It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "be within 48 blocks when a Trouble resolves Success with nobody's Credit, and don't touch it\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, nobody helped (it solved itself), you did not touch it and were within 48 blocks",
+    "realization": "I hold the Attendant of Mysteries. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "nobody_credit",
+       "no_interference"
+      ],
+      "base": 1.0,
+      "text": "be within 48 blocks when a Trouble resolves Success with nobody's Credit, and don't touch it"
+     }
+    ]
+   }
+  ],
+  "0": [
+   {
+    "id": "fool_0_surface",
+    "tier": "surface",
+    "name": "Fool - Surface",
+    "hint": "Do what the name Fool says, plainly. It has to do with where and how you spend your time.",
+    "rule": "Stay Unseen in a Settlement for 20 minutes\nHow: Stay in a settlement without any villager seeing you for 20 min",
+    "realization": "So that is what a Fool does. It is only the outside of it, but it is a start.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:unseen_settlement:24000"
+      ],
+      "base": 1.0,
+      "text": "Stay Unseen in a Settlement for 20 minutes"
+     }
+    ]
+   },
+   {
+    "id": "fool_0_deeper",
+    "tier": "deeper",
+    "name": "Fool - Deeper",
+    "hint": "Do it where it counts: with people, stakes or a real target. It has to do with the troubles of ordinary people (villagers with a marker over their head).",
+    "rule": "Resolve a Trouble where only marionettes or summons earned the Credit\nHow: Have a villager's Trouble (the marker over their head) end - it ends well, solved through a creature you control",
+    "realization": "A Fool does not just do it. A Fool does it when it matters, to someone, against something.",
+    "deeds": [
+     {
+      "trigger": "trouble_resolved",
+      "when": [
+       "success",
+       "credit_kind:owned"
+      ],
+      "base": 1.0,
+      "text": "Resolve a Trouble where only marionettes or summons earned the Credit"
+     }
+    ]
+   },
+   {
+    "id": "fool_0_hold",
+    "tier": "hold",
+    "name": "Fool - Hold",
+    "hint": "At the top you hold, you don't digest. What keeps a Fool from becoming only the role? It has to do with where and how you spend your time.",
+    "rule": "spend 20 minutes Recognised in a Settlement, trading normally and using no abilities\nHow: Stay in a settlement, undisguised and seen, without using abilities for 20 min - having at least 1 trades today, having no ability uses today",
+    "realization": "I hold the Fool. It does not hold me.",
+    "deeds": [
+     {
+      "trigger": "state",
+      "when": [
+       "held:recognised_settlement:24000",
+       "day_num_at_least:trades:1",
+       "day_num_below:abilities:1"
+      ],
+      "base": 1.0,
+      "text": "spend 20 minutes Recognised in a Settlement, trading normally and using no abilities"
+     }
+    ]
+   }
+  ]
+ },
+ "anchors": [
+  {
+   "trigger": "event",
+   "when": [
+    "event:talk",
+    "!disguised",
+    "target:ally|subject"
+   ],
+   "base": 1.0,
+   "text": "talk to an Ally or a Subject you helped while not Disguised (once per day)."
+  },
+  {
+   "trigger": "event",
+   "when": [
+    "event:talk",
+    "!disguised",
+    "tag:helped"
+   ],
+   "base": 1.0,
+   "text": "talk to an Ally or a Subject you helped while not Disguised (once per day)."
+  }
+ ],
+ "bleed": {
+  "thoughts": [
+   "How amusing. They have no idea who is watching.",
+   "Every face is a mask. Mine just fits better.",
+   "The strings are there, if you know where to look.",
+   "A little performance never hurt anyone. Did it?",
+   "Who am I today? Does it matter?"
+  ],
+  "effect": "unrecognised"
+ }
+}

@@ -57,6 +57,11 @@ public class SilverRapierAbility extends SelectableAbility {
     private static final Map<UUID, Swarm> swarms = new HashMap<>();
     private static final Set<UUID> noKnockback = new HashSet<>();
 
+    public static void clearServerState() {
+        swarms.clear();
+        noKnockback.clear();
+    }
+
     public SilverRapierAbility(String id) {
         super(id, 12);
         canBeUsedByNPC = false;

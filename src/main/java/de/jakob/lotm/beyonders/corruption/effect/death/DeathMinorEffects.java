@@ -3,6 +3,7 @@ package de.jakob.lotm.beyonders.corruption.effect.death;
 import de.jakob.lotm.beyonders.corruption.CorruptionTier;
 import de.jakob.lotm.beyonders.corruption.effect.CorruptionEffectProvider;
 import de.jakob.lotm.beyonders.corruption.effect.TriggerTimers;
+import de.jakob.lotm.util.helper.AbilityUtil;
 import de.jakob.lotm.util.helper.AllyUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -42,8 +43,8 @@ public class DeathMinorEffects implements CorruptionEffectProvider {
         if (TriggerTimers.roll(player, TIMER, MESSAGE_COOLDOWN_TICKS, 1f)) {
             for (ServerPlayer other : level.players()) {
                 if (other == player || other.distanceToSqr(player) > MESSAGE_RANGE * MESSAGE_RANGE) continue;
-                other.displayClientMessage(Component.translatableWithFallback("lotmcraft.msg.death_minor_effects.something_smells_rotten", "Something smells rotten...")
-                        .withStyle(ChatFormatting.DARK_GREEN, ChatFormatting.ITALIC), true);
+                AbilityUtil.sendActionBar(other, Component.translatableWithFallback("lotmcraft.msg.death_minor_effects.something_smells_rotten", "Something smells rotten...")
+                        .withStyle(ChatFormatting.DARK_GREEN, ChatFormatting.ITALIC));
             }
         }
     }

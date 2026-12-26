@@ -78,7 +78,7 @@ public class ShapeShiftingEntityTracker {
     private static void sendSuccessMessage(ServerPlayer player, String entityName) {
         if (BeyonderData.getPathway(player).equals("fool")) {
             String name = entityName.split(":")[1];
-            de.jakob.lotm.util.helper.MessageUtil.actionBar(player, Component.translatableWithFallback("lotmcraft.text.you_memorised_the_shape_of", "§fYou memorised the shape of §b%s", String.valueOf(name)));
+            AbilityUtil.sendActionBar(player, Component.translatableWithFallback("lotmcraft.text.you_memorised_the_shape_of", "§fYou memorised the shape of §b%s", String.valueOf(name)));
         }
     }
 }

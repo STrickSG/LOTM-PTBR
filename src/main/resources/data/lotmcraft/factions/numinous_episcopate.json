@@ -1,0 +1,19 @@
+{
+  "type": "secret_organization",
+  "pathways": [
+    "death"
+  ],
+  "structures": [],
+  "enemies": [
+    "evernight_church",
+    "church_of_combat"
+  ],
+  "allies": [],
+  "head_trial": {
+    "target": "evernight_church",
+    "pathway": "darkness",
+    "strongest": 3,
+    "weakest": 4,
+    "count": 2
+  }
+}

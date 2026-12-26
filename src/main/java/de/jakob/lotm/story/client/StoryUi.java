@@ -71,13 +71,25 @@ public final class StoryUi {
     }
 
     public static void text(GuiGraphics g, Font font, Component text, int x, int y, int color) {
-        g.drawString(font, text, x + 1, y + 1, 0x88000000 | 0x0A0810, false);
+        if (invisible(color)) return;
+        int shadow = shadow(color);
+        if (!invisible(shadow)) g.drawString(font, text, x + 1, y + 1, shadow, false);
         g.drawString(font, text, x, y, color, false);
     }
 
     public static void text(GuiGraphics g, Font font, net.minecraft.util.FormattedCharSequence text, int x, int y, int color) {
-        g.drawString(font, text, x + 1, y + 1, 0x880A0810, false);
+        if (invisible(color)) return;
+        int shadow = shadow(color);
+        if (!invisible(shadow)) g.drawString(font, text, x + 1, y + 1, shadow, false);
         g.drawString(font, text, x, y, color, false);
+    }
+
+    private static boolean invisible(int argb) {
+        return (argb >>> 24) < 4;
+    }
+
+    private static int shadow(int color) {
+        return ((0x88 * (color >>> 24) / 255) << 24) | 0x0A0810;
     }
 
     public static float ease(float t) {

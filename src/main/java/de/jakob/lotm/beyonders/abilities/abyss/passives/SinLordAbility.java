@@ -26,6 +26,7 @@ public class SinLordAbility extends PassiveAbility {
 
     public SinLordAbility(String id) {
         super(id);
+        canBeImitated = false;
     }
 
     @Override

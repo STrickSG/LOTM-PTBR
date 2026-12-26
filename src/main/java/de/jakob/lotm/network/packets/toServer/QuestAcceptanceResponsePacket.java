@@ -37,13 +37,14 @@ public record QuestAcceptanceResponsePacket(String questId, boolean accepted, in
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer serverPlayer) {
                 if (packet.accepted()) {
-                    QuestManager.acceptQuestInternal(serverPlayer, packet.questId());
-
                     Entity npc = serverPlayer.level().getEntity(packet.npcId());
-                    if(!(npc instanceof BeyonderNPCEntity beyonderNPC))
-                        return;
+                    BeyonderNPCEntity giver = npc instanceof BeyonderNPCEntity beyonderNPC && packet.questId().equals(beyonderNPC.getQuestId())
+                            ? beyonderNPC
+                            : null;
 
-                    beyonderNPC.setQuestId("");
+                    if (QuestManager.acceptQuestInternal(serverPlayer, packet.questId(), giver) && giver != null) {
+                        giver.setQuestId("");
+                    }
                 }
             }
         });
