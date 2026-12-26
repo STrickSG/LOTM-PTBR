@@ -17055,5 +17055,10 @@
   "acting.lotmcraft.white_tower.bleed1": "I haven't read that one yet.",
   "acting.lotmcraft.white_tower.bleed2": "Not knowing is a kind of itch.",
   "acting.lotmcraft.white_tower.bleed3": "If I knew everything, would I still be me?",
-  "acting.lotmcraft.white_tower.bleed4": "Why? Why? Why?"
+  "acting.lotmcraft.white_tower.bleed4": "Why? Why? Why?",
+  "item.lotmcraft.blasphemy_card_white_tower": "Blasphemy Card",
+  "item.lotmcraft.blasphemy_card_hanged_man": "Blasphemy Card",
+  "item.lotmcraft.blasphemy_card_twilight_giant": "Blasphemy Card",
+  "item.lotmcraft.blasphemy_card_paragon": "Blasphemy Card",
+  "item.lotmcraft.blasphemy_card_moon": "Blasphemy Card"
 }

@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "lotmcraft:secrets_supplicant"
+    },
+    {
+      "item": "lotmcraft:listener"
+    },
+    {
+      "item": "lotmcraft:shadow_ascetic"
+    },
+    {
+      "item": "lotmcraft:rose_bishop"
+    },
+    {
+      "item": "lotmcraft:shepherd"
+    },
+    {
+      "item": "lotmcraft:black_knight"
+    },
+    {
+      "item": "lotmcraft:trinity_templar"
+    },
+    {
+      "item": "lotmcraft:profane_presbyter"
+    },
+    {
+      "item": "lotmcraft:dark_angel"
+    }
+  ],
+  "result": {
+    "id": "lotmcraft:blasphemy_card_hanged_man",
+    "count": 1
+  }
+}

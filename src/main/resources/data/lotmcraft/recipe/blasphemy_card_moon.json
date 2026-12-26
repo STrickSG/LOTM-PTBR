@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "lotmcraft:apothecary"
+    },
+    {
+      "item": "lotmcraft:beast_tamer"
+    },
+    {
+      "item": "lotmcraft:vampire"
+    },
+    {
+      "item": "lotmcraft:potions_professor"
+    },
+    {
+      "item": "lotmcraft:scarlet_scholar"
+    },
+    {
+      "item": "lotmcraft:shaman_king"
+    },
+    {
+      "item": "lotmcraft:high_summoner"
+    },
+    {
+      "item": "lotmcraft:life-giver"
+    },
+    {
+      "item": "lotmcraft:beauty_goddess"
+    }
+  ],
+  "result": {
+    "id": "lotmcraft:blasphemy_card_moon",
+    "count": 1
+  }
+}

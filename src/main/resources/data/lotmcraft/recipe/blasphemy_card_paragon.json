@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "lotmcraft:savant"
+    },
+    {
+      "item": "lotmcraft:archeologist"
+    },
+    {
+      "item": "lotmcraft:appraiser"
+    },
+    {
+      "item": "lotmcraft:artisan"
+    },
+    {
+      "item": "lotmcraft:astronomer"
+    },
+    {
+      "item": "lotmcraft:alchemist"
+    },
+    {
+      "item": "lotmcraft:arcane_scholar"
+    },
+    {
+      "item": "lotmcraft:knowledge_master"
+    },
+    {
+      "item": "lotmcraft:illuminator"
+    }
+  ],
+  "result": {
+    "id": "lotmcraft:blasphemy_card_paragon",
+    "count": 1
+  }
+}
