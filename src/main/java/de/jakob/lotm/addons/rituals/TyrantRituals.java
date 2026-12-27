@@ -48,7 +48,8 @@ import java.util.UUID;
 /**
  * Rituais de avanço do Tirano. Cada um aceita vários jeitos, de qualquer Caminho:
  * <ul>
- *   <li>5, Cantor do Oceano: beber "na barriga" do mar: dentro de um Monumento Oceânico ou numa cápsula de obsidiana num oceano.</li>
+ *   <li>5, Cantor do Oceano: beber "na barriga" do mar: engolido por um Hullback domado ou por um Leviatã, dentro de um Monumento Oceânico
+ *   ou numa cápsula de obsidiana num oceano.</li>
  *   <li>4, Enterrador do Cataclismo: causar um terremoto e um tsunami e beber no meio deles (poderes ou explosões; as debaixo d'água viram tsunami).</li>
  *   <li>3, Rei do Mar: um pilar maciço de pedra do fundo do mar até 10 blocos acima da água, e nenhuma criatura forte de pé em volta, 3 delas vencidas por você.</li>
  *   <li>2, Calamidade: 20 pessoas atingidas por um desastre seu; depois ele para, e você bebe diante dos que sobraram.</li>
@@ -132,6 +133,8 @@ public final class TyrantRituals {
 
     /** Dentro de um Monumento Oceânico, ou fechado numa cápsula de obsidiana em qualquer bioma de oceano (abafa a voz do mar) */
     public static boolean inSeaBelly(ServerPlayer player) {
+        // na barriga de um Hullback ou de um Leviatã (Whaleborne, Cataclysm, Myths of the Sea)
+        if (de.jakob.lotm.addons.compat.ObninskBelly.inside(player)) return true;
         ServerLevel level = player.serverLevel();
         BlockPos pos = player.blockPosition();
         var monument = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).get(BuiltinStructures.OCEAN_MONUMENT);

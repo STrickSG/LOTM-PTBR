@@ -1,5 +1,7 @@
 package de.jakob.lotm.beyonders.abilities.tyrant;
 
+import de.jakob.lotm.addons.compat.ObninskBelly;
+
 import de.jakob.lotm.attachments.ModAttachments;
 import de.jakob.lotm.entity.goals.NPCAI;
 import de.jakob.lotm.beyonders.abilities.core.SelectableAbility;
@@ -139,6 +141,8 @@ public class SirenSongAbility extends SelectableAbility {
         if(abilityIndex < 0 || !isSubAbilityUnlocked(entity, abilityIndex))
             return;
 
+        ObninskBelly.startDuet((ServerLevel) level, entity);
+
         switch (abilityIndex) {
             case 0 -> deathMelody((ServerLevel) level, entity);
             case 1 -> buffSong((ServerLevel) level, entity);
@@ -159,11 +163,17 @@ public class SirenSongAbility extends SelectableAbility {
     }
 
     private double songRange(LivingEntity entity, double base) {
-        return AbilityUtil.getSeqWithArt(entity, this) <= 2 ? base * 2 : base;
+        double range = AbilityUtil.getSeqWithArt(entity, this) <= 2 ? base * 2 : base;
+        return range * ObninskBelly.duetRange(entity);
+    }
+
+    /** Duração das músicas: o multiplicador de sempre, e 50% a mais cantando em dupla com um Hullback */
+    private double songTime(LivingEntity entity) {
+        return multiplier(entity) * ObninskBelly.duetTime(entity);
     }
 
     private void charmSong(ServerLevel level, LivingEntity entity) {
-        int duration = (int) (20 * 20 * multiplier(entity));
+        int duration = (int) (20 * 20 * songTime(entity));
         UUID fx = playSong(level, entity, "siren_charm_song", duration);
         level.playSound(null, entity.blockPosition(), ModSounds.SONG_OF_COURAGE.get(), SoundSource.BLOCKS, 1, 1.4f);
 
@@ -192,7 +202,7 @@ public class SirenSongAbility extends SelectableAbility {
     }
 
     private void elementsSong(ServerLevel level, LivingEntity entity) {
-        int duration = (int) (20 * 12 * multiplier(entity));
+        int duration = (int) (20 * 12 * songTime(entity));
         Vec3 center = AbilityUtil.getTargetLocation(entity, 20, 2);
         double elementsRadius = songRange(entity, ELEMENTS_RADIUS);
         UUID fx = playSong(level, entity, "siren_elements_song", duration);
@@ -220,7 +230,7 @@ public class SirenSongAbility extends SelectableAbility {
     }
 
     private void horrorMelody(ServerLevel level, LivingEntity entity) {
-        int duration = (int) (20 * 15 * multiplier(entity));
+        int duration = (int) (20 * 15 * songTime(entity));
         UUID fx = playSong(level, entity, "siren_horror_melody", duration);
         level.playSound(null, entity.blockPosition(), ModSounds.DEATH_MELODY.get(), SoundSource.BLOCKS, 1, 0.7f);
 
@@ -243,7 +253,7 @@ public class SirenSongAbility extends SelectableAbility {
     }
 
     private void dissonantHymn(ServerLevel level, LivingEntity entity) {
-        int duration = (int) (20 * 20 * multiplier(entity));
+        int duration = (int) (20 * 20 * songTime(entity));
         UUID fx = playSong(level, entity, "siren_dissonant_hymn", duration);
         level.playSound(null, entity.blockPosition(), ModSounds.DEATH_MELODY.get(), SoundSource.BLOCKS, 1, 1.5f);
 
@@ -318,7 +328,7 @@ public class SirenSongAbility extends SelectableAbility {
     }
 
     private void dazingSong(ServerLevel level, LivingEntity entity) {
-        int dazeDuration = (int) (20 * 20 * multiplier(entity));
+        int dazeDuration = (int) (20 * 20 * songTime(entity));
         UUID dazeFx = playSong(level, entity, "siren_dazing_song", dazeDuration);
 
         level.playSound(null, BlockPos.containing(entity.position()), ModSounds.DAZING_SONG.get(), SoundSource.BLOCKS, 1, 1);
@@ -342,6 +352,16 @@ public class SirenSongAbility extends SelectableAbility {
 
     private void buffSong(ServerLevel level, LivingEntity entity) {
         playSong(level, entity, "siren_courage", 20 * 20);
+
+        // cantando em dupla com o Hullback: quem está nas costas dele também se fortalece
+        if (ObninskBelly.inDuet(entity)) {
+            int crewTicks = (int) (20 * 20 * ObninskBelly.duetTime(entity));
+            for (Player sailor : ObninskBelly.crew(level, entity)) {
+                sailor.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, crewTicks, 0, false, false, true));
+                sailor.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, crewTicks, 0, false, false, true));
+                sailor.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, crewTicks, 0, false, false, true));
+            }
+        }
 
         BeyonderData.addModifier(entity, "buff_song", 1.5);
 
@@ -380,7 +400,7 @@ public class SirenSongAbility extends SelectableAbility {
     }
 
     private void deathMelody(ServerLevel level, LivingEntity entity) {
-        int deathDuration = (int) (20 * 8 * multiplier(entity));
+        int deathDuration = (int) (20 * 8 * songTime(entity));
         UUID deathFx = playSong(level, entity, "siren_death_melody", deathDuration);
 
         level.playSound(null, BlockPos.containing(entity.position()), ModSounds.DEATH_MELODY.get(), SoundSource.BLOCKS, 1, 1);

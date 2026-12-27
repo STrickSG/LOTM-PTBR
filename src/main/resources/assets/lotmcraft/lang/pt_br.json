@@ -9415,7 +9415,7 @@
   "entity.lotmcraft.mirror_self": "Eu do Espelho",
   "entity.lotmcraft.mirror_self.of": "Reflexo de %s",
   "lotmcraft.ritual.tyrant.5.1": "Beba a poção na barriga de um Obninsk.",
-  "lotmcraft.ritual.tyrant.5.2": "Dentro de algo que abafe a voz do mar, no próprio mar: a barriga de um colosso, um templo submerso, uma cápsula de pedra escura.",
+  "lotmcraft.ritual.tyrant.5.2": "Dentro de algo que abafe a voz do mar, no próprio mar: a barriga de um colosso (um Hullback domado que te engula, ou um Leviatã), um templo submerso, uma cápsula de pedra escura.",
   "lotmcraft.ritual.tyrant.4.1": "Provoque um terremoto e um tsunami e beba a poção no meio deles, até o fim da ascensão.",
   "lotmcraft.ritual.tyrant.4.2": "A terra e o mar precisam se revoltar por sua causa, com poderes ou com força bruta. O que explode no fundo do mar levanta ondas.",
   "lotmcraft.ritual.tyrant.3.1": "Escolha uma região do mar, erga com o seu próprio poder uma torre de pedra do fundo do mar até a superfície e subjugue todas as criaturas poderosas num raio de trezentas milhas náuticas.",
@@ -17101,5 +17101,16 @@
   "item.lotmcraft.blasphemy_card_paragon": "Carta da Blasfêmia",
   "item.lotmcraft.blasphemy_card_moon": "Carta da Blasfêmia",
   "item.lotmcraft.blasphemy_card_hermit": "Carta da Blasfêmia",
-  "item.lotmcraft.blasphemy_card_black_emperor": "Carta da Blasfêmia"
+  "item.lotmcraft.blasphemy_card_black_emperor": "Carta da Blasfêmia",
+  "lotmcraft.obninsk.not_tamed": "Ele não confia em você. Dome o Hullback primeiro.",
+  "lotmcraft.obninsk.not_water": "O Hullback precisa estar no mar.",
+  "lotmcraft.obninsk.swallowed_hullback": "O Hullback abre a boca devagar e te engole... lá dentro, o canto dele ecoa.",
+  "lotmcraft.obninsk.swallowed_violent": "Você foi engolido! A barriga começa a te digerir. Beba, rápido!",
+  "lotmcraft.obninsk.exit_hint": "Agache perto da boca por 2 segundos para pedir para sair.",
+  "lotmcraft.obninsk.closed": "Nada chega até a barriga de um colosso do mar, a não ser engolido.",
+  "lotmcraft.obninsk.spit": "Você foi cuspido de volta para o mar.",
+  "lotmcraft.obninsk.spit_done": "O canto termina, e o Hullback te devolve ao convés. O mar agora canta com a sua voz.",
+  "lotmcraft.obninsk.spit_violent": "A criatura te cospe, engasgada com a voz que nasceu na barriga dela.",
+  "lotmcraft.obninsk.left_early": "Você saiu da barriga antes de beber. O ritual não foi feito.",
+  "lotmcraft.obninsk.duet": "O Hullback canta junto com você."
 }

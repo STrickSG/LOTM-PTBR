@@ -17062,5 +17062,16 @@
   "item.lotmcraft.blasphemy_card_paragon": "Blasphemy Card",
   "item.lotmcraft.blasphemy_card_moon": "Blasphemy Card",
   "item.lotmcraft.blasphemy_card_hermit": "Blasphemy Card",
-  "item.lotmcraft.blasphemy_card_black_emperor": "Blasphemy Card"
+  "item.lotmcraft.blasphemy_card_black_emperor": "Blasphemy Card",
+  "lotmcraft.obninsk.not_tamed": "It doesn't trust you. Tame the Hullback first.",
+  "lotmcraft.obninsk.not_water": "The Hullback must be at sea.",
+  "lotmcraft.obninsk.swallowed_hullback": "The Hullback slowly opens its mouth and swallows you... inside, its song echoes.",
+  "lotmcraft.obninsk.swallowed_violent": "You were swallowed! The belly starts digesting you. Drink, quickly!",
+  "lotmcraft.obninsk.exit_hint": "Sneak near the mouth for 2 seconds to ask to leave.",
+  "lotmcraft.obninsk.closed": "Nothing reaches the belly of a sea colossus unless swallowed.",
+  "lotmcraft.obninsk.spit": "You were spat back into the sea.",
+  "lotmcraft.obninsk.spit_done": "The song ends, and the Hullback returns you to its deck. The sea now sings with your voice.",
+  "lotmcraft.obninsk.spit_violent": "The creature spits you out, choking on the voice born in its belly.",
+  "lotmcraft.obninsk.left_early": "You left the belly before drinking. The ritual was not done.",
+  "lotmcraft.obninsk.duet": "The Hullback sings along with you."
 }
