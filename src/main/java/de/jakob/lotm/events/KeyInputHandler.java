@@ -150,6 +150,7 @@ public class KeyInputHandler {
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
+        de.jakob.lotm.gui.custom.rhythm_game.RhythmGameScreen.reopenIfInterrupted();
 
         if (CutsceneClient.isActive()) {
             if (holdKey != null) {

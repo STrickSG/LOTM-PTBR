@@ -50,6 +50,26 @@ public class RhythmGameScreen extends Screen {
    private boolean down;
    private int held = -1;
 
+   /** Notas de um minijogo que outra tela tirou do caminho antes de terminar; reabre quando não houver tela aberta */
+   private static int interruptedNotes;
+
+   public static void reopenIfInterrupted() {
+      Minecraft mc = Minecraft.getInstance();
+      if (interruptedNotes > 0 && mc.screen == null && mc.player != null && mc.player.isAlive()
+            && de.jakob.lotm.beyonders.abilities.tyrant.handler.TyrantVoice.clientVoice == 0) {
+         int notes = interruptedNotes;
+         interruptedNotes = 0;
+         mc.setScreen(new RhythmGameScreen(notes));
+      }
+   }
+
+   @Override
+   public void removed() {
+      super.removed();
+      // outra tela (o aviso de avanço, por exemplo) abriu por cima antes do resultado: o minijogo volta depois
+      if (!this.sent) interruptedNotes = this.times.length;
+   }
+
    public RhythmGameScreen(int notes) {
       super(Component.translatable("lotmcraft.rhythm_game.title"));
       RandomSource random = RandomSource.create();

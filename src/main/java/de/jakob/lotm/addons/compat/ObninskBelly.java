@@ -291,7 +291,7 @@ public final class ObninskBelly {
         BlockPos origin = origin(tag.getInt("plot"));
 
         // agachado perto da boca: pedir para sair
-        if (player.getZ() - origin.getZ() < 5 && player.isShiftKeyDown()) {
+        if (player.getZ() - origin.getZ() < 7 && player.isShiftKeyDown()) {
             int sneak = tag.getInt("sneak") + 1;
             tag.putInt("sneak", sneak);
             if (sneak >= EXIT_SNEAK_SECONDS * 20) {
@@ -353,14 +353,14 @@ public final class ObninskBelly {
                 pos = new Vec3(tag.getDouble("fx"), tag.getDouble("fy"), tag.getDouble("fz"));
                 Entity creature = from.getEntity(tag.getUUID("creature"));
                 if (creature != null && creature.isAlive()) {
-                    // no convés do Hullback, ou na água ao lado do Leviatã
-                    pos = violent ? creature.position().add(creature.getBbWidth() / 2 + 2, creature.getBbHeight() + 1, 0)
-                            : creature.position().add(0, creature.getBbHeight() + 0.5, 0);
+                    // logo acima da criatura (no convés do Hullback, na água sobre o Leviatã), num lugar livre
+                    pos = safeSpot(from, creature.position().add(0, creature.getBbHeight() + 0.5, 0));
                     if (!violent) openMouth(creature, 0.0F);
                     from.playSound(null, creature.blockPosition(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.NEUTRAL, 2, 0.7F);
                 }
             }
         }
+        pos = safeSpot(target, pos);
         player.teleportTo(target, pos.x, pos.y, pos.z, player.getYRot(), player.getXRot());
         player.fallDistance = 0;
         if (advanced) {
@@ -368,6 +368,20 @@ public final class ObninskBelly {
         } else {
             tell(player, Component.translatable("lotmcraft.obninsk.spit").withColor(0xAAAAAA));
         }
+    }
+
+    /** O primeiro lugar, do ponto para cima, onde o corpo cabe (pés e cabeça sem bloco sólido) */
+    private static Vec3 safeSpot(ServerLevel level, Vec3 at) {
+        BlockPos base = BlockPos.containing(at);
+        for (int dy = 0; dy <= 24; dy++) {
+            BlockPos feet = base.above(dy);
+            if (free(level, feet) && free(level, feet.above())) return new Vec3(at.x, feet.getY(), at.z);
+        }
+        return at;
+    }
+
+    private static boolean free(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
     }
 
     /** Saiu por conta própria (poderes, morte, comandos): o ritual não foi feito */
@@ -501,8 +515,11 @@ public final class ObninskBelly {
         return 3.0 + 3.0 * Math.max(0, t);
     }
 
+    /** O piso é plano do começo ao fim: sem degraus entre o fundo e a boca */
+    private static final int FLOOR = -3;
+
     private static int floorY(double b) {
-        return (int) Math.round(-b * 0.55);
+        return FLOOR;
     }
 
     /** Uma barriga de carne: costelas de osso, um poço no estômago, coisas engolidas e o coração no fundo */
